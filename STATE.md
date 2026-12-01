@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~21의 로컬 인수를 완료했다. RE-22는 이력이 쌓인 PR의 보고서 조회를, RE-23은 같은 PR·SQLite에서 대상 커밋과 필수 검사 목록의 실제 전환을 다룬다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~21의 로컬 인수를 완료했다. RE-22는 누적 이력의 보고서 조회, RE-23은 같은 PR의 대상 커밋 전환, RE-24는 계약 검사 폴더가 없는 커밋의 미실행 증빙을 다룬다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -82,3 +82,4 @@
 | 2026-12-02 05:56 KST | run_3da2740439dd · 총괄 RE-23 인수 기준 | bb933af | 기존 두 PR·이전 SHA 시나리오는 실행 내내 PR의 신뢰 대상이 고정돼 있었다. 같은 SQLite를 유지하며 실제 대상과 필수 목록을 바꾸는 경우의 오승인·인용·과거 원본 기준을 공통 계약에 추가했다. | 기존 독립 운영 워커가 측정한 제품 SHA에서 현재 보고서와 이력·원본을 Windows로 검증 |
 | 2026-12-02 05:57 KST | task_16e7342a49bd · ctx_2511ed01fc96 | c8cec81 → 4802eb4 | 기존 독립 검증 워커의 원래 launch.effective, 새 turn_context(20:56:50 UTC)의 Win32NT·Astra Max, 깨끗한 HEAD·fast-forward를 확인하고 검증 코드 작성을 승인했다. | RE-22 로컬 통합 커밋을 같은 Dispatch에 전달해 그 한 제품에서 최종 SHA 전환 검증 |
 | 2026-12-02 06:04 KST | run_3da2740439dd · 총괄 인수 준비 | 4802eb4 | RE-22 측정기에 일반 보고서도 추가해 상세 보고서와 각 조회 행 수·판정 시각·내용을 비교한다. RE-23 검증 워커는 대상 전환 전에 열어 둔 탭의 재실행 1회와 새 대상 이력의 실제 변화도 같은 실행에서 기록한다. | RE-22 통합 시 `py -3 tests/e2e/report-history-cost.py --target <SHA>` 실행 및 RE-23에 해당 SHA 전달 |
+| 2026-12-02 06:06 KST | run_3da2740439dd · 총괄 RE-24 실제 수집 | e1a0101 | 두 격리 Git 커밋을 같은 수집기로 검사했다. 둘 다 종료 1이었지만 계약 폴더가 없으면 이벤트·원본 0건, README만 있으면 미실행 이벤트·원본 각 1건이었다. [실측](ops/evidence/ci-to-board/absent-suite-before.json) | Git 조회 오류와 확인된 진입점 부재를 구분하는 인수 기준 확정. 같은 제품의 수집→가져오기→보드 경로 검증을 준비 |
