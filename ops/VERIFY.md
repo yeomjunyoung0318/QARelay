@@ -291,3 +291,35 @@ node tests/e2e/pr-target-change.mjs --save-report --compare-enter --target 07436
 최종 제품 `bc7cec1175db4123f8d721134f786ae66db286ca`에서 PR 48의 첫 보고서는 전체 보드 GET 0건·이력 0행이었다. 이력 탭을 열자 2,052건이 표시됐고, 이전 SHA의 통과 원본 `ev-48-1-0-2`를 열 수 있었다. 실제 재실행 버튼이 표시 중인 SHA를 담아 보낸 POST는 1회였다. 이력 GET과 POST 응답은 각각 488,853바이트로 완주했고, 프록시가 읽고 쓴 바이트와 Chrome이 받은 바이트의 SHA-256이 모두 일치했다. [계측값과 조건부 요청](evidence/observability/board-transfer-browser/measured/result.json) · [Chrome이 받은 전체 Board](evidence/observability/board-transfer-browser/measured/pr48-board.json.gz)
 
 별도 Chrome·DB·포트에서 네트워크 계측을 끈 뒤 한 번 더 확인했다. 재실행 후 새 이벤트 0건·현재 이력 2,052건·검토 가능이 화면에 남았다. 로컬 AI 비활성, 계측 8개·비계측 7개 통과, 각 실행 실패·스킵·미실행 0개다. Windows 재현 명령은 `node tests/e2e/report-open-cost.mjs --target bc7cec1 --transfer measured`와 `node tests/e2e/report-open-cost.mjs --target bc7cec1 --transfer screen`이다. [화면과 안내](evidence/observability/board-transfer-browser/screen/windows-pr48-rerun.png) · [측정 환경·시각·변경 전 표본·측정 한계](evidence/observability/README.md)
+
+## RE-31 보고서 인용과 누적 기본 흐름
+
+제품 `ec1e60b12c6fade297e3441b349ade30e9fc32d8`의 Windows Chrome에서 합성 PR 42 보고서를 열고 저장했다. 로컬 AI 대역이 요약 본문·미해결 항목·다음 단계에 이전 SHA의 `[ev-previous-checkout]`을 넣었다. 두 백엔드 조합 모두 **화면과 다운로드에서 이전 ID 0건, 현재 원본 7건, 요약 미제공**을 확인했다. 초기 데모 어댑터로 복구하자 화면에 데모 요약이 다시 나타났다. [변경 전 관찰](evidence/product/handoff-citations-before.json)
+
+| 백엔드 | 일반 보고서 GET (HTTP 200) | 같은 프론트에서 관찰한 결과 |
+| --- | --- | --- |
+| 통합 제품 `ec1e60b` | `unavailable`, `summary: null`, 이전 인용 0건 | [화면·복구 기록](evidence/product/handoff-citations/current/result.json) · [일반 응답](evidence/product/handoff-citations/current/plain-report.json) · [Chrome 다운로드](evidence/product/handoff-citations/current/qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt) |
+| 이전 제품 `07436a7` | `demo`, 세 구역에 이전 인용 각 1건 | [화면·복구 기록](evidence/product/handoff-citations/previous-backend/result.json) · [일반 응답](evidence/product/handoff-citations/previous-backend/plain-report.json) · [Chrome 다운로드](evidence/product/handoff-citations/previous-backend/qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt) |
+
+PR의 대상 SHA는 `2222222222222222222222222222222222222222`였다. 두 조합의 일반 응답, 화면과 파일에서 검토 보류와 판정 기준 시각 `2026-01-12T10:06:00Z`가 일치했다. 현재 원본 7개는 각 조회 경로의 JSON에서 PR·전체 SHA·ID를 대조했다. 저장한 UTF-8 파일은 각각 1,080바이트이며 각 실행 기록에 SHA-256이 있다.
+
+| 검증 단위 | 통과 | 실패 | 스킵 | 미실행 |
+| --- | ---: | ---: | ---: | ---: |
+| 인용·다운로드·복구 시나리오 (백엔드별 1회) | 2 | 0 | 0 | 0 |
+| 기본 흐름의 개별 검사 (전체 1회) | 36 | 0 | 2 | 0 |
+
+기본 흐름은 PR 42의 7가지 상태와 이전 SHA를 확인했다. 같은 SHA 재실행 후 검토 가능이 표시됐고 두 번째 클릭에서도 이력은 9건이었다. 동일 이벤트 재전송 2회는 모두 중복이었다. AI를 중단해도 판정과 원본 7개가 유지됐고 재기동 후 요약이 복구됐다. 백엔드 재기동 후 이력 16건을 복원했고 실제 HTTP 응답 64건이 7가지 계약을 통과했다. 이번 실행에서 스킵한 항목은 녹화 시작과 재생 두 가지다. [전체 실행·화면 해시](evidence/product/handoff-citations/full-flow/result.json) · [실제 HTTP 응답](evidence/product/handoff-citations/full-flow/http.jsonl) · [AI 중단 중 화면](evidence/product/handoff-citations/full-flow/windows-ai-stopped.png)
+
+2026-12-02 07:47:21–07:47:57 KST에 Win32NT 10.0.26200, Chrome 158.0.8127.107, Node 26.13.1, Python 3.12.10, PowerShell 7.7.0에서 실행했다. 실행마다 별도 루프백 포트·SQLite·원본 사본·Chrome 프로필을 사용했다. 기본 흐름에서 재실행 클릭부터 검토 가능 표시까지 42.4 ms, 보고서 표시까지 184.2 ms였다(N=1). [클릭과 표시 시각](evidence/product/handoff-citations/full-flow/result.json)
+
+재검증할 때는 저장소 루트의 PowerShell에서 아래 명령을 실행한다. 세 실행이 남기는 새 폴더에서 두 다운로드와 `full-flow/result.json`을 확인한다.
+
+```powershell
+$product = 'ec1e60b12c6fade297e3441b349ade30e9fc32d8'
+$previousBackend = '07436a7650c3e906a0e99d68a352ea593d9b1c80'
+$outputRoot = Join-Path '.qa-relay' ('re31-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $outputRoot -Force | Out-Null
+node tests/e2e/handoff-citations.mjs --target $product --output (Join-Path $outputRoot 'current')
+node tests/e2e/handoff-citations.mjs --target $product --backend-target $previousBackend --output (Join-Path $outputRoot 'previous-backend')
+node tests/e2e/run_product.mjs --target $product --suite all --output (Join-Path $outputRoot 'full-flow')
+```

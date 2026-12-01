@@ -1,0 +1,2 @@
+# Chrome이 내려받은 보고서의 UTF-8 BOM과 CRLF를 보존한다.
+*/*.txt -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol

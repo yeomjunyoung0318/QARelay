@@ -6,12 +6,13 @@ import { createServer } from 'node:http';
 import { release, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { command, exportProduct, LocalProduct } from './local-product.mjs';
+import { command, exportProduct, loadJson, LocalProduct } from './local-product.mjs';
 import { readCompletedDownload } from './saved-handoff.mjs';
 import { WindowsBrowser } from './windows-browser.mjs';
 
 const { values } = parseArgs({ options: {
   target: { type: 'string' }, 'backend-target': { type: 'string' }, baseline: { type: 'boolean' },
+  output: { type: 'string' },
 } });
 assert.equal(process.platform, 'win32');
 for (const option of ['target', 'backend-target']) if (values[option]) assert.match(values[option], /^[0-9a-f]{7,40}$/);
@@ -26,6 +27,7 @@ async function readWindow(page, origin) {
     const [basis, summary] = document.querySelectorAll('#view section');
     return { mode: summary.querySelector('h3').innerText, displaysPriorCitation: summary.innerText.includes(marker),
       review: document.querySelector('#review-state').innerText, sha: document.querySelector('#head-sha').textContent,
+      reviewedAt: document.querySelector('#reviewed-at').dateTime,
       checks: basis.querySelectorAll('tbody tr').length,
       sources: [...basis.querySelectorAll('a[data-evidence-id]')].map(a => a.dataset.evidenceId).sort() };
   }, cited);
@@ -52,16 +54,18 @@ async function closeSummary(server) {
 }
 
 const temp = await realpath(tmpdir());
-const scratch = await mkdtemp(join(temp, 'qa-relay-citations-'));
 const measurements = join(repo, '.qa-relay/measurements');
-await mkdir(measurements, { recursive: true });
-const output = await mkdtemp(join(measurements, 'report-citations-'));
+await mkdir(values.output ? dirname(resolve(values.output)) : measurements, { recursive: true });
+const output = values.output ? resolve(values.output) : await mkdtemp(join(measurements, 'report-citations-'));
+if (values.output) await mkdir(output);
+const scratch = await mkdtemp(join(temp, 'qa-relay-citations-'));
 const result = { startedAt: new Date().toISOString(), windows: release(), priorEvidence: oldId,
   provider: '로컬 결정론적 AI와 이전 회차의 인용이 섞인 합성 대역', preparedRequests: [] };
 let stack, browser, replacement;
 try {
   const { source, sha } = await exportProduct(repo, scratch, values.target);
   result.productSha = sha;
+  result.backendSha = sha;
   const python = command('py', ['-3', '-c', 'import sys; print(sys.executable)']);
   stack = new LocalProduct({ source, scratch, python, http: [] }, 'report');
   if (values['backend-target']) {
@@ -75,17 +79,30 @@ try {
   stack.env.QA_AI_ENABLED = '1';
   delete stack.env.QA_ADDITIONAL_DEMOS_DIR;
   for (const name of ['ai', 'backend', 'frontend']) await stack.start(name);
+  const fixture = await loadJson(join(source, 'contracts/examples/board.json'));
+  const board = await stack.board();
+  assert.deepEqual([board.pr, board.reviewState, board.reviewedAt], [fixture.pr, fixture.reviewState, fixture.reviewedAt]);
   const valid = await stack.handoff();
   const prior = await stack.request('/api/evidence/' + oldId, 'Evidence');
+  assert.equal(prior.prNumber, board.pr.number);
   assert.notEqual(prior.headSha, valid.headSha);
   assert.equal(valid.summaryMode, 'demo');
   result.priorSha = prior.headSha;
   const ids = valid.evidence.map(item => item.id).sort();
+  assert.equal(ids.length, 7);
+  assert.deepEqual(ids, fixture.checks.map(check => check.evidenceId).sort());
+  assert.deepEqual([valid.prNumber, valid.headSha, valid.reviewState], [board.pr.number, board.pr.headSha, board.reviewState]);
+  for (const { id, sourceUrl } of valid.evidence) {
+    assert.equal(sourceUrl, '/api/evidence/' + id);
+    const original = await stack.request(sourceUrl, 'Evidence');
+    assert.deepEqual([original.prNumber, original.headSha, original.id], [board.pr.number, board.pr.headSha, id]);
+  }
   assert.ok(!ids.includes(oldId));
   browser = new WindowsBrowser(stack);
   result.browser = (await browser.open()).browser;
   result.healthy = await readWindow(browser.page, stack.origin.frontend);
-  assert.equal(result.healthy.mode, '데모 요약');
+  assert.deepEqual([result.healthy.mode, result.healthy.displaysPriorCitation, result.healthy.review, result.healthy.sha,
+    result.healthy.reviewedAt, result.healthy.checks], ['데모 요약', false, '검토 보류', board.pr.headSha, board.reviewedAt, 7]);
   assert.deepEqual(result.healthy.sources, ids);
   const mixed = structuredClone(valid.summary);
   mixed.summary += '\n결제 흐름 관찰 ' + cited;
@@ -95,35 +112,46 @@ try {
     nextStep: mixed.nextSteps.at(-1), declaredIds: mixed.evidenceIds };
   await stack.stop('ai');
   replacement = await serveSummary(stack.ports.ai, mixed, result.preparedRequests);
-  const report = await stack.handoff();
+  const plainResponse = await fetch(stack.origin.frontend + '/api/prs/42/handoff', { signal: AbortSignal.timeout(7000) });
+  const plainBytes = Buffer.from(await plainResponse.arrayBuffer());
+  await writeFile(join(output, 'plain-report.json'), plainBytes);
+  assert.equal(plainResponse.status, 200);
+  const report = JSON.parse(plainBytes.toString('utf8'));
   const sections = [report.summary?.summary, ...(report.summary?.unresolved ?? []), ...(report.summary?.nextSteps ?? [])];
   result.plainReport = { mode: report.summaryMode, linesWithPriorCitation: sections.filter(line => line?.includes(cited)).length,
-    review: report.reviewState, sha: report.headSha, sources: report.evidence.map(item => item.id).sort() };
+    pr: report.prNumber, review: report.reviewState, sha: report.headSha, reviewedAt: plainResponse.headers.get('QA-Reviewed-At'),
+    summaryIsNull: report.summary === null, sources: report.evidence.map(item => item.id).sort() };
   result.detailedWindow = await readWindow(browser.page, stack.origin.frontend);
   assert.equal(result.preparedRequests.length, 2);
   for (const request of result.preparedRequests) assert.deepEqual(request.allowedIds, ids);
   assert.deepEqual(result.plainReport.sources, ids);
+  assert.equal(result.plainReport.pr, board.pr.number);
   assert.equal(result.plainReport.review, valid.reviewState);
+  assert.equal(result.plainReport.reviewedAt, board.reviewedAt);
   assert.equal(result.plainReport.sha, valid.headSha);
   assert.deepEqual(result.detailedWindow, { ...result.healthy, mode: values.baseline ? '데모 요약' : '요약 미제공',
     displaysPriorCitation: Boolean(values.baseline) });
   const oldBackend = values.baseline || values['backend-target'];
   assert.equal(result.plainReport.mode, oldBackend ? 'demo' : 'unavailable');
   assert.equal(result.plainReport.linesWithPriorCitation, oldBackend ? 3 : 0);
+  assert.equal(result.plainReport.summaryIsNull, !oldBackend);
   if (!values.baseline) {
     const folder = join(stack.dir, 'download');
     await mkdir(folder);
     await browser.page.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: folder });
     await browser.page.click('#save-report');
     const { path, bytes } = await readCompletedDownload(folder);
+    await writeFile(join(output, basename(path)), bytes);
     const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-    assert.ok(text.includes('요약 미제공') && text.includes('검토 보류') && text.includes(valid.headSha));
-    assert.ok(!text.includes(oldId));
-    for (const id of ids) assert.ok(text.includes('/api/evidence/' + id));
+    const basisTime = board.reviewedAt.replace('T', ' ').replace(/Z$/, ' UTC');
+    assert.ok(text.includes('요약 미제공') && text.includes('검토 보류') && text.includes(valid.headSha) && text.includes(basisTime));
+    const priorIdOccurrences = text.split(oldId).length - 1;
+    const savedIds = [...new Set(Array.from(text.matchAll(/\/api\/evidence\/([a-z0-9_-]+)/g), match => match[1]))].sort();
+    assert.equal(priorIdOccurrences, 0);
+    assert.deepEqual(savedIds, ids);
     assert.equal(result.preparedRequests.length, 2);
     result.savedFile = { name: basename(path), bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'),
-      priorCitationPresent: false, currentSources: ids.length, mode: '요약 미제공' };
-    await writeFile(join(output, basename(path)), bytes);
+      priorIdOccurrences, priorCitationPresent: false, currentSources: savedIds.length, sourceIds: savedIds, mode: '요약 미제공' };
     await closeSummary(replacement);
     replacement = undefined;
     await stack.start('ai');
@@ -131,6 +159,10 @@ try {
     assert.deepEqual(result.restored, result.healthy);
   }
   result.verified = true;
+} catch (error) {
+  result.verified = false;
+  result.error = String(error.message).replaceAll(scratch, '<임시 실행 폴더>');
+  throw error;
 } finally {
   try { await browser?.close(); }
   finally {
