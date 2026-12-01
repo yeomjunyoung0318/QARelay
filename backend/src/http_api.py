@@ -81,28 +81,31 @@ class RelayHandler(BaseHTTPRequestHandler):
         return decode_json(raw)
 
     def respond(self, route):
+        with self.server.relay.traces.request(self.headers.get_all("traceparent", [])) as span:
+            span.attributes["http.request.method"] = self.command
+            status, document = self.route_response(route)
+            span.attributes["http.response.status_code"] = status
+            sent = self.write_json(status, document)
+            span.failed = status >= 400 or not sent
+
+    def route_response(self, route):
         try:
-            status, document = route(self.path.partition("?")[0])
+            return route(self.path.partition("?")[0])
         except tuple(ERROR_STATUS) as error:
-            self.write_error(ERROR_STATUS[type(error)], str(error))
+            return ERROR_STATUS[type(error)], error_document(str(error))
         except sqlite3.OperationalError as error:
             unavailable = (error.sqlite_errorcode & 0xff) in {
                 sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED, sqlite3.SQLITE_CANTOPEN,
                 sqlite3.SQLITE_IOERR, sqlite3.SQLITE_FULL, sqlite3.SQLITE_READONLY,
             }
-            self.write_error(503 if unavailable else 500, "검사 저장소를 사용할 수 없습니다.")
+            return (503 if unavailable else 500), error_document("검사 저장소를 사용할 수 없습니다.")
         except Exception as error:
             logging.getLogger(__name__).error("요청 처리 실패 (%s)", type(error).__name__)
-            self.write_error(500, "요청을 처리할 수 없습니다.")
-        else:
-            self.write_json(status, document)
+            return 500, error_document("요청을 처리할 수 없습니다.")
 
     def send_error(self, code, message=None, explain=None):
         # 기본 HTTP 파서 오류에는 요청 문자열이 섞일 수 있다.
-        self.write_error(code, "지원하지 않는 HTTP 요청입니다.")
-
-    def write_error(self, code, message):
-        self.write_json(code, {"schemaVersion": 1, "error": message})
+        self.write_json(code, error_document("지원하지 않는 HTTP 요청입니다."))
 
     def write_json(self, status, document):
         raw = json.dumps(document, separators=(",", ":")).encode("utf-8")
@@ -115,11 +118,16 @@ class RelayHandler(BaseHTTPRequestHandler):
             if self.command != "HEAD":
                 self.wfile.write(raw)
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
-            pass
+            return False
+        return True
 
     def log_message(self, format, *args):
         # 경로·요청 원문은 로컬 로그에 남기지 않는다.
         pass
+
+
+def error_document(message):
+    return {"schemaVersion": 1, "error": message}
 
 
 def pr_number(value):

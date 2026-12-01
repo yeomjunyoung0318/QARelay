@@ -1,8 +1,10 @@
+from collections import Counter
 from datetime import UTC, datetime
 
 from .evidence import read_evidence
 from .handoff import build_handoff, summary_input
-from .ingest.event_store import EventStore
+from .ingest.event_store import EventConflict, EventStore
+from .otlp_file import LocalTraceFile
 from .release_policy import EvidenceIssue, evaluate_release, latest_for_target
 from .settings import EXAMPLES
 from .summary_client import request_summary
@@ -24,6 +26,7 @@ class EvidenceUnavailable(Exception):
 class Relay:
     def __init__(self, settings):
         self.settings = settings
+        self.traces = LocalTraceFile(settings.otlp_dir)
         demo = decode_json((EXAMPLES / "demo.json").read_bytes())
         self.pr = validate_pr(demo["pr"])
         self.rerun_events = demo["rerunEvents"]
@@ -40,20 +43,39 @@ class Relay:
     def collect(self, body):
         event = validate_event(body)
         self.require_pr(event["prNumber"])
-        return self.events.collect([event])[0]
+        return self.collect_events([event], "event")[0]
 
     def rerun(self, number):
         self.require_pr(number)
-        self.events.collect(self.rerun_events)
+        self.collect_events(self.rerun_events, "demo_rerun")
         return self.board(number)
+
+    def collect_events(self, events, source):
+        with self.traces.span("qa.events.collect") as span:
+            span.attributes["qa.ingest.source"] = source
+            try:
+                receipts = self.events.collect(events)
+            except EventConflict:
+                span.attributes["qa.ingest.result"] = "conflict"
+                raise
+            counts = Counter(receipt["result"] for receipt in receipts)
+            span.attributes.update({
+                "qa.ingest.accepted": counts["accepted"],
+                "qa.ingest.duplicate": counts["duplicate"],
+                "qa.ingest.result": "mixed" if len(counts) > 1 else next(iter(counts), "empty"),
+            })
+            return receipts
 
     def board(self, number):
         self.require_pr(number)
-        history = self.events.history(number)
-        latest, reviewed_at = latest_for_target(history, self.pr["headSha"])
-        ids = {event["evidenceId"] for event in latest.values() if event["evidenceId"]}
-        originals = {key: read_evidence(self.settings.evidence_dir, key) for key in ids}
-        rows, review_state = evaluate_release(self.pr, latest, originals)
+        with self.traces.span("qa.release.evaluate") as span:
+            history = self.events.history(number)
+            latest, reviewed_at = latest_for_target(history, self.pr["headSha"])
+            ids = {event["evidenceId"] for event in latest.values() if event["evidenceId"]}
+            originals = {key: read_evidence(self.settings.evidence_dir, key) for key in ids}
+            rows, review_state = evaluate_release(self.pr, latest, originals)
+            span.attributes["qa.review.state"] = review_state
+            span.attributes["qa.checks.environment_blocked"] = sum(row["status"] == "environment_blocked" for row in rows)
         return {
             "schemaVersion": 1, "pr": self.pr, "reviewedAt": reviewed_at or utc_now(),
             "reviewState": review_state, "checks": rows, "history": history,
@@ -70,9 +92,16 @@ class Relay:
         return source
 
     def handoff(self, number):
-        board = self.board(number)
-        summary = request_summary(self.settings, summary_input(board))
-        return build_handoff(board, summary, utc_now())
+        with self.traces.span("qa.handoff.build") as report_span:
+            board = self.board(number)
+            prepared = summary_input(board)
+            with self.traces.span("qa.summary.request") as ai_span:
+                summary = request_summary(self.settings, prepared, traceparent=ai_span.traceparent)
+                ai_span.failed = summary is None
+                ai_span.attributes["qa.summary.mode"] = "unavailable" if ai_span.failed else "demo"
+            report = build_handoff(board, summary, utc_now())
+            report_span.attributes["qa.summary.mode"] = report["summaryMode"]
+            return report
 
     def require_pr(self, number):
         if number != self.pr["number"]:

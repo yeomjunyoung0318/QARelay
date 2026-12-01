@@ -21,11 +21,11 @@ def example(name):
     return json.loads((EXAMPLES / name).read_text(encoding="utf-8"))
 
 
-def http_json(port, method, path, body=None):
+def http_json(port, method, path, body=None, *, headers=None):
     if body is not None and not isinstance(body, bytes):
         body = json.dumps(body).encode("utf-8")
     with closing(HTTPConnection("127.0.0.1", port, timeout=5)) as conn:
-        conn.request(method, path, body, {"Content-Type": "application/json"})
+        conn.request(method, path, body, {"Content-Type": "application/json", **(headers or {})})
         with conn.getresponse() as response:
             return response.status, json.loads(response.read().decode("utf-8"))
 
@@ -60,10 +60,13 @@ class BackendProcessTest(unittest.TestCase):
         self.process = None
         self.addCleanup(self.stop_backend)
 
-    def start_backend(self, timeout_ms=250):
+    def start_backend(self, timeout_ms=250, otlp_dir=None):
         env = dict(os.environ, QA_BACKEND_PORT=str(self.port), QA_DB_PATH=str(self.db_path),
                    QA_EVIDENCE_DIR=str(self.evidence_dir), QA_AI_TIMEOUT_MS=str(timeout_ms),
                    QA_AI_URL=f"http://127.0.0.1:{self.ai_port}")
+        env.pop("QA_OTLP_DIR", None)
+        if otlp_dir is not None:
+            env["QA_OTLP_DIR"] = str(otlp_dir)
         self.process = subprocess.Popen(
             [sys.executable, str(self.entry)], cwd=self.temp, env=env,
             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
@@ -89,8 +92,8 @@ class BackendProcessTest(unittest.TestCase):
             self.process.stderr.close()
             self.process = None
 
-    def request(self, method, path, body=None, *, status=200):
-        actual_status, value = http_json(self.port, method, path, body)
+    def request(self, method, path, body=None, *, status=200, headers=None):
+        actual_status, value = http_json(self.port, method, path, body, headers=headers)
         self.assertEqual(actual_status, status, (method, path, value))
         if actual_status >= 400:
             self.assertEqual(set(value), {"schemaVersion", "error"})
