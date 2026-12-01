@@ -151,6 +151,40 @@ class PowerShellRequirement(ImportBoardCase):
         self.assertFalse(self.marker.exists())
         self.assertEqual((run["status"], run["counts"], read(source)["executed"]), ("unknown", None, None))
 
+    def test_local_workflow_step_keeps_nonpassing_artifact(self):
+        workflow = ROOT / ".github/workflows/qa-relay-contracts.yml"
+        lines = [line.strip() for line in workflow.read_text(encoding="utf-8").splitlines()]
+        step = ("python ops/ci/collect_contract_evidence.py --pr-number $env:QA_PR_NUMBER "
+                "--attempt $env:QA_ATTEMPT --output-root ci-artifacts")
+        for field in ("shell: pwsh", "QA_PR_NUMBER: ${{ inputs.pr_number }}", "QA_ATTEMPT: ${{ inputs.attempt }}",
+                      "run: " + step, "if: always()", "path: ci-artifacts/"):
+            self.assertIn(field, lines)
+        major, minor = map(int, self.actual.split(".")[:2])
+        head = self.commit_suite(f"{major}.{minor + 1}")
+        # 워크플로의 python은 이 테스트를 구동한 런타임으로 한정한다. 변경은 자식 환경에만 적용한다.
+        env = {**self.env, "GITHUB_ACTIONS": "true", "GITHUB_SHA": head, "QA_PR_NUMBER": "53", "QA_ATTEMPT": "9",
+               "PATH": str(Path(sys.executable).parent) + os.pathsep + self.env["PATH"]}
+        call = subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", step + "\nexit $LASTEXITCODE"],
+                              cwd=self.repo, env=env, capture_output=True, timeout=25)
+        self.assertEqual(call.returncode, 1, call.stderr)
+        self.assertFalse(self.marker.exists())
+        reply = json.loads(call.stdout)
+        bundle = self.repo / reply["artifact"]
+        self.assertEqual(bundle.parent, self.repo / "ci-artifacts")
+        run = read(bundle / "run.json")
+        event = read(bundle / "event.json")
+        self.assertEqual((run["origin"], run["headSha"], run["status"], run["counts"]),
+                         ("github_actions", head, "environment_blocked", None))
+        self.assertEqual((event["prNumber"], event["attempt"]), (53, 9))
+        self.assertIs(read(bundle / "evidence" / (event["evidenceId"] + ".json"))["executed"], False)
+        if self.record:
+            write(self.record / "local-workflow.json", {
+                "origin": "로컬 합성 (synthetic local)", "python": platform.python_version(),
+                "command": step, "exitCode": call.returncode,
+                "workflowBlob": subprocess.check_output(["git", "hash-object", str(workflow)], cwd=ROOT, text=True).strip(),
+                "prNumber": event["prNumber"], "attempt": event["attempt"], "run": run, "bodyEntries": 0,
+            })
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

@@ -94,6 +94,15 @@ class EvidenceTests(unittest.TestCase):
         with patch("collect_contract_evidence.shutil.which", return_value=None):
             self.assertEqual(execute_suite(ROOT)[:2], ("environment_blocked", False))
 
+    def test_unexpected_process_exit_does_not_identify_a_version_block(self):
+        stopped = CompletedProcess([], 17, stdout=b"", stderr=b"ScriptRequiresUnmatchedPSVersion")
+        with patch("collect_contract_evidence.shutil.which", return_value="pwsh"), \
+                patch("collect_contract_evidence.subprocess.run", return_value=stopped), \
+                patch("collect_contract_evidence.version_block_message") as probe:
+            state, executed, _, counts = execute_suite(ROOT)
+        probe.assert_not_called()
+        self.assertEqual((state, executed, counts), ("unknown", None, None))
+
     def test_missing_entry_cli_publishes_one_not_run_bundle_per_commit(self):
         with tempfile.TemporaryDirectory() as directory:
             fixture = Path(directory)

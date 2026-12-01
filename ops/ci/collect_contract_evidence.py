@@ -147,7 +147,8 @@ def execute_suite(checkout):
     try:
         result = json.loads(run.stdout, object_pairs_hook=summary_fields)
     except (ValueError, UnicodeError):
-        if run.returncode != 0 and source is not None:
+        # -File의 요구 버전 오류는 종료 1이다. 다른 종료 코드는 버전 차단을 뒷받침하지 않는다.
+        if run.returncode == 1 and source is not None:
             message = version_block_message(shell, source)
             if message:
                 return "environment_blocked", False, message, None
