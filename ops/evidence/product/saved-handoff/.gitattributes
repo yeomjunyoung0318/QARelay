@@ -1,0 +1,2 @@
+# 실제 Windows 다운로드의 UTF-8 BOM과 CRLF를 보존한다.
+verified/*.txt -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol

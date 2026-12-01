@@ -1,0 +1,103 @@
+{
+  "detail": {
+    "schemaVersion": 1,
+    "report": {
+      "schemaVersion": 1,
+      "prNumber": 50,
+      "headSha": "07436a7650c3e906a0e99d68a352ea593d9b1c80",
+      "generatedAt": "2026-12-01T22:24:19.584641Z",
+      "reviewState": "on_hold",
+      "scope": [
+        "contracts",
+        "unit-tests"
+      ],
+      "unverified": [],
+      "evidence": [
+        {
+          "id": "ev-pr50-b-contracts",
+          "sourceUrl": "/api/evidence/ev-pr50-b-contracts"
+        },
+        {
+          "id": "ev-pr50-b-rerun-unit",
+          "sourceUrl": "/api/evidence/ev-pr50-b-rerun-unit"
+        }
+      ],
+      "summaryMode": "demo",
+      "summary": {
+        "schemaVersion": 1,
+        "mode": "demo",
+        "summary": "데모 요약 · PR #50 · SHA 07436a7650c3e906a0e99d68a352ea593d9b1c80 · 2026-01-12T10:30:00Z\n백엔드 판정 · 검토 보류\n필수 검사 2개, 선택 검사 0개.\n필수 검사 contracts · 통과 [ev-pr50-b-contracts]\n필수 검사 unit-tests · 실패 [ev-pr50-b-rerun-unit]",
+        "unresolved": [
+          "필수 검사 unit-tests · 실패 [ev-pr50-b-rerun-unit]"
+        ],
+        "nextSteps": [
+          "unit-tests · 원본에서 실패한 항목을 확인하세요."
+        ],
+        "evidenceIds": [
+          "ev-pr50-b-contracts",
+          "ev-pr50-b-rerun-unit"
+        ]
+      }
+    },
+    "checks": [
+      {
+        "checkId": "contracts",
+        "required": true,
+        "status": "passed",
+        "reason": "observed",
+        "attempt": 1,
+        "evidenceId": "ev-pr50-b-contracts",
+        "sourceUrl": "/api/evidence/ev-pr50-b-contracts"
+      },
+      {
+        "checkId": "unit-tests",
+        "required": true,
+        "status": "failed",
+        "reason": "observed",
+        "attempt": 2,
+        "evidenceId": "ev-pr50-b-rerun-unit",
+        "sourceUrl": "/api/evidence/ev-pr50-b-rerun-unit"
+      }
+    ]
+  },
+  "reviewedAt": "2026-01-12T10:30:00Z",
+  "screen": {
+    "facts": {
+      "대상 PR": "#50",
+      "결과 기준 SHA": "07436a7650c3e906a0e99d68a352ea593d9b1c80",
+      "판정 기준 시각": "2026-01-12 10:30:00 UTC",
+      "생성 시각": "2026-12-01 22:24:19.584641 UTC",
+      "검토 상태": "검토 보류",
+      "검사 범위": "contracts, unit-tests",
+      "미확인 검사": "없음"
+    },
+    "summary": "데모 요약 · PR #50 · SHA 07436a7650c3e906a0e99d68a352ea593d9b1c80 · 2026-01-12T10:30:00Z 백엔드 판정 · 검토 보류 필수 검사 2개, 선택 검사 0개. 필수 검사 contracts · 통과 [ev-pr50-b-contracts] 필수 검사 unit-tests · 실패 [ev-pr50-b-rerun-unit]",
+    "mode": "데모 요약",
+    "reviewedAt": "2026-01-12T10:30:00Z",
+    "sources": [
+      {
+        "id": "ev-pr50-b-contracts",
+        "text": "ev-pr50-b-contracts",
+        "href": "/api/evidence/ev-pr50-b-contracts"
+      },
+      {
+        "id": "ev-pr50-b-rerun-unit",
+        "text": "ev-pr50-b-rerun-unit",
+        "href": "/api/evidence/ev-pr50-b-rerun-unit"
+      }
+    ],
+    "citations": [
+      {
+        "id": "ev-pr50-b-contracts",
+        "text": "ev-pr50-b-contracts",
+        "href": "/api/evidence/ev-pr50-b-contracts"
+      },
+      {
+        "id": "ev-pr50-b-rerun-unit",
+        "text": "ev-pr50-b-rerun-unit",
+        "href": "/api/evidence/ev-pr50-b-rerun-unit"
+      }
+    ]
+  },
+  "url": "http://127.0.0.1:64602/?pr=50&view=handoff"
+}

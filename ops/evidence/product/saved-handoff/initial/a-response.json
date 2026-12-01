@@ -1,0 +1,76 @@
+{
+  "detail": {
+    "schemaVersion": 1,
+    "report": {
+      "schemaVersion": 1,
+      "prNumber": 50,
+      "headSha": "b80f06cd6c76b96ed8ec8650eacb9d43983ff96a",
+      "generatedAt": "2026-12-01T22:21:27.140195Z",
+      "reviewState": "reviewable",
+      "scope": [
+        "contracts"
+      ],
+      "unverified": [],
+      "evidence": [
+        {
+          "id": "ev-pr50-a-contracts",
+          "sourceUrl": "/api/evidence/ev-pr50-a-contracts"
+        }
+      ],
+      "summaryMode": "demo",
+      "summary": {
+        "schemaVersion": 1,
+        "mode": "demo",
+        "summary": "데모 요약 · PR #50 · SHA b80f06cd6c76b96ed8ec8650eacb9d43983ff96a · 2026-01-12T10:00:00Z\n백엔드 판정 · 검토 가능\n필수 검사 1개, 선택 검사 0개.\n필수 검사 contracts · 통과 [ev-pr50-a-contracts]",
+        "unresolved": [],
+        "nextSteps": [
+          "같은 SHA의 원본 근거를 다음 담당자에게 인계하세요."
+        ],
+        "evidenceIds": [
+          "ev-pr50-a-contracts"
+        ]
+      }
+    },
+    "checks": [
+      {
+        "checkId": "contracts",
+        "required": true,
+        "status": "passed",
+        "reason": "observed",
+        "attempt": 1,
+        "evidenceId": "ev-pr50-a-contracts",
+        "sourceUrl": "/api/evidence/ev-pr50-a-contracts"
+      }
+    ]
+  },
+  "reviewedAt": "2026-01-12T10:00:00Z",
+  "screen": {
+    "facts": {
+      "대상 PR": "#50",
+      "결과 기준 SHA": "b80f06cd6c76b96ed8ec8650eacb9d43983ff96a",
+      "판정 기준 시각": "2026-01-12 10:00:00 UTC",
+      "생성 시각": "2026-12-01 22:21:27.140195 UTC",
+      "검토 상태": "검토 가능",
+      "검사 범위": "contracts",
+      "미확인 검사": "없음"
+    },
+    "summary": "데모 요약 · PR #50 · SHA b80f06cd6c76b96ed8ec8650eacb9d43983ff96a · 2026-01-12T10:00:00Z 백엔드 판정 · 검토 가능 필수 검사 1개, 선택 검사 0개. 필수 검사 contracts · 통과 [ev-pr50-a-contracts]",
+    "mode": "데모 요약",
+    "reviewedAt": "2026-01-12T10:00:00Z",
+    "sources": [
+      {
+        "id": "ev-pr50-a-contracts",
+        "text": "ev-pr50-a-contracts",
+        "href": "/api/evidence/ev-pr50-a-contracts"
+      }
+    ],
+    "citations": [
+      {
+        "id": "ev-pr50-a-contracts",
+        "text": "ev-pr50-a-contracts",
+        "href": "/api/evidence/ev-pr50-a-contracts"
+      }
+    ]
+  },
+  "url": "http://127.0.0.1:54552/?pr=50&view=handoff"
+}

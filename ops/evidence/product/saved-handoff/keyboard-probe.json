@@ -1,0 +1,70 @@
+{
+  "origin": "synthetic local",
+  "at": "2026-12-01T22:22:27.515Z",
+  "browser": "Chrome/158.0.8127.107",
+  "control": "HTML button with Blob download",
+  "windowPerInputMs": 400,
+  "cases": [
+    {
+      "input": "helper-enter",
+      "dom": [
+        {
+          "type": "keydown",
+          "key": "Enter",
+          "isTrusted": true
+        },
+        {
+          "type": "keyup",
+          "key": "Enter",
+          "isTrusted": true
+        }
+      ],
+      "downloaded": false
+    },
+    {
+      "input": "helper-space",
+      "dom": [
+        {
+          "type": "keydown",
+          "key": " ",
+          "isTrusted": true
+        },
+        {
+          "type": "keyup",
+          "key": " ",
+          "isTrusted": true
+        },
+        {
+          "type": "click",
+          "isTrusted": true
+        }
+      ],
+      "downloaded": true
+    },
+    {
+      "input": "enter-with-text",
+      "dom": [
+        {
+          "type": "keydown",
+          "key": "Enter",
+          "isTrusted": true
+        },
+        {
+          "type": "keypress",
+          "key": "Enter",
+          "isTrusted": true
+        },
+        {
+          "type": "click",
+          "isTrusted": true
+        },
+        {
+          "type": "keyup",
+          "key": "Enter",
+          "isTrusted": true
+        }
+      ],
+      "downloaded": true
+    }
+  ]
+}
