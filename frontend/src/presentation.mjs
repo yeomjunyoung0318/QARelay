@@ -20,7 +20,7 @@ export const checkStates = new Map([
 export const checkReasons = new Map([
   ['observed', '관찰됨'],
   ['missing_event', '대상 SHA의 검사 이벤트 없음'],
-  ['evidence_missing', '원본 소실'],
+  ['evidence_missing', '현재 원본 확인 불가'],
   ['evidence_mismatch', '이벤트와 원본 불일치'],
   ['not_check_result', '상위 작업의 결과만 확인됨'],
   ['not_executed', '개별 실행 미확인'],

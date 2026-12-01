@@ -148,7 +148,7 @@ test('Windows Chrome 인수인계 보고서의 검사별 원본', async t => {
     await openReport(details, { boardChecks: details.checks });
     assert.deepEqual(await page.evaluate(visibleRows), [
       { name: 'unit-tests', required: '필수', state: '미실행', reason: '대상 SHA의 검사 이벤트 없음', source: null },
-      { name: 'checkout-flow', required: '필수', state: '미확인', reason: '원본 소실', source: null },
+      { name: 'checkout-flow', required: '필수', state: '미확인', reason: '현재 원본 확인 불가', source: null },
     ]);
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#view tbody tr')].map(row =>
       row.cells[3].querySelector('a')?.getAttribute('aria-label') ?? null)), [null, 'checkout-flow 1차 제출 이력 보기']);
