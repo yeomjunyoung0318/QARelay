@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { release, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -9,6 +9,7 @@ import { WindowsBrowser } from './windows-browser.mjs';
 
 const { values } = parseArgs({ options: {
   target: { type: 'string' }, baseline: { type: 'boolean', default: false },
+  'trace-proxy': { type: 'boolean', default: false },
 } });
 assert.equal(process.platform, 'win32');
 assert.match(values.target ?? '', /^[a-f0-9]{7,40}$/);
@@ -74,6 +75,12 @@ try {
   command(python, ['tests/e2e/report_history_fixture.py', stack.evidence, configs], repo);
   Object.assign(stack.env, { QA_AI_ENABLED: '0', QA_ADDITIONAL_DEMOS_DIR: configs });
   await stack.start('backend');
+  if (values['trace-proxy']) {
+    stack.env.QA_TEST_PROXY_TRACE = join(scratch, 'proxy.jsonl');
+    await writeFile(stack.env.QA_TEST_PROXY_TRACE, '');
+    const observer = join(repo, 'tests/e2e/history-stream-observer.cjs').replaceAll('\\', '/');
+    stack.env.NODE_OPTIONS = [stack.env.NODE_OPTIONS, '--require "' + observer + '"'].filter(Boolean).join(' ');
+  }
   await stack.start('frontend');
   browser = new WindowsBrowser(stack);
   result.browser = (await browser.open()).browser;
@@ -143,6 +150,9 @@ try {
   try { await browser?.close(); }
   finally {
     await stack?.close();
+    if (stack?.env.QA_TEST_PROXY_TRACE) {
+      result.proxy = (await readFile(stack.env.QA_TEST_PROXY_TRACE, 'utf8')).split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line));
+    }
     result.finishedAt = new Date().toISOString();
     await writeFile(join(output, 'result.json'), JSON.stringify(result, null, 2) + '\n');
     console.log(JSON.stringify({ output, verified: Boolean(result.verified) }));

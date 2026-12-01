@@ -39,3 +39,18 @@ Windows 네이티브, PowerShell 7.7.0, Python 3.12.10, Node.js 26.13.1에서 �
 py -3 tests/e2e/report-history-cost.py --target 7f0863a --baseline
 py -3 tests/e2e/report-history-cost.py --target b0ee1c7
 ```
+
+### RE-26 보고서 전송량과 RE-29 이력 읽기
+
+Windows Chrome 158에서 같은 PR 48 보고서의 네 검사 상태와 판정은 같았다. 첫 화면의 API 본문 합계는 490,740바이트에서 1,887바이트로 줄었다. 최신 제품의 두 응답은 PR 목록 595바이트와 보고서 1,292바이트였다. 이전 이력이 없는 비교 PR 49도 1,887바이트였다. 화면이 뜨기까지 걸린 시간은 각 실행의 개별 표본이다. [변경 전](report-open-before.json) · [변경 후 전체 수신 표본](report-open-after.json)
+
+사용자가 이력 탭을 열면 별도로 전체 보드가 필요하다. 완주한 표본은 488,853바이트, 이력 2,052건을 받았고 이전 SHA 원본까지 열렸다. 같은 제품의 다른 표본에서는 Chrome이 456,960바이트에서 멈췄다. 프론트에서 계측한 백엔드 응답 헤더는 488,853바이트였고, 프론트가 상류에서 읽은 양과 브라우저에 쓴 양은 각각 456,960바이트였다. 3초 시점 프론트의 송신 대기는 0바이트였으며 15초에 상류 요청이 중단됐다. RE-29에서 마지막 31,893바이트를 수신하지 못한 원인을 다룬다. [Chrome 실패 기록](history-transfer-incomplete.json) · [같은 실패의 프록시 양방향 기록](history-transfer-proxy-incomplete.json)
+
+현재 제품과 이전 보고서 형태의 시차 6개는 모두 표시 시각·판정·원본이 일치했다. 첫 화면 전체 보드 조회는 현재 서버 0회, 기준 시각 헤더 없는 서버 1회였다. 열린 A 보고서에서 클릭할 때 B를 발견하면 POST 0회, 다시 연 B 보고서에서 명시적으로 누르면 B를 담은 POST 1회였다. [현재·구버전 실제 응답](../product/report-first-compatibility.json) · [A/B 클릭과 원본](../product/report-rerun.json)
+
+```powershell
+node tests/e2e/report-open-cost.mjs --target cd536cdcb4a729959fcc7e599625e9d40c0bb274 --trace-proxy
+node tests/e2e/pr-target-change.mjs --report-rerun --target cd536cdcb4a729959fcc7e599625e9d40c0bb274
+```
+
+첫 명령은 임시 제품 프로세스 안에서 PR 48 응답의 양방향 바이트·완료를 관측한다. 기존 7초 화면 인수가 실패하면 실패를 남기고 네트워크 종결 시각만 추가로 관찰한다.
