@@ -46,9 +46,10 @@
 
 - [x] RE-30 데스크톱과 320px에서 다른 PR을 선택해도 보고서·이력·검사 탭을 유지한다. 두 보고서 전환은 API 4→2회, 전체 보드 1→0회, 추가 클릭 1→0회였다. 같은 SHA를 쓰는 PR 42·43의 판정·원본 귀속과 기존 9개 흐름을 확인했다. [변경 전](ops/evidence/product/pr-view-switch-before.json) · [변경 후](ops/evidence/product/pr-view-switch-after.json)
 
-- [ ] RE-31 합성 요약 대역이 현재 원본 7개를 목록에 담고 문장에는 이전 SHA 원본을 인용했을 때, 일반 보고서 세 구역과 Windows 상세 화면이 그 인용을 표시했다. 본문·미해결 항목·다음 단계의 인용을 대조해 잘못된 요약은 미제공으로 처리하고 화면·저장 파일에서 현재 판정과 일곱 원본을 유지한다. [정상 어댑터 및 혼합 응답 실측](ops/evidence/product/handoff-citations-before.json)
+- [x] RE-31 새 백엔드가 이전 SHA를 인용한 합성 요약을 미제공으로 처리한다. 현재·이전 백엔드 조합 모두 Windows 화면과 저장 파일에 과거 인용 0건, 현재 원본 7건이었고 정상 요약 복구를 확인했다. [이전 증상](ops/evidence/product/handoff-citations-before.json) · [두 조합과 전체 제품 검증](ops/VERIFY.md#re-31-보고서-인용과-누적-기본-흐름)
 
 - [ ] RE-32 PR 46에서 관찰 시각 불일치와 상위 작업 결과 두 건은 이력에서 원본을 열 수 있었지만, 보고서에는 '원본 없음'만 표시되고 해당 시도로 가는 경로는 0/2건이었다. 보류 판정·현재 근거 목록을 유지하면서 검사나 보고서에서 해당 PR·SHA·검사·회차의 제출 이력으로 바로 이동하도록 한다. [원본 조회와 화면 문구](ops/evidence/product/submitted-history-before.json)
+- [ ] RE-33 PR 53의 계약 검사에 필요한 PowerShell 7.8을 설치된 7.7.0으로 실행하자 PowerShell이 본문 실행 전에 버전 부족을 확인했지만, 가져온 보드에는 미확인으로 표시됐다. 확인된 버전 차단을 원본과 보드에 기록하고 정상 실행과 원인 미상의 중단을 구분한다. [수집기·HTTP 원본·보드](ops/evidence/ci-to-board/powershell-requirement-before.json)
 
 후속 과제는 실제 관측에 따라 판정 회귀, 장애 복구, 보고서 정확성, 지연, 접근성·사용성 순으로 등록한다.
 

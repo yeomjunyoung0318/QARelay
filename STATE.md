@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~30의 로컬 인수를 완료했다. RE-31은 요약 문장의 원본 ID 대조, RE-32는 판정에 쓰이지 않은 제출 이력으로의 이동이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~31의 로컬 인수를 완료했다. RE-32는 판정에 쓰이지 않은 제출 이력으로의 이동, RE-33은 Windows PowerShell 버전 차단의 보드 반영이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -122,3 +122,5 @@
 | 2026-12-02 07:43 KST | task_537ffc68cf2a · ctx_b4ad4ccadce8 | abed183 → ecf99da | 기존 검증 워커의 네이티브 Win32NT, 이번 스레드 Astra Max, 깨끗한 작업 트리와 로컬 기동 설정을 대조해 RE-31 준비를 승인했다. | 최종 제품 SHA에서 새·이전 백엔드의 요약과 다운로드 확인 |
 | 2026-12-02 07:48 KST | task_5fc05bcc2783 · ctx_12f5265a0ae1 및 총괄 | 178faf4 → ec1e60b | 화면과 저장 파일이 요약 세 구역의 인용을 같은 함수에서 확인하도록 통합했다. Windows 프론트 133개 통과, 이전 백엔드 두 종류에서 과거 인용 3건이 화면·다운로드 각각 0건이고 현재 원본 7개는 보존됐다. | 독립 워커에 최종 SHA 전달. 일반 HTTP 두 종류, 실제 저장 및 누적 기본 흐름 확인 |
 | 2026-12-02 07:48 KST | task_4d513e8a2b1e · ctx_db08163d81ac | 178faf4 → ec1e60b | 같은 프론트 브랜치의 시작 SHA, 빈 작업 트리, Win32NT의 이번 스레드 및 실제 기동 설정 Astra Max를 확인해 RE-32 구현을 승인했다. | 제품 통합 후 `node tests/e2e/handoff-checks.mjs --target <SHA> --report-first --submitted-history after` |
+| 2026-12-02 07:50 KST | task_537ffc68cf2a · ctx_b4ad4ccadce8 및 총괄 | ec1e60b, 191fe6b → 9e1d52e | 새·이전 서버의 일반 응답에는 각각 과거 인용 0·3건, 화면·다운로드에는 모두 0건이었다. 두 파일 SHA-256과 현재 원본 7건을 대조했다. 전체 제품 흐름 36통과·0실패·2스킵(녹화·재생)·0미실행, HTTP 64/64 계약 일치. [증빙](ops/evidence/product/handoff-citations/full-flow/result.json) | RE-32 프론트 구현 계속. 기존 운영 워커에 RE-33 계약 전달 |
+| 2026-12-02 07:50 KST | run_3da2740439dd · 총괄 RE-33 | a32da3c · 합성 6126973 | Win32NT PowerShell 7.7.0에서 7.8 요구를 실제 거절했고 본문 시작 0회였다. 같은 커밋의 로컬 수집·가져오기 후 PR 53은 unknown, 원본 executed null, 필수 검토 보류였다. [원본·영수증](ops/evidence/ci-to-board/powershell-requirement-before.json) | 운영 워커는 수집 후 PR 53의 environment_blocked·원본 실행 false·필수 보류와 정상·미확인 대조 검증 |
