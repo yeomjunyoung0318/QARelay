@@ -8,10 +8,12 @@ import { command, exportProduct, loadJson, LocalProduct, roundMs } from './local
 import { WindowsBrowser } from './windows-browser.mjs';
 import { submitDemoRerun } from './rerun-control.mjs';
 import { inspectViewSwitch } from './pr-view-switch.mjs';
+import { inspectFilterLink } from './check-filter-link.mjs';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 const { values } = parseArgs({ options: {
   target: { type: 'string' }, output: { type: 'string' }, 'switch-view': { type: 'string' },
+  'filter-link': { type: 'string' },
 } });
 const labels = { passed: '통과', failed: '실패', skipped: '건너뜀', not_run: '미실행',
   environment_blocked: '환경 차단', pending: '진행 중', unknown: '미확인' };
@@ -127,6 +129,8 @@ async function main() {
   if (values.target) assert.match(values.target, /^[a-f0-9]{7,40}$/);
   const switchMode = values['switch-view'];
   if (switchMode) assert.ok(['before', 'after'].includes(switchMode));
+  const filterMode = values['filter-link'];
+  if (filterMode !== undefined) assert.ok(!switchMode && ['before', 'after'].includes(filterMode));
   const outputBase = join(repo, 'tests/e2e/.qa-relay');
   await mkdir(outputBase, { recursive: true });
   const output = values.output ? resolve(values.output) : await mkdtemp(join(outputBase, 'multiple-pr-'));
@@ -221,11 +225,13 @@ async function main() {
   ];
   try {
     let blockedBy;
-    const selectedCases = switchMode ? [cases[0], ...[
+    let selectedCases = cases;
+    if (filterMode) selectedCases = [cases[0], ['shared-filter', () => inspectFilterLink(multi, page, pr42, filterMode)]];
+    if (switchMode) selectedCases = [cases[0], ...[
       ['handoff', 1440, 42, 43], ['handoff', 320, 43, 42],
       ['history', 1440, 42, 43], ['checks', 320, 43, 42],
     ].map(([view, width, from, to]) => [view + '-' + width,
-      () => inspectViewSwitch(page, multi.origin.frontend, view, width, from, to, switchMode)])] : cases;
+      () => inspectViewSwitch(page, multi.origin.frontend, view, width, from, to, switchMode)])];
     for (const [id, verify] of selectedCases) {
       if (blockedBy) { record.cases.push({ id, status: 'not_run', blockedBy }); continue; }
       const started = performance.now();
