@@ -7,14 +7,18 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 import { command, exportProduct, LocalProduct } from './local-product.mjs';
+import { inspectBusySource } from './evidence-read-recovery.mjs';
 import { WindowsBrowser } from './windows-browser.mjs';
 
 const initialId = 'ev-unit';
 const nextId = 'ev-checkout-blocked';
 const link = id => '#view a[data-evidence-id="' + id + '"]';
-const { values } = parseArgs({ options: { target: { type: 'string' }, baseline: { type: 'boolean' } } });
+const { values } = parseArgs({ options: {
+  target: { type: 'string' }, baseline: { type: 'boolean' }, 'busy-file': { type: 'string' },
+} });
 assert.equal(process.platform, 'win32');
 if (values.target) assert.match(values.target, /^[a-f0-9]{7,40}$/);
+if (values['busy-file']) assert.ok(['before', 'after'].includes(values['busy-file']) && !values.baseline);
 
 async function delaySecondSource(stack, requests) {
   // 두 번째 원본의 정상 200 응답이 앞 창의 close 이벤트 뒤 도착하는 상황을 고정한다.
@@ -79,8 +83,7 @@ const scratch = await mkdtemp(join(temp, 'qa-relay-source-switch-'));
 const parent = join(repo, '.qa-relay', 'measurements');
 await mkdir(parent, { recursive: true });
 const output = await mkdtemp(join(parent, 'source-switch-'));
-const result = { startedAt: new Date().toISOString(), windows: release(), secondResponseDelayMs: 100,
-  observationWindowMs: 1200, cases: [], upstream: [] };
+const result = { startedAt: new Date().toISOString(), windows: release() };
 let stack, browser, proxy;
 try {
   const { sha, source } = await exportProduct(repo, scratch, values.target);
@@ -90,19 +93,29 @@ try {
   await stack.prepare();
   stack.env.QA_AI_ENABLED = '0';
   await stack.start('backend');
-  proxy = await delaySecondSource(stack, result.upstream);
-  stack.env.QA_BACKEND_URL = 'http://127.0.0.1:' + proxy.address().port;
+  if (!values['busy-file']) {
+    Object.assign(result, { secondResponseDelayMs: 100, observationWindowMs: 1200, cases: [], upstream: [] });
+    proxy = await delaySecondSource(stack, result.upstream);
+    stack.env.QA_BACKEND_URL = 'http://127.0.0.1:' + proxy.address().port;
+  }
   await stack.start('frontend');
   browser = new WindowsBrowser(stack);
   result.browser = (await browser.open()).browser;
-  for (const [caseNumber, sameTask] of [false, true].entries()) {
-    result.cases.push(await switchSource(browser.page, { caseNumber, sameTask, url: stack.origin.frontend }));
+  if (values['busy-file']) {
+    result.observation = await inspectBusySource(stack, browser.page, values['busy-file']);
+  } else {
+    for (const [caseNumber, sameTask] of [false, true].entries()) {
+      result.cases.push(await switchSource(browser.page, { caseNumber, sameTask, url: stack.origin.frontend }));
+    }
+    assert.ok(result.upstream.length > 0);
+    assert.ok(result.upstream.every(row => row.status === 200 && row.checkId === 'checkout-flow'));
+    if (values.baseline) assert.ok(result.cases.some(row => row.pending), '전환 후 미표시 상태가 관찰되지 않았습니다.');
+    else assert.ok(result.cases.every(row => row.displayed && row.rawPath === '/api/evidence/' + nextId));
   }
-  assert.ok(result.upstream.length > 0);
-  assert.ok(result.upstream.every(row => row.status === 200 && row.checkId === 'checkout-flow'));
-  if (values.baseline) assert.ok(result.cases.some(row => row.pending), '전환 후 미표시 상태가 관찰되지 않았습니다.');
-  else assert.ok(result.cases.every(row => row.displayed && row.rawPath === '/api/evidence/' + nextId));
   result.verified = true;
+} catch (error) {
+  result.error = error.message;
+  throw error;
 } finally {
   try { await browser?.close(); }
   finally {

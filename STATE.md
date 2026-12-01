@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~31의 로컬 인수를 완료했다. RE-32는 판정에 쓰이지 않은 제출 이력으로의 이동, RE-33은 Windows PowerShell 버전 차단의 보드 반영이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~31의 로컬 인수를 완료했다. RE-32는 판정에 쓰이지 않은 제출 이력으로의 이동, RE-33은 Windows PowerShell 버전 차단의 보드 반영이다. RE-34는 일시적으로 읽을 수 없는 원본의 조회 복구다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -127,3 +127,4 @@
 | 2026-12-02 07:51 KST | task_505338c245e9 · ctx_bd2cbd013594 | 191fe6b → 3ccf95c | 기존 운영 워커의 로컬 실제 설정과 Win32NT 이번 스레드 Astra Max, 깨끗한 작업 트리를 확인하고 RE-33을 승인했다. | PR 53의 수집기·원본·보고서 검증 후 제출 묶음으로 Windows 화면에서 버전·미실행 표시 확인 |
 | 2026-12-02 07:53 KST | run_3da2740439dd · 총괄 | ec1e60b 및 29da027 | 새 탭 이동을 쓰는 제품에서 PR 44 인수 도구의 마지막 탐색 실패 1건을 확인했다. 이전·현재 화면에 맞게 이력 이동을 수정한 후 두 제품 모두 준비 1·제품 8·정리 1 통과, PR 44 이력 1건·PR 42 이력 8건. [최초 실패와 회복](ops/evidence/product/ci-handoff/tab-compatibility.json) | 기존 RE-32 프론트·RE-33 운영 배정의 제품 인수 계속 |
 | 2026-12-02 07:57 KST | run_3da2740439dd · 총괄 RE-33 | 3ccf95c | 기존 Windows 인수 도구에 PR 53의 환경 차단 행, HTTP 원본의 실행 여부와 수집 당시 두 PowerShell 버전을 대조하는 경로를 준비했다. 기존 PR 51의 미실행 원본·재전송 경로도 통과했다. | 수집기가 실제 발행한 묶음으로 `node tests/e2e/ci-failure-source.mjs --target <제품 SHA> --pr-sha <검사 SHA> --bundle <묶음> --required-pwsh 7.8 --observed-pwsh 7.7.0` |
+| 2026-12-02 07:57 KST | run_3da2740439dd · 총괄 RE-34 | ec1e60b | PR 42의 임시 ev-unit 원본을 배타적 읽기로 연 동안 필수 검토가 보류됐지만 파일이 실제로 있어도 화면에는 원본 소실이 표시됐다. 이력에서 원본 GET 503, 잠금 해제 후 창 닫기·다시 열기 두 동작으로 200. 전후 371바이트·해시·이력 9건 동일. [측정](ops/evidence/product/busy-original-before.json) | RE-32 제출 뒤 프론트 워커에 같은 ID 다시 조회 배정. 인수 `node tests/e2e/evidence-switch.mjs --target <SHA> --busy-file after` |
