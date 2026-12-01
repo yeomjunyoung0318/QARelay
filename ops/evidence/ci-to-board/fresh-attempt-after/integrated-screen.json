@@ -1,0 +1,101 @@
+{
+  "startedAt": "2026-12-01T22:08:23.591Z",
+  "windows": "10.0.26200",
+  "testedSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+  "prNumber": 52,
+  "runs": [
+    {
+      "attempt": 1,
+      "record": {
+        "attempt": 1,
+        "origin": "local",
+        "runId": "9aac87db1d4c4aa8bf00ce6780e5f176",
+        "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+        "platform": "Windows",
+        "durationMs": 1321,
+        "counts": {
+          "passed": 188,
+          "failed": 0,
+          "skipped": 0
+        },
+        "status": "passed",
+        "eventId": "event-9aac87db1d4c4aa8bf00ce6780e5f176",
+        "evidenceId": "ev-9aac87db1d4c4aa8bf00ce6780e5f176"
+      },
+      "receipt": {
+        "publication": "accepted",
+        "eventId": "event-9aac87db1d4c4aa8bf00ce6780e5f176",
+        "evidenceId": "ev-9aac87db1d4c4aa8bf00ce6780e5f176",
+        "source": "installed",
+        "receipt": {
+          "schemaVersion": 1,
+          "eventId": "event-9aac87db1d4c4aa8bf00ce6780e5f176",
+          "result": "accepted"
+        }
+      },
+      "sourceSha256": "4dcccd282f3791f5b61e3e3eef188b21698d37c1bccf0b50deabd5d5dc16489f"
+    },
+    {
+      "attempt": 2,
+      "record": {
+        "attempt": 2,
+        "origin": "local",
+        "runId": "c3e73285e1974670b94c8186f129a7f5",
+        "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+        "platform": "Windows",
+        "durationMs": 1239,
+        "counts": {
+          "passed": 188,
+          "failed": 0,
+          "skipped": 0
+        },
+        "status": "passed",
+        "eventId": "event-c3e73285e1974670b94c8186f129a7f5",
+        "evidenceId": "ev-c3e73285e1974670b94c8186f129a7f5"
+      },
+      "receipt": {
+        "publication": "accepted",
+        "eventId": "event-c3e73285e1974670b94c8186f129a7f5",
+        "evidenceId": "ev-c3e73285e1974670b94c8186f129a7f5",
+        "source": "installed",
+        "receipt": {
+          "schemaVersion": 1,
+          "eventId": "event-c3e73285e1974670b94c8186f129a7f5",
+          "result": "accepted"
+        }
+      },
+      "sourceSha256": "288a38847b47ddfbfbe40fa7408801f4d8343c181b0376a66bebca49991466dc"
+    }
+  ],
+  "replays": [
+    {
+      "schemaVersion": 1,
+      "eventId": "event-9aac87db1d4c4aa8bf00ce6780e5f176",
+      "result": "duplicate"
+    },
+    {
+      "schemaVersion": 1,
+      "eventId": "event-c3e73285e1974670b94c8186f129a7f5",
+      "result": "duplicate"
+    }
+  ],
+  "productSha": "dab7b99e1e01d8bcc426aecac2992dbcd116df46",
+  "browser": "Chrome/158.0.8127.107",
+  "visibleOriginals": [
+    {
+      "id": "ev-9aac87db1d4c4aa8bf00ce6780e5f176",
+      "sha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+      "attempt": 1
+    },
+    {
+      "id": "ev-c3e73285e1974670b94c8186f129a7f5",
+      "sha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+      "attempt": 2
+    }
+  ],
+  "currentCitation": [
+    "ev-c3e73285e1974670b94c8186f129a7f5"
+  ],
+  "verified": true,
+  "finishedAt": "2026-12-01T22:08:34.803Z"
+}

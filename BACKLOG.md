@@ -38,7 +38,7 @@
 
 - [ ] RE-26 직접 연 PR 48 보고서는 검사 네 건을 표시하기 전에 전체 보드 본문 488,853바이트와 이력 2,052건을 내려받았다. 일반 보고서 첫 화면의 전체 이력 전송을 0건으로 줄이고, 이력 탭의 전체 행·이전 원본과 구버전 보고서의 기준 시각 검증을 유지한다. [Windows Chrome 실제 응답 크기](ops/evidence/observability/report-open-before.json)
 
-- [ ] RE-27 같은 출력 폴더에서 PR 52의 계약 검사를 새로 두 번 실행하자 모두 1차로 발행돼 두 번째 묶음이 HTTP 409였다. 로컬에서 시도 번호를 생략하면 PR·SHA·검사별 새 실행에 서로 다른 회차를 부여한다. 같은 묶음 재전송의 중복 처리와 명시한 회차를 보존하고, 동시 실행·이전 묶음과 함께 확인한다. [Windows 수집·반영 기록](ops/evidence/ci-to-board/fresh-attempt-before.json)
+- [x] RE-27 로컬 수집기의 새 실행은 PR·SHA·검사별 회차를 예약한다. 같은 SHA에서 두 번 실행한 PR 52의 1·2차가 모두 수락됐고, 두 묶음을 재전송한 뒤에도 이력은 2건이었다. Windows Chrome에서 두 원본을 열었고 현재 보고서는 2차를 인용했다. [변경 전 409](ops/evidence/ci-to-board/fresh-attempt-before.json) · [두 회차의 화면](ops/evidence/ci-to-board/fresh-attempt-after/windows-pr52-history.png)
 
 - [ ] RE-28 PR 50의 저장된 보고서 주소를 새 커밋에서 열었더니 필수 검사와 원본이 모두 B 것으로 바뀌었다. QA 담당자가 보고 있는 A 보고서를 읽기 전용 파일로 저장하고, B로 전환한 뒤에도 A의 전체 SHA·기준 시각·필수 검사·원본 ID를 한 파일에서 확인하도록 한다. [실제 주소 재방문과 표시 내용](ops/evidence/product/pr-target-change/README.md)
 

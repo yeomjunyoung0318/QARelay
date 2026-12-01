@@ -158,3 +158,9 @@ Windows 11에서 제품 `6be546f`의 계약을 그대로 실행하면 181개가 
 py -3 ops/ci/test_fresh_attempt_handoff.py --target 2e077764b658ae72a7883e0f54663072321bfdb7 --record ops/evidence/ci-to-board/fresh-attempt-after
 py -3 ops/ci/test_fresh_attempt_handoff.py
 ```
+
+같은 입력 SHA를 변경 전 측정과 대조한 통합 인수도 진행했다. Windows Chrome에서 1차와 2차 원본이 각각 열렸고, 두 묶음의 재전송 후에도 이력은 2건, 현재 보고서의 인용은 2차 원본 한 건이었다. 수집기와 가져오기는 통합 제품에서, 검사 대상은 지정한 로컬 Git 커밋에서 읽는다. [회차별 영수증·해시](../evidence/ci-to-board/fresh-attempt-after/integrated-screen.json) · [Windows 이력 화면](../evidence/ci-to-board/fresh-attempt-after/windows-pr52-history.png)
+
+```powershell
+node tests/e2e/ci-attempt-history.mjs --target dab7b99e1e01d8bcc426aecac2992dbcd116df46 --contract-target f3453ed90daa31f25f7bbf44131065e687d12320
+```

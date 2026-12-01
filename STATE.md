@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~25의 로컬 인수를 완료했다. RE-26은 보고서 첫 화면의 전체 이력 전송을 줄이고, RE-27은 로컬 수집기를 다시 실행할 때 검사 회차가 충돌하는 문제를 다룬다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~25와 RE-27의 로컬 인수를 완료했다. RE-26의 보고서 첫 화면은 전체 이력 없이 열리며, 이력 탭의 간헐적 전송 실패는 RE-29에서 추적한다. RE-28은 표시한 보고서의 로컬 저장 기능이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -102,3 +102,6 @@
 | 2026-12-02 07:02 KST | task_4fd73d650322 · ctx_797d79ed5235 및 총괄 | 9bfb72b → cd536cd | PR 48 보고서 첫 화면은 490,740→1,887바이트, 이력 전송 2,052→0건이었다. 현재·헤더 없는 구버전 시차 각 3/3, 현재·구버전 검사별 원본 두 조합, 실제 PR 50 보고서 재실행 3/3개를 확인했다. 워커 프론트 96개·Orca 19개 통과. 초기 병렬 Chrome 오류로 남은 %TEMP%/qa-handoff-rs6Unu의 재귀 삭제는 자동 승인 검토가 거절해 보존했다. | 이력 탭의 간헐적 전송 중단을 구분한 뒤 RE-26 최종 인수 |
 | 2026-12-02 07:04 KST | task_01fee2e0c765 · ctx_5a487a089678 및 총괄 | 9bfb72b → cd536cd | 기존 프론트의 실제 로컬 실행과 이번 turn_context가 Win32NT·gpt-6.2-astra/max이고 작업 트리가 깨끗해 RE-28 보고서 저장을 배정했다. | A로 저장한 파일과 B의 실시간 보고서를 Windows에서 대조 |
 | 2026-12-02 07:04 KST | run_3da2740439dd · 총괄 RE-29 실측 | cd536cd | 이력 GET에서 헤더는 135.2ms에 200, 148.0ms까지 본문 456,960바이트가 도착했다. 7초 화면 인수 실패를 그대로 기록했고 Chrome은 15,105.6ms에 ERR_INCOMPLETE_CHUNKED_ENCODING으로 종료됐다. [전송 기록](ops/evidence/observability/history-transfer-incomplete.json) | 백엔드 직접 응답의 송신·수신을 확인하고 총괄은 프론트 연결의 어느 구간에서 전송이 멈추는지 관찰 |
+| 2026-12-02 07:05 KST | task_e388fe949e90 · ctx_af117a52077c | 7e5c649 → e2bd728 | 기존 백엔드의 실제 로컬 실행·최신 turn_context·Win32NT·Astra Max와 깨끗한 HEAD를 확인해 RE-29 직접 전송 진단을 배정했다. | Windows 서버 송신 반환·연결 종료·클라이언트 본문 끝의 시각 대조 |
+| 2026-12-02 07:09 KST | task_2fcdc71a64c5 · ctx_e7db78972dfd 및 총괄 | 394b559, 2e07776, 74d6564 → dab7b99 | 시작 전 회차 예약, 예전 묶음 읽기, 중단 시 미발행, 명시 회차 보존을 검토했다. 집중 8개·기존 회귀 12개 통과. 원래 문제를 보인 동일 SHA에서 188개씩 실행한 1·2차가 수락됐다. 두 재전송 후 이력 2건, Chrome 원본 두 건과 최신 인용 한 건을 대조했다. 첫 통합 측정은 가져오기를 스키마가 없는 검사 폴더에서 실행해 실패했고, 제품의 정상 진입점으로 고친 뒤 완주했다. [화면·영수증](ops/evidence/ci-to-board/fresh-attempt-after/integrated-screen.json) | 기존 운영 워커는 RE-28 저장 파일을 독립 검증 |
+| 2026-12-02 07:09 KST | task_a72e148db324 · ctx_4cc633f77103 | 74d6564 → dab7b99 | 실제 로컬 실행 설정과 현재 스레드 Win32NT·gpt-6.2-astra/max, 깨끗한 HEAD 및 fast-forward를 확인해 RE-28 독립 인수 준비를 승인했다. | 프론트 제출을 통합한 전체 SHA로 A 파일 저장과 B 주소 재방문 확인 |
