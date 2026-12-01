@@ -55,6 +55,7 @@ export async function createFixtureBackend({ noSummary = false, missingEvidence,
       if (path === prPath) return send(200, rerunApplied ? after : initial);
       if (path === prPath + '/handoff') {
         const report = rerunApplied ? afterReport : initialReport;
+        response.setHeader('QA-Reviewed-At', rerunApplied ? after.reviewedAt : initial.reviewedAt);
         return send(200, noSummary ? { ...report, summaryMode: 'unavailable', summary: null } : report);
       }
       const match = /^\/api\/evidence\/([a-z0-9][a-z0-9_-]{0,63})$/.exec(path);

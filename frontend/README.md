@@ -29,6 +29,8 @@ node frontend/server.mjs
 4. 로컬 데모 재실행은 `POST /api/demo/prs/{number}/rerun`의 Board로 화면을 갱신한다. [run-history.mjs](src/features/pr-checks/run-history.mjs)가 수신한 모든 회차와 이전 SHA를 검사별로 보여준다.
 5. 보고서 화면은 Board를 그린 뒤 `GET /api/prs/{number}/handoff`를 호출한다. [report.mjs](src/features/handoff/report.mjs)가 받은 범위·미확인·시각·근거와 데모 요약 또는 미제공을 표시한다. 보고서 요청이 실패해도 검사와 이력을 열 수 있다.
 
+보고서 조회는 [read-handoff.mjs](src/features/handoff/read-handoff.mjs)에서 대상 PR·SHA를 대조한다. 성공한 보고서 응답에 단일 UTC `QA-Reviewed-At`이 있으면 상단과 보고서에 그 기준 시각과 보고서의 판정을 함께 표시한다. 보고서 생성 시각은 별도 항목이다. 구버전이거나 헤더가 유효하지 않으면 Board를 한 번 더 읽고 PR·SHA·판정·검사 범위·원본 ID와 링크를 대조한다. 불일치 시 ‘보드 다시 조회’를 제공한다.
+
 ## 재현
 
 로컬 클라이언트가 `/api/` 요청에 유효한 W3C 버전 `00`의 `traceparent`를 보내면 프록시는 값을 그대로 백엔드에 전달한다. 두 ID가 각각 0이 아닌 소문자 16진수여야 하며 trace ID는 32자리, parent ID는 16자리, 플래그는 2자리다. 헤더가 없거나 유효하지 않아도 조회는 그대로 진행한다. 클라이언트가 보낸 `baggage`, `tracestate`, 인증·쿠키 및 임의 헤더는 상류 전달 대상에서 제외한다.
@@ -38,6 +40,21 @@ HTTP 집중 회귀는 독립 프론트와 메모리 합성 백엔드를 임시 �
 ```powershell
 node --test frontend/test/frontend.test.mjs
 ```
+
+보고서 시차 회귀는 Windows의 설치된 Chrome 또는 Edge를 격리된 임시 프로필로 열어 실제 프론트 HTTP 경로를 실행한다. 합성 백엔드는 첫 Board에서 10:06을 반환하고 뒤이어 조회한 보고서에 11:45의 근거를 제공한다. 아래 명령은 상단·보고서의 시각과 판정, 프록시 헤더, 중단된 요청 및 백엔드 호출 횟수를 확인한다.
+
+```powershell
+node --test frontend/test/handoff-freshness.test.mjs
+```
+
+| 시차 조건 | Board GET | Handoff GET | 기대 결과 |
+| --- | ---: | ---: | --- |
+| 유효 헤더, 보류 유지 또는 검토 가능 전환 | 1 | 1 | 상단과 보고서 모두 11:45. 요약 미제공도 동일 |
+| 헤더 누락·중복·잘못된 UTC, 새 Board와 근거 일치 | 2 | 1 | 새 Board의 기준 시각과 보고서 표시 |
+| 호환 조회에서 PR·SHA·판정·검사 범위·근거 불일치 | 2 | 1 | 보고서 조회 오류와 보드 재조회 링크 |
+| 처음 선택한 PR·SHA와 다른 보고서 또는 보고서 HTTP 오류 | 1 | 1 | 기존 Board의 기준 시각 유지, 보고서 조회 오류 |
+
+Windows Chrome 158에서 두 테스트 파일을 함께 실행해 29개 통과, 실패 0개, 스킵 0개를 확인했다. 브라우저는 새 원본과 11:45 UTC 판정을 함께 표시했고 보고서 생성 시각은 12:00 UTC였다. 호환 조회 도중 재실행하거나 검사 화면으로 이동한 두 경우 모두 합성 백엔드에서 이전 요청의 연결 종료를 확인했다.
 
 제품 백엔드 없이 화면을 확인하려면 첫 번째 PowerShell에서 다음 합성 백엔드를 시작하고 두 번째 PowerShell에서 `node frontend/server.mjs`를 실행한다. fixture는 `contracts/examples/`의 두 회차를 제공하며 프로세스를 재시작하면 초기 보드로 돌아간다. fixture의 수신 포트는 `QA_BACKEND_PORT`로 지정할 수 있다.
 

@@ -1,4 +1,8 @@
 export async function requestJson(path, options) {
+  return (await requestJsonResponse(path, options)).value;
+}
+
+export async function requestJsonResponse(path, options) {
   let response;
   try {
     response = await fetch(path, { cache: 'no-store', ...options });
@@ -21,7 +25,7 @@ export async function requestJson(path, options) {
     throw new Error('서버의 JSON 응답을 읽을 수 없습니다.');
   }
   if (value?.schemaVersion !== 1) throw new Error('지원하는 v1 응답 형식을 확인할 수 없습니다.');
-  return value;
+  return { value, headers: response.headers };
 }
 
 export function boardUrl(number, view = 'checks') {
