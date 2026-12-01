@@ -117,3 +117,13 @@ pwsh -NoProfile -File tests/e2e/Test-LiveContracts.ps1 -Trace "$proof/http.jsonl
 node tests/e2e/multiple-pr.mjs --target cdd5aae
 pwsh -NoProfile -File tests/e2e/Test-LiveContracts.ps1 -Trace ops/evidence/product/multiple-pr/responses.jsonl -Schema contracts/v1.schema.json
 ```
+
+## RE-12 보드와 보고서 조회 사이에 검사 이벤트가 들어오는 경우
+
+Windows Chrome이 보드를 읽은 뒤 보고서를 요청하면 로컬 중계기가 그 사이에 합성 이벤트 한 건을 백엔드에 실제 수집하고 보고서 요청을 전달한다. 스킵·통과·실패를 새 시도로 차례로 제출하며 마지막 시도에는 AI 프로세스를 중단한다. 각 보고서가 표시한 원본과 상단의 UTC 관찰 시각·검토 상태를 함께 대조한다.
+
+```powershell
+node tests/e2e/handoff-change.mjs --target 898df46 --legacy
+```
+
+기존 프론트에서는 보드의 10:06과 다른 시도의 11:45 원본이 함께 표시됐다. 수정한 프론트와 이전 백엔드에서는 3/3개가 최신 시각으로 표시됐고, 보드를 한 번 더 조회해 보고서와 일치하는지 확인했다. [수정 전](evidence/product/handoff-freshness-before.json) · [이전 서버와의 검증](evidence/product/handoff-freshness-legacy.json)
