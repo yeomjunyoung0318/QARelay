@@ -34,3 +34,6 @@ Windows Orca에서 이 프로젝트 폴더를 열고, **Windows 호스트 Codex*
 - Before each round, choose the highest-value unblocked item and write the next action to STATE.md. Implement, verify, and record evidence, then start the next item. If blocked, record why and switch to other authorized work. After the initial backlog, use actual verification findings to queue meaningful follow-up work: reliability, evidence quality, regression coverage, accessibility, reproducibility, and performance measurement.
 - Never launch a duplicate coordinator. Do not use scheduled jobs as a liveness mechanism unless their guards are verified separately. If the coordinator or host exits, restart recovery is not guaranteed by this document.
 - Stop new model calls on an explicit ChatGPT usage-limit block or user stop; do not switch account, model, or billing method. Do not assume a measured 0% is available or retry an exhausted quota. Otherwise keep going while there is useful work that can be done inside the project scope.
+
+프론트 배정에는 ARCHITECTURE.md의 웹 레퍼런스, 템플릿·라이선스 기록과 화면 증빙을 통합 전 필수 조건으로 넣는다.
+- Accept a Figma Community template as a design source only when the handoff identifies the original file and author, records reuse terms and attribution, and maps it to actual QA Relay screens. Otherwise keep UI implementation blocked while contracts and API work continue.
