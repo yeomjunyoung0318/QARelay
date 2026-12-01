@@ -60,13 +60,17 @@ class BackendProcessTest(unittest.TestCase):
         self.process = None
         self.addCleanup(self.stop_backend)
 
-    def start_backend(self, timeout_ms=250, otlp_dir=None, ai_enabled=None, additional_demos_dir=None):
+    def start_backend(self, timeout_ms=250, otlp_dir=None, ai_enabled=None, additional_demos_dir=None,
+                      *, connect_timeout_ms=None):
         env = dict(os.environ, QA_BACKEND_PORT=str(self.port), QA_DB_PATH=str(self.db_path),
                    QA_EVIDENCE_DIR=str(self.evidence_dir), QA_AI_TIMEOUT_MS=str(timeout_ms),
                    QA_AI_URL=f"http://127.0.0.1:{self.ai_port}")
         env.pop("QA_OTLP_DIR", None)
         env.pop("QA_AI_ENABLED", None)
         env.pop("QA_ADDITIONAL_DEMOS_DIR", None)
+        env.pop("QA_AI_CONNECT_TIMEOUT_MS", None)
+        if connect_timeout_ms is not None:
+            env["QA_AI_CONNECT_TIMEOUT_MS"] = str(connect_timeout_ms)
         if additional_demos_dir is not None:
             env["QA_ADDITIONAL_DEMOS_DIR"] = str(additional_demos_dir)
         if ai_enabled is not None:
@@ -78,17 +82,20 @@ class BackendProcessTest(unittest.TestCase):
             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
+        self.wait_for_health(self.process, self.port)
+
+    def wait_for_health(self, process, port):
         deadline = time.monotonic() + 8
         while time.monotonic() < deadline:
-            if self.process.poll() is not None:
-                self.fail(f"backend exited: {self.process.stderr.read()!r}")
+            if process.poll() is not None:
+                self.fail(f"{process.args[-1]} exited: {process.stderr.read()!r}")
             try:
-                if http_json(self.port, "GET", "/health") == (200, {"status": "ok"}):
+                if http_json(port, "GET", "/health") == (200, {"status": "ok"}):
                     return
             except OSError:
                 pass
             time.sleep(0.015)
-        self.fail("backend readiness timed out")
+        self.fail(f"{process.args[-1]} readiness timed out")
 
     def stop_backend(self):
         if self.process is not None:

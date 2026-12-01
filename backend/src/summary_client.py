@@ -18,13 +18,19 @@ def request_summary(settings, prepared, *, traceparent=None):
     headers = {"Content-Type": "application/json"}
     if traceparent is not None:
         headers["traceparent"] = traceparent
-    deadline = time.monotonic() + settings.ai_timeout
-    connection = HTTPConnection(settings.ai_host, settings.ai_port, timeout=settings.ai_timeout)
+    # Windows Python 3.12에서도 밀리초 단위의 남은 시간을 계산할 수 있는 단조 시계다.
+    deadline = time.perf_counter() + settings.ai_timeout
+    connect_timeout = min(settings.ai_connect_timeout, settings.ai_timeout)
+    connection = HTTPConnection(settings.ai_host, settings.ai_port, timeout=connect_timeout)
     try:
         with closing(connection):
             connection.connect()
+            remaining = deadline - time.perf_counter()
+            if remaining <= 0:
+                raise TimeoutError("데모 AI 응답 기한 초과")
+            connection.sock.settimeout(remaining)
             # 소켓 기본 타임아웃은 읽기마다 갱신된다. 조금씩 도착하는 응답에도 전체 기한을 적용한다.
-            timer = Timer(max(0, deadline - time.monotonic()), interrupt_read, args=(connection.sock,))
+            timer = Timer(max(0, deadline - time.perf_counter()), interrupt_read, args=(connection.sock,))
             timer.start()
             try:
                 connection.request("POST", "/v1/summaries", body, headers)
@@ -35,7 +41,7 @@ def request_summary(settings, prepared, *, traceparent=None):
                     if len(raw) > MAX_SUMMARY_BYTES or response.length not in (0, None):
                         raise InvalidDocument("데모 AI 응답 크기 오류")
                     result = validate_summary(decode_json(raw), allowed_ids)
-                    if time.monotonic() >= deadline:
+                    if time.perf_counter() >= deadline:
                         raise TimeoutError("데모 AI 응답 기한 초과")
                     return result
             finally:
