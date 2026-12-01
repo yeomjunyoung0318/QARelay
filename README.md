@@ -44,3 +44,5 @@ node frontend/server.mjs
 ```
 
 검증 SHA와 측정값은 [프로젝트 상태](STATE.md), 포트와 요청 예제는 [서비스 계약](contracts/README.md), 호스팅 CI 승인 항목은 [운영 인계](ops/HANDOFF.md)에 있다.
+
+합성 검사 이벤트를 보내고 같은 프론트 주소에서 최신 보드와 인수인계 보고서가 준비될 때까지 걸린 시간을 측정할 수 있다. [로컬 측정 명령과 지표](ops/observability/README.md)

@@ -1,0 +1,23 @@
+# 이벤트 반영 시간과 로컬 분산 추적
+
+저장소 루트에서 실행한다. 각 측정은 빈 SQLite DB와 원본 사본, 임시 루프백 포트를 사용한다. 샘플마다 같은 PR의 필수 검사를 새 시도로 수집하고 일곱 상태를 순서대로 순환한다.
+
+```powershell
+py -3 -m ops.observability.measure_flow --samples 14 --traces
+py -3 -m ops.observability.measure_flow --samples 3 --without-ai --traces
+```
+
+콘솔에 출력한 작업 폴더의 `measurements.json`에 대상 코드 SHA, 합성 PR의 SHA, 샘플 수, 개별 시도의 검사 결과와 시간이 남는다. 시간은 프론트 프록시로 이벤트 전송을 시작한 순간부터 각각의 HTTP 응답 본문을 다 읽을 때까지의 누적 시간이다. `ackMs`는 수집 응답, `boardMs`는 뒤이어 조회한 보드, `reportMs`는 마지막에 조회한 보고서다. 브라우저가 그리기를 마치는 시각은 별도의 사용자 화면 검증에서 기록한다.
+
+각 시도의 최신 증빙 ID·시도 번호, 백엔드 판정, 보고서의 원본과 요약 모드를 실제 응답과 대조한다. 측정 실패는 프로세스 종료 코드 1과 해당 행의 검사 결과로 나타낸다. `unmeasuredLatencies`는 HTTP 흐름이 끝까지 도달하지 못한 시도 수다. p50·p95는 수집한 각 시도에서 오름차순으로 가장 가까운 상위 순위를 사용한다.
+
+추적을 켜면 `traces` 하위에 기록된 OTLP JSON을 읽을 수 있다. 아래 변수에는 바로 앞에서 출력한 폴더의 실제 경로를 넣는다.
+
+```powershell
+$measurementDir = Read-Host '측정 폴더 경로'
+$sample = Get-Content -Raw (Join-Path $measurementDir 'measurements.json') | ConvertFrom-Json
+py -3 ops/observability/trace_report.py (Join-Path $measurementDir 'traces')
+py -3 ops/observability/trace_report.py (Join-Path $measurementDir 'traces') --trace-id $sample.results[0].traceId
+```
+
+리더는 서비스와 구간별 지연, 오류 span 수, 지정한 trace ID의 부모 span과 시작 시각을 보여 준다. 동일한 span의 중복 기록은 한 번만 집계한다. 파일 충돌이나 손상은 파일명·행과 함께 오류로 반환한다. 추적이 없는 폴더의 측정 구간은 0개이며 조회 종료 코드는 1이다. [OpenTelemetry 파일 형식](https://opentelemetry.io/docs/specs/otel/protocol/file-exporter/) · [W3C Trace Context](https://www.w3.org/TR/trace-context/)

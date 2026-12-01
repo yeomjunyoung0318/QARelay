@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01, RE-05 로컬 및 RE-07 데모 평가 완료. RE-02 백엔드·AI를 검토해 통합했고 프론트 결과를 기다리는 중이다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01, RE-05 로컬 및 RE-07 데모 평가 완료. 세 서비스 통합본 `2d7609d`에서 RE-02/03/04 독립 검증 중이다. RE-06은 별도 백엔드 worktree에서 진행한다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -22,3 +22,10 @@
 | 2026-12-02 03:34 KST | task_6023af7846fc · ctx_1d63c767605b | 0be5977, 42af27d | AI HTTP·입력/출력 계약·결정론적 어댑터·평가 diff 검토. 워커 집중 테스트 17 통과·0 실패·0 스킵. 요약 생성과 근거 검증이 AI에만 있음 | 통합 후 `py -3 ai-server/evaluate.py` |
 | 2026-12-02 03:34 KST | task_cb181cd53bfc · ctx_188111df4138 | 991cf37 | 백엔드 수집 트랜잭션·최신 순위·원본 실행 검증·AI 차단 폴백 검토. 워커 집중 테스트 20 통과·0 실패·0 스킵, HTTP 응답 9건 계약 충족 | 프론트 통합 후 사용자 경로 독립 검증 |
 | 2026-12-02 03:35 KST | run_3da2740439dd · 총괄 통합 측정 | abb275b | 백엔드·AI 통합. Windows/Python 3.12.10 실 HTTP 데모 평가 5/5, 미측정 0. 서술 33행, 근거 11개, 다음 단계 12개에서 기준 오류 0. [원시 집계](ops/evidence/ai-demo.json). 실제 모델 미실행 | 프론트 인수 |
+| RE-06 배정 전 | run_3da2740439dd · 기존 백엔드 워커 후속 | 991cf37 | 기존 검증에서 AI 차단 중 판정은 확인했으나 수집·판정·요약 구간을 연결하는 추적 출력은 없음. 승인된 로컬 OTLP 파일 기록을 다음 과제로 선택 | 기존 백엔드 Dispatch에 별도 RE-06 지시, Win32NT·Astra/Max 재확인. 최초 통합본 검증은 독립 진행 |
+| 2026-12-02 03:40 KST | task_3191e52f533e · ctx_c18ae3f63234 (RE-06) | 991cf37 | 기존 세션 후속, 최신 turn_context에서 Win32NT / gpt-6.2-astra / max 확인 후 배정 | 로컬 OTLP 기록과 정상·차단·비활성 증빙 검토 |
+| 2026-12-02 03:41 KST | task_3956ffad4522 · ctx_780858b67316 | e4bf5dc | 프론트 검토·통합. HTTP 9개, fixture 브라우저 17개 통과·0 실패·0 스킵. MIT 배포 CSS 해시, 출처 문서, 6개 캡처, 320/390px 폭과 실제 증빙 경로 확인 | 실제 세 서비스로 독립 검증 |
+| 검증 워커 배정 전 | run_3da2740439dd · RE-02/03/04/08 | 2d7609d355df4250ed5c041a60e9d41c12b82331 | `py -3 ops/run_demo.py --smoke`와 `--without-ai --smoke`를 별도 포트·DB에서 각각 성공. 초기 판정 모두 on_hold, 요약 demo / unavailable. 실제 브라우저 통합 결과 대기 | 이 SHA의 새 검증 worktree에서 Windows / 모델 확인 후 제품 경로 검증 |
+| 2026-12-02 03:43 KST | task_38e64d9d409a · ctx_3710f39cc4af | 2d7609d | 별도 qa-relay-verify worktree. launch.requested/effective 및 해당 워커 Win32NT·turn_context 모두 gpt-6.2-astra / max 확인 후 2단계 검증 승인. 기본 데모 `http://127.0.0.1:4173/`도 200, 초기 보류·검사 7개·원본 7개·demo 확인 | 검증 증빙과 재현 가능한 문제를 담당에게 전달. 기본 데모 로그 .qa-relay/demo-logs/1feba5ee4ca246d09b21deada4c7173a |
+| RE-06 프론트 배정 전 | 기존 프론트 Dispatch 후속 | e4bf5dc | 프록시의 요청 헤더 목록에 traceparent가 없어 같은 출처를 통한 운영 점검에서 상관관계가 끊기는 것을 코드로 확인했다 | 기존 프론트 세션에서 설정 재확인 후 W3C 헤더 전달과 집중 테스트만 진행 |
+| 2026-12-02 03:49 KST | task_aa4d608906d4 · ctx_2e4beb6ba9d5 | 54f3ed4 → 7354d0d | 프록시의 traceparent 전달 변경 검토·통합. Win32NT / gpt-6.2-astra / max 재확인. HTTP 테스트 10 통과·실패 0·스킵 0. 실제 로컬 프론트 경유 11건 중 두 유효 헤더가 원문대로 백엔드에 도달. 별도 측정 DB로 시도 2건의 이벤트·보드·보고서 조회 성공 | `py -3 -m ops.observability.measure_flow --samples 14 --traces`로 계측 전 기준 측정, 백엔드 작업 통합 뒤 같은 입력 순서 재측정 |

@@ -1,7 +1,7 @@
 """QA Relay의 세 로컬 프로세스를 시작하고 함께 종료한다."""
 
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 import json
 import os
 from pathlib import Path
@@ -57,29 +57,30 @@ def check_services(children, logs):
             raise RuntimeError(f"{name} 종료 코드 {process.returncode}. 로그 {logs / (name + '.log')}")
 
 
-def run(args):
+@contextmanager
+def running_demo(frontend_port, backend_port, ai_port, db_path, without_ai=False, extra_env=None):
     node = shutil.which("node")
     if not node:
         raise RuntimeError("프론트 실행에 필요한 Node.js가 PATH에 없습니다.")
     services = {
-        "ai": (args.ai_port, [sys.executable, "ai-server/server.py"]),
-        "backend": (args.backend_port, [sys.executable, "backend/server.py"]),
-        "frontend": (args.frontend_port, [node, "frontend/server.mjs"]),
+        "ai": (ai_port, [sys.executable, "ai-server/server.py"]),
+        "backend": (backend_port, [sys.executable, "backend/server.py"]),
+        "frontend": (frontend_port, [node, "frontend/server.mjs"]),
     }
     validate_ports([port for port, _ in services.values()])
-    if args.without_ai:
+    if without_ai:
         del services["ai"]
     for _, command in services.values():
         if not (ROOT / command[1]).is_file():
             raise RuntimeError(f"진입점이 없습니다: {command[1]}")
     env = {
-        **os.environ,
-        "QA_FRONTEND_PORT": str(args.frontend_port), "QA_BACKEND_PORT": str(args.backend_port),
-        "QA_AI_PORT": str(args.ai_port), "QA_AI_URL": f"http://127.0.0.1:{args.ai_port}",
-        "QA_BACKEND_URL": f"http://127.0.0.1:{args.backend_port}",
-        "QA_DB_PATH": str(args.db_path.resolve()), "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1",
+        **os.environ, **(extra_env or {}),
+        "QA_FRONTEND_PORT": str(frontend_port), "QA_BACKEND_PORT": str(backend_port),
+        "QA_AI_PORT": str(ai_port), "QA_AI_URL": f"http://127.0.0.1:{ai_port}",
+        "QA_BACKEND_URL": f"http://127.0.0.1:{backend_port}",
+        "QA_DB_PATH": str(db_path.resolve()), "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1",
     }
-    args.db_path.resolve().parent.mkdir(parents=True, exist_ok=True)
+    db_path.resolve().parent.mkdir(parents=True, exist_ok=True)
     logs = ROOT / ".qa-relay" / "demo-logs" / uuid.uuid4().hex
     logs.mkdir(parents=True)
     print(f"로컬 프로세스 로그 {logs}", flush=True)
@@ -111,6 +112,11 @@ def run(args):
         elif waiting:
             raise RuntimeError(f"준비 시간 초과: {', '.join(sorted(waiting))}. 로그 {logs}")
         check_services(children, logs)
+        yield children, logs
+
+
+def run(args):
+    with running_demo(args.frontend_port, args.backend_port, args.ai_port, args.db_path, args.without_ai) as (children, logs):
         board = read_json(args.frontend_port, "/api/prs/42")
         report = read_json(args.frontend_port, "/api/prs/42/handoff", timeout=6)
         mode = report.get("summaryMode")

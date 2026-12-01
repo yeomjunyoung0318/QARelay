@@ -1,0 +1,97 @@
+"""로컬 OTLP JSON 파일에서 구간별 지연과 같은 트레이스의 호출 관계를 읽는다."""
+
+import argparse
+from collections import defaultdict
+import json
+import math
+from pathlib import Path
+import re
+import sys
+
+
+def files_at(path):
+    if path.is_file():
+        return [path]
+    if not path.is_dir():
+        raise ValueError(f"추적 파일 또는 디렉터리를 찾을 수 없습니다: {path}")
+    return sorted(file for file in path.iterdir() if file.suffix in {".ndjson", ".jsonl", ".json"} and file.is_file())
+
+
+def read_spans(path):
+    spans = {}
+    duplicates = 0
+    for file in files_at(path):
+        with file.open(encoding="utf-8-sig") as lines:
+            for number, line in enumerate(lines, start=1):
+                if not line.strip():
+                    continue
+                try:
+                    for resource in json.loads(line)["resourceSpans"]:
+                        attrs = resource["resource"]["attributes"]
+                        service = next(a["value"]["stringValue"] for a in attrs if a["key"] == "service.name")
+                        for scope in resource["scopeSpans"]:
+                            for item in scope["spans"]:
+                                key = item["traceId"], item["spanId"]
+                                if not re.fullmatch(r"[0-9a-fA-F]{32}", key[0]) or not re.fullmatch(r"[0-9a-fA-F]{16}", key[1]):
+                                    raise ValueError("유효하지 않은 추적 ID")
+                                if int(item["endTimeUnixNano"]) < int(item["startTimeUnixNano"]):
+                                    raise ValueError("음수 지연")
+                                entry = service, item
+                                if key in spans:
+                                    if spans[key] != entry:
+                                        raise ValueError("기존 span과 충돌")
+                                    duplicates += 1
+                                else:
+                                    spans[key] = entry
+                except (KeyError, StopIteration, TypeError, ValueError) as error:
+                    raise ValueError(f"OTLP 데이터를 확인할 수 없습니다: {file.name} {number}행") from error
+    return spans, duplicates
+
+
+def summarize(spans, duplicates, trace_id):
+    by_name = defaultdict(list)
+    trace_ids = set()
+    timeline = []
+    for (trace, span_id), (service, item) in spans.items():
+        if trace_id and trace != trace_id:
+            continue
+        start = int(item["startTimeUnixNano"])
+        duration = (int(item["endTimeUnixNano"]) - start) / 1_000_000
+        error = item.get("status", {}).get("code", 0) == 2
+        by_name[service, item["name"]].append((duration, error))
+        trace_ids.add(trace)
+        if trace_id:
+            timeline.append({"startNs": str(start), "service": service, "name": item["name"],
+                             "spanId": span_id, "parentSpanId": item.get("parentSpanId"),
+                             "durationMs": round(duration, 3), "error": error})
+    measurements = []
+    for (service, name), values in sorted(by_name.items()):
+        durations = sorted(d for d, _ in values)
+        n = len(values)
+        measurements.append({"service": service, "span": name, "n": n,
+                             "p50Ms": round(durations[math.ceil(n * .5) - 1], 3),
+                             "p95Ms": round(durations[math.ceil(n * .95) - 1], 3),
+                             "errorSpans": sum(error for _, error in values)})
+    result = {"traces": sorted(trace_ids), "duplicateRecordsInFiles": duplicates, "measurements": measurements}
+    if trace_id:
+        result["timeline"] = sorted(timeline, key=lambda i: int(i["startNs"]))
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("path", type=Path)
+    parser.add_argument("--trace-id", help="하나의 traceId를 지정하면 부모 span과 시간순 경로를 출력")
+    args = parser.parse_args()
+    try:
+        spans, duplicates = read_spans(args.path)
+        result = summarize(spans, duplicates, args.trace_id)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        print(str(error), file=sys.stderr)
+        return 1
+    print(json.dumps(result, ensure_ascii=True, indent=2))
+    return 0 if result["measurements"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
