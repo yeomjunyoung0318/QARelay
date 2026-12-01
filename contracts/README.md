@@ -12,6 +12,8 @@
 
 Windows에서 세 프로세스를 각각 루프백에 바인딩한다. 기본 프론트는 4173, 백엔드는 4310, AI 서버는 4311 포트다. 프론트는 같은 출처의 `/api/` 요청을 백엔드로 전달한다. 설정은 `QA_FRONTEND_PORT`, `QA_BACKEND_PORT`, `QA_AI_PORT`로 재정의한다. 백엔드에는 `QA_AI_URL`, 프론트에는 `QA_BACKEND_URL`로 상류 주소를 지정할 수 있다. AI URL의 기본값은 로컬 AI 서버다. 포트의 범위는 1–65535다.
 
+데모 실행기의 `--without-ai` 또는 환경 변수 `QA_AI_ENABLED=0`은 프론트와 백엔드만 시작한다. 이때 보고서는 `summaryMode: "unavailable"`과 같은 PR·SHA의 판정, 원본을 반환한다. 백엔드는 이 모드에서 AI 주소·포트·연결 및 응답 기한을 사용하지 않는다. 프론트와 백엔드의 포트·데이터 설정은 계속 적용된다. 기본값 또는 `QA_AI_ENABLED=1`로 시작하면 설정된 로컬 AI 연결을 검증한다. [Windows의 두 시작 실패](../ops/evidence/product/disabled-ai-settings-before.json)
+
 응답 객체의 필드·열거값·필수 여부는 [v1.schema.json](v1.schema.json)의 이름 있는 정의를 따른다. JSON은 UTF-8이다. 모든 시각은 UTC이고 커밋은 소문자 40자리 전체 SHA다. 오류는 `{schemaVersion: 1, error: "..."}` 형태다.
 
 | 서버 | 메서드와 경로 | 성공 응답 |
