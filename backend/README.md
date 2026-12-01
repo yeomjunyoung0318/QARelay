@@ -393,3 +393,43 @@ pwsh -NoProfile -File contracts/Test-Contracts.ps1
 별도의 HTTP 시험에서는 잘못된 본문 21건이 400, 미등록 PR 요청 4건이 404, 등록 PR에서 이전 SHA를 보낸 요청 5건이 412였다. 이 30건의 `Relay.collect_events` 호출은 0회였고, 이어서 현재 SHA를 담은 계약 예제를 보내자 수집이 1회였다.
 
 기준 커밋 `e2d8ffc`, Win32NT 빌드 26200, Python 3.12.10, SQLite 3.49.1에서 집중 회귀 3개(1.625초), 이를 포함한 백엔드 전체 66개(46.507초), 공통 계약 188개가 통과했다. 각 실행의 실패·스킵은 0개였다. PowerShell로 독립 백엔드에서 받은 본문 5건도 `Test-Json`으로 확인했다. 현재 대상의 첫 요청과 반복 요청은 모두 Board, 이전 대상·잘못된 본문·미등록 PR은 각각 412·400·404의 Error 스키마를 통과했다. 브라우저 통합·외부 CI·실제 모델 호출은 이번 백엔드 검증에서 미실행이다.
+
+## RE-29 큰 보드의 Windows 직접 전송
+
+인수 입력은 PR 48의 2,052행·488,853바이트 보드다. 작은 대조군은 PR 49의 4행·1,973바이트 보드다. 격리된 포트와 SQLite 파일에서 실제 HTTP 핸들러를 기동하고, 별도 Python 프로세스가 기본 수신 버퍼로 읽는다. 서버에서 성공한 본문 쓰기의 바이트 수, 쓰기 방향 종료(`SHUT_WR`), 핸들 닫힘을 기록한다. 클라이언트에서는 헤더의 길이, 실제 읽은 바이트, JSON과 이력, 연결의 EOF를 각각 확인한다. 전체 길이와 일치한 응답은 SHA-256으로도 대조한다. [이력 전송 계약](../contracts/README.md#보고서와-ai-입력) · [최초 브라우저 미완료 기록](../ops/evidence/observability/history-transfer-incomplete.json)
+
+기준 `e2bd728`의 연속 네 번째 요청에서 본문 488,853바이트의 `sendall`이 18.49 ms에 반환했고 서버는 19.01 ms에 송신 방향을 종료하고 19.05 ms에 핸들을 닫았다. 클라이언트의 마지막 읽기는 51.11 ms의 누적 456,960바이트였고 EOF 없이 시간 초과됐다. 변경 후 같은 요청은 서버 쓰기 13.57 ms, 핸들 닫힘 14.09 ms, 마지막 바이트 수신 32.03 ms, EOF 32.04 ms였다. 서버 측 쓰기 반환과 원격 수신은 별도 관측값이다. TCP 패킷별 ACK와 커널 내부의 원인은 계측하지 않았다.
+
+`src/http_api.py`의 `RelayHandler.write_json`은 Windows에서 JSON 본문이 64 KiB를 넘을 때 해당 연결의 `SO_SNDBUF`를 0으로 설정하고 기존 쓰기 한 번으로 응답한다. 수신 버퍼 기본값은 65,536바이트, 송신 기한은 5초였다. 작은 보드와 과거 원본 응답은 송신 버퍼 65,536바이트를 사용했다. 양쪽 버전의 큰 보드와 재실행 응답에서 동일한 SHA-256과 과거 원본 `ev-48-1-0-2`를 확인했다. [표본별 바이트·시각·종료 결과](examples/re29-board-transfer.json)
+
+| Win32NT 빌드 26200 직접 HTTP | 변경 전 큰 응답 완주 | 변경 후 큰 응답 완주 |
+| --- | ---: | ---: |
+| Python 3.12.10 기본 수신 버퍼, 최종 대조 | 6/11 | 11/11 |
+| Node 26.13.1에서 계측 없는 독립 백엔드로 직접 요청, 같은 DB 재사용 | 6/8 | 8/8 |
+| Node 직접 요청, 각각 새 DB에서 아래 재현 명령 실행 | 6/8 | 8/8 |
+
+Python의 변경 전 세 측정은 합계 20/33건, 큰 응답 연결의 송신 버퍼만 0으로 설정한 세 측정은 33/33건이 완주했다. 별도 대조에서 `SHUT_WR` 뒤 상대 종료까지 핸들을 보유했을 때는 8/11건, 64 KiB 단위 쓰기는 11/11건, 분할 쓰기에 원래 전체 기한을 적용했을 때는 8/11건이 완주했다. 각 대조의 미완료 응답은 456,960바이트에서 끝났다.
+
+의도적 중단은 완주 집계에서 제외했다. 변경 후 최종 대조에서 클라이언트가 4,096바이트를 읽고 닫자 서버 쓰기가 `ConnectionResetError`로 끝났고 23.67 ms에 핸들이 닫혔다. 이어서 작은 보드 1,973바이트와 이전 SHA 원본 293바이트를 모두 받았다. 이때 성공 반환한 본문 쓰기는 0건이지만 클라이언트가 이미 받은 4,096바이트는 별도로 기록했다.
+
+저장소 루트에서 아래 명령을 실행한다. Python 진단은 큰 응답 11건, 작은 보드 3건, 과거 원본 1건, 의도적 중단 1건을 측정한다. Node 진단은 `backend/server.py`를 별도 프로세스로 기동한다. 각 요청은 한 번씩 전송되며 정상 응답이 미완료면 진단 명령은 종료 코드 1을 반환한다.
+
+```powershell
+py -3 backend/tests/board_transfer_probe.py
+py -3 backend/tests/board_transfer_probe.py --node
+py -3 -m unittest discover -s backend/tests -k board_transfer -k report_history -k interrupted_request -v
+py -3 -m unittest discover -s backend/tests -v
+pwsh -NoProfile -File contracts/Test-Contracts.ps1
+```
+
+변경 전과 대조하려면 별도 폴더에 기준 소스를 풀고 같은 진단에 그 경로를 지정한다.
+
+```powershell
+$probeDir = New-Item -ItemType Directory -Force -Path (Join-Path 'backend/.qa-relay' ('re29-' + [guid]::NewGuid()))
+git archive --format=zip --output="$probeDir/base.zip" e2bd728 backend/src backend/server.py contracts
+Expand-Archive -LiteralPath "$probeDir/base.zip" -DestinationPath "$probeDir/base"
+py -3 backend/tests/board_transfer_probe.py --source "$probeDir/base"
+py -3 backend/tests/board_transfer_probe.py --node --source "$probeDir/base"
+```
+
+집중 회귀 4개, 이를 포함한 전체 백엔드 회귀 67개, 공통 계약 188개가 통과했다. 각 실행의 실패·스킵은 0개였다. 백엔드 직접 연결과 프론트 프록시의 전후 측정은 별도이며, 이 백엔드 검증에서 브라우저 통합·실 CI·외부 모델 호출은 미실행이다.

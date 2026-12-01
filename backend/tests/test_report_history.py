@@ -42,8 +42,7 @@ class ReportHistoryTests(BackendProcessTest):
             patch("backend.src.ingest.event_store.event_from_row", new=restore),
         ):
             path = "/api/prs/48"
-            # Windows 루프백에서 전체 이력 본문(약 470 KiB)을 수신할 여유를 둔다.
-            board, stamps = self.response(path, receive_buffer_bytes=1024 * 1024)
+            board, stamps = self.response(path)
             self.assertEqual(stamps, [])
             self.assertEqual(len(board["history"]), 2052)
             self.assertEqual(board["history"], self.archived + self.current)
@@ -74,7 +73,7 @@ class ReportHistoryTests(BackendProcessTest):
                     self.assertEqual([item["id"] for item in report["evidence"]],
                                      [winner["evidenceId"], skipped["evidenceId"]])
             self.assertEqual(reports[0], dict(reports[1], generatedAt=reports[0]["generatedAt"]))
-            rerun, stamps = self.response("/api/demo/prs/48/rerun", method="POST", receive_buffer_bytes=1024 * 1024)
+            rerun, stamps = self.response("/api/demo/prs/48/rerun", method="POST")
             self.assertEqual((rerun, stamps), (board, []))
             source = self.request("GET", "/api/evidence/" + self.archived_source["evidenceId"])
             self.assertEqual((source["prNumber"], source["headSha"], source["id"]),

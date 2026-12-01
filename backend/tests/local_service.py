@@ -133,11 +133,8 @@ class BackendProcessTest(unittest.TestCase):
             self.assertTrue(value["error"])
         return value
 
-    def response(self, path, method="GET", status=200, *, receive_buffer_bytes=None):
+    def response(self, path, method="GET", status=200):
         with closing(HTTPConnection("127.0.0.1", self.port, timeout=5)) as connection:
-            if receive_buffer_bytes is not None:
-                connection.connect()
-                connection.sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, receive_buffer_bytes)
             connection.request(method, path)
             with connection.getresponse() as reply:
                 raw = bytearray()
