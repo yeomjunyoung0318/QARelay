@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~25, RE-27~28, RE-30의 로컬 인수를 완료했다. RE-26·29의 긴 이력 전송은 독립 Windows 제품 검증 중이며 RE-31은 요약 문장의 원본 ID를 대조한다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~30의 로컬 인수를 완료했다. RE-31은 요약 문장의 원본 ID 대조, RE-32는 판정에 쓰이지 않은 제출 이력으로의 이동이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -118,3 +118,4 @@
 | 2026-12-02 07:33 KST | task_5fc05bcc2783 · ctx_12f5265a0ae1 | 7c09bc4 → 8544516 | 기존 프론트 워커의 로컬 실제 기동 설정·현재 Win32NT Astra Max·깨끗한 HEAD를 확인해 RE-31을 승인했다. 제품 인수에는 일반 보고서와 상세 화면, 실제 다운로드, 정상 데모 복구, 이전 백엔드 조합을 포함한다. | 통합 SHA에서 `node tests/e2e/handoff-citations.mjs --target <SHA>` 및 `--backend-target 07436a7` |
 | 2026-12-02 07:37 KST | task_89bf39fee8a9 · ctx_bf8cc2a0f3c9 및 총괄 | 218614b → ecb3c7f | 백엔드가 요약 세 구역의 대괄호 인용을 선언한 ID와 대조한다. HTTP 불일치 18건은 모두 미제공이었고 대상 SHA·시각·일곱 원본이 유지됐다. 현재 ID 반복·인용 없는 응답과 다음 정상 요청 복구를 포함해 백엔드 전체 69개, 계약 188개 통과. | 프론트 호환 구현과 통합 후 현재·구버전 조합에서 실제 다운로드 확인 |
 | 2026-12-02 07:39 KST | run_3da2740439dd · 총괄 RE-32 | ecb3c7f | PR 46의 제출 시각 1µs 차이와 상위 작업 통과 모두 필수 검토 보류였다. 상세 보고서는 두 행에 '원본 없음'과 제출 이력 링크 0개를 표시했다. 실제 이력에서는 개별·상위 작업 원본을 각각 열었다. [측정](ops/evidence/product/submitted-history-before.json) | RE-31 프론트 제출 뒤 같은 워커에 이력 이동을 배정. `node tests/e2e/handoff-checks.mjs --target <SHA> --report-first --submitted-history after` |
+| 2026-12-02 07:41 KST | task_b6c8793e1ac1 · ctx_d2d6be40c154 및 총괄 | bc7cec1, abed183 → ecf99da | RE-26·29 독립 인수에서 이력 GET과 조건부 POST 각 488,853바이트·2,052행이 프록시 양 끝과 Chrome에서 같은 SHA-256이었다. 총괄도 보관한 본문을 풀어 행 수와 해시를 대조했다. 계측 8·비계측 7단계 통과, 각 조건 N=1이며 장기 장애율과 TCP ACK는 미측정이다. [원시값](ops/evidence/observability/board-transfer-browser/measured/result.json) | 같은 독립 워커가 RE-31 최종 SHA에서 현재·이전 백엔드와 누적 제품 변경 후 첫 전체 사용자 흐름을 확인 |

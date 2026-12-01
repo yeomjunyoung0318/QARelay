@@ -36,13 +36,13 @@
 
 - [x] RE-25 열린 이전 보드에서 누른 재실행은 HTTP 412로 거절돼 새 SHA의 이력 4건과 검토 가능 판정을 보존했다. 새 보드를 열고 명시적으로 눌렀을 때만 실패 원본 한 건이 추가됐다. 이전 백엔드의 400 뒤 자동 재전송은 0건이었다. [변경 전](ops/evidence/product/pr-target-change/README.md#열어-둔-a-보드에서-재실행한-결과) · [독립 Windows 검증](ops/evidence/product/pr-target-guard/README.md)
 
-- [ ] RE-26 직접 연 PR 48 보고서는 검사 네 건을 표시하기 전에 전체 보드 본문 488,853바이트와 이력 2,052건을 내려받았다. 일반 보고서 첫 화면의 전체 이력 전송을 0건으로 줄이고, 이력 탭의 전체 행·이전 원본과 구버전 보고서의 기준 시각 검증을 유지한다. [Windows Chrome 실제 응답 크기](ops/evidence/observability/report-open-before.json)
+- [x] RE-26 PR 48의 보고서 첫 화면은 490,740→1,887바이트, 이력 전송은 2,052→0건이었다. 이력 탭을 열면 2,052건과 이전 원본을 읽을 수 있었고, 구버전 보고서의 시각과 근거도 대조했다. [기존 보고서](ops/evidence/observability/report-open-before.json) · [현재·구버전](ops/evidence/product/report-first-compatibility.json) · [최종 인수](ops/evidence/observability/board-transfer-browser/measured/result.json)
 
 - [x] RE-27 로컬 수집기의 새 실행은 PR·SHA·검사별 회차를 예약한다. 같은 SHA에서 두 번 실행한 PR 52의 1·2차가 모두 수락됐고, 두 묶음을 재전송한 뒤에도 이력은 2건이었다. Windows Chrome에서 두 원본을 열었고 현재 보고서는 2차를 인용했다. [변경 전 409](ops/evidence/ci-to-board/fresh-attempt-before.json) · [두 회차의 화면](ops/evidence/ci-to-board/fresh-attempt-after/windows-pr52-history.png)
 
 - [x] RE-28 Windows에서 PR 50 A의 보고서를 UTF-8 파일로 저장했다. 같은 주소에서 B의 검토 보류와 두 원본을 본 뒤에도 A의 기준 시각·검토 가능·원본 ID가 보존됐다. 863바이트 파일은 세 서비스 종료 뒤에도 읽혔고 세 시점의 SHA-256이 일치했다. [실제 다운로드](ops/evidence/product/saved-handoff/verified/qa-relay-pr-50-b80f06cd6c76b96ed8ec8650eacb9d43983ff96a-20260112T100000Z.txt) · [재현과 첫 입력 실패](ops/VERIFY.md#re-28-저장한-a-보고서와-같은-주소의-b-보고서)
 
-- [ ] RE-29 PR 48의 이력 탭에서 Windows Chrome이 HTTP 200 본문 488,853바이트 중 456,960바이트만 받은 뒤 15초에 전송 오류를 표시했다. 백엔드 직접·프론트 경유의 전송 구간을 구분해 원인을 수정하고, 같은 페이로드의 2,052개 이벤트·과거 원본·기존 HTTP 응답을 검증한다. [중단 시각·수신 바이트](ops/evidence/observability/history-transfer-incomplete.json)
+- [x] RE-29 Windows 백엔드의 대형 응답 송신 동작을 수정했다. PR 48 이력 GET과 조건부 재실행 POST에서 각각 488,853바이트·2,052행을 수신했고 프록시 양 끝과 Chrome의 해시가 일치했다. 별도 비계측 세션에서도 이전 원본과 새 이벤트 0건을 확인했다. [중단 전송](ops/evidence/observability/history-transfer-incomplete.json) · [수정 후 제품 검증](ops/VERIFY.md#re-2629-큰-이력과-재실행-응답)
 
 - [x] RE-30 데스크톱과 320px에서 다른 PR을 선택해도 보고서·이력·검사 탭을 유지한다. 두 보고서 전환은 API 4→2회, 전체 보드 1→0회, 추가 클릭 1→0회였다. 같은 SHA를 쓰는 PR 42·43의 판정·원본 귀속과 기존 9개 흐름을 확인했다. [변경 전](ops/evidence/product/pr-view-switch-before.json) · [변경 후](ops/evidence/product/pr-view-switch-after.json)
 
