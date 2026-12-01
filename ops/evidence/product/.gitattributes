@@ -2,3 +2,4 @@
 *.json text eol=lf
 *.webm binary
 *.png binary
+summary-review-statement-*.txt -text
