@@ -1,0 +1,68 @@
+import ipaddress
+import os
+from dataclasses import dataclass
+from pathlib import Path
+from urllib.parse import urlsplit
+
+
+BACKEND = Path(__file__).resolve().parents[1]
+CONTRACTS = BACKEND.parent / "contracts"
+EXAMPLES = CONTRACTS / "examples"
+LOOPBACK = "127.0.0.1"
+
+
+@dataclass(frozen=True)
+class Settings:
+    port: int
+    db_path: Path
+    evidence_dir: Path
+    ai_host: str
+    ai_port: int
+    ai_timeout: float
+
+    @classmethod
+    def from_env(cls):
+        port = positive_integer("QA_BACKEND_PORT", 4310, maximum=65535)
+        url = os.environ.get("QA_AI_URL")
+        if url is None:
+            ai_port = positive_integer("QA_AI_PORT", 4311, maximum=65535)
+            url = f"http://{LOOPBACK}:{ai_port}"
+        host, ai_port = local_ai_address(url)
+        return cls(
+            port=port,
+            db_path=Path(os.getenv("QA_DB_PATH", BACKEND / ".qa-relay/events.sqlite3")),
+            evidence_dir=Path(os.getenv("QA_EVIDENCE_DIR", EXAMPLES / "evidence")),
+            ai_host=host,
+            ai_port=ai_port,
+            ai_timeout=positive_integer("QA_AI_TIMEOUT_MS", 1000, maximum=60000) / 1000,
+        )
+
+
+def positive_integer(key, default, maximum):
+    raw = os.getenv(key, str(default))
+    if raw.isascii() and raw.isdecimal():
+        value = int(raw)
+        if 1 <= value <= maximum:
+            return value
+    raise ValueError(f"{key} 값은 1–{maximum} 범위의 정수여야 합니다.")
+
+
+def local_ai_address(url):
+    try:
+        address = urlsplit(url)
+        host = LOOPBACK if address.hostname == "localhost" else address.hostname
+        is_loopback = host is not None and ipaddress.ip_address(host).is_loopback
+        port = address.port if address.port is not None else 80
+    except ValueError:
+        raise ValueError("QA_AI_URL의 호스트와 포트 형식을 확인하세요.") from None
+    if (
+        address.scheme == "http"
+        and is_loopback
+        and port > 0
+        and address.username is None
+        and not address.query
+        and not address.fragment
+        and address.path.rstrip("/") in ("", "/v1/summaries")
+    ):
+        return host, port
+    raise ValueError("QA_AI_URL에는 로컬 데모 AI의 루프백 HTTP 주소를 지정하세요.")
