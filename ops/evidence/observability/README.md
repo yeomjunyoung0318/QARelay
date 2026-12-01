@@ -54,3 +54,26 @@ node tests/e2e/pr-target-change.mjs --report-rerun --target cd536cdcb4a729959fcc
 ```
 
 첫 명령은 임시 제품 프로세스 안에서 PR 48 응답의 양방향 바이트·완료를 관측한다. 기존 7초 화면 인수가 실패하면 실패를 남기고 네트워크 종결 시각만 추가로 관찰한다.
+
+### RE-26·29 최종 Windows Chrome 전송
+
+제품 `bc7cec1175db4123f8d721134f786ae66db286ca`를 Windows NT 10.0.26200, Chrome 158.0.8127.107, Node 26.13.1, Python 3.12.10에서 확인했다. 2026-12-02 07:36:26.999–07:36:31.976 KST의 계측 세션은 프론트 50473·백엔드 50474를 사용했다. PR 48과 대조군 PR 49 모두 첫 보고서가 PR 목록 595바이트와 상세 보고서 1,292바이트만 읽었다. 전체 Board GET 0건, 이력 전송 0행이었다. PR 48 보고서가 나타나기까지 192.3 ms, PR 49는 207.3 ms였다. 두 화면 모두 검사 4건·검토 가능·요약 미제공을 표시했다. [Chrome 요청·프록시 기록·실행 환경](board-transfer-browser/measured/result.json)
+
+| PR 48에서 한 번 수행한 조작 | 백엔드 → 프록시 | 프록시 → Chrome | Chrome에서 받은 본문과 결과 |
+| --- | --- | --- | --- |
+| 이력 탭의 GET | HTTP 200, `end`·`complete=true`, 488,853바이트 | `finish`·`writableFinished=true`, 488,853바이트 | `loadingFinished`, 488,853바이트·2,052행, 요청 시작부터 72.2 ms |
+| 실제 버튼의 조건부 재실행 POST | HTTP 200, `end`·`complete=true`, 488,853바이트 | `finish`·`writableFinished=true`, 488,853바이트 | `loadingFinished`, 488,853바이트·2,052행, 요청 시작부터 65.8 ms |
+
+프록시의 `finish`는 로컬 쓰기 완료를, Chrome의 `loadingFinished`와 수집한 원문은 실제 수신 완료를 보여 준다. GET과 POST 모두 세 지점의 본문 SHA-256이 `b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee`였다. Chrome에서 받은 두 본문은 바이트 단위로 같았고, 기존 직접 HTTP 표본의 해시와도 일치했다. POST 원문 한 벌을 gzip으로 보존했다. 압축을 풀면 당시 Board JSON 전체를 읽을 수 있다. 변경 전 미완료 표본은 Chrome에서 456,960바이트·`loadingFailed`였다. [POST 원문](board-transfer-browser/measured/pr48-board.json.gz) · [기존 직접 HTTP 표본](../../../backend/examples/re29-board-transfer.json) · [변경 전 프록시·Chrome 미완료 표본](history-transfer-proxy-incomplete.json)
+
+이력에서 연 `ev-48-1-0-2`는 PR 48의 이전 SHA `0000000000000000000000000000000000000001`에 속한 `suite-0` 1차·순번 2 통과였다. Chrome이 받은 293바이트 원본은 합성 입력과 일치했다. 이어진 버튼 클릭은 화면의 `expectedHeadSha` 값 `7777777777777777777777777777777777777777`을 담은 POST 1건을 보냈다. 빈 재실행 묶음을 적용한 뒤에도 이전 SHA 128개의 이력 2,048건과 현재 SHA 이력 4건이 유지됐다. 사용자에게는 “이전 화면 이후 새로 보이는 검사 이벤트가 없습니다. 현재 이력 2,052건입니다.”라고 표시됐다.
+
+07:36:36.988–07:36:42.170 KST에는 새 DB·Chrome 프로필·제품 프로세스(프론트 51283·백엔드 51284)를 기동해 같은 화면 경로를 한 번 확인했다. 이 세션에서는 프록시 계측과 Chrome Network 수집을 모두 끄고 보고서·이력·이전 원본·버튼 안내를 화면에서 대조했다. 본문 크기·해시·요청 수는 계측 세션의 측정값이다. 두 세션 모두 로컬 AI가 비활성이었다. 계측 8개, 화면 확인 7개가 통과했고 각 실행의 실패·스킵·미실행은 0개였다. 각 조건 N=1로, 이 표본에서 장애 발생률이나 TCP ACK 시각을 추정할 수 없다. [계측 없는 화면 기록](board-transfer-browser/screen/result.json) · [실제 재실행 안내 화면](board-transfer-browser/screen/windows-pr48-rerun.png)
+
+Windows 저장소 루트에서 다음 두 명령을 순서대로 실행한다. 각 명령은 새 환경을 준비하고 종료 때 소유한 포트와 임시 프로필을 반환한다. 최초 기록에는 각각 `--output ops/evidence/observability/board-transfer-browser/measured`와 `--output ops/evidence/observability/board-transfer-browser/screen`을 붙였다.
+
+```powershell
+$product = 'bc7cec1175db4123f8d721134f786ae66db286ca'
+node tests/e2e/report-open-cost.mjs --target $product --transfer measured
+node tests/e2e/report-open-cost.mjs --target $product --transfer screen
+```

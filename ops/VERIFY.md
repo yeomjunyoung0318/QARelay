@@ -285,3 +285,9 @@ Windows Chrome에서 Tab 9회로 **보고서 저장**에 도달했다. Enter 한
 ```powershell
 node tests/e2e/pr-target-change.mjs --save-report --compare-enter --target 07436a7650c3e906a0e99d68a352ea593d9b1c80
 ```
+
+## RE-26·29 큰 이력과 재실행 응답
+
+최종 제품 `bc7cec1175db4123f8d721134f786ae66db286ca`에서 PR 48의 첫 보고서는 전체 보드 GET 0건·이력 0행이었다. 이력 탭을 열자 2,052건이 표시됐고, 이전 SHA의 통과 원본 `ev-48-1-0-2`를 열 수 있었다. 실제 재실행 버튼이 표시 중인 SHA를 담아 보낸 POST는 1회였다. 이력 GET과 POST 응답은 각각 488,853바이트로 완주했고, 프록시가 읽고 쓴 바이트와 Chrome이 받은 바이트의 SHA-256이 모두 일치했다. [계측값과 조건부 요청](evidence/observability/board-transfer-browser/measured/result.json) · [Chrome이 받은 전체 Board](evidence/observability/board-transfer-browser/measured/pr48-board.json.gz)
+
+별도 Chrome·DB·포트에서 네트워크 계측을 끈 뒤 한 번 더 확인했다. 재실행 후 새 이벤트 0건·현재 이력 2,052건·검토 가능이 화면에 남았다. 로컬 AI 비활성, 계측 8개·비계측 7개 통과, 각 실행 실패·스킵·미실행 0개다. Windows 재현 명령은 `node tests/e2e/report-open-cost.mjs --target bc7cec1 --transfer measured`와 `node tests/e2e/report-open-cost.mjs --target bc7cec1 --transfer screen`이다. [화면과 안내](evidence/observability/board-transfer-browser/screen/windows-pr48-rerun.png) · [측정 환경·시각·변경 전 표본·측정 한계](evidence/observability/README.md)
