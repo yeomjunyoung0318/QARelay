@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~33과 RE-35의 로컬 인수를 완료했다. RE-34는 일시적으로 읽을 수 없는 원본의 조회 복구, RE-36은 AI를 끈 데모의 실행기·백엔드와 Windows 독립 인수다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~33과 RE-35의 로컬 인수를 완료했다. RE-34는 일시적으로 읽을 수 없는 원본의 조회 복구, RE-36은 AI를 끈 데모의 실행기·백엔드와 Windows 독립 인수다. RE-37은 요약 평가가 잘못 나열된 미해결 항목을 잡는지 확인한다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -138,3 +138,5 @@
 | 2026-12-02 08:15 KST | task_4928140e5d1c · ctx_a0f37ea9e5d9 및 총괄 | 3eb356e → a26048d | 커서 수명·전체 보드와 보고서 분기·동률 시각을 검토했다. 백엔드 72개와 계약 188개 통과. 통합 제품의 PR 54 최대 할당 1,240,047→28,892바이트, 이전 SHA가 쌓인 PR 48 보고서는 현재 4행만 조회했다. [실측](ops/evidence/observability/report-current-attempts-after.json) | 같은 백엔드 워커에 RE-36 단독 비활성 설정을 배정. 통합 후 기존 독립 워커에게 최종 SHA 전달 |
 | 2026-12-02 08:16 KST | task_5f09e0706e58 · ctx_f39040e3b7c0 | 3eb356e → 6874240 | RE-36 백엔드 워커의 Win32NT·최신 turn_context Astra Max·실제 커밋과 변경 0건을 확인하고 배정을 승인했다. | 독립 HTTP 설정 회귀와 활성·비활성 설정 적용 시점을 검토해 최종 SHA를 검증 워커에게 전달 |
 | 2026-12-02 08:20 KST | task_f6549d61747e · ctx_147542cbd673 및 총괄 | 6874240과 후보 1a1b84c | RE-34의 503 재조회와 151개 프론트 회귀를 검토했다. 원본의 양의 정수 순번 두 건에 제품 HTTP는 둘 다 200이지만 후보 화면은 두 원본과 JSON 링크를 모두 숨겼다. 기존 화면은 링크 2건을 열고 순번 한 건을 반올림했다. [기존](ops/evidence/product/large-sequence-before.json) · [후보](ops/evidence/product/large-sequence-candidate.json) | 후보 통합을 보류하고 같은 프론트 워커에 원본 대화상자 호환성 수정 요청. `node tests/e2e/evidence-switch.mjs --target <SHA> --large-sequence after`와 실제 503 제품 경로 검증 |
+| 2026-12-02 08:21 KST | task_424376d20001 · ctx_8be73f60838b | 1a1b84c | 실제 Win32NT·최신 스레드 Astra Max·깨끗한 프론트 트리를 확인하고 같은 후보 위의 원본 호환성 보완을 승인했다. | 큰 순번 두 건의 Windows 원본과 RE-34의 잠금 복구를 확인한 후 통합 |
+| 2026-12-02 08:22 KST | run_3da2740439dd · 총괄 RE-37 | a20d507 | 정상 데모는 서술 33행·5/5 통과. 로컬 HTTP의 합성 응답에 통과 검사를 미해결로 넣은 경우와 같은 미해결 행을 두 번 넣은 경우 모두 34행·5/5로 잘못 통과했다. 실제 한 행 누락은 4/5·종료 1이었다. [네 실행](ops/evidence/ai-evaluation-sections-before.json) | 기존 AI 역할에서 평가기만 보완. 최종 `py -3 tests/e2e/summary-evaluation.py --target <통합 SHA>`로 정상·추가·중복·누락 구분 확인 |
