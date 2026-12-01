@@ -1,0 +1,240 @@
+{
+  "origin": "synthetic local",
+  "startedAt": "2026-12-01T23:27:00.068Z",
+  "productSha": "3b23f9b584d298ad7131ece60e7a3a1e35bdd8c7",
+  "environment": {
+    "windows": "10.0.26200",
+    "node": "v26.13.1",
+    "python": "Python 3.12.10"
+  },
+  "cases": [
+    {
+      "id": "flag-off",
+      "args": [
+        "--without-ai"
+      ],
+      "settings": {
+        "QA_AI_ENABLED": "1",
+        "QA_AI_TIMEOUT_MS": "250ms"
+      },
+      "status": "failed",
+      "ports": {
+        "frontend": 62915,
+        "backend": 62916,
+        "ai": 62917
+      },
+      "launcherPid": 13124,
+      "testStoppedLauncher": true,
+      "exitCode": 1,
+      "launcherOutput": "로컬 프로세스 로그 <임시 폴더>\\source\\.qa-relay\\demo-logs\\af3926b723384e99964193c353cb72a4\r\nhttp://127.0.0.1:62915/  PR 42 · on_hold · 요약 미제공\r\n종료는 Ctrl+C",
+      "cleanup": {
+        "portsReleased": {
+          "frontend": 62915,
+          "backend": 62916,
+          "ai": 62917
+        },
+        "childPidsExited": []
+      },
+      "error": "실행기가 만든 알 수 없는 자식 41332",
+      "elapsedMs": 2063.5
+    },
+    {
+      "id": "env-off",
+      "args": [],
+      "settings": {
+        "QA_AI_ENABLED": "0",
+        "QA_AI_PORT": "unset",
+        "QA_AI_URL": "http://127.0.0.1:invalid/v1/summaries"
+      },
+      "status": "failed",
+      "ports": {
+        "frontend": 62924,
+        "backend": 62925,
+        "ai": 62926
+      },
+      "launcherPid": 23476,
+      "testStoppedLauncher": true,
+      "exitCode": 1,
+      "launcherOutput": "로컬 프로세스 로그 <임시 폴더>\\source\\.qa-relay\\demo-logs\\b691a1d27d724c1eac7131b2db008135\r\nhttp://127.0.0.1:62924/  PR 42 · on_hold · 요약 미제공\r\n종료는 Ctrl+C",
+      "cleanup": {
+        "portsReleased": {
+          "frontend": 62924,
+          "backend": 62925,
+          "ai": 62926
+        },
+        "childPidsExited": []
+      },
+      "error": "실행기가 만든 알 수 없는 자식 51688",
+      "elapsedMs": 2019.9
+    },
+    {
+      "id": "active-default",
+      "args": [
+        "--smoke"
+      ],
+      "settings": {},
+      "status": "passed",
+      "ports": {
+        "frontend": 62933,
+        "backend": 62934,
+        "ai": 62935
+      },
+      "launcherPid": 52420,
+      "exitCode": 0,
+      "serviceLogs": [
+        "ai.log",
+        "backend.log",
+        "frontend.log"
+      ],
+      "launcherBoardLine": "http://127.0.0.1:62933/  PR 42 · on_hold · 데모 요약",
+      "trace": {
+        "file": "active-default-otlp.jsonl",
+        "requests": 3,
+        "reportBuilds": 1,
+        "summaryClients": 1,
+        "summaryEnabled": true,
+        "summaryMode": "demo"
+      },
+      "launcherOutput": "로컬 프로세스 로그 <임시 폴더>\\source\\.qa-relay\\demo-logs\\74673e5801a74e5195b184fec8ab42b3\r\nhttp://127.0.0.1:62933/  PR 42 · on_hold · 데모 요약",
+      "cleanup": {
+        "portsReleased": {
+          "frontend": 62933,
+          "backend": 62934,
+          "ai": 62935
+        },
+        "childPidsExited": []
+      },
+      "elapsedMs": 928.3
+    },
+    {
+      "id": "active-bad-timeout",
+      "args": [
+        "--smoke"
+      ],
+      "settings": {
+        "QA_AI_TIMEOUT_MS": "250ms"
+      },
+      "status": "passed",
+      "ports": {
+        "frontend": 62944,
+        "backend": 62945,
+        "ai": 62946
+      },
+      "launcherPid": 28004,
+      "exitCode": 1,
+      "serviceLogs": [
+        "ai.log",
+        "backend.log",
+        "frontend.log"
+      ],
+      "diagnostic": "백엔드 시작 실패 (ValueError): QA_AI_TIMEOUT_MS 값은 1–60000 범위의 정수여야 합니다.",
+      "launcherOutput": "로컬 프로세스 로그 <임시 폴더>\\source\\.qa-relay\\demo-logs\\3deb749def7e495ba6cbba62cc11a7c8\r\nbackend 종료 코드 1. 로그 <임시 폴더>\\source\\.qa-relay\\demo-logs\\3deb749def7e495ba6cbba62cc11a7c8\\backend.log",
+      "cleanup": {
+        "portsReleased": {
+          "frontend": 62944,
+          "backend": 62945,
+          "ai": 62946
+        },
+        "childPidsExited": []
+      },
+      "elapsedMs": 2040.2
+    },
+    {
+      "id": "active-bad-port",
+      "args": [
+        "--smoke"
+      ],
+      "settings": {
+        "QA_AI_PORT": "unset"
+      },
+      "status": "passed",
+      "ports": {
+        "frontend": 62964,
+        "backend": 62965,
+        "ai": 62966
+      },
+      "launcherPid": 48200,
+      "exitCode": 2,
+      "serviceLogs": [],
+      "diagnostic": "run_demo.py: error: QA_AI_PORT에는 로컬 AI 서버 포트 번호를 지정하세요.",
+      "launcherOutput": "usage: run_demo.py [-h] [--frontend-port FRONTEND_PORT]\r\n                   [--backend-port BACKEND_PORT] [--ai-port AI_PORT]\r\n                   [--db-path DB_PATH] [--smoke] [--without-ai]\r\nrun_demo.py: error: QA_AI_PORT에는 로컬 AI 서버 포트 번호를 지정하세요.",
+      "cleanup": {
+        "portsReleased": {
+          "frontend": 62964,
+          "backend": 62965,
+          "ai": 62966
+        },
+        "childPidsExited": []
+      },
+      "elapsedMs": 540.5
+    },
+    {
+      "id": "off-bad-frontend",
+      "args": [
+        "--without-ai",
+        "--smoke"
+      ],
+      "settings": {
+        "QA_FRONTEND_PORT": "0"
+      },
+      "status": "passed",
+      "ports": {
+        "frontend": 62973,
+        "backend": 62974,
+        "ai": 62975
+      },
+      "launcherPid": 5268,
+      "exitCode": 1,
+      "serviceLogs": [],
+      "diagnostic": "실행하는 서비스마다 서로 다른 1~65535 포트를 지정하세요.",
+      "launcherOutput": "실행하는 서비스마다 서로 다른 1~65535 포트를 지정하세요.",
+      "cleanup": {
+        "portsReleased": {
+          "frontend": 62973,
+          "backend": 62974,
+          "ai": 62975
+        },
+        "childPidsExited": []
+      },
+      "elapsedMs": 367.8
+    },
+    {
+      "id": "off-bad-backend",
+      "args": [
+        "--smoke"
+      ],
+      "settings": {
+        "QA_AI_ENABLED": "0",
+        "QA_BACKEND_PORT": "unset"
+      },
+      "status": "passed",
+      "ports": {
+        "frontend": 62981,
+        "backend": 62982,
+        "ai": 62983
+      },
+      "launcherPid": 51760,
+      "exitCode": 2,
+      "serviceLogs": [],
+      "diagnostic": "run_demo.py: error: argument --backend-port: invalid int value: 'unset'",
+      "launcherOutput": "usage: run_demo.py [-h] [--frontend-port FRONTEND_PORT]\r\n                   [--backend-port BACKEND_PORT] [--ai-port AI_PORT]\r\n                   [--db-path DB_PATH] [--smoke] [--without-ai]\r\nrun_demo.py: error: argument --backend-port: invalid int value: 'unset'",
+      "cleanup": {
+        "portsReleased": {
+          "frontend": 62981,
+          "backend": 62982,
+          "ai": 62983
+        },
+        "childPidsExited": []
+      },
+      "elapsedMs": 341.6
+    }
+  ],
+  "scratchRemoved": true,
+  "finishedAt": "2026-12-01T23:27:09.178Z",
+  "counts": {
+    "passed": 5,
+    "failed": 2,
+    "skipped": 0,
+    "not_run": 0
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "board": {
+    "schemaVersion": 1,
+    "pr": {
+      "number": 42,
+      "title": "결제 완료 화면의 영수증 링크",
+      "headSha": "2222222222222222222222222222222222222222",
+      "requiredChecks": [
+        "unit-tests",
+        "checkout-flow"
+      ]
+    },
+    "reviewedAt": "2026-01-12T10:06:00Z",
+    "reviewState": "on_hold",
+    "checks": [
+      {
+        "checkId": "unit-tests",
+        "required": true,
+        "status": "passed",
+        "reason": "observed",
+        "attempt": 1,
+        "evidenceId": "ev-unit",
+        "sourceUrl": "/api/evidence/ev-unit"
+      },
+      {
+        "checkId": "checkout-flow",
+        "required": true,
+        "status": "environment_blocked",
+        "reason": "observed",
+        "attempt": 1,
+        "evidenceId": "ev-checkout-blocked",
+        "sourceUrl": "/api/evidence/ev-checkout-blocked"
+      },
+      {
+        "checkId": "report-format",
+        "required": false,
+        "status": "failed",
+        "reason": "observed",
+        "attempt": 1,
+        "evidenceId": "ev-report",
+        "sourceUrl": "/api/evidence/ev-report"
+      },
+      {
+        "checkId": "accessibility",
+        "required": false,
+        "status": "skipped",
+        "reason": "observed",
+        "attempt": 1,
+        "evidenceId": "ev-keyboard",
+        "sourceUrl": "/api/evidence/ev-keyboard"
+      },
+      {
+        "checkId": "browser-compat",
+        "required": false,
+        "status": "not_run",
+        "reason": "observed",
+        "attempt": 1,
+        "evidenceId": "ev-browser",
+        "sourceUrl": "/api/evidence/ev-browser"
+      },
+      {
+        "checkId": "visual",
+        "required": false,
+        "status": "pending",
+        "reason": "observed",
+        "attempt": 1,
+        "evidenceId": "ev-visual",
+        "sourceUrl": "/api/evidence/ev-visual"
+      },
+      {
+        "checkId": "coverage",
+        "required": false,
+        "status": "unknown",
+        "reason": "observed",
+        "attempt": 1,
+        "evidenceId": "ev-coverage",
+        "sourceUrl": "/api/evidence/ev-coverage"
+      }
+    ],
+    "history": [
+      {
+        "eventId": "event-previous-checkout",
+        "prNumber": 42,
+        "headSha": "1111111111111111111111111111111111111111",
+        "checkId": "checkout-flow",
+        "attempt": 1,
+        "sequence": 1,
+        "status": "passed",
+        "observedAt": "2026-01-12T09:00:00Z",
+        "evidenceId": "ev-previous-checkout",
+        "schemaVersion": 1
+      },
+      {
+        "eventId": "event-unit",
+        "prNumber": 42,
+        "headSha": "2222222222222222222222222222222222222222",
+        "checkId": "unit-tests",
+        "attempt": 1,
+        "sequence": 1,
+        "status": "passed",
+        "observedAt": "2026-01-12T10:00:00Z",
+        "evidenceId": "ev-unit",
+        "schemaVersion": 1
+      },
+      {
+        "eventId": "event-checkout-blocked",
+        "prNumber": 42,
+        "headSha": "2222222222222222222222222222222222222222",
+        "checkId": "checkout-flow",
+        "attempt": 1,
+        "sequence": 1,
+        "status": "environment_blocked",
+        "observedAt": "2026-01-12T10:01:00Z",
+        "evidenceId": "ev-checkout-blocked",
+        "schemaVersion": 1
+      },
+      {
+        "eventId": "event-report",
+        "prNumber": 42,
+        "headSha": "2222222222222222222222222222222222222222",
+        "checkId": "report-format",
+        "attempt": 1,
+        "sequence": 1,
+        "status": "failed",
+        "observedAt": "2026-01-12T10:02:00Z",
+        "evidenceId": "ev-report",
+        "schemaVersion": 1
+      },
+      {
+        "eventId": "event-keyboard",
+        "prNumber": 42,
+        "headSha": "2222222222222222222222222222222222222222",
+        "checkId": "accessibility",
+        "attempt": 1,
+        "sequence": 1,
+        "status": "skipped",
+        "observedAt": "2026-01-12T10:03:00Z",
+        "evidenceId": "ev-keyboard",
+        "schemaVersion": 1
+      },
+      {
+        "eventId": "event-browser",
+        "prNumber": 42,
+        "headSha": "2222222222222222222222222222222222222222",
+        "checkId": "browser-compat",
+        "attempt": 1,
+        "sequence": 1,
+        "status": "not_run",
+        "observedAt": "2026-01-12T10:04:00Z",
+        "evidenceId": "ev-browser",
+        "schemaVersion": 1
+      },
+      {
+        "eventId": "event-visual",
+        "prNumber": 42,
+        "headSha": "2222222222222222222222222222222222222222",
+        "checkId": "visual",
+        "attempt": 1,
+        "sequence": 1,
+        "status": "pending",
+        "observedAt": "2026-01-12T10:05:00Z",
+        "evidenceId": "ev-visual",
+        "schemaVersion": 1
+      },
+      {
+        "eventId": "event-coverage",
+        "prNumber": 42,
+        "headSha": "2222222222222222222222222222222222222222",
+        "checkId": "coverage",
+        "attempt": 1,
+        "sequence": 1,
+        "status": "unknown",
+        "observedAt": "2026-01-12T10:06:00Z",
+        "evidenceId": "ev-coverage",
+        "schemaVersion": 1
+      }
+    ]
+  },
+  "report": {
+    "schemaVersion": 1,
+    "prNumber": 42,
+    "headSha": "2222222222222222222222222222222222222222",
+    "generatedAt": "2026-12-01T23:28:17.342446Z",
+    "reviewState": "on_hold",
+    "scope": [
+      "unit-tests",
+      "checkout-flow",
+      "report-format",
+      "accessibility",
+      "browser-compat",
+      "visual",
+      "coverage"
+    ],
+    "unverified": [
+      "checkout-flow",
+      "accessibility",
+      "browser-compat",
+      "visual",
+      "coverage"
+    ],
+    "evidence": [
+      {
+        "id": "ev-unit",
+        "sourceUrl": "/api/evidence/ev-unit"
+      },
+      {
+        "id": "ev-checkout-blocked",
+        "sourceUrl": "/api/evidence/ev-checkout-blocked"
+      },
+      {
+        "id": "ev-report",
+        "sourceUrl": "/api/evidence/ev-report"
+      },
+      {
+        "id": "ev-keyboard",
+        "sourceUrl": "/api/evidence/ev-keyboard"
+      },
+      {
+        "id": "ev-browser",
+        "sourceUrl": "/api/evidence/ev-browser"
+      },
+      {
+        "id": "ev-visual",
+        "sourceUrl": "/api/evidence/ev-visual"
+      },
+      {
+        "id": "ev-coverage",
+        "sourceUrl": "/api/evidence/ev-coverage"
+      }
+    ],
+    "summaryMode": "unavailable",
+    "summary": null
+  },
+  "original": {
+    "schemaVersion": 1,
+    "id": "ev-checkout-blocked",
+    "kind": "check_result",
+    "prNumber": 42,
+    "headSha": "2222222222222222222222222222222222222222",
+    "checkId": "checkout-flow",
+    "attempt": 1,
+    "sequence": 1,
+    "status": "environment_blocked",
+    "observedAt": "2026-01-12T10:01:00Z",
+    "executed": false,
+    "message": "로컬 결제 픽스처가 준비되지 않아 실제 결제 검사를 실행하지 못했다."
+  }
+}
