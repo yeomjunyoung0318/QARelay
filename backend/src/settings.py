@@ -9,6 +9,7 @@ BACKEND = Path(__file__).resolve().parents[1]
 CONTRACTS = BACKEND.parent / "contracts"
 EXAMPLES = CONTRACTS / "examples"
 LOOPBACK = "127.0.0.1"
+DEFAULT_AI_CONNECT_TIMEOUT_MS = 250
 
 
 @dataclass(frozen=True)
@@ -22,6 +23,7 @@ class Settings:
     otlp_dir: Path | None = None
     ai_enabled: bool = True
     additional_demos_dir: Path | None = None
+    ai_connect_timeout: float = DEFAULT_AI_CONNECT_TIMEOUT_MS / 1000
 
     @classmethod
     def from_env(cls):
@@ -43,6 +45,8 @@ class Settings:
             ai_host=host,
             ai_port=ai_port,
             ai_timeout=positive_integer("QA_AI_TIMEOUT_MS", 1000, maximum=60000) / 1000,
+            ai_connect_timeout=positive_integer("QA_AI_CONNECT_TIMEOUT_MS", DEFAULT_AI_CONNECT_TIMEOUT_MS,
+                                                maximum=60000) / 1000,
             otlp_dir=Path(trace_directory) if trace_directory else None,
             ai_enabled=ai_enabled == "1",
             additional_demos_dir=Path(additional_directory) if additional_directory else None,

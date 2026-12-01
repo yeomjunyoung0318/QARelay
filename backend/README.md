@@ -32,7 +32,8 @@ Invoke-RestMethod "$api/api/prs/42/handoff"
 | `QA_AI_ENABLED` | `1` | 시작 시 문자열 `0` 또는 `1`을 받는다. `0`이면 보드에서 바로 요약 미제공 보고서를 만든다. `1`이면 보고서를 요청할 때마다 설정된 로컬 AI를 호출한다. |
 | `QA_AI_PORT` | `4311` | 1–65535. 기본 AI 주소에 사용한다. |
 | `QA_AI_URL` | `http://127.0.0.1:<QA_AI_PORT>` | 로컬 데모 AI의 HTTP 주소. 설정한 주소의 `/v1/summaries`로 요청한다. 해당 전체 경로를 직접 지정해도 된다. |
-| `QA_AI_TIMEOUT_MS` | `1000` | 1–60000 밀리초. 응답 기한을 넘기면 요약을 미제공으로 표시한다. |
+| `QA_AI_CONNECT_TIMEOUT_MS` | `250` | 1–60000 밀리초 정수. TCP 연결은 이 값과 전체 요청 기한 중 짧은 값까지 기다린다. |
+| `QA_AI_TIMEOUT_MS` | `1000` | 1–60000 밀리초 정수. 연결·요청 전송·응답 수신에 쓸 전체 시간이다. 연결 후에는 남은 시간을 사용하고, 기한이 지나면 요약을 미제공으로 표시한다. |
 | `QA_OTLP_DIR` | 미설정 | 지정한 로컬 폴더에 백엔드 프로세스별 UTF-8 JSON Lines 추적 파일을 쓴다. 빈 값은 추적을 끈다. |
 
 RE-06은 HTTP 요청의 실제 수집·판정·보고서·로컬 AI 호출 시간을 측정한다. HTTP 경계에서 W3C `traceparent`를 읽고 요청 안의 작업에 부모 span을 연결한다. 파일 기록은 HTTP 응답 전송을 시도한 뒤에 수행한다. SQLite 트랜잭션, 정책 함수 및 응답 본문은 추적 파일에 의존하지 않는다.
@@ -188,3 +189,40 @@ Win32NT · Python 3.12.10 · 계약 `75165a3`. 두 PR 모두 대상 SHA `2222222
 | 잘못된 설정과 부분 반영 | 설정 간 중복, 이벤트 소속 오류, 읽기 실패, 기존 DB와 초기·재실행 키의 충돌을 검증했다. 충돌한 시작의 신규 시드 반영은 0건이었다. |
 
 여러 PR 집중 회귀 9개가 7.292초에 통과했다. 이를 포함한 전체 백엔드 회귀 41개가 29.662초에 통과했고, 계약 검사 170개도 모두 통과했다. 각 실행의 실패와 스킵은 0개다. 화면 통합, 실 CI, 원격 배포 및 실제 모델 호출은 이 백엔드 검증에서 미실행이다.
+
+## RE-11 로컬 AI의 연결 기한과 전체 요청 기한
+
+`GET /api/prs/{number}/handoff`에서 요약이 활성 상태이면 `src/summary_client.py`가 보고서마다 한 번 연결한다. 기본 설정에서 TCP 연결에 최대 250 ms를 쓰고, 연결되면 소켓의 송수신 제한을 전체 1000 ms 중 남은 시간으로 바꾼다. 헤더나 본문이 조금씩 도착해도 전체 기한은 처음 연결을 시도한 시각부터 계산한다. 연결이나 응답에 실패하면 현재 SHA의 판정과 원본 링크를 포함한 `unavailable` 보고서를 반환한다. 복구된 AI는 다음 요청에서 바로 이용할 수 있다. `QA_AI_ENABLED=0`이면 연결 횟수는 0이다.
+
+이 Windows 호스트에서는 AI 프로세스를 종료한 뒤 루프백 TCP 연결 실패가 즉시 전달되지 않았다. 기존 프론트 경유 측정 7건의 p50은 1023.3 ms, p95는 1030.1 ms였다. 연결을 수락한 프로세스가 응답을 멈추면 전체 기한까지 기다린다. 보고서 왕복에는 보드·디스크 원본 조회와 Windows 스케줄링 시간도 포함된다. [변경 전 프론트 측정](../ops/evidence/observability/unexpected-ai-outage-before.json)
+
+저장소 루트의 PowerShell에서 아래 회귀를 재현할 수 있다. 집중 검사는 임시 DB와 루프백 포트를 사용하며 로컬 결정론적 AI 프로세스의 기동·종료·복구를 포함한다.
+
+```powershell
+py -3 -m unittest discover -s backend/tests -k connect_timeout -k ai_setting_off -k timeout_covers_initial_silence -v
+py -3 -m unittest discover -s backend/tests -v
+pwsh -NoProfile -File contracts/Test-Contracts.ps1
+```
+
+Win32NT 빌드 26200 · Python 3.12.10 · 기준 커밋 `cdd5aae`. 다음 시간은 합성 PR 42의 대상 SHA `2222222222222222222222222222222222222222`에 대해 백엔드 HTTP로 보고서를 직접 요청한 왕복 시간이다.
+
+| 조건 | 결과 |
+| --- | --- |
+| 정상 요약 후 AI 프로세스 종료 | 연결 250 ms·전체 1000 ms. 보류 4건과 재실행 후 검토 가능 3건이 모두 기존 판정과 요약 미제공을 반환했다. p50 265.136 ms, p95 270.268 ms였다. 일곱 번 모두 원본 7개를 유지했고 각 보고서 수신 후 링크 49건의 PR·SHA·ID를 확인했다. |
+| 같은 포트에서 AI 재기동 | 첫 보고서가 16.258 ms에 `demo`를 반환했고 검토 가능 판정과 원본 7개가 유지됐다. |
+| 연결된 대역의 응답 지연 | 헤더를 450 ms 지연하면 466.495 ms에 정상 요약을 받았다. 2000 ms 지연하면 1024.562 ms에 요약 미제공을 반환했다. 명시적 비활성에서 대역에 도착한 추가 TCP 연결과 HTTP 요청은 각각 0건이었다. |
+| 설정 검증 | 양 끝값 1·60000 ms를 허용하고 잘못된 값 8종을 거부했다. `QA_AI_CONNECT_TIMEOUT_MS=0`으로 백엔드를 기동하면 종료 코드 1, DB 생성 0건이었다. |
+
+같은 순서로 직접 재려면 새 `QA_DB_PATH`에 기본 기한과 `QA_AI_ENABLED=1`을 사용한다. 별도 PowerShell에서 `py -3 ai-server/server.py`와 `py -3 backend/server.py`를 기동해 첫 보고서가 `demo`인지 확인하고, AI를 실행한 창에서 Ctrl+C를 누른다. 다음 명령은 보류 4번과 재실행 후 검토 가능 3번의 p50·p95를 밀리초로 출력한다.
+
+```powershell
+$api = 'http://127.0.0.1:4310'
+$durations = 1..7 | ForEach-Object {
+    if ($_ -eq 5) { $null = Invoke-RestMethod "$api/api/demo/prs/42/rerun" -Method Post }
+    (Measure-Command { $null = Invoke-RestMethod "$api/api/prs/42/handoff" }).TotalMilliseconds
+}
+$sorted = @($durations | Sort-Object)
+$sorted[3], $sorted[6]
+```
+
+집중 회귀 7개, 이를 포함한 전체 백엔드 회귀 45개, 계약 검사 170개가 통과했다. 각 실행의 실패·스킵은 0개다. 변경 후 프론트 경유 p95 500 ms 인수 측정은 총괄이 독립 실행한다. 실 CI, 클라우드, 실제 모델 호출은 미실행이다.
