@@ -6,7 +6,7 @@ const examples = new URL('../../contracts/examples/', import.meta.url);
 const readExample = async name => JSON.parse(await readFile(new URL(name, examples), 'utf8'));
 
 // 두 회차의 계약 예제만 돌려준다. 제품의 이벤트 검증·검토 정책은 백엔드 테스트에서 실행한다.
-export async function createFixtureBackend({ noSummary = false, missingEvidence, sampleText, requiredSkip = false } = {}) {
+export async function readFixtureRounds({ sampleText, requiredSkip = false } = {}) {
   const [initial, initialReport, demo] = await Promise.all([
     readExample('board.json'), readExample('handoff.json'), readExample('demo.json'),
   ]);
@@ -38,6 +38,11 @@ export async function createFixtureBackend({ noSummary = false, missingEvidence,
     nextSteps: ['보고서 날짜 형식 검사의 원본을 확인한다.'],
     evidenceIds: [rerun.evidenceId, 'ev-report'],
   });
+  return { initial, after, initialReport, afterReport };
+}
+
+export async function createFixtureBackend({ noSummary = false, missingEvidence, sampleText, requiredSkip = false } = {}) {
+  const { initial, after, initialReport, afterReport } = await readFixtureRounds({ sampleText, requiredSkip });
   let rerunApplied = false;
   const prPath = '/api/prs/' + initial.pr.number;
   return createServer(async (request, response) => {

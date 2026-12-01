@@ -26,10 +26,16 @@ node frontend/server.mjs
 1. [server.mjs](server.mjs)가 `GET /`에 [index.html](src/index.html)을 제공한다. [board-page.mjs](src/board-page.mjs)가 같은 출처의 `GET /api/prs`, 이어서 선택한 번호의 `GET /api/prs/{number}`를 호출한다. [backend-proxy.mjs](transport/backend-proxy.mjs)가 설정한 백엔드에 메서드·경로·쿼리·본문을 전달한다.
 2. [check-results.mjs](src/features/pr-checks/check-results.mjs)가 Board의 현재 행을 표시하고 필터링한다. 검토 라벨은 [presentation.mjs](src/presentation.mjs)의 `reviewBadge`가 Board.reviewState에 대응시킨다. 검토 정책은 백엔드에서 관리한다.
 3. 원본 링크를 열면 [evidence-dialog.mjs](src/features/pr-checks/evidence-dialog.mjs)가 `GET /api/evidence/{id}`를 호출한다. 원본 종류·실제 실행 여부·결과·메시지를 확인하고 같은 출처의 JSON으로 이동할 수 있다.
-4. 로컬 데모 재실행은 `POST /api/demo/prs/{number}/rerun`의 Board로 화면을 갱신한다. [run-history.mjs](src/features/pr-checks/run-history.mjs)가 수신한 모든 회차와 이전 SHA를 검사별로 보여준다.
+4. 로컬 데모 재실행은 `POST /api/demo/prs/{number}/rerun`의 Board로 화면을 갱신한다. [rerun-feedback.mjs](src/features/pr-checks/rerun-feedback.mjs)가 직전 화면과 응답의 PR·대상 SHA를 확인한 뒤 두 이력의 `eventId`를 비교한다. [run-history.mjs](src/features/pr-checks/run-history.mjs)가 이전 SHA를 포함한 모든 회차를 검사별로 보여준다.
 5. 보고서 화면은 Board를 그린 뒤 `GET /api/prs/{number}/handoff`를 호출한다. [report.mjs](src/features/handoff/report.mjs)가 받은 범위·미확인·시각·근거와 데모 요약 또는 미제공을 표시한다. 보고서 요청이 실패해도 검사와 이력을 열 수 있다.
 
 보고서 조회는 [read-handoff.mjs](src/features/handoff/read-handoff.mjs)에서 대상 PR·SHA를 대조한다. 성공한 보고서 응답에 단일 UTC `QA-Reviewed-At`이 있으면 상단과 보고서에 그 기준 시각과 보고서의 판정을 함께 표시한다. 보고서 생성 시각은 별도 항목이다. 구버전이거나 헤더가 유효하지 않으면 Board를 한 번 더 읽고 PR·SHA·판정·검사 범위·원본 ID와 링크를 대조한다. 불일치 시 ‘보드 다시 조회’를 제공한다.
+
+### 재실행 결과 알림
+
+재실행 버튼 바로 아래에서 직전 화면 이후 새로 보이는 검사 이벤트 수와 현재 이력 건수를 읽을 수 있다. 두 조회 사이 다른 경로로 수집된 이벤트도 포함한다. 신규 이벤트가 없으면 그 사실과 현재 이력 건수를 함께 알린다. 판정은 응답의 `Board.reviewState`를 사용한다. POST 실패, PR·SHA 불일치 또는 이력 식별자 누락·중복 시에는 결과 미확인 안내와 현재 보드를 다시 여는 링크를 표시한다.
+
+버튼은 The Bootstrap Authors의 Bootstrap 5.3.8 `btn btn-primary`를 사용한다. 바로 아래의 기존 `role="status"`, `aria-live="polite"` 영역에서 결과를 읽어 주며 키보드 초점은 버튼에 머문다. MIT로 배포된 CSS와 저작권 고지는 저장소에 있다. [공식 버튼 소스](https://github.com/twbs/bootstrap/blob/v5.3.8/scss/_buttons.scss) · [라이선스 사본](../docs/frontend-evidence/bootstrap-LICENSE.txt) · [화면별 출처](../docs/frontend-design.md)
 
 ## 재현
 
@@ -40,6 +46,21 @@ HTTP 집중 회귀는 독립 프론트와 메모리 합성 백엔드를 임시 �
 ```powershell
 node --test frontend/test/frontend.test.mjs
 ```
+
+재실행 알림은 아래 명령으로 검증한다. Windows에 설치된 Chrome 또는 Edge에서 Tab으로 버튼에 초점을 두고 Space로 누른다. 실제 프론트와 루프백 합성 백엔드 사이에서 요청을 세고 화면의 한국어 알림, 서버 판정, 버튼 초점을 확인한다.
+
+```powershell
+node --test frontend/test/rerun-feedback.test.mjs
+```
+
+| Windows Chrome 158에서 확인한 조건 | 이전 화면 이후 새로 보이는 검사 이벤트 | 현재 이력 | 버튼을 눌렀을 때의 API 요청 |
+| --- | ---: | ---: | --- |
+| PR 42 첫 재실행 | 1건 | 9건 | POST 1회 |
+| PR 42 반복 재실행 | 없음 | 9건 | POST 1회 |
+| 재실행 이벤트가 없는 PR 44 | 없음 | 0건 | POST 1회 |
+| PR 42에 이전 SHA의 이벤트도 함께 도착 | 2건 | 10건 | POST 1회 |
+
+집중 테스트는 브라우저 시나리오 12개를 실행한다. PR·SHA 불일치, 누락·중복 식별자와 HTTP 오류에서 기존 성공 건수를 지우고, 오류 뒤 Tab과 Enter로 보드를 다시 조회했다. 응답을 기다리는 동안 버튼을 두 번 눌러도 POST는 한 번이었으며 이력 화면으로 이동하면 이전 요청이 중단됐다. Win32NT에서 프론트의 세 Node 테스트 파일은 42개 통과, 실패 0개, 스킵 0개였다. 아래 Orca 브라우저 회귀도 Demo 9개, RequiredSkip 10개가 통과했다.
 
 보고서 시차 회귀는 Windows의 설치된 Chrome 또는 Edge를 격리된 임시 프로필로 열어 실제 프론트 HTTP 경로를 실행한다. 합성 백엔드는 첫 Board에서 10:06을 반환하고 뒤이어 조회한 보고서에 11:45의 근거를 제공한다. 아래 명령은 상단·보고서의 시각과 판정, 프록시 헤더, 중단된 요청 및 백엔드 호출 횟수를 확인한다.
 
@@ -54,7 +75,7 @@ node --test frontend/test/handoff-freshness.test.mjs
 | 호환 조회에서 PR·SHA·판정·검사 범위·근거 불일치 | 2 | 1 | 보고서 조회 오류와 보드 재조회 링크 |
 | 처음 선택한 PR·SHA와 다른 보고서 또는 보고서 HTTP 오류 | 1 | 1 | 기존 Board의 기준 시각 유지, 보고서 조회 오류 |
 
-Windows Chrome 158에서 두 테스트 파일을 함께 실행해 29개 통과, 실패 0개, 스킵 0개를 확인했다. 브라우저는 새 원본과 11:45 UTC 판정을 함께 표시했고 보고서 생성 시각은 12:00 UTC였다. 호환 조회 도중 재실행하거나 검사 화면으로 이동한 두 경우 모두 합성 백엔드에서 이전 요청의 연결 종료를 확인했다.
+Windows Chrome 158에서 HTTP와 보고서 시차 테스트 두 파일을 함께 실행해 29개 통과, 실패 0개, 스킵 0개를 확인했다. 브라우저는 새 원본과 11:45 UTC 판정을 함께 표시했고 보고서 생성 시각은 12:00 UTC였다. 호환 조회 도중 재실행하거나 검사 화면으로 이동한 두 경우 모두 합성 백엔드에서 이전 요청의 연결 종료를 확인했다.
 
 제품 백엔드 없이 화면을 확인하려면 첫 번째 PowerShell에서 다음 합성 백엔드를 시작하고 두 번째 PowerShell에서 `node frontend/server.mjs`를 실행한다. fixture는 `contracts/examples/`의 두 회차를 제공하며 프로세스를 재시작하면 초기 보드로 돌아간다. fixture의 수신 포트는 `QA_BACKEND_PORT`로 지정할 수 있다.
 

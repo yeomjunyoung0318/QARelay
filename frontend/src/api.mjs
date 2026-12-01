@@ -35,6 +35,9 @@ export function boardUrl(number, view = 'checks') {
 }
 
 export function evidencePath(id) {
-  return typeof id === 'string' && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(id)
-    ? '/api/evidence/' + id : null;
+  return isIdentifier(id) ? '/api/evidence/' + id : null;
+}
+
+export function isIdentifier(id) {
+  return typeof id === 'string' && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(id);
 }
