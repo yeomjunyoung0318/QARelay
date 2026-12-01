@@ -55,3 +55,15 @@ node frontend/server.mjs
 합성 검사 이벤트를 보내고 같은 프론트 주소에서 최신 보드와 인수인계 보고서가 준비될 때까지 걸린 시간을 측정할 수 있다. [로컬 측정 명령과 지표](ops/observability/README.md)
 
 Windows에서 실제 보드 사용과 장애 복구를 재현하거나 저장된 결과를 볼 수 있다. [제품 인수 검사](ops/VERIFY.md) · [60.5초 시연](ops/evidence/product/2d7609d-windows/windows-pr42.webm) · [운영 비교 화면](ops/evidence/observability/dashboard/comparison.html)
+
+## 변경한 서비스 확인
+
+저장소 루트의 Windows PowerShell에서 담당 경로에 해당하는 명령을 실행한다. 프론트 보고서 검증은 설치된 Windows 브라우저를 사용한다.
+
+```powershell
+node --test frontend/test/frontend.test.mjs frontend/test/handoff-freshness.test.mjs
+py -3 -m unittest discover -s backend/tests -v
+py -3 -m unittest discover -s ai-server/tests -v
+```
+
+프론트 출처와 라이선스는 [화면 출처](docs/frontend-design.md), 저장·판정·요약의 수정 위치는 [코드 구조](ARCHITECTURE.md), 서비스별 환경변수와 실제 응답 예시는 [프론트](frontend/README.md) · [백엔드](backend/README.md) · [AI 서버](ai-server/README.md)에 있다.
