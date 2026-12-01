@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~10의 로컬 인수 완료. 예상하지 않은 AI 중단의 연결 대기(RE-11)와 보고서 기준 시각(RE-12)을 각 worktree에서 수정 중이다. RE-13은 로컬 CI 묶음을 보드에 넣는 데 필요한 수동 원본 복사를 줄인다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~11의 로컬 인수 완료. RE-12의 프론트와 구버전 서버를 통합 검증했고, 백엔드의 보고서 기준 시각을 구현 중이다. RE-13은 로컬 CI 묶음을 보드에 넣는 데 필요한 수동 원본 복사를 줄인다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -47,3 +47,5 @@
 | 2026-12-02 04:28 KST | run_3da2740439dd · 총괄 CI→보드 실측 | c47b154 | 미리 지정한 PR 44·현재 Git SHA로 실제 계약 검사 170개 통과. 이벤트 수집 후 원본 수동 복사 전 `unknown / evidence_missing`, 복사 후 `passed / reviewable`, 재전송 후 이력 1건. [원본·이벤트·결과](ops/evidence/ci-to-board/before/result.json) | RE-13 원본 설치→이벤트 수집 계약 확정 후 기존 운영 워커가 로컬 가져오기와 재시도 검증 |
 | 2026-12-02 04:30 KST | task_e5a5173e46d2 · ctx_0802938813ee | 527f167 → c0e81e1 | 운영 워커의 기존 launch.effective·이번 Win32NT / gpt-6.2-astra / max·깨끗한 HEAD 확인 후 로컬 CI 가져오기 배정 | 가져오기 커밋이 오면 원본 선설치·중복·네트워크 중단 후 재개를 검토 |
 | 2026-12-02 04:31 KST | task_1136afdfb810 · ctx_e1a334cd0126 | 869a006 → 898df46 | 요청 중단 처리, UTC 메타데이터 검증, 레거시 원본·검사 대조 후 표시를 검토해 프론트 통합. 워커 HTTP·Chrome 29 통과. 구버전 실제 백엔드와 새 프론트의 시차 테스트 3/3. 같은 보류, 검토 가능으로 전환, AI 중단 모두 최신 시각·근거가 일치했고 보드 2/보고서 1회 조회 | 백엔드 메타데이터 통합 후 `node tests/e2e/handoff-change.mjs`. 신규 경로는 보드 1/보고서 1회 |
+| 2026-12-02 04:33 KST | task_97f074bce3e0 · ctx_0bcf148b953e | e3fc03d → b44ae6e | 연결한 뒤 남은 전체 기한을 소켓에 다시 적용하는 경로와 시간 초과 처리를 검토해 통합. 직접 HTTP 중단 표본 7개 p95 270.268 ms, 450 ms 정상 응답 허용. 백엔드 45개·계약 170개 통과·실패/스킵 0 | 통합 프론트에서 RE-11 장애 7건 측정. 기존 백엔드 워커에 RE-12 같은 판정 시각 헤더 배정 |
+| 2026-12-02 04:34 KST | run_3da2740439dd · 총괄 RE-11 인수, task_628330d55701 · ctx_884591213d2b | b44ae6e | 실제 프론트 경유 AI 중단 7건 성공·미측정 0, p50 269.3 ms·p95 279.6 ms, 장애 중 판정 전환·원본 7건과 복구 첫 요약 확인. 기존 백엔드의 실제 Win32NT / Astra Max와 e3fc03d 확인 후 RE-12 배정 | 헤더 구현 인수 뒤 `node tests/e2e/handoff-change.mjs` 세 가지 정상 사용자 경로 확인 |

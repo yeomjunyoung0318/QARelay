@@ -43,5 +43,6 @@ node tests/e2e/run_product.mjs --target $testedSha --suite policy
 | 현재 필수 검사의 원본 소실 | 최신 결제 시도는 `unknown / evidence_missing`으로 보류된다. 해당 시도의 원본을 복구한 후 동일 화면을 조회한다. | 다른 SHA의 통과를 대신 쓰지 않았고, 같은 원본이 돌아오자 검토 가능 상태가 복구됐다. |
 | 백엔드 프로세스 중단 | 프록시의 오류를 확인한다. 동일한 DB로 백엔드를 다시 열고 이력과 현재 판정을 조회한다. | 중단 중 HTTP 502, 재기동 뒤 저장 이벤트 16건 복구 |
 | AI를 처음부터 끈 데모 | `py -3 ops/run_demo.py --without-ai --smoke`로 운영자 선택을 재현한다. | RE-09 적용 후 별도 7개 시도에서 AI 연결 0회, 보고서 p50 52.264 ms, 판정과 근거 유지 |
+| 실행 중단 때마다 보고서가 1초씩 기다림 | `node tests/e2e/measure-ai-outage.mjs --target b44ae6e --samples 7`로 장애와 복구 첫 요청을 확인한다. | RE-11에서 연결·응답 기한을 분리해 보고서 GET p95가 1030.1→279.6 ms로 줄고 7/7에서 판정과 원본이 유지됐다. |
 
 사용자가 정한 운영 승인 범위에서 Orca가 합성 데이터를 만들고 검사를 실행했다. 외부 서비스 계정과 배포 권한, 실제 운영의 배포 결정은 사용자에게 있다. 화면에서 재실행을 눌렀을 때 검토 가능 표시까지 42.2 ms, 보고서 표시까지 220.5 ms였다. 브라우저 프레임 실측 표본은 1개다. [독립 시험과 실제 시연](VERIFY.md) · [윈도우 HTTP 전후 측정](evidence/observability/README.md) · [운영 비교 화면](evidence/observability/dashboard/comparison.html)

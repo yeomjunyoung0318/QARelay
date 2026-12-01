@@ -12,7 +12,7 @@
 - [x] RE-08 [장애 복구](ops/RECOVERY.md), [로컬 전후 측정과 운영 화면](ops/evidence/observability/README.md), [Windows 제품 화면·60.5초 시연과 검증 범위](ops/VERIFY.md)를 기록했다. 실 운영 Grafana 화면은 승인 대기다.
 - [x] RE-09 명시적 AI 비활성의 연결 대기 제거. Windows 7개 상태에서 요약 호출 7→0건, 보고서 p50 1063.032→52.264 ms. 판정·원본 보존 7/7. 활성 중 중단·재시작 후 요약 복구도 확인. [전후 측정](ops/evidence/observability/README.md)
 - [x] RE-10 같은 SHA·검사 ID를 쓰는 PR 42·43을 독립적으로 인수했다. Windows Chrome 검증 9/9, 인용 원본 24조회 귀속 오류 0, HTTP 계약 49/49. 43 재실행 후 42 이력 보존, 반복 후 9/2건. [실제 화면과 결과](ops/VERIFY.md#re-10-두-pr-전환과-재실행-격리)
-- [ ] RE-11 실행 중 AI가 중단됐을 때의 보고서 지연 개선. 서버를 실제로 종료한 뒤 7번 조회한 결과 p50 1023.3 ms·p95 1030.1 ms였다. 연결 기한과 전체 응답 기한을 구분해 보류·검토 가능 두 상태 모두에서 보고서 p95 500 ms 이내, 원본 유지 7/7, 복구 후 첫 조회 데모 요약을 확인한다. 연결된 느린 정상 응답에는 기존 전체 기한을 보장한다. [중단 전후 원본](ops/evidence/observability/unexpected-ai-outage-before.json)
+- [x] RE-11 실행 중 AI 종료 시 보고서 GET p95 1030.1→279.6 ms. 원본 7/7 유지, AI 복구 첫 조회 데모 요약. 450 ms 뒤 반환되는 연결된 정상 응답도 전체 시간 한도 내에 수신했다. [중단 측정 전](ops/evidence/observability/unexpected-ai-outage-before.json) · [후](ops/evidence/observability/unexpected-ai-outage-after.json)
 - [ ] RE-12 보고서가 가리키는 판정 시각과 원본의 일치. Windows Chrome에서 보드와 보고서 조회 사이에 정상 이벤트를 수집했더니 새 11:45 근거와 이전 10:06 기준 시각이 함께 표시됐다. 보고서와 같은 판정에서 가져온 시각을 표시하고, 구버전 서버와 AI 미제공 경로에서도 서로 다른 결과를 섞지 않는지 확인한다. [재현 결과](ops/evidence/product/handoff-freshness-before.json)
 - [ ] RE-13 로컬 CI 산출물을 인수인계 보드에 한 번에 반영. 개별 계약 검사 170개가 통과한 PR 44에서 이벤트만 수집하자 `evidence_missing`이었고 원본 수동 복사 뒤에야 검토 가능이었다. 검증된 원본 설치 후 수집을 한 명령으로 수행하고, 재전송·중단 후 복구에서 이력 1건·동일 원본을 유지한다. [기준 실행](ops/evidence/ci-to-board/before/result.json)
 

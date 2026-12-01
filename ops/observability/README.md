@@ -38,3 +38,5 @@ node tests/e2e/measure-ai-outage.mjs --target 5e7ea74 --samples 7
 ```
 
 실제 데모 요약을 확인한 뒤 그 측정이 시작한 AI 프로세스를 종료한다. 프론트에서 보고서를 반복 조회하고, 중간에 PR을 재실행해 판정·원본이 최신 시도로 바뀌는지도 대조한다. AI를 복구한 뒤 첫 보고서에서 데모 요약과 같은 원본이 나와야 통과한다. 시간은 각 보고서 GET의 본문 수신까지의 왕복 ms다. 이벤트 POST부터 잰 누적 시간은 위의 `measure_flow`가 기록한다. [초기 Windows 7개 표본](../evidence/observability/unexpected-ai-outage-before.json)
+
+`--target b44ae6e`로 같은 7건을 확인했을 때 보고서 p50은 1023.3→269.3 ms, p95는 1030.1→279.6 ms였다. 보류·검토 가능 모두 원본 7건을 유지했고, AI를 다시 기동한 첫 요청에서 데모 요약을 받았다. 로컬 연결 기한 기본값은 250 ms, 전체 응답 기한 기본값은 1000 ms다. [개선 후 원본](../evidence/observability/unexpected-ai-outage-after.json) · [백엔드 설정과 지연 응답 시험](../../backend/README.md)
