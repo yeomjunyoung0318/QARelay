@@ -8,14 +8,17 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { command, exportProduct, loadJson, LocalProduct } from './local-product.mjs';
 import { readCompletedDownload } from './saved-handoff.mjs';
+import { inspectReviewStatement } from './summary-review-statement.mjs';
 import { WindowsBrowser } from './windows-browser.mjs';
 
 const { values } = parseArgs({ options: {
   target: { type: 'string' }, 'backend-target': { type: 'string' }, baseline: { type: 'boolean' },
-  output: { type: 'string' },
+  output: { type: 'string' }, 'review-statement': { type: 'string' },
 } });
 assert.equal(process.platform, 'win32');
 for (const option of ['target', 'backend-target']) if (values[option]) assert.match(values[option], /^[0-9a-f]{7,40}$/);
+const reviewStatement = values['review-statement'];
+if (reviewStatement !== undefined) assert.ok(['before', 'after'].includes(reviewStatement) && !values.baseline);
 const repo = resolve('.');
 const oldId = 'ev-previous-checkout';
 const cited = '[' + oldId + ']';
@@ -62,7 +65,7 @@ const scratch = await mkdtemp(join(temp, 'qa-relay-citations-'));
 const result = { startedAt: new Date().toISOString(), windows: release(), priorEvidence: oldId,
   provider: '로컬 결정론적 AI와 이전 회차의 인용이 섞인 합성 대역', preparedRequests: [] };
 let stack, browser, replacement;
-try {
+async function inspectProduct() {
   const { source, sha } = await exportProduct(repo, scratch, values.target);
   result.productSha = sha;
   result.backendSha = sha;
@@ -105,6 +108,24 @@ try {
     result.healthy.reviewedAt, result.healthy.checks], ['데모 요약', false, '검토 보류', board.pr.headSha, board.reviewedAt, 7]);
   assert.deepEqual(result.healthy.sources, ids);
   const mixed = structuredClone(valid.summary);
+  if (reviewStatement) {
+    const correctLine = '백엔드 판정 · 검토 보류', wrongLine = '백엔드 판정 · 검토 가능';
+    assert.equal(mixed.summary.split('\n').filter(line => line === correctLine).length, 1);
+    mixed.summary = mixed.summary.replace(correctLine, wrongLine);
+    await stack.stop('ai');
+    result.provider = '현재 원본을 인용하고 판정 한 줄만 반대로 돌려주는 루프백 합성 어댑터';
+    replacement = await serveSummary(stack.ports.ai, mixed, result.preparedRequests);
+    result.statement = await inspectReviewStatement({ stack, browser, board, output, ids, wrongLine,
+      phase: reviewStatement, previousServer: Boolean(values['backend-target']) });
+    assert.equal(result.preparedRequests.length, 2);
+    for (const request of result.preparedRequests) assert.deepEqual(request.allowedIds, ids);
+    await closeSummary(replacement);
+    replacement = undefined;
+    await stack.start('ai');
+    result.restored = await readWindow(browser.page, stack.origin.frontend);
+    assert.deepEqual(result.restored, result.healthy);
+    return;
+  }
   mixed.summary += '\n결제 흐름 관찰 ' + cited;
   mixed.unresolved.push('결제 흐름 원본 확인 ' + cited);
   mixed.nextSteps.push('결제 흐름의 관찰 시각 대조 ' + cited);
@@ -158,6 +179,9 @@ try {
     result.restored = await readWindow(browser.page, stack.origin.frontend);
     assert.deepEqual(result.restored, result.healthy);
   }
+}
+try {
+  await inspectProduct();
   result.verified = true;
 } catch (error) {
   result.verified = false;
@@ -170,7 +194,8 @@ try {
     await stack?.close();
     result.finishedAt = new Date().toISOString();
     await writeFile(join(output, 'result.json'), JSON.stringify(result, null, 2) + '\n');
-    console.log(output, result.plainReport?.mode, result.plainReport?.linesWithPriorCitation);
+    if (reviewStatement) console.log(output, result.statement?.window, result.verified);
+    else console.log(output, result.plainReport?.mode, result.plainReport?.linesWithPriorCitation);
     const path = await realpath(scratch);
     assert.equal(dirname(path).toLowerCase(), temp.toLowerCase());
     assert.match(basename(path), /^qa-relay-citations-[a-z0-9]+$/i);

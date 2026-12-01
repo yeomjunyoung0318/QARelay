@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~38의 로컬 인수를 완료했다. RE-39는 첫 검사 화면의 전체 이력 전송을 줄인다. RE-40은 담당자에게 검사 범위와 상태를 담은 주소를 전달하는 작업이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~38의 로컬 인수를 완료했다. RE-39는 검사 첫 화면 전송량, RE-40은 검사 필터 주소, RE-41은 보고서에서 서로 다른 판정이 표시되는 문제를 다룬다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -152,3 +152,4 @@
 | 2026-12-02 08:45 KST | task_7bba690bbed8 · ctx_343bc5651d4a 및 총괄 | 058a10c → e96125e | 프론트 158개 통과. 실제 세 서비스의 미해결 여섯 줄에 원본 링크가 생겼고 선택 전 조회 0건, Enter로 결제 원본 한 건, Escape 초점 복귀를 확인했다. 이전 서버의 잘못된 인용 세 건은 화면과 파일에서 모두 제외됐고 현재 원본 7개가 유지됐다. [제품 원본](ops/evidence/product/inline-citations-after.json) · [이전 서버](ops/evidence/product/inline-citations-previous-server.json) | RE-39 첫 화면과 이후 수집의 재실행 차이 확인 |
 | 2026-12-02 08:46 KST | task_37cf66da215b · ctx_9b7884561dac | 058a10c → e96125e | 같은 프론트 브랜치의 HEAD와 변경 0건 및 Windows의 이번 스레드와 로컬 기동 설정 Astra Max를 대조해 RE-39 구현을 승인했다. | 통합 후 검사 첫 화면의 신·구 백엔드 두 조합에서 전송량, 이전 SHA 동시 수집, 이력 원본을 독립 확인 |
 | 2026-12-02 08:50 KST | run_3da2740439dd · 총괄 RE-40 | e96125e | Windows Chrome에서 필수 환경 차단만 고른 담당자의 화면은 결제 검사 1행이었고 주소는 /였다. 해당 주소를 새 프로필에서 열면 필터가 모두 풀려 7행이었다. 다른 수집기가 통과를 보낸 뒤 새로고침하면 검토 가능과 7행이었다. 최초·재조회 각각 GET 두 번, 브라우저 쓰기와 필터 선택 요청 0건. [3단계 검증](ops/evidence/product/check-filter-link-before.json) | RE-39 프론트 제출 후 같은 워커에서 주소에 조회 조건을 보존한다. 최종 명령은 `node tests/e2e/multiple-pr.mjs --target <SHA> --filter-link after` |
+| 2026-12-02 08:55 KST | run_3da2740439dd · 총괄 RE-41 | e96125e | 실제 필수 판정이 보류인 PR 42에서 합성 어댑터의 표준 판정 줄만 검토 가능으로 바꿨다. 모든 인용이 현재 ID인데도 일반 HTTP·실제 Chrome·2,522바이트 다운로드 모두 반대 판정을 표시했다. 정상 어댑터 복구 통과. [경계 실측](ops/evidence/product/summary-review-statement-before.json) · [실제 저장 파일](ops/evidence/product/summary-review-statement-before.txt) | RE-39 역할 반환 후 백엔드와 프론트에 표준 판정 줄 검증을 배정한다. 인수는 `node tests/e2e/handoff-citations.mjs --target <SHA> --review-statement after`와 이전 서버 조합 |

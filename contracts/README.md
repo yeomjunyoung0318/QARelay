@@ -126,6 +126,7 @@ Windows 인수에서 PR 48의 검사 네 행을 여는 첫 보드 응답은 전�
 - Handoff.scope에는 확인 대상으로 표시한 모든 검사 ID를 넣는다. unverified에는 개별 통과·실패가 확인되지 않은 검사 ID를 넣는다. evidence에는 현재 행에 연결된 유효한 원본 ID와 조회 경로를 넣는다. 이전 SHA나 중복 ID는 포함하지 않는다.
 - 백엔드는 스키마로 정한 검사 ID, 필수 여부, 상태, 증빙 ID 및 판정 정보만 AI에 보낸다. 원본 메시지나 임의 URL은 전송하지 않는다. AI 응답은 입력에 실제로 있었던 증빙 ID만 인용해야 한다. AI는 요청의 판정을 바꾸지 않고 관찰된 내용만 한국어로 요약한다.
 - 기본 요약은 `mode: "demo"`로 표시하는 결정론적 어댑터다. AI 연결 실패·시간 초과·응답 형식 오류·입력 밖의 인용은 모두 Handoff의 `summaryMode: "unavailable"`, `summary: null`로 나타낸다. 프론트는 데모 또는 미제공을 텍스트로 표시한다.
+- 데모 어댑터가 요약 본문·미해결 항목·다음 단계에 백엔드 판정을 한 줄로 인용할 때는 `on_hold`에 `백엔드 판정 · 검토 보류`, `reviewable`에 `백엔드 판정 · 검토 가능`을 쓴다. 각 줄의 바깥 공백을 제외하고 `백엔드 판정 · `으로 시작하는 줄이 현재 판정과 다르면 HTTP 보고서, 화면, 저장 파일은 요약 미제공을 사용한다. 줄바꿈은 LF와 CRLF를 지원한다. 이 줄은 선택 사항이며 일반 설명과 조치 문구는 그대로 허용한다. 이전 서버가 잘못된 줄을 보내도 프론트는 보고서의 권위 있는 `reviewState`로 같은 조건을 확인한다. [근거 ID가 모두 맞았던 판정 불일치 예제](../ops/evidence/product/summary-review-statement-before.json)
 - 요약 본문, 미해결 항목, 다음 단계의 `[증빙ID]`는 같은 응답의 `evidenceIds`에 있고 각 ID는 현재 입력에 있어야 한다. 대괄호 인용이 없는 기존 문장도 허용한다. 세 구역 중 한 곳이라도 조건을 어기면 백엔드는 요약 미제공으로 응답한다. 이전 서버의 보고서를 표시하거나 파일로 저장할 때도 요약 미제공을 적용한다. 어느 경우든 같은 PR·SHA의 판정, 검사 행, 기준 시각, 정상 원본 목록은 보존한다. [이전 SHA 인용이 섞인 합성 응답의 Windows 관찰](../ops/evidence/product/handoff-citations-before.json)
 - [초기 보드](examples/board.json), [요약 입력](examples/summary-input.json), [요약 출력](examples/summary-output.json), [보고서](examples/handoff.json)는 형태와 의미의 예다. 목록 표시 순서와 요약 문장 자체는 소비자 계약에 포함되지 않는다.
 
