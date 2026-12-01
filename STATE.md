@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~32의 로컬 인수를 완료했다. RE-33은 Windows PowerShell 버전 차단의 보드 반영이다. RE-34는 일시적으로 읽을 수 없는 원본의 조회 복구, RE-35는 같은 SHA에 시도가 많이 쌓인 보고서의 메모리 개선이다. RE-36은 AI를 끈 데모가 기존 AI 연결 설정과 무관하게 시작되는지 확인한다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~33의 로컬 인수를 완료했다. RE-34는 일시적으로 읽을 수 없는 원본의 조회 복구, RE-35는 같은 SHA에 시도가 많이 쌓인 보고서의 메모리 개선이다. RE-36은 AI를 끈 데모가 기존 AI 연결 설정과 무관하게 시작되는지 확인한다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -133,3 +133,4 @@
 | 2026-12-02 08:03 KST | task_4928140e5d1c · ctx_a0f37ea9e5d9 | 218614b → 9eefe71 | 기존 백엔드 워커의 Win32NT 이번 스레드, 실제 Astra Max와 변경 0건을 확인하고 RE-35를 승인했다. | SQL과 순수 판정의 책임, 동일 관찰 순서 및 Python 최대 할당 증빙 검토 |
 | 2026-12-02 08:05 KST | task_f6549d61747e · ctx_147542cbd673 및 총괄 | c091bd9 → 03d1f6c | 기존 프론트 워커의 Win32NT 현재 스레드·실제 Astra Max·빈 작업 트리를 확인하고 RE-34를 승인했다. 별도로 비교용 실행기에서 PR 54의 변경 전 최대 할당 1,240,047바이트를 확인했다. | 프론트·운영·백엔드 제출을 각각 받은 뒤 `node tests/e2e/evidence-switch.mjs --target <SHA> --busy-file after`, PR 53 브라우저 인수와 `py -3 tests/e2e/report-history-cost.py --target <SHA> --current-attempts` 실행 |
 | 2026-12-02 08:10 KST | run_3da2740439dd · 총괄 RE-36 | 01aa101 | 격리 포트·DB의 기본 비활성 데모는 정상. 이전 AI 기한 `250ms`가 남으면 백엔드가 종료 코드 1, 비활성 환경에 AI 포트 `unset`이 남으면 실행기가 종료 코드 2로 멈췄다. 두 경우 모두 보드·보고서를 열지 못했다. [실행 원본](ops/evidence/product/disabled-ai-settings-before.json) | 실행기가 사용할 포트만 읽도록 수정. 기존 백엔드 워커의 RE-35가 끝나면 단독 백엔드의 비활성 설정 처리 배정. `py -3 ops/run_demo.py --without-ai --smoke` 및 격리 비교 실행 |
+| 2026-12-02 08:12 KST | task_505338c245e9 · ctx_bd2cbd013594 및 총괄 | 4d07457 → 87a5d77 | 수집기의 PowerShell 파서·같은 엔진의 요구 버전 진단과 18개 회귀를 검토했다. PR 53 제품 화면에서 필수 환경 차단·본문 미실행·7.8/7.7.0·원본 JSON을 확인했다. 재전송은 duplicate, 이력 1건. [Windows 인수](ops/evidence/ci-to-board/powershell-requirement-after/windows-report.json) | 기존 검증 워커에 RE-36의 두 비활성 진입점과 활성 대조군 독립 인수 준비를 배정. RE-34·35 워커 결과를 이어받는다. |

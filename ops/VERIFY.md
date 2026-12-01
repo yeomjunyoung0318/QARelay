@@ -323,3 +323,12 @@ node tests/e2e/handoff-citations.mjs --target $product --output (Join-Path $outp
 node tests/e2e/handoff-citations.mjs --target $product --backend-target $previousBackend --output (Join-Path $outputRoot 'previous-backend')
 node tests/e2e/run_product.mjs --target $product --suite all --output (Join-Path $outputRoot 'full-flow')
 ```
+
+## RE-33 PowerShell 버전이 부족한 검사
+
+PR 53의 계약 본문은 PowerShell 7.8을 요구했다. 7.7.0에서 본문 진입은 0회였고, Windows Chrome의 필수 검사 행에는 ‘환경 차단’이 표시됐다. 원본에는 실행하지 않았다는 사실, 요구 버전과 실행 버전, 재개 방법이 있었다. 같은 묶음을 다시 보낸 후에도 이력은 한 건이고 검토는 보류였다. [수집 및 대조군](ci/README.md) · [실제 화면](evidence/ci-to-board/powershell-requirement-after/windows-pr53-source.png) · [제품 측정](evidence/ci-to-board/powershell-requirement-after/windows-report.json)
+
+```powershell
+$bundle = 'ops/evidence/ci-to-board/powershell-requirement-after/bundle'
+node tests/e2e/ci-failure-source.mjs --target 87a5d774c38a3abd26c0e42d445c97d978f52d24 --pr-sha d448bc72f5d06256820d597e68e29b3baf14bc75 --bundle $bundle --required-pwsh 7.8 --observed-pwsh 7.7.0
+```
