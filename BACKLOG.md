@@ -28,6 +28,8 @@
 
 - [x] RE-21 합성 PR 47에서 152개 통과 뒤 첫 실패를 수집했다. Windows 보고서의 필수 실패 원본에서 검사한 파일의 99행을 확인했고 첫 실패 이후의 결과는 미확인으로 표시됐다. 이전 묶음의 원본 바이트도 보존됐다. [수집기와 실제 HTTP](ops/evidence/ci-to-board/failure-location-after/README.md) · [인수인계 화면](ops/evidence/ci-to-board/failure-location-after/windows-pr47-source.png)
 
+- [ ] RE-22 누적 이력이 많은 PR의 보고서에서 이전 SHA 이벤트 조회를 줄인다. 로컬 PR 48의 보고서 한 건이 현재 관찰 4개와 과거 128개 SHA의 2,048개 이벤트를 모두 Python 행으로 읽었다. 같은 현재 검사만 있는 PR 49는 4개였다. 목표는 보고서당 이전 행 0개, 전체 보드 이력 2,052개 및 과거 원본 보존이다. [Windows 조회와 지연 7쌍](ops/evidence/observability/report-history-before.json)
+
 후속 과제는 실제 관측에 따라 판정 회귀, 장애 복구, 보고서 정확성, 지연, 접근성·사용성 순으로 등록한다.
 
 ## 측정할 항목
