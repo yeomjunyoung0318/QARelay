@@ -5,6 +5,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { command, exportProduct, LocalProduct } from './local-product.mjs';
+import { submitDemoRerun } from './rerun-control.mjs';
 import { WindowsBrowser } from './windows-browser.mjs';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
@@ -23,34 +24,8 @@ async function checkFeedback(stack, page, row, network) {
       && document.querySelector('tbody tr'), row.pr);
   }
   const before = await stack.request(path, 'Board');
-  await page.tabTo('#rerun');
-  // 버튼을 연속으로 눌렀을 때 이전 알림을 새 응답으로 읽지 않도록 DOM의 한 요청 주기를 지켜본다.
-  await page.evaluate(() => {
-    const button = document.querySelector('#rerun');
-    window.rerunFinished = false;
-    const observer = new MutationObserver(changes => {
-      if (changes.some(change => change.oldValue === 'true') && !button.hasAttribute('aria-disabled')) {
-        window.rerunFinished = true;
-        observer.disconnect();
-      }
-    });
-    observer.observe(button, { attributes: true, attributeFilter: ['aria-disabled'], attributeOldValue: true });
-  });
   network.length = 0;
-  for (const type of ['keyDown', 'keyUp']) {
-    await page.send('Input.dispatchKeyEvent', { type, key: ' ', code: 'Space', windowsVirtualKeyCode: 32 });
-  }
-  try {
-    await page.waitFor(() => window.rerunFinished);
-  } catch (error) {
-    row.requests = [...network];
-    row.lastFeedback = await page.evaluate(() => document.querySelector('#rerun-feedback')?.innerText);
-    throw error;
-  }
-  const display = await page.evaluate(() => {
-    const feedback = document.querySelector('#rerun-feedback');
-    return { message: feedback.innerText, role: feedback.getAttribute('role'), focused: document.activeElement.id };
-  });
+  const display = await submitDemoRerun(page, { keyboard: true });
   const after = await stack.request(path, 'Board');
   const previous = new Set(before.history.map(event => event.eventId));
   const added = after.history.filter(event => !previous.has(event.eventId)).map(event => event.eventId);
@@ -59,7 +34,6 @@ async function checkFeedback(stack, page, row, network) {
   assert.deepEqual(row.requests, ['POST /api/demo/prs/' + row.pr + '/rerun']);
   assert.equal(row.focused, 'rerun');
   assert.equal(row.role, 'status');
-  assert.ok(row.message);
   assert.equal(added.length, row.expectedNew);
   assert.equal(after.history.length, row.expectedTotal);
   if (!values.baseline) {

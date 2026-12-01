@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { roundMs } from './local-product.mjs';
+import { submitDemoRerun } from './rerun-control.mjs';
 
 const blocked = 'a[data-evidence-id="ev-checkout-blocked"]';
 const expectedLabels = {
@@ -180,8 +181,7 @@ export async function repeatedRerun(ctx) {
   assert.ok(await page.evaluate(() => document.querySelector('a[data-evidence-id="ev-checkout-pass"]').closest('tr').innerText.includes('2차')));
   await picture(ctx, 'reviewable');
   await hold(ctx, 4500);
-  await page.click('#rerun');
-  await page.waitFor(() => document.querySelector('#rerun-feedback')?.textContent.includes('응답을 반영했습니다.'));
+  await submitDemoRerun(page);
   const twice = await ctx.stack.board();
   assert.deepEqual(twice, ctx.rerunBoard);
   await page.click('#history-nav');

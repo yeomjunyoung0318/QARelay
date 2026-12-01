@@ -127,3 +127,13 @@ node tests/e2e/handoff-change.mjs --target 898df46 --legacy
 ```
 
 기존 프론트에서는 보드의 10:06과 다른 시도의 11:45 원본이 함께 표시됐다. 수정한 프론트와 이전 백엔드에서는 3/3개가 최신 시각으로 표시됐고, 보드를 한 번 더 조회해 보고서와 일치하는지 확인했다. [수정 전](evidence/product/handoff-freshness-before.json) · [이전 서버와의 검증](evidence/product/handoff-freshness-legacy.json)
+
+## RE-14 로컬 재실행 뒤 보이는 이벤트 수
+
+Windows 브라우저에서 Tab으로 버튼을 선택하고 Space로 재실행한다. 새 SQLite에서 PR 42의 첫 재실행, 같은 버튼을 다시 누르는 경우, 재실행 이벤트가 없는 PR 44를 차례로 확인한다. 키보드 초점·상태 알림·브라우저의 API 요청과 서버 이력을 함께 기록한다.
+
+```powershell
+node tests/e2e/rerun-feedback.mjs --target ab6605e --baseline
+```
+
+수정 전에는 이력이 8→9, 9→9, 0→0으로 바뀌는 세 경우가 같은 문구를 표시했다. 각 조작에 POST가 한 번 있었고 키보드 초점은 버튼에 유지됐다. [기준 결과](evidence/product/rerun-feedback-before.json)

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { command, exportProduct, loadJson, LocalProduct, roundMs } from './local-product.mjs';
 import { WindowsBrowser } from './windows-browser.mjs';
+import { submitDemoRerun } from './rerun-control.mjs';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 const { values } = parseArgs({ options: { target: { type: 'string' }, output: { type: 'string' } } });
@@ -109,8 +110,7 @@ async function rerun(page, number) {
   await page.click('#checks-nav');
   await page.waitFor(selected, number);
   assert.equal(await page.evaluate(() => document.querySelector('#rerun-feedback').textContent), '');
-  await page.click('#rerun');
-  await page.waitFor(() => document.querySelector('#rerun-feedback')?.innerText.includes('응답을 반영했습니다.'));
+  await submitDemoRerun(page);
 }
 
 async function main() {
