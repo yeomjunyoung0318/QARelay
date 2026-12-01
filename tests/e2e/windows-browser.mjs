@@ -173,6 +173,18 @@ export class WindowsBrowser {
     return Page.connect(target.webSocketDebuggerUrl);
   }
 
+  async observeDownloads(directory) {
+    const target = await this.targets('/json/version');
+    const observer = await Page.connect(target.webSocketDebuggerUrl);
+    try {
+      await observer.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: directory, eventsEnabled: true });
+      return observer;
+    } catch (error) {
+      observer.socket.close();
+      throw error;
+    }
+  }
+
   async close() {
     if (!this.child) return;
     try {

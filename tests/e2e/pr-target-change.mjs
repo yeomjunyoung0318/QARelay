@@ -10,13 +10,19 @@ import { observeApi, visibleOriginal } from './ci-handoff-screen.mjs';
 import { boardPath, closeSource, fixture, inspectReport, navigate, openSource, publish, save, title } from './pr-target-state.mjs';
 import { verifyRerunGuard } from './pr-target-guard.mjs';
 import { verifyReportRerun } from './report-rerun.mjs';
+import { downloadAReport, visitCurrentReport, readSavedReportOffline } from './saved-handoff.mjs';
 import { measureStaleRerun } from './pr-target-stale-tab.mjs';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 const { values } = parseArgs({ options: { target: { type: 'string' }, output: { type: 'string' },
-  guard: { type: 'boolean', default: false }, 'report-rerun': { type: 'boolean', default: false }, 'legacy-backend': { type: 'string' } } });
+  guard: { type: 'boolean', default: false }, 'report-rerun': { type: 'boolean', default: false },
+  'save-report': { type: 'boolean', default: false }, 'compare-enter': { type: 'boolean', default: false },
+  'legacy-backend': { type: 'string' } } });
 const reportRerun = values['report-rerun'];
 const rerunOnly = values.guard || reportRerun;
+const saveReport = values['save-report'];
+assert.ok(!(saveReport && rerunOnly), '보고서 저장 검증은 독립 모드입니다.');
+assert.ok(!values['compare-enter'] || saveReport, 'Enter 계측에는 --save-report가 필요합니다.');
 assert.match(values.target ?? '', /^[a-f0-9]{7,40}$/, '--target에 검증할 로컬 제품 SHA를 지정하세요.');
 if (values['legacy-backend']) {
   assert.ok(rerunOnly, '--legacy-backend에는 재실행 검증 모드를 지정하세요.');
@@ -45,6 +51,7 @@ async function run(output) {
   const record = { origin: '로컬 합성 (synthetic local)', startedAt: new Date().toISOString(), samples: 1, steps: [] };
   const env = { http: [] };
   let temp, stack, browser, page, oldTab, api, prA, prB, cases, configFile, savedUrl, priorReport, partial, dbId, blocked;
+  let downloaded;
   const databaseId = async () => {
     const info = await stat(stack.env.QA_DB_PATH, { bigint: true });
     return { file: basename(stack.env.QA_DB_PATH), device: String(info.dev), inode: String(info.ino) };
@@ -78,6 +85,7 @@ async function run(output) {
     const product = await exportProduct(repo, env.scratch, values.target);
     env.source = product.source;
     record.productSha = product.sha;
+    if (saveReport) record.mode = 'save-report';
     env.python = command('py', ['-3', '-c', 'import sys; print(sys.executable)']);
     prA = trusted(command('git', ['rev-parse', product.sha + '^1'], repo), ['contracts']);
     prB = trusted(product.sha, ['contracts', 'unit-tests']);
@@ -114,7 +122,7 @@ async function run(output) {
     const chrome = await browser.open();
     assert.match(chrome.browser, /^(Headless)?Chrome\//);
     oldTab = browser.page;
-    if (!rerunOnly) {
+    if (!rerunOnly && !saveReport) {
       page = await browser.newBlankPage();
       await page.send('Page.enable');
       await page.viewport(1440, 1000);
@@ -123,10 +131,15 @@ async function run(output) {
     return { windows: release(), node: process.version, python: command(env.python, ['--version']), ...chrome,
       ports: stack.ports, pids: { frontend, backend, ai }, database: dbId, initialHistory: empty.history.length };
   });
-  const firstScreen = reportRerun ? 'open-a-report' : (values.guard ? 'open-a-board' : 'a-reviewable-report-and-original');
+  const firstScreen = saveReport ? 'keyboard-download-of-visible-a-report' :
+    reportRerun ? 'open-a-report' : (values.guard ? 'open-a-board' : 'a-reviewable-report-and-original');
   await step(rerunOnly ? 'preparation' : 'product', firstScreen, async () => {
     const receipt = await publish(stack, cases.a);
     const checksUrl = stack.origin.frontend + '/?pr=50';
+    if (saveReport) {
+      downloaded = await downloadAReport(browser, stack, prA, cases.a, checksUrl + '&view=handoff', output, values['compare-enter']);
+      return { receipt, ...downloaded.observed };
+    }
     const oldUrl = reportRerun ? checksUrl + '&view=handoff' : checksUrl;
     await navigate(oldTab, oldUrl);
     await oldTab.waitFor(sha => document.querySelector('#head-sha')?.textContent === sha &&
@@ -155,7 +168,15 @@ async function run(output) {
     assert.deepEqual([stack.children.get('frontend').processHandle.pid, stack.children.get('ai').processHandle.pid], [frontend, ai]);
     return { stopped, backend, port: stack.ports.backend, database: dbId, unchangedPids: { frontend, ai } };
   });
-  if (reportRerun) {
+  if (saveReport) {
+    await step('product', 'same-report-url-after-switch-to-b', () => visitCurrentReport(oldTab, stack, prB, cases, downloaded, output));
+    await step('preparation', 'stop-services-before-offline-read', async () => {
+      const backend = await stopBackend(stack);
+      const ports = await stack.close();
+      return { backend, releasedPorts: ports, liveProductProcesses: stack.children.size };
+    });
+    await step('product', 'read-downloaded-a-report-offline', () => readSavedReportOffline(downloaded));
+  } else if (reportRerun) {
     await verifyReportRerun({ step, page: oldTab, stack, prA, prB, cases, legacy: Boolean(values['legacy-backend']) });
   } else if (values.guard) {
     await verifyRerunGuard({ step, page: oldTab, stack, prA, prB, cases, output, record, legacy: Boolean(values['legacy-backend']) });
