@@ -48,12 +48,20 @@ def validate_event(event):
     return event
 
 
+def expected_rerun_sha(body):
+    if not isinstance(body, dict) or body.keys() - DEFINITIONS["DemoRerunRequest"]["properties"].keys():
+        raise InvalidDocument("재실행 본문에는 expectedHeadSha만 지정할 수 있습니다.")
+    if "expectedHeadSha" in body and not is_sha(body["expectedHeadSha"]):
+        raise InvalidDocument("expectedHeadSha에는 40자리 소문자 SHA가 필요합니다.")
+    return body.get("expectedHeadSha")
+
+
 def validate_pr(pr):
     require_fields(pr, "PullRequest")
     pr["number"] = positive_json_integer(pr["number"])
     if not isinstance(pr["title"], str) or not pr["title"]:
         raise InvalidDocument("PR 제목이 필요합니다.")
-    if not isinstance(pr["headSha"], str) or not SHA.fullmatch(pr["headSha"]):
+    if not is_sha(pr["headSha"]):
         raise InvalidDocument("PR 설정에는 전체 소문자 SHA가 필요합니다.")
     checks = pr["requiredChecks"]
     if not isinstance(checks, list) or not checks or not all(is_identifier(check) for check in checks):
@@ -102,6 +110,10 @@ def is_identifier(value):
     return isinstance(value, str) and IDENTIFIER.fullmatch(value) is not None
 
 
+def is_sha(value):
+    return isinstance(value, str) and SHA.fullmatch(value) is not None
+
+
 def positive_json_integer(value):
     # JSON Schema의 integer에는 1.0처럼 정수값을 나타내는 표기도 포함된다.
     if isinstance(value, Decimal) and value == value.to_integral_value():
@@ -125,7 +137,7 @@ def validate_observation(record):
         record[field] = positive_json_integer(record[field])
     if not is_identifier(record["checkId"]):
         raise InvalidDocument("checkId 형식을 확인하세요.")
-    if not isinstance(record["headSha"], str) or not SHA.fullmatch(record["headSha"]):
+    if not is_sha(record["headSha"]):
         raise InvalidDocument("전체 소문자 SHA가 필요합니다.")
     if record["status"] not in DEFINITIONS["Status"]["enum"]:
         raise InvalidDocument("검사 상태가 올바르지 않습니다.")

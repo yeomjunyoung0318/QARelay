@@ -7,15 +7,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs
 
 from .ingest.event_store import EventConflict
-from .relay import EvidenceUnavailable, InvalidEvidence, NotFound
+from .relay import EvidenceUnavailable, InvalidEvidence, NotFound, RerunTargetChanged
 from .settings import LOOPBACK
-from .wire_format import InvalidDocument, decode_json
+from .wire_format import InvalidDocument, decode_json, expected_rerun_sha
 
 
 ERROR_STATUS = {
     InvalidDocument: 400,
     NotFound: 404,
     EventConflict: 409,
+    RerunTargetChanged: 412,
     InvalidEvidence: 500,
     EvidenceUnavailable: 503,
 }
@@ -72,9 +73,8 @@ class RelayHandler(BaseHTTPRequestHandler):
         match = re.fullmatch(r"/api/demo/prs/([^/]+)/rerun", path)
         if match:
             number = pr_number(match[1])
-            if self.read_json(optional=True) != {}:
-                raise InvalidDocument("재실행 본문은 생략하거나 빈 객체를 보내세요.")
-            return JsonResponse(200, relay.rerun(number))
+            expected_sha = expected_rerun_sha(self.read_json(optional=True))
+            return JsonResponse(200, relay.rerun(number, expected_head_sha=expected_sha))
         raise NotFound("경로를 찾을 수 없습니다.")
 
     def read_json(self, optional=False):

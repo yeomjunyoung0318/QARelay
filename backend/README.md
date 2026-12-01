@@ -20,7 +20,8 @@ $board = Invoke-RestMethod "$api/api/prs/42"
 $board.checks | Format-Table checkId, required, status, reason, attempt, sourceUrl
 Invoke-RestMethod "$api/api/evidence/ev-unit"
 Invoke-RestMethod "$api/api/prs/42/handoff"
-(Invoke-RestMethod -Method Post "$api/api/demo/prs/42/rerun").reviewState
+$rerunRequest = @{expectedHeadSha = $board.pr.headSha} | ConvertTo-Json -Compress
+(Invoke-RestMethod -Method Post "$api/api/demo/prs/42/rerun" -ContentType 'application/json' -Body $rerunRequest).reviewState
 ```
 
 | 환경 변수 | 기본값 | 범위와 동작 |
@@ -367,3 +368,28 @@ AI를 끄고 독립 백엔드 프로세스에서 경로별로 한 번 예열한 
 Windows에서 전체 보드·재실행의 481,360바이트 응답을 기본 수신 버퍼의 Python HTTP 클라이언트로 반복 조회하자 5초 읽기 시간 초과가 변경 전 12건 중 6건, 변경 후 12건 중 3건 발생했다. 같은 DB에서 클라이언트 소켓에 1 MiB 수신 버퍼를 지정한 경우 두 버전 모두 12건 전부 응답했다. 변경 후 PowerShell `Invoke-WebRequest`로도 전체 보드·재실행을 두 번씩 호출해 4건 모두 HTTP 200, 본문 481,360바이트, 이력 2,052건을 확인했다. 대용량 회귀는 이 버퍼와 최대 64 KiB 단위 읽기를 사용해 실제 본문 길이가 `Content-Length`와 같은지 확인한다. 이 회귀를 24회 반복해 전체 보드와 재실행 응답 48건의 이력 2,052개를 각각 대조했다.
 
 첫 전체 회귀에서 재실행 응답 수신 오류가 1건 있었다. 수신 검증을 보완한 최종 실행은 집중 9개, 이를 포함한 백엔드 전체 63개, 공통 계약 181개가 통과했고 각 실행의 실패·스킵은 0개였다. 실 CI·외부 운영 연동·실제 모델 호출은 미실행이다.
+
+## RE-25 화면에 표시된 커밋의 재실행
+
+`POST /api/demo/prs/{number}/rerun`은 화면에서 읽은 `expectedHeadSha`를 선택적으로 받는다. `src/http_api.py`에서 본문을 해석하고, `Relay.rerun`은 경로의 PR을 조회해 그 데모의 현재 `headSha`와 대조한다. 일치하면 해당 데모의 `rerunEvents`를 기존 트랜잭션으로 수집하고 HTTP 200과 전체 Board를 반환한다. 대상이 바뀌었으면 수집 전에 HTTP 412와 v1 Error를 반환한다. 현재 대상과 필수 검사는 백엔드가 기동할 때 읽은 로컬 PR 설정에서 가져온다. [재실행 요청 계약과 예제](../contracts/README.md#화면에서-재실행할-대상-확인)
+
+본문 생략, `{}`, Python의 `Relay.rerun(number)`는 현재 대상의 재실행을 요청한다. `expectedHeadSha`를 보낼 때는 소문자 16진수 40자 문자열을 쓴다. 잘못된 본문은 400, 정상 본문으로 미등록 PR을 지정하면 404다.
+
+저장소 루트의 Windows PowerShell에서 실행한다. 집중 회귀는 같은 SQLite 파일과 증빙 사본으로 `backend/server.py`를 A 대상에서 종료한 뒤 B 대상으로 기동한다.
+
+```powershell
+py -3 -m unittest discover -s backend/tests -p test_rerun_target.py -v
+py -3 -m unittest discover -s backend/tests -v
+pwsh -NoProfile -File contracts/Test-Contracts.ps1
+```
+
+| PR 50에서 확인한 요청 | HTTP와 보드 결과 |
+| --- | --- |
+| A를 표시한 뒤 A 재실행 | 200. 필수 검사 통과, 이력 1건. |
+| B로 재기동한 뒤 B 검사 2건과 늦은 A 검사 1건 수집 | B는 10:20 UTC 기준 검토 가능, 전체 이력 4건. PR 42는 계속 A를 가리킨다. |
+| A를 담은 요청 단독 1건과 동시 4건 | 모두 412. B 보드 본문 전체와 증빙 디렉터리의 파일명·바이트가 요청 전과 일치했다. |
+| A 요청 2건과 B 요청 2건을 동시에 전송 | A는 둘 다 412, B는 둘 다 200. B의 `unit-tests` 2차 실패 1건만 추가돼 10:30 UTC 기준 검토 보류, 이력 5건이었다. B 재전송도 같은 보드를 반환했다. |
+
+별도의 HTTP 시험에서는 잘못된 본문 21건이 400, 미등록 PR 요청 4건이 404, 등록 PR에서 이전 SHA를 보낸 요청 5건이 412였다. 이 30건의 `Relay.collect_events` 호출은 0회였고, 이어서 현재 SHA를 담은 계약 예제를 보내자 수집이 1회였다.
+
+기준 커밋 `e2d8ffc`, Win32NT 빌드 26200, Python 3.12.10, SQLite 3.49.1에서 집중 회귀 3개(1.625초), 이를 포함한 백엔드 전체 66개(46.507초), 공통 계약 188개가 통과했다. 각 실행의 실패·스킵은 0개였다. PowerShell로 독립 백엔드에서 받은 본문 5건도 `Test-Json`으로 확인했다. 현재 대상의 첫 요청과 반복 요청은 모두 Board, 이전 대상·잘못된 본문·미등록 PR은 각각 412·400·404의 Error 스키마를 통과했다. 브라우저 통합·외부 CI·실제 모델 호출은 이번 백엔드 검증에서 미실행이다.
