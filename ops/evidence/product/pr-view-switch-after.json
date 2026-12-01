@@ -1,0 +1,309 @@
+{
+  "startedAt": "2026-12-01T22:31:28.100Z",
+  "platform": "Win32NT",
+  "windows": "10.0.26200",
+  "node": "v26.13.1",
+  "cases": [
+    {
+      "id": "multi-start",
+      "status": "passed",
+      "observed": {
+        "ports": {
+          "frontend": 62365,
+          "backend": 62366,
+          "ai": 62367
+        },
+        "pids": {
+          "ai": 36496,
+          "backend": 49256,
+          "frontend": 31064
+        }
+      },
+      "ms": 2185.6
+    },
+    {
+      "id": "handoff-1440",
+      "status": "passed",
+      "observed": {
+        "from": 42,
+        "to": 43,
+        "width": 1440,
+        "view": "handoff",
+        "direct": true,
+        "extraTabClicks": 0,
+        "first": {
+          "location": "/?pr=43&view=handoff",
+          "title": "인수인계 보고서",
+          "review": "검토 가능",
+          "sources": [
+            "ev-pr43-checkout-passed"
+          ],
+          "resources": [
+            {
+              "path": "/api/prs",
+              "decodedBytes": 418
+            },
+            {
+              "path": "/api/prs/43/handoff?include=checks",
+              "decodedBytes": 1148
+            }
+          ]
+        },
+        "final": {
+          "location": "/?pr=43&view=handoff",
+          "title": "인수인계 보고서",
+          "review": "검토 가능",
+          "sources": [
+            "ev-pr43-checkout-passed"
+          ],
+          "resources": [
+            {
+              "path": "/api/prs",
+              "decodedBytes": 418
+            },
+            {
+              "path": "/api/prs/43/handoff?include=checks",
+              "decodedBytes": 1148
+            }
+          ]
+        },
+        "requests": [
+          [
+            "GET",
+            "/api/prs"
+          ],
+          [
+            "GET",
+            "/api/prs/43/handoff?include=checks"
+          ]
+        ]
+      },
+      "ms": 446.1
+    },
+    {
+      "id": "handoff-320",
+      "status": "passed",
+      "observed": {
+        "from": 43,
+        "to": 42,
+        "width": 320,
+        "view": "handoff",
+        "direct": true,
+        "extraTabClicks": 0,
+        "first": {
+          "location": "/?pr=42&view=handoff",
+          "title": "인수인계 보고서",
+          "review": "검토 보류",
+          "sources": [
+            "ev-unit",
+            "ev-checkout-blocked",
+            "ev-report",
+            "ev-keyboard",
+            "ev-browser",
+            "ev-visual",
+            "ev-coverage"
+          ],
+          "resources": [
+            {
+              "path": "/api/prs",
+              "decodedBytes": 418
+            },
+            {
+              "path": "/api/prs/42/handoff?include=checks",
+              "decodedBytes": 3876
+            }
+          ]
+        },
+        "final": {
+          "location": "/?pr=42&view=handoff",
+          "title": "인수인계 보고서",
+          "review": "검토 보류",
+          "sources": [
+            "ev-unit",
+            "ev-checkout-blocked",
+            "ev-report",
+            "ev-keyboard",
+            "ev-browser",
+            "ev-visual",
+            "ev-coverage"
+          ],
+          "resources": [
+            {
+              "path": "/api/prs",
+              "decodedBytes": 418
+            },
+            {
+              "path": "/api/prs/42/handoff?include=checks",
+              "decodedBytes": 3876
+            }
+          ]
+        },
+        "requests": [
+          [
+            "GET",
+            "/api/prs"
+          ],
+          [
+            "GET",
+            "/api/prs/42/handoff?include=checks"
+          ]
+        ]
+      },
+      "ms": 340.9
+    },
+    {
+      "id": "history-1440",
+      "status": "passed",
+      "observed": {
+        "from": 42,
+        "to": 43,
+        "width": 1440,
+        "view": "history",
+        "direct": true,
+        "extraTabClicks": 0,
+        "first": {
+          "location": "/?pr=43&view=history",
+          "title": "재실행 이력",
+          "review": "검토 가능",
+          "sources": [
+            "ev-pr43-checkout-passed"
+          ],
+          "resources": [
+            {
+              "path": "/api/prs",
+              "decodedBytes": 418
+            },
+            {
+              "path": "/api/prs/43",
+              "decodedBytes": 754
+            }
+          ]
+        },
+        "final": {
+          "location": "/?pr=43&view=history",
+          "title": "재실행 이력",
+          "review": "검토 가능",
+          "sources": [
+            "ev-pr43-checkout-passed"
+          ],
+          "resources": [
+            {
+              "path": "/api/prs",
+              "decodedBytes": 418
+            },
+            {
+              "path": "/api/prs/43",
+              "decodedBytes": 754
+            }
+          ]
+        },
+        "requests": [
+          [
+            "GET",
+            "/api/prs"
+          ],
+          [
+            "GET",
+            "/api/prs/43"
+          ]
+        ]
+      },
+      "ms": 245.8
+    },
+    {
+      "id": "checks-320",
+      "status": "passed",
+      "observed": {
+        "from": 43,
+        "to": 42,
+        "width": 320,
+        "view": "checks",
+        "direct": true,
+        "extraTabClicks": 0,
+        "first": {
+          "location": "/?pr=42",
+          "title": "대상 커밋의 검사",
+          "review": "검토 보류",
+          "sources": [
+            "ev-unit",
+            "ev-checkout-blocked",
+            "ev-report",
+            "ev-keyboard",
+            "ev-browser",
+            "ev-visual",
+            "ev-coverage"
+          ],
+          "resources": [
+            {
+              "path": "/api/prs",
+              "decodedBytes": 418
+            },
+            {
+              "path": "/api/prs/42",
+              "decodedBytes": 3429
+            }
+          ]
+        },
+        "final": {
+          "location": "/?pr=42",
+          "title": "대상 커밋의 검사",
+          "review": "검토 보류",
+          "sources": [
+            "ev-unit",
+            "ev-checkout-blocked",
+            "ev-report",
+            "ev-keyboard",
+            "ev-browser",
+            "ev-visual",
+            "ev-coverage"
+          ],
+          "resources": [
+            {
+              "path": "/api/prs",
+              "decodedBytes": 418
+            },
+            {
+              "path": "/api/prs/42",
+              "decodedBytes": 3429
+            }
+          ]
+        },
+        "requests": [
+          [
+            "GET",
+            "/api/prs"
+          ],
+          [
+            "GET",
+            "/api/prs/42"
+          ]
+        ]
+      },
+      "ms": 224.4
+    },
+    {
+      "id": "cleanup",
+      "status": "passed",
+      "errors": [],
+      "browserExit": 0
+    }
+  ],
+  "targetCommit": "85445167c5bc686bba950ac8d8dc6ad1672419a5",
+  "python": "Python 3.12.10",
+  "browser": {
+    "browser": "Chrome/158.0.8127.107",
+    "platform": "Win32",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "viewport": [
+      1440,
+      1000
+    ]
+  },
+  "counts": {
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0,
+    "not_run": 0
+  },
+  "finishedAt": "2026-12-01T22:31:32.632Z"
+}

@@ -44,7 +44,7 @@
 
 - [ ] RE-29 PR 48의 이력 탭에서 Windows Chrome이 HTTP 200 본문 488,853바이트 중 456,960바이트만 받은 뒤 15초에 전송 오류를 표시했다. 백엔드 직접·프론트 경유의 전송 구간을 구분해 원인을 수정하고, 같은 페이로드의 2,052개 이벤트·과거 원본·기존 HTTP 응답을 검증한다. [중단 시각·수신 바이트](ops/evidence/observability/history-transfer-incomplete.json)
 
-- [ ] RE-30 보고서에서 다른 PR을 선택한 데스크톱과 320px 키보드 흐름 모두 검사 보드를 거쳐 탭을 한 번 더 눌러야 했다. 이력에서의 전환도 같은 결과였다. 현재 탭에서 새 PR의 판정·원본을 바로 열고, 보고서 전환의 API 요청을 4→2회, 불필요한 전체 보드 전송을 1→0회로 줄인다. [Windows 전환 네 건](ops/evidence/product/pr-view-switch-before.json)
+- [x] RE-30 데스크톱과 320px에서 다른 PR을 선택해도 보고서·이력·검사 탭을 유지한다. 두 보고서 전환은 API 4→2회, 전체 보드 1→0회, 추가 클릭 1→0회였다. 같은 SHA를 쓰는 PR 42·43의 판정·원본 귀속과 기존 9개 흐름을 확인했다. [변경 전](ops/evidence/product/pr-view-switch-before.json) · [변경 후](ops/evidence/product/pr-view-switch-after.json)
 
 - [ ] RE-31 합성 요약 대역이 현재 원본 7개를 목록에 담고 문장에는 이전 SHA 원본을 인용했을 때, 일반 보고서 세 구역과 Windows 상세 화면이 그 인용을 표시했다. 본문·미해결 항목·다음 단계의 인용을 대조해 잘못된 요약은 미제공으로 처리하고 화면·저장 파일에서 현재 판정과 일곱 원본을 유지한다. [정상 어댑터 및 혼합 응답 실측](ops/evidence/product/handoff-citations-before.json)
 

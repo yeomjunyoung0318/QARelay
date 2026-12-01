@@ -42,7 +42,13 @@ async function inspectPr(stack, page, demo, reran, review, capture) {
   assert.deepEqual([...board.history].sort(byEvent), [...events].sort(byEvent));
   assert.deepEqual(board.checks.map(row => row.checkId).sort(), [...current.keys()].sort());
 
-  await page.waitFor(selected, number);
+  await page.waitFor(number => document.querySelector('#pr-number')?.innerText === 'PR #' + number
+    && document.querySelector('#checks-nav')?.getAttribute('href') === '/?pr=' + number, number);
+  if (!await page.evaluate(() => document.querySelector('#checks-nav').matches('[aria-current="page"]'))) {
+    await page.click('#checks-nav');
+  }
+  await page.waitFor(number => document.querySelector('#pr-select')?.value === String(number)
+    && document.querySelector('#view table[aria-label="현재 검사 결과"] tbody tr'), number);
   const screen = await page.evaluate(() => ({
     sha: document.querySelector('#head-sha').textContent, review: document.querySelector('#review-state').innerText,
     title: document.querySelector('#pr-title').innerText,
@@ -161,7 +167,7 @@ async function main() {
       return inspectPr(multi, page, pr42, false, 'on_hold');
     }],
     ['desktop-42-to-43', async () => {
-      await page.click('#pr-links a[href="/?pr=43"]');
+      await page.click('#pr-links a[href="/?pr=43"], #pr-links a[href^="/?pr=43&"]');
       return inspectPr(multi, page, pr43, false, 'reviewable');
     }],
     ['rerun-43', async () => {
@@ -194,7 +200,7 @@ async function main() {
       assert.deepEqual(await multi.board(), first42);
       assert.deepEqual(await multi.request(boardPath(43), 'Board'), failed43);
       assert.deepEqual(posts, [43, 42, 42].map(n => '/api/demo/prs/' + n + '/rerun'));
-      await page.click('#pr-links a[href="/?pr=43"]');
+      await page.click('#pr-links a[href="/?pr=43"], #pr-links a[href^="/?pr=43&"]');
       return { pr42History: first42.history.length, browserPosts: posts,
         pr43: await inspectPr(multi, page, pr43, true, 'on_hold') };
     }],
