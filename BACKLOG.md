@@ -18,6 +18,8 @@
 - [x] RE-14 Windows Chrome에서 재실행 후 새로 보이는 이벤트와 현재 이력을 첫 클릭 1/9건, 반복 0/9건, 빈 PR 0/0건으로 구분했다. 각 POST 1회, 추가 GET 0회, 키보드 초점 유지. [수정 전](ops/evidence/product/rerun-feedback-before.json) · [수정 후](ops/evidence/product/rerun-feedback-after.json)
 - [ ] RE-15 필수 검사 이벤트와 개별 원본의 관찰 시각을 대조한다. 세 서비스를 통해 65분 차이와 1마이크로초 차이 모두 검토 가능으로 처리되고 보고서가 불일치 원본을 인용하는 것을 확인했다. 시각이 다른 2건은 보류, 동일 시점의 표기 차이와 다음 유효 시도 2건은 통과해야 한다. [기준 결과](ops/evidence/product/evidence-time-before.json)
 
+RE-15의 로컬 CI 가져오기에서는 같은 시점을 `.544Z`와 `.544000Z`로 표현한 정상 묶음도 거절됐다. 동일 시점은 설치·이력 각 1건, 1µs 차이는 설치·이력 각 0건으로 확인한다. [가져오기 기준 측정](ops/evidence/ci-to-board/time-before.json)
+
 후속 과제는 실제 관측에 따라 판정 회귀, 장애 복구, 보고서 정확성, 지연, 접근성·사용성 순으로 등록한다.
 
 ## 측정할 항목
