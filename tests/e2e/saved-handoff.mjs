@@ -38,7 +38,7 @@ async function shownReport(page, api, pr, pairs, review, reviewedAt) {
   return { detail, reviewedAt: basis, screen, url: await page.evaluate(() => location.href) };
 }
 
-async function completeDownload(folder) {
+export async function readCompletedDownload(folder) {
   for (const end = performance.now() + 8000; performance.now() < end;) {
     const items = await readdir(folder, { withFileTypes: true });
     if (items.length && items.every(item => item.isFile() && !item.name.endsWith('.crdownload') && !item.name.startsWith('.'))) {
@@ -138,7 +138,7 @@ export async function downloadAReport(browser, stack, pr, first, url, output, co
     const enter = { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 };
     await page.send('Input.dispatchKeyEvent', { ...enter, type: 'keyDown', text: '\r' });
     await page.send('Input.dispatchKeyEvent', { ...enter, type: 'keyUp' });
-    const { path, bytes } = await completeDownload(folder);
+    const { path, bytes } = await readCompletedDownload(folder);
     const hash = digest(bytes);
     const completedMs = roundMs(performance.now() - started);
     const name = basename(path);

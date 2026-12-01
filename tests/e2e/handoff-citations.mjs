@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -6,6 +7,7 @@ import { release, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { command, exportProduct, LocalProduct } from './local-product.mjs';
+import { readCompletedDownload } from './saved-handoff.mjs';
 import { WindowsBrowser } from './windows-browser.mjs';
 
 const { values } = parseArgs({ options: {
@@ -109,6 +111,19 @@ try {
   assert.equal(result.plainReport.mode, oldBackend ? 'demo' : 'unavailable');
   assert.equal(result.plainReport.linesWithPriorCitation, oldBackend ? 3 : 0);
   if (!values.baseline) {
+    const folder = join(stack.dir, 'download');
+    await mkdir(folder);
+    await browser.page.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: folder });
+    await browser.page.click('#save-report');
+    const { path, bytes } = await readCompletedDownload(folder);
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    assert.ok(text.includes('요약 미제공') && text.includes('검토 보류') && text.includes(valid.headSha));
+    assert.ok(!text.includes(oldId));
+    for (const id of ids) assert.ok(text.includes('/api/evidence/' + id));
+    assert.equal(result.preparedRequests.length, 2);
+    result.savedFile = { name: basename(path), bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'),
+      priorCitationPresent: false, currentSources: ids.length, mode: '요약 미제공' };
+    await writeFile(join(output, basename(path)), bytes);
     await closeSummary(replacement);
     replacement = undefined;
     await stack.start('ai');
