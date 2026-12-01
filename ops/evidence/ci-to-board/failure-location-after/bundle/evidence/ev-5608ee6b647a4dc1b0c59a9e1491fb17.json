@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "prNumber": 47,
+  "headSha": "783619937bd3668289205bfbb95ae26fbc9cb188",
+  "checkId": "contracts",
+  "attempt": 1,
+  "sequence": 1,
+  "status": "failed",
+  "observedAt": "2026-12-01T20:45:25.745Z",
+  "id": "ev-5608ee6b647a4dc1b0c59a9e1491fb17",
+  "kind": "check_result",
+  "executed": true,
+  "message": "개별 계약 검사가 첫 실패에서 중단됐다. contracts/Test-Contracts.ps1:99에서 실패 조건과 관련 예제를 확인한다. 이후 검사 결과는 미확인이다."
+}

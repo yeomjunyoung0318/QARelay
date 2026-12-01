@@ -17,13 +17,22 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[2]
+CONTRACT_ENTRY = "contracts/Test-Contracts.ps1"
+
+
+def summary_fields(pairs):
+    fields = {}
+    for key, value in pairs:
+        # 한 집계가 여러 행 번호를 제시하면 마지막 값도 위치의 근거가 될 수 없다.
+        fields[key] = None if key == "firstFailureLine" and key in fields else value
+    return fields
 
 
 def execute_suite(checkout):
     shell = shutil.which("pwsh")
     if not shell:
         return "environment_blocked", False, "PowerShell 7.5 이상을 찾을 수 없다.", None
-    entry = checkout / "contracts" / "Test-Contracts.ps1"
+    entry = checkout / CONTRACT_ENTRY
     if not entry.is_file():
         return "not_run", False, "대상 커밋에 계약 검사 진입점이 없다.", None
     try:
@@ -34,13 +43,32 @@ def execute_suite(checkout):
     except subprocess.TimeoutExpired:
         return "unknown", None, "제한 시간 안에 개별 검사 결과를 받지 못했다.", None
     try:
-        result = json.loads(run.stdout)
+        result = json.loads(run.stdout, object_pairs_hook=summary_fields)
     except (ValueError, UnicodeError):
         return "unknown", None, "개별 검사 집계가 반환되지 않았다.", None
-    return classify_result(result, run.returncode)
+    return classify_result(result, run.returncode, checkout)
 
 
-def classify_result(result, exit_code):
+def failure_message(result, checkout):
+    unknown = "개별 계약 검사가 실패했다. 첫 실패 위치와 이후 검사 결과는 미확인이다."
+    line = result.get("firstFailureLine")
+    if checkout is None or result["failed"] != 1 or type(line) is not int or not 1 <= line <= 2**31 - 1:
+        return unknown
+    verifier = Path(__file__).with_name("Test-ContractFailureLine.ps1")
+    try:
+        check = subprocess.run(
+            ["pwsh", "-NoProfile", "-NonInteractive", "-File", str(verifier), str(checkout / CONTRACT_ENTRY), str(line)],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return unknown
+    if check.returncode != 0:
+        return unknown
+    return (f"개별 계약 검사가 첫 실패에서 중단됐다. {CONTRACT_ENTRY}:{line}에서 실패 조건과 관련 예제를 확인한다. "
+            "이후 검사 결과는 미확인이다.")
+
+
+def classify_result(result, exit_code, checkout=None):
     counts = ("passed", "failed", "skipped")
     if not isinstance(result, dict) or result.get("checkId") != "contracts":
         return "unknown", None, "계약 검사 집계를 확인할 수 없다.", None
@@ -48,7 +76,7 @@ def classify_result(result, exit_code):
         return "unknown", None, "검사 수를 확인할 수 없다.", None
     summary = {k: result[k] for k in counts}
     if result.get("status") == "failed" and result["failed"] > 0 and exit_code != 0:
-        return "failed", True, "개별 계약 검사가 실패했다.", summary
+        return "failed", True, failure_message(result, checkout), summary
     if result.get("status") == "passed" and exit_code == 0 and result["passed"] > 0:
         if result["failed"] == result["skipped"] == 0:
             return "passed", True, f"개별 계약 검사 {result['passed']}개를 실행해 통과했다.", summary

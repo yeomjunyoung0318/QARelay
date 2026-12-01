@@ -1,9 +1,11 @@
 import shutil
 from pathlib import Path
+from subprocess import CompletedProcess
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from collect_contract_evidence import ROOT, classify_result, execute_suite
+from collect_contract_evidence import CONTRACT_ENTRY, ROOT, classify_result, execute_suite
 
 
 class EvidenceTests(unittest.TestCase):
@@ -20,6 +22,73 @@ class EvidenceTests(unittest.TestCase):
         summary = dict(checkId="contracts", status="failed", passed=2, failed=1, skipped=0)
         self.assertEqual(classify_result(summary, 1)[:2], ("failed", True))
         self.assertEqual(classify_result(summary | {"failed": 0}, 1)[0], "unknown")
+
+    def test_legacy_or_mistyped_line_keeps_confirmed_failure(self):
+        summary = dict(checkId="contracts", status="failed", passed=2, failed=1, skipped=0,
+                       failedChecks=["합성 자유 문장"], firstFailurePath="example/other.ps1")
+        invalid_lines = (False, True, "107", 1.5, None, 0, -1, 2**40, [3, 4])
+        for fields in [{}] + [{"firstFailureLine": value} for value in invalid_lines]:
+            with self.subTest(fields=fields):
+                with patch("collect_contract_evidence.subprocess.run") as verifier:
+                    state, executed, message, counts = classify_result(summary | fields, 1, ROOT)
+                verifier.assert_not_called()
+                self.assertEqual((state, executed, counts), ("failed", True, {"passed": 2, "failed": 1, "skipped": 0}))
+                self.assertIn("미확인", message)
+                self.assertNotIn(CONTRACT_ENTRY, message)
+                self.assertNotIn("합성 자유 문장", message)
+                self.assertNotIn("other.ps1", message)
+
+    def test_duplicate_line_fields_and_free_text_do_not_supply_a_location(self):
+        data = (b'{"checkId":"contracts","status":"failed","passed":2,"failed":1,"skipped":0,'
+                b'"firstFailureLine":47,"firstFailureLine":48,"failedChecks":["synthetic free text"]}')
+        with patch("collect_contract_evidence.shutil.which", return_value="pwsh"), patch(
+            "collect_contract_evidence.subprocess.run",
+            return_value=CompletedProcess([], 1, stdout=data, stderr=b"synthetic stderr"),
+        ) as command:
+            state, ran, message, _ = execute_suite(ROOT)
+        command.assert_called_once()
+        self.assertEqual((state, ran), ("failed", True))
+        self.assertNotIn(CONTRACT_ENTRY, message)
+        self.assertNotIn("synthetic", message)
+
+    @unittest.skipUnless(shutil.which("pwsh"), "PowerShell runtime unavailable")
+    def test_only_one_actual_call_on_the_snapshot_line_is_a_location(self):
+        lines = ["function Confirm-Check($Name, $Condition) {}",
+                 "# Confirm-Check '주석' $false", "@'", "Confirm-Check '문자열' $false", "'@",
+                 "Confirm-Check 'a' $true; Confirm-Check 'b' $false",
+                 "Confirm-Check-Other 'a' $false", "Confirm-Check '고정 상대 경로' $false"]
+        summary = dict(checkId="contracts", status="failed", passed=2, failed=1, skipped=0,
+                       failedChecks=["원본에 복사하지 않는 자유 문장"])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            script = root / CONTRACT_ENTRY
+            script.parent.mkdir()
+            script.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            for line in (1, 2, 4, 6, 7, 9):
+                with self.subTest(line=line):
+                    state, ran, message, _ = classify_result(summary | {"firstFailureLine": line}, 1, root)
+                    self.assertEqual((state, ran), ("failed", True))
+                    self.assertNotIn(CONTRACT_ENTRY, message)
+            known = summary | {"firstFailureLine": 8}
+            state, ran, message, _ = classify_result(known, 1, root)
+            self.assertEqual((state, ran), ("failed", True))
+            self.assertIn(CONTRACT_ENTRY + ":8", message)
+            self.assertIn("이후 검사 결과는 미확인", message)
+            self.assertNotIn("자유 문장", message)
+            self.assertNotIn("고정 상대 경로", message)
+            self.assertNotIn(CONTRACT_ENTRY, classify_result(known | {"failed": 2}, 1, root)[2])
+            self.assertEqual(classify_result(known, 0, root)[0], "unknown")
+
+    def test_missing_verifier_does_not_erase_a_failure(self):
+        summary = dict(checkId="contracts", status="failed", passed=0, failed=1, skipped=0, firstFailureLine=10)
+        with patch("collect_contract_evidence.subprocess.run", side_effect=OSError):
+            state, ran, message, _ = classify_result(summary, 1, ROOT)
+        self.assertEqual((state, ran), ("failed", True))
+        self.assertNotIn(CONTRACT_ENTRY, message)
+
+    def test_missing_runtime_keeps_environment_blocked(self):
+        with patch("collect_contract_evidence.shutil.which", return_value=None):
+            self.assertEqual(execute_suite(ROOT)[:2], ("environment_blocked", False))
 
     @unittest.skipUnless(shutil.which("pwsh"), "PowerShell runtime unavailable")
     def test_missing_suite_and_broken_fixture(self):
