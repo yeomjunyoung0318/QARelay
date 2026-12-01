@@ -1,4 +1,4 @@
-import { evidencePath, isIdentifier, requestJson, requestJsonResponse } from '../../api.mjs';
+import { evidencePath, isCommitSha, isIdentifier, requestJson, requestJsonResponse } from '../../api.mjs';
 import { checkReasons, checkStates } from '../../presentation.mjs';
 import { isReviewedAt } from '../../reviewed-at.mjs';
 
@@ -9,7 +9,7 @@ export async function readHandoff(pr, signal) {
   const detailed = Object.hasOwn(value, 'report') || Object.hasOwn(value, 'checks');
   const report = detailed ? value.report : value;
   if (report?.schemaVersion !== 1 || report.prNumber !== pr.number || report.headSha !== pr.headSha ||
-      !['on_hold', 'reviewable'].includes(report.reviewState)) {
+      !isCommitSha(report.headSha) || !['on_hold', 'reviewable'].includes(report.reviewState)) {
     throw new Error('대상 PR, SHA 또는 검토 상태를 확인할 수 없습니다. 보드를 다시 조회하세요.');
   }
   const reviewedAt = headers.get('QA-Reviewed-At');
@@ -27,7 +27,7 @@ export async function readHandoff(pr, signal) {
       !isReviewedAt(board.reviewedAt) || !sameChecksAndSources(board.checks, report)) {
     throw new Error('조회 사이에 자료가 달라졌거나 근거를 확인할 수 없습니다. 보드를 다시 조회하세요.');
   }
-  return { report, reviewedAt: board.reviewedAt };
+  return { report, reviewedAt: board.reviewedAt, board };
 }
 
 function validReportChecks(details) {
@@ -35,7 +35,7 @@ function validReportChecks(details) {
   if (!hasExactFields(details, ['schemaVersion', 'report', 'checks']) ||
       !hasExactFields(report, ['schemaVersion', 'prNumber', 'headSha', 'generatedAt', 'reviewState',
         'scope', 'unverified', 'evidence', 'summaryMode', 'summary'])) return false;
-  if (!/^[a-f0-9]{40}$/.test(report.headSha) || !isReviewedAt(report.generatedAt) ||
+  if (!isReviewedAt(report.generatedAt) ||
       !['demo', 'unavailable'].includes(report.summaryMode) || !sameChecksAndSources(checks, report)) return false;
   const scope = new Set(report.scope);
   if (!Array.isArray(report.unverified) || new Set(report.unverified).size !== report.unverified.length ||

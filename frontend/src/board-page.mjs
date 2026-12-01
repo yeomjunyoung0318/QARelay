@@ -2,7 +2,7 @@ import { boardUrl, isCommitSha, requestJson } from './api.mjs';
 import { commitSha, element, formatUtc, reviewBadge, viewTitle } from './presentation.mjs';
 import { renderChecks } from './features/pr-checks/check-results.mjs';
 import { renderHistory } from './features/pr-checks/run-history.mjs';
-import { describeRerun } from './features/pr-checks/rerun-feedback.mjs';
+import { describeRerun, historyEventIds } from './features/pr-checks/rerun-feedback.mjs';
 import { enableEvidenceDialog } from './features/pr-checks/evidence-dialog.mjs';
 import { renderHandoff } from './features/handoff/report.mjs';
 import { readHandoff } from './features/handoff/read-handoff.mjs';
@@ -11,6 +11,7 @@ const byId = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const view = ['history', 'handoff'].includes(params.get('view')) ? params.get('view') : 'checks';
 const filters = { scope: 'all', status: 'all' };
+let displayedPr;
 let currentBoard;
 let reportRequest;
 let rerunRequest;
@@ -19,8 +20,10 @@ enableEvidenceDialog(byId('evidence-dialog'));
 window.addEventListener('pagehide', () => {
   reportRequest?.abort();
   if (rerunRequest) {
-    rerunRequest.abort();
-    showRerunRecovery(currentBoard.pr.number, '재실행 결과 미확인 · 화면 이동으로 요청이 중단됐습니다.');
+    rerunRequest.controller.abort();
+    showRerunRecovery(displayedPr.number, rerunRequest.posted
+      ? '재실행 결과 미확인 · 화면 이동으로 요청이 중단됐습니다.'
+      : '화면 이동으로 대상 확인이 중단되어 재실행 요청을 보내지 않았습니다.');
   }
 });
 window.addEventListener('pageshow', event => {
@@ -47,6 +50,10 @@ async function openBoard() {
     return;
   }
   if (!selected) throw new Error('선택한 PR이 목록에 없습니다. 다른 PR을 선택하세요.');
+  if (view === 'handoff') {
+    showTarget(selected);
+    return loadReport(selected);
+  }
   byId('page-status').textContent = '검사 결과를 불러오는 중입니다.';
   const board = await requestJson(`/api/prs/${selected.number}`);
   showBoard(board, selected.number);
@@ -75,53 +82,69 @@ function renderPrList(prs, selected) {
   byId('pr-links').replaceChildren(...links);
 }
 
+function showTarget(pr) {
+  displayedPr = pr;
+  byId('pr-title').textContent = pr.title;
+  byId('pr-number').textContent = `PR #${pr.number}`;
+  document.title = `PR #${pr.number} · ${pr.title} · QA Relay`;
+  byId('head-sha').replaceChildren(typeof pr.headSha === 'string' ? commitSha(pr.headSha) : '미확인');
+  for (const name of ['checks', 'history', 'handoff']) {
+    const link = byId(name + '-nav');
+    link.href = boardUrl(pr.number, name);
+    link.classList.toggle('active', name === view);
+    if (name === view) link.setAttribute('aria-current', 'page');
+  }
+  byId('page-status').hidden = true;
+  byId('board').hidden = false;
+}
+
 function showBoard(board, number) {
   if (board.pr?.number !== number || !Array.isArray(board.checks) || !Array.isArray(board.history)) {
     throw new Error('선택한 PR의 보드 응답을 확인할 수 없습니다.');
   }
-  byId('pr-title').textContent = board.pr.title;
-  byId('pr-number').textContent = `PR #${number}`;
-  document.title = `PR #${number} · ${board.pr.title} · QA Relay`;
-  byId('head-sha').replaceChildren(commitSha(board.pr.headSha));
-  showReview(board.reviewState, board.reviewedAt);
-  for (const name of ['checks', 'history', 'handoff']) {
-    const link = byId(name + '-nav');
-    link.href = boardUrl(number, name);
-    link.classList.toggle('active', name === view);
-    if (name === view) link.setAttribute('aria-current', 'page');
+  showTarget(board.pr);
+  if (view === 'handoff') {
+    loadReport(board.pr);
+  } else {
+    showReview(board.reviewState, board.reviewedAt);
+    const panel = byId('view');
+    if (view === 'history') renderHistory(panel, board);
+    else renderChecks(panel, board.checks, filters);
   }
-  const panel = byId('view');
-  if (view === 'checks') renderChecks(panel, board.checks, filters);
-  if (view === 'history') renderHistory(panel, board);
-  if (view === 'handoff') loadReport(board);
-  byId('page-status').hidden = true;
-  byId('board').hidden = false;
   currentBoard = board;
 }
 
 function showReview(state, reviewedAt) {
   byId('review-state').replaceChildren(reviewBadge(state));
-  byId('reviewed-at').dateTime = reviewedAt;
-  byId('reviewed-at').textContent = formatUtc(reviewedAt);
+  const time = byId('reviewed-at');
+  if (reviewedAt) {
+    time.dateTime = reviewedAt;
+    time.textContent = formatUtc(reviewedAt);
+  } else {
+    time.removeAttribute('datetime');
+    time.textContent = '미확인';
+  }
 }
 
-async function loadReport(board) {
+async function loadReport(pr) {
   reportRequest?.abort();
   const request = new AbortController();
   reportRequest = request;
   const panel = byId('view');
+  showReview();
   panel.replaceChildren(viewTitle('인수인계 보고서'), element('p', 'mt-3', '보고서를 불러오는 중입니다.'));
   try {
-    const { report, reviewedAt, checks } = await readHandoff(board.pr, request.signal);
+    const { report, reviewedAt, checks, board } = await readHandoff(pr, request.signal);
     if (request.signal.aborted) return;
     renderHandoff(panel, report, reviewedAt, checks);
     showReview(report.reviewState, reviewedAt);
+    if (Array.isArray(board?.history)) currentBoard = board;
   } catch (error) {
     if (request.signal.aborted) return;
     const retry = element('button', 'btn btn-sm btn-outline-primary', '보고서 다시 조회');
-    retry.addEventListener('click', () => loadReport(board));
+    retry.addEventListener('click', () => loadReport(pr));
     const refresh = element('a', 'small ms-3', '보드 다시 조회');
-    refresh.href = boardUrl(board.pr.number, 'handoff');
+    refresh.href = boardUrl(pr.number, 'handoff');
     panel.replaceChildren(viewTitle('인수인계 보고서'),
       element('p', 'my-3', '보고서 조회 실패 · ' + error.message), retry, refresh);
   } finally {
@@ -131,40 +154,54 @@ async function loadReport(board) {
 
 async function rerunDemo() {
   const button = byId('rerun');
-  if (rerunRequest || !currentBoard || button.disabled) return;
-  const previous = currentBoard;
-  const { number, headSha } = previous.pr;
+  if (rerunRequest || !displayedPr || button.disabled) return;
+  const pr = displayedPr;
+  const { number, headSha } = pr;
   if (!isCommitSha(headSha)) {
     requireBoardRefresh(number, '화면의 대상 SHA를 확인할 수 없어 재실행 요청을 보내지 않았습니다.');
     return;
   }
   const interrupted = reportRequest;
   interrupted?.abort();
-  const request = new AbortController();
+  const request = { controller: new AbortController(), posted: false };
+  const { signal } = request.controller;
   rerunRequest = request;
   button.setAttribute('aria-disabled', 'true');
   const status = byId('rerun-feedback');
-  status.textContent = '로컬 데모 재실행을 요청하는 중입니다.';
   try {
+    let previous = currentBoard;
+    let idsBeforeRerun;
+    if (!previous) {
+      status.textContent = '재실행 전 대상과 이력을 확인하는 중입니다.';
+      previous = await requestJson(`/api/prs/${number}`, { signal });
+      if (signal.aborted) return;
+      if (previous.pr?.number !== number || !isCommitSha(previous.pr.headSha)) {
+        throw new Error('조회한 보드의 PR 또는 대상 SHA를 확인할 수 없습니다.');
+      }
+      if (previous.pr.headSha !== headSha) {
+        requireBoardRefresh(number, '대상 커밋이 변경되어 재실행 요청을 보내지 않았습니다.', interrupted);
+        return;
+      }
+      idsBeforeRerun = historyEventIds(previous);
+    }
+    status.textContent = '로컬 데모 재실행을 요청하는 중입니다.';
+    request.posted = true;
     const next = await requestJson(`/api/demo/prs/${number}/rerun`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ expectedHeadSha: headSha }), signal: request.signal,
+      body: JSON.stringify({ expectedHeadSha: headSha }), signal,
     });
-    if (request.signal.aborted) return;
-    const feedback = describeRerun(previous, next);
+    if (signal.aborted) return;
+    const feedback = describeRerun(previous, next, idsBeforeRerun);
     showBoard(next, number);
     status.textContent = feedback;
   } catch (error) {
-    if (request.signal.aborted) return;
-    if (error.status === 412) {
-      requireBoardRefresh(number, '대상 커밋이 변경되어 이번 재실행이 적용되지 않았습니다.');
-      if (interrupted) {
-        byId('view').replaceChildren(viewTitle('인수인계 보고서'),
-          element('p', 'mt-3', '현재 보드를 다시 열면 새 대상의 보고서를 볼 수 있습니다.'));
-      }
+    if (signal.aborted) return;
+    if (request.posted && error.status === 412) {
+      requireBoardRefresh(number, '대상 커밋이 변경되어 이번 재실행이 적용되지 않았습니다.', interrupted);
     } else {
-      showRerunRecovery(number, '재실행 결과 미확인 · ' + error.message);
-      if (interrupted) loadReport(currentBoard);
+      const message = request.posted ? '재실행 결과 미확인 · ' : '재실행 요청을 보내지 않았습니다. ';
+      showRerunRecovery(number, message + error.message);
+      if (interrupted) loadReport(pr);
     }
   } finally {
     button.removeAttribute('aria-disabled');
@@ -179,9 +216,13 @@ function showRerunRecovery(number, message) {
   return refresh;
 }
 
-function requireBoardRefresh(number, message) {
+function requireBoardRefresh(number, message, interruptedReport) {
   const refresh = showRerunRecovery(number, message);
   const button = byId('rerun');
   if (document.activeElement === button) refresh.focus();
   button.disabled = true;
+  if (interruptedReport) {
+    byId('view').replaceChildren(viewTitle('인수인계 보고서'),
+      element('p', 'mt-3', '현재 보드를 다시 열면 새 대상의 보고서를 볼 수 있습니다.'));
+  }
 }
