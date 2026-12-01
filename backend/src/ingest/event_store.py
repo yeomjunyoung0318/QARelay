@@ -10,9 +10,9 @@ class EventStore:
     def __init__(self, path):
         self.path = path
 
-    def seed(self, events):
+    def seed(self, events, rerun_events=()):
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with closing(sqlite3.connect(self.path)) as db, db:
+        with closing(self._connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             # PR·시도·순번은 계약에 상한이 없어 정확한 십진 정수 문자열로 저장한다.
             db.execute("""
@@ -30,45 +30,62 @@ class EventStore:
                 )
             """)
             self._insert_events(db, events)
+            # 버튼을 누르기 전에는 재실행을 저장하지 않고 기존 DB와의 키 충돌만 확인한다.
+            for event in rerun_events:
+                is_replay(db, event, sqlite_params(event))
 
     def collect(self, events):
-        with closing(sqlite3.connect(self.path)) as db, db:
+        with closing(self._connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             return self._insert_events(db, events)
 
     def history(self, pr_number):
-        with closing(sqlite3.connect(self.path)) as db:
-            db.row_factory = sqlite3.Row
+        with closing(self._connect()) as db:
             rows = db.execute("SELECT * FROM check_events WHERE prNumber = ? ORDER BY rowid", (str(pr_number),))
             return [event_from_row(row) for row in rows]
 
+    def _connect(self):
+        db = sqlite3.connect(self.path)
+        db.row_factory = sqlite3.Row
+        return db
+
     @staticmethod
     def _insert_events(db, events):
-        db.row_factory = sqlite3.Row
         receipts = []
         for event in events:
-            existing = db.execute("SELECT * FROM check_events WHERE eventId = ?", (event["eventId"],)).fetchone()
-            if existing is not None:
-                if event_from_row(existing) != event:
-                    raise EventConflict("같은 이벤트 ID에 다른 내용이 있습니다.")
+            params = sqlite_params(event)
+            if is_replay(db, event, params):
                 result = "duplicate"
             else:
-                params = dict(event, prNumber=str(event["prNumber"]),
-                              attempt=str(event["attempt"]), sequence=str(event["sequence"]))
-                try:
-                    db.execute("""
-                        INSERT INTO check_events (eventId, prNumber, headSha, checkId, attempt,
-                                                  sequence, status, observedAt, evidenceId)
-                        VALUES (:eventId, :prNumber, :headSha, :checkId, :attempt,
-                                :sequence, :status, :observedAt, :evidenceId)
-                    """, params)
-                except sqlite3.IntegrityError as error:
-                    if error.sqlite_errorcode != sqlite3.SQLITE_CONSTRAINT_UNIQUE:
-                        raise
-                    raise EventConflict("같은 검사 시도와 순번에 다른 이벤트가 있습니다.") from error
+                db.execute("""
+                    INSERT INTO check_events (eventId, prNumber, headSha, checkId, attempt,
+                                              sequence, status, observedAt, evidenceId)
+                    VALUES (:eventId, :prNumber, :headSha, :checkId, :attempt,
+                            :sequence, :status, :observedAt, :evidenceId)
+                """, params)
                 result = "accepted"
             receipts.append({"schemaVersion": 1, "eventId": event["eventId"], "result": result})
         return receipts
+
+
+def sqlite_params(event):
+    return dict(event, prNumber=str(event["prNumber"]),
+                attempt=str(event["attempt"]), sequence=str(event["sequence"]))
+
+
+def is_replay(db, event, params):
+    row = db.execute("""
+        SELECT * FROM check_events WHERE eventId = :eventId OR
+            (prNumber = :prNumber AND headSha = :headSha AND checkId = :checkId
+             AND attempt = :attempt AND sequence = :sequence)
+    """, params).fetchone()
+    if row is None:
+        return False
+    if row["eventId"] != event["eventId"]:
+        raise EventConflict("같은 검사 시도와 순번에 다른 이벤트가 있습니다.")
+    if event_from_row(row) != event:
+        raise EventConflict("같은 이벤트 ID에 다른 내용이 있습니다.")
+    return True
 
 
 def event_from_row(row):
