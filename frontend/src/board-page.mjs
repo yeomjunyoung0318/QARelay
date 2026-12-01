@@ -2,6 +2,7 @@ import { boardUrl, requestJson } from './api.mjs';
 import { commitSha, element, formatUtc, reviewBadge, viewTitle } from './presentation.mjs';
 import { renderChecks } from './features/pr-checks/check-results.mjs';
 import { renderHistory } from './features/pr-checks/run-history.mjs';
+import { describeRerun } from './features/pr-checks/rerun-feedback.mjs';
 import { enableEvidenceDialog } from './features/pr-checks/evidence-dialog.mjs';
 import { renderHandoff } from './features/handoff/report.mjs';
 import { readHandoff } from './features/handoff/read-handoff.mjs';
@@ -17,7 +18,10 @@ let rerunRequest;
 enableEvidenceDialog(byId('evidence-dialog'));
 window.addEventListener('pagehide', () => {
   reportRequest?.abort();
-  rerunRequest?.abort();
+  if (rerunRequest) {
+    rerunRequest.abort();
+    showRerunUnconfirmed(currentBoard.pr.number, '화면 이동으로 요청이 중단됐습니다.');
+  }
 });
 window.addEventListener('pageshow', event => {
   if (event.persisted && view === 'handoff') location.reload();
@@ -75,7 +79,6 @@ function showBoard(board, number) {
   if (board.pr?.number !== number || !Array.isArray(board.checks) || !Array.isArray(board.history)) {
     throw new Error('선택한 PR의 보드 응답을 확인할 수 없습니다.');
   }
-  currentBoard = board;
   byId('pr-title').textContent = board.pr.title;
   byId('pr-number').textContent = `PR #${number}`;
   document.title = `PR #${number} · ${board.pr.title} · QA Relay`;
@@ -93,6 +96,7 @@ function showBoard(board, number) {
   if (view === 'handoff') loadReport(board);
   byId('page-status').hidden = true;
   byId('board').hidden = false;
+  currentBoard = board;
 }
 
 function showReview(state, reviewedAt) {
@@ -135,20 +139,26 @@ async function rerunDemo() {
   button.setAttribute('aria-disabled', 'true');
   const status = byId('rerun-feedback');
   status.textContent = '로컬 데모 재실행을 요청하는 중입니다.';
-  const number = currentBoard.pr.number;
+  const previous = currentBoard;
+  const number = previous.pr.number;
   try {
     const next = await requestJson(`/api/demo/prs/${number}/rerun`, { method: 'POST', signal: request.signal });
     if (request.signal.aborted) return;
+    const feedback = describeRerun(previous, next);
     showBoard(next, number);
-    status.textContent = '로컬 데모 재실행 응답을 반영했습니다.';
+    status.textContent = feedback;
   } catch (error) {
     if (request.signal.aborted) return;
-    const refresh = element('a', 'ms-2', '현재 보드 다시 조회');
-    refresh.href = boardUrl(number, view);
-    status.replaceChildren('재실행 결과 미확인 · ', error.message, refresh);
+    showRerunUnconfirmed(number, error.message);
     if (interrupted) loadReport(currentBoard);
   } finally {
     button.removeAttribute('aria-disabled');
     rerunRequest = undefined;
   }
+}
+
+function showRerunUnconfirmed(number, detail) {
+  const refresh = element('a', 'ms-2', '현재 보드 다시 조회');
+  refresh.href = boardUrl(number, view);
+  byId('rerun-feedback').replaceChildren('재실행 결과 미확인 · ', detail, refresh);
 }
