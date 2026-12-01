@@ -1,0 +1,95 @@
+# 로컬 CI 묶음을 보드로 가져오기
+
+실행 중인 로컬 백엔드에 수집기 묶음 하나를 반영하는 명령이다. `$bundle`은 수집기가 출력한 `artifact` 경로, `$sourceDir`은 그 백엔드의 `QA_EVIDENCE_DIR`과 같은 로컬 디렉터리, `$port`는 `QA_BACKEND_PORT`다. Windows의 저장소 루트에서 Python 3.12와 PowerShell 7.5 이상으로 실행한다.
+
+```powershell
+py -3 ops/ci/import_ci_bundle.py --bundle $bundle --evidence-dir $sourceDir --port $port
+```
+
+성공하면 표준 출력의 JSON에 `publication`, `eventId`, `evidenceId`, `source`와 서버 영수증 `receipt`가 담긴다. `source`는 새로 설치한 `installed` 또는 기존 파일을 재사용한 `reused`다. 검토 가능 여부는 백엔드가 계산한다. 사용자가 선택한 `failed`·`skipped` 등의 관찰이나 이전 SHA도 이력으로 가져올 수 있다. [로컬 CI 산출물 계약](../../contracts/README.md#로컬-ci-산출물-가져오기)
+
+## PR 44로 재현하기
+
+첫 번째 PowerShell 창에서 대상 SHA와 필수 검사를 지정한 뒤 백엔드를 시작한다. 이 예제의 SHA는 보존한 Windows 수집기 실행에 대응한다. SQLite, 원본과 PR 설정은 새 임시 폴더에 둔다.
+
+```powershell
+$demoRoot = [IO.Directory]::CreateTempSubdirectory('qa-relay-ci-').FullName
+$env:QA_DB_PATH = Join-Path $demoRoot 'board.sqlite3'
+$env:QA_EVIDENCE_DIR = (New-Item -ItemType Directory (Join-Path $demoRoot 'evidence')).FullName
+$env:QA_ADDITIONAL_DEMOS_DIR = (New-Item -ItemType Directory (Join-Path $demoRoot 'boards')).FullName
+$env:QA_AI_ENABLED = '0'
+$targetSha = (git rev-parse 'c47b154^{commit}').Trim()
+@{
+    schemaVersion = 1
+    pr = @{ number = 44; title = '로컬 CI 계약 검사'; headSha = $targetSha; requiredChecks = @('contracts') }
+    initialEvents = @()
+    rerunEvents = @()
+} | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8NoBOM (Join-Path $env:QA_ADDITIONAL_DEMOS_DIR 'pr-44.json')
+$listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
+$listener.Start()
+$env:QA_BACKEND_PORT = [string]$listener.LocalEndpoint.Port
+$listener.Stop()
+Write-Host "원본 폴더 $env:QA_EVIDENCE_DIR"
+Write-Host "백엔드 포트 $env:QA_BACKEND_PORT"
+py -3 backend/server.py
+```
+
+두 번째 PowerShell 창에서 첫 창에 표시된 경로·포트를 입력한다. 보드를 가져온 뒤 `checks`, `reviewState`, `history`를 확인한다. 첫 창의 Ctrl+C로 백엔드를 종료할 수 있다.
+
+```powershell
+$sourceDir = Read-Host '원본 폴더'
+$port = [int](Read-Host '백엔드 포트')
+$bundle = 'ops/evidence/ci-to-board/before'
+py -3 ops/ci/import_ci_bundle.py --bundle $bundle --evidence-dir $sourceDir --port $port
+Invoke-RestMethod "http://127.0.0.1:$port/api/prs/44" | Select-Object reviewState, checks, history
+```
+
+새 커밋을 검사하려면 첫 창에서 `$targetSha = (git rev-parse HEAD).Trim()`으로 대상을 먼저 정한다. 같은 체크아웃의 두 번째 창에서 아래 명령으로 `$bundle`을 구해 가져온다. 수집기의 종료 코드 1은 비통과 검사 결과도 담을 수 있다. 결과를 확인한 뒤 반영할 묶음을 선택한다. [수집기](collect_contract_evidence.py)
+
+```powershell
+$outputRoot = Join-Path (Split-Path $sourceDir) 'bundles'
+$run = py -3 ops/ci/collect_contract_evidence.py --pr-number 44 --attempt 1 --output-root $outputRoot | ConvertFrom-Json
+$run | Select-Object status, headSha, counts, artifact
+$bundle = $run.artifact
+py -3 ops/ci/import_ci_bundle.py --bundle $bundle --evidence-dir $sourceDir --port $port
+```
+
+## 입력, 설치와 응답 확인
+
+1. `ci_bundle.py`는 `run.json`과 `event.json`, 실행 ID에 대응하는 `evidence/ev-<runId>.json`만 UTF-8 JSON으로 읽는다. 수집기 실행 ID, 로컬 출처, 플랫폼, 상태, 시간, 개별 검사 집계와 SHA·이벤트 ID·원본 ID를 확인한다. `Test-BundleShapes.ps1`은 저장소의 v1 `CheckEvent`·`Evidence` 정의를 사용한다.
+2. 이 수집기가 실행한 `contracts`의 개별 원본인지 확인한다. PR 번호·SHA·검사명·시도·순번·상태·관찰 시각과 원본 ID를 대조한다. `passed`와 `failed`에는 실행 근거가 필요하다. 입력의 텍스트·URL은 JSON 값으로만 처리한다.
+3. `import_ci_bundle.py`는 검증한 원본 바이트를 `$sourceDir`의 임시 파일에 끝까지 기록하고 동기화한 뒤 `<evidenceId>.json` 이름으로 설치한다. Windows의 이름 변경은 기존 이름을 교체하지 않는다. 먼저 설치된 원본이 같은 JSON이면 기존 바이트를 재사용한다. 내용이 다르면 충돌을 보고한다.
+4. `127.0.0.1`의 지정 포트에서 `GET /api/evidence/{id}`로 서버에 보이는 원본과 입력을 대조한 뒤 `POST /api/events`를 보낸다. v1 영수증의 이벤트 ID와 HTTP 상태를 함께 확인한다. 신규 수락은 `201 accepted`, 재전송은 `200 duplicate`다.
+
+## 종료 코드와 재시도
+
+| 코드 | 의미 | 다음 조치 |
+| --- | --- | --- |
+| 0 | 수락 또는 중복 영수증 확인 | 보드의 현재 검사·원본·이력을 확인한다. |
+| 1 | 로컬 파일을 읽거나 쓸 수 없음, 검사기 실행 환경 오류 | 세 JSON 위치, 폴더 권한, `pwsh` 버전을 확인하고 같은 명령을 실행한다. |
+| 2 | 인자, 스키마, 실행 기록 또는 개별 관찰 불일치 | 포트는 1–65535 범위다. 입력 세 문서를 대조한다. 이 경우 원본 설치와 이벤트 전송은 0건이다. |
+| 3 | 같은 원본 ID에 이미 다른 자료가 있음 | 기존 원본과 수집기의 원본을 대조한다. 실제 새 실행이면 수집기가 발급한 고유 ID의 묶음을 선택한다. |
+| 4 | 원본 조회, 이벤트 전송 또는 영수증 확인 실패 | `source`와 오류를 확인한다. 백엔드의 포트·원본 폴더·SQLite를 확인한 뒤 보존된 묶음으로 같은 명령을 실행한다. HTTP 409면 이력의 같은 ID 또는 검사 시도·순번을 먼저 대조한다. |
+
+중단 뒤에는 기존 `$bundle`과 `$sourceDir`을 그대로 쓴다. 설치된 원본이 있고 전송이 끝나기 전이었다면 재사용 후 `accepted`가 돌아온다. 서버가 이미 이벤트를 기록한 뒤 응답이 유실됐다면 `duplicate`가 돌아온다. 두 경우 모두 이력은 1건이다. 재시도용 명령은 맨 위의 가져오기 명령이다.
+
+## Windows에서 확인한 결과
+
+2026-12-02 04:44:17.601–04:44:58.110 KST, Windows NT 10.0.26200·PowerShell 7.7.0·Python 3.12.10에서 집중 검사 **11개 통과, 실패 0, 스킵 0, 미실행 0**. 제품 커밋은 `c0e81e11524074134f6cd1cce1ea7b2ea69ec151`, PR 44에 사전 등록한 대상은 `c47b154ddeb376a0ab928290c486e5772b3ccd98`, 필수 검사는 `contracts`다. 검사명 귀속은 `058c750`에 명시된 계약을 적용했다. 각 사례는 임시 SQLite·원본 폴더·루프백 포트를 사용했다. [실제 보드·원본 HTTP 응답, 영수증, 사례별 측정](../evidence/ci-to-board/after/result.json)
+
+수집기가 2026-12-01 19:27:49.544 UTC에 남긴 원본을 그대로 사용했다. 당시 계약 검사 결과는 170 통과·0 실패·0 스킵, 수집 시간은 1,010 ms다. 기준 실행에서는 이벤트만 제출했을 때 `unknown / evidence_missing`이었고, 원본을 수동 복사한 뒤 검토 가능으로 바뀌었다. [수집 기록](../evidence/ci-to-board/before/run.json) · [개별 검사 원본](../evidence/ci-to-board/before/evidence/ev-f172300443b0488fba1796ed1253d052.json) · [기준 보드](../evidence/ci-to-board/before/result.json)
+
+| 관찰 | 이번 실행에서 확인한 결과 |
+| --- | --- |
+| 첫 명령과 재전송 | `not_run / on_hold`, 이력 0에서 `installed + accepted` 후 `passed / reviewable`, 이력 1이 됐다. 같은 명령은 `reused + duplicate`, 이력 1이었다. CLI 전체 경과는 각각 878.7 ms와 796.1 ms로 각 1회 측정했다. |
+| 현재 원본 | `ev-f172300443b0488fba1796ed1253d052`의 HTTP 응답은 PR 44·동일 SHA·`executed: true`였다. 설치 파일은 수집기 원본과 바이트 단위로 같았다. |
+| 동시 실행과 충돌 | 동일 묶음을 두 프로세스에서 동시에 제출해 수락 1·중복 1, 원본 1·이력 1을 확인했다. 동일 ID에 다른 기존 원본을 두면 종료 3, 기존 바이트 보존, 이력 0이었다. |
+| 입력 불일치 | 개별 필드·실행 기록·정수 정밀도 등을 바꾼 입력 22개 모두 종료 2, 설치 0·이력 0이었다. 별도 사례에서 이벤트와 원본의 검사명을 둘 다 `unit-tests`로 바꿔도 설치·이력 0이었고, 이어서 원래 `contracts` 묶음을 제출하자 이력 1로 검토 가능해졌다. |
+| 중단 후 재개 | 서버 중단 시 종료 4, 원본 보존, 이력 0. 서버 재기동 후 같은 명령은 `reused + accepted`였다. 별도 시험에서 서버가 수락한 뒤 첫 POST 영수증만 끊자 종료 4였고, 재시도는 `reused + duplicate`, 이력 1이었다. |
+| 보류와 HTTP 확인 | 6가지 비통과 관찰을 각각 보존했고, 이전 SHA 통과는 이력 1·현재 `not_run / on_hold`였다. 다른 원본 디렉터리를 지정하면 GET 404·이력 0이었다. 루프백 시험 응답의 잘못된 ID 및 HTTP 상태/결과 조합 3개도 모두 종료 4였다. |
+
+측정 명령은 `py -3 ops/ci/test_import_ci_bundle.py --record ops/evidence/ci-to-board/after`였다. 다음 검증은 저장소 루트에서 아래처럼 실행한다. 새 기록이 필요하면 `--record`에 새 폴더를 지정한다. 실 CI·클라우드 실행은 미실행이다.
+
+```powershell
+py -3 ops/ci/test_import_ci_bundle.py
+```
