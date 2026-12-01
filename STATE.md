@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~21과 RE-24의 로컬 인수를 완료했다. RE-22는 누적 이력의 보고서 조회, RE-23은 같은 PR의 대상 커밋 전환을 검증 중이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~22와 RE-24의 로컬 인수를 완료했다. RE-23의 기존 독립 워커가 통합 제품 `b0ee1c7`에서 같은 PR의 대상 커밋 전환을 검증 중이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -85,3 +85,4 @@
 | 2026-12-02 06:06 KST | run_3da2740439dd · 총괄 RE-24 실제 수집 | e1a0101 | 두 격리 Git 커밋을 같은 수집기로 검사했다. 둘 다 종료 1이었지만 계약 폴더가 없으면 이벤트·원본 0건, README만 있으면 미실행 이벤트·원본 각 1건이었다. [실측](ops/evidence/ci-to-board/absent-suite-before.json) | Git 조회 오류와 확인된 진입점 부재를 구분하는 인수 기준 확정. 같은 제품의 수집→가져오기→보드 경로 검증을 준비 |
 | 2026-12-02 06:10 KST | run_3da2740439dd · 총괄 RE-24 수집기 | c19fc56 계약 | 수집기가 커밋의 검사 진입점을 먼저 조회하도록 수정했다. Windows 수집기 회귀 10개 통과·실패 0·스킵 0. 폴더 부재와 README만 있는 경우 모두 미실행 묶음 1개, Git 조회 실패 시 묶음 0개였다. 기존 PR 47 브라우저 재현도 99행 확인. | 고정된 제품 커밋에서 새 PR 51 미실행 묶음을 생성해 브라우저 보고서·원본·재전송을 인수 |
 | 2026-12-02 06:12 KST | run_3da2740439dd · 총괄 RE-24 Windows 인수 | 1f92a52 | 동일한 두 합성 커밋에서 수집 결과를 비교했다. 디렉터리 부재는 미실행 묶음 0→1개. 두 PR 51 시나리오 모두 실제 보고서에서 원본 JSON까지 확인하고 재전송 뒤 이력 1건·필수 보류를 유지했다. 브라우저 2/2개 통과, 실패·스킵 0. [Windows 원본](ops/evidence/ci-to-board/absent-suite-after/windows-pr51-source.png) | RE-22 제출 후 통합 SHA를 RE-23의 기존 요청 `msg_c0b5bfe7740c`에 회신하고 두 보고서의 조회 행 수를 측정 |
+| 2026-12-02 06:16 KST | task_c2e912e3bd41 · ctx_9134d81c1dc3 및 총괄 | d655b69 → b0ee1c7 | 저장소의 PR·SHA 복합 인덱스 사용과 동일 정책 호출을 검토했다. 워커는 집중 9개·백엔드 63개·계약 181개 통과. 총괄 HTTP에서 보고서 두 형태 모두 이전 행 0, 현재 4, 전체 보드 이력 2,052건과 과거 원본을 확인했다. 상세 p50 15.174→6.853 ms, p95 21.781→21.797 ms(각 7건). [원시값](ops/evidence/observability/report-history-after.json) | 기존 RE-23 질문에 통합본 전체 SHA 회신(`msg_ea76048d648a`). 같은 Windows 제품에서 실제 보고서 URL 첫 열기에 전체 이력이 전송되는지 측정 |

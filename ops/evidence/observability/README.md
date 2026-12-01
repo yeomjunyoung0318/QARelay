@@ -19,3 +19,21 @@ Windows 네이티브, PowerShell 7.7.0, Python 3.12.10, Node.js 26.13.1에서 �
 운영 지표는 `py -3 -m ops.observability.flow_snapshot ops/evidence/observability/ai-off-before`로 다시 집계할 수 있다. [측정 도구](../../observability/README.md)
 
 네 조건의 원본 집계를 나란히 비교할 수 있다. [오프라인 비교표](dashboard/comparison.html) · [Windows 화면](dashboard/windows-desktop.png)
+
+## RE-22 이력이 누적된 PR의 보고서 조회
+
+이전 128개 SHA에 2,048건, 현재 SHA에 4건이 있는 PR 48과 현재의 동일한 검사 4건만 있는 PR 49를 비교했다. Windows 11, Python 3.12.10, 로컬 AI 비활성 환경이다. SQLite 행을 Python 이벤트로 변환하는 횟수와 별도로 상세 보고서의 실제 HTTP 지연을 각 PR당 7회씩 교대로 측정했다.
+
+| PR | 전체 보드 이력 | 상세 보고서가 읽은 과거 행 | 상세 보고서 p50 전 → 후 | p95 전 → 후 |
+| --- | ---: | ---: | ---: | ---: |
+| 48 | 2,052 | 2,048 → 0 | 15.174 → 6.853 ms | 21.781 → 21.797 ms |
+| 49 | 4 | 0 → 0 | 8.542 → 6.559 ms | 10.380 → 10.599 ms |
+
+통합 제품 `b0ee1c7`에서 기본 보고서와 상세 보고서는 각각 현재 행 4건으로 동일한 판정·근거·기준 시각을 반환했다. 전체 보드에서는 2,052건을 읽을 수 있고 가장 오래된 SHA의 통과 원본도 열렸다. 이전 제품 `7f0863a`의 상세 보고서 원시 표본과 통합본의 두 경로 측정값을 보존했다. [개선 전](report-history-before.json) · [개선 후](report-history-after.json)
+
+백엔드 워커의 별도 Windows 측정에서는 약 481 kB인 전체 보드·재실행 응답을 Python 기본 수신 버퍼로 읽을 때 5초 제한에서 변경 전 6/12건과 변경 후 3/12건이 시간 초과였다. 같은 DB에서 1 MiB 수신 버퍼는 양쪽 모두 12/12건, 변경 후 PowerShell은 4/4건을 완전히 받았다. [표본 조건과 검증 명령](../../../backend/README.md)
+
+```powershell
+py -3 tests/e2e/report-history-cost.py --target 7f0863a --baseline
+py -3 tests/e2e/report-history-cost.py --target b0ee1c7
+```
