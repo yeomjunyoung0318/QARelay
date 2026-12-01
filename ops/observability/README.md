@@ -21,3 +21,12 @@ py -3 ops/observability/trace_report.py (Join-Path $measurementDir 'traces') --t
 ```
 
 리더는 서비스와 구간별 지연, 오류 span 수, 지정한 trace ID의 부모 span과 시작 시각을 보여 준다. 동일한 span의 중복 기록은 한 번만 집계한다. 파일 충돌이나 손상은 파일명·행과 함께 오류로 반환한다. 추적이 없는 폴더의 측정 구간은 0개이며 조회 종료 코드는 1이다. [OpenTelemetry 파일 형식](https://opentelemetry.io/docs/specs/otel/protocol/file-exporter/) · [W3C Trace Context](https://www.w3.org/TR/trace-context/)
+
+수집·판정·인수인계의 연결 수, 요약 호출·실패 수, 환경 차단이 관측된 시도 수를 같은 실측 폴더에서 조회할 수 있다. 연결 1건은 같은 호출자 trace ID로 보낸 세 HTTP 요청과 수집·판정·보고서의 부모 span이 모두 맞는 시도다. 같은 시도의 보드와 보고서에서 환경 차단이 두 번 관측돼도 1건으로 센다. 초기 상태 확인 요청은 샘플 집계에서 제외한다. 추적 자료가 전혀 없는 측정에서는 요약 호출·오류와 환경 차단 수를 미측정으로 둔다.
+
+```powershell
+py -3 -m ops.observability.flow_snapshot ops/evidence/observability/with-tracing
+py -3 -m ops.observability.flow_snapshot ops/evidence/observability/ai-off-before --prometheus
+```
+
+Prometheus 출력은 해당 합성 실행에 대한 gauge다. 기록한 원본, 대상 SHA, Windows 지연 결과는 [전후 비교](../evidence/observability/README.md), 추가 운영 도구를 기동할 때 필요한 승인은 [운영 인계](../HANDOFF.md)에 있다.

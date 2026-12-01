@@ -46,3 +46,43 @@ py -3 ai-server/evaluate.py
 ```
 
 실제 제공자를 비교하려면 사용자와 Dot이 모델 버전, 합성 입력의 전송 범위, 계정·권한, 호출 및 비용 상한을 먼저 승인한다. 승인 후 제공자 어댑터와 별도 모드의 요청·응답 계약, 평가 명령을 확정한다. 현재 제공자 전용 실행 명령은 구현 전이다. 검증은 같은 고정 사례에서 입력 밖의 인용, 잘못된 다음 조치와 판정 서술을 집계하고 데모 결과와 별도 파일에 보관한다. 원복은 제공자 구성을 해제한 뒤 위 명령으로 로컬 5개 사례와 기본 보드의 근거 조회를 재확인한다. 비밀 값은 결과에 적지 않는다.
+
+## Prometheus와 Grafana 로컬 운영 · 승인 대기·미실행
+
+Windows 기본 데모는 OTLP 파일과 Python 집계만으로 구간별 시간과 요약 장애를 확인한다. 정상 14건에서 요약 호출 오류는 0건, AI 미기동 7건에서는 7건이었다. 운영 화면에서 최근 합성 측정의 보고서 지연, 요약 호출 오류, 환경 차단을 함께 확인할 때 Prometheus와 Grafana를 사용한다. 외부 수집기·클라우드 계정은 이 로컬 경로에 필요하지 않다. [집계와 원본](evidence/observability/README.md)
+
+사용자와 Dot이 Windows용 Prometheus 3.x·Grafana OSS의 버전과 바이너리 출처, 설치 위치, 포트 9464·9090·3000, 로컬 디스크 보관량, Grafana 로컬 관리자 설정을 승인한다. 기본 제품 실행에는 설치하거나 등록할 서비스가 없다. 아래 명령은 **승인 후** 각기 별도 PowerShell 창에서 사용한다.
+
+1. 저장소 루트에서 승인된 측정 한 건을 고른다. 메트릭 파일만 담는 새 디렉터리를 만들고 루프백에 연다. 합성 기록이 바뀌면 같은 명령으로 지표 파일을 갱신한다.
+
+```powershell
+$snapshotPath = 'ops/evidence/observability/ai-off-before'
+$metricsDir = New-Item -ItemType Directory (Join-Path '.qa-relay' ('metrics-' + [guid]::NewGuid().ToString('N')))
+py -3 -m ops.observability.flow_snapshot $snapshotPath --prometheus > (Join-Path $metricsDir.FullName 'metrics.txt')
+py -3 -m http.server 9464 --bind 127.0.0.1 --directory $metricsDir.FullName
+```
+
+2. 저장소 루트의 두 번째 창에서 승인한 실행 파일로 설정을 검사한 뒤 샘플 전용 TSDB를 기동한다. 메트릭과 원본 파일은 별도로 보관한다.
+
+```powershell
+promtool.exe check config ops/observability/prometheus.local.yml
+prometheus.exe --config.file=ops/observability/prometheus.local.yml --web.listen-address=127.0.0.1:9090 --storage.tsdb.path=.qa-relay/prometheus-sample --storage.tsdb.retention.time=1d
+```
+
+3. 승인한 Grafana 배포본의 루트에서 해당 창에만 적용할 주소와 포트를 설정한다. 시작 후 로컬 계정으로 접속해 Prometheus 데이터 소스 URL을 `http://127.0.0.1:9090`으로 지정한다.
+
+```powershell
+$env:GF_SERVER_HTTP_ADDR = '127.0.0.1'
+$env:GF_SERVER_HTTP_PORT = '3000'
+.\bin\grafana.exe server
+```
+
+4. Prometheus의 Targets에서 `qa-relay-snapshot`이 UP이고, Grafana Explore의 다음 즉시 쿼리가 이 기록과 일치하면 성공이다. 보드에 세 쿼리를 각각 Stat 패널로 저장하고 지연 단위를 초로 선택한다. 이 게이지의 한 표본은 측정 한 회차다.
+
+| 운영 화면에서 볼 값 | PromQL | AI 미기동 기록의 기대값 |
+| --- | --- | ---: |
+| 보고서까지 p95 | `qa_relay_snapshot_http_seconds{stage="report",statistic="p95"}` | 1.093285초 |
+| 요약 호출 오류 | `qa_relay_snapshot_summary_errors` | 7 |
+| 환경 차단이 관측된 시도 | `qa_relay_snapshot_blocked_samples` | 1 |
+
+원복은 이 세 창에서 Ctrl+C로 해당 프로세스를 종료하고 이번에 추가한 Grafana 보드와 데이터 소스의 연결을 해제한다. 원본 JSONL·측정 JSON·기존 제품 DB를 보존하고 `py -3 ops/run_demo.py --smoke`로 기본 보드를 확인한다. 실제 Prometheus 스크레이프, Grafana 로그인·대시보드 확인은 승인 전 미실행이다. [Prometheus 설정](https://prometheus.io/docs/prometheus/latest/configuration/configuration/) · [텍스트 지표 형식](https://prometheus.io/docs/instrumenting/exposition_formats/) · [Grafana Windows 기동](https://grafana.com/docs/grafana/latest/setup-grafana/start-restart-grafana/)
