@@ -1,0 +1,106 @@
+[
+  {
+    "startedAt": "2026-12-01T18:54:43.965Z",
+    "finishedAt": "2026-12-01T18:54:51.964Z",
+    "targetCommit": "2d7609d355df4250ed5c041a60e9d41c12b82331",
+    "counts": {
+      "passed": 7,
+      "failed": 3,
+      "skipped": 0,
+      "not_run": 28
+    },
+    "failedCases": [
+      "windows-browser",
+      "policy-services",
+      "actual-response-schemas"
+    ],
+    "firstRerunTiming": null,
+    "rawResultSha256": "d25e0b2a725aed4d0cc6b136b80f234070cd288f3df50367d6597883e4f36374",
+    "observation": "격리 Chrome의 초기 프로세스 종료와 별도 정책 시드의 스키마 복사 누락. 미수집 응답 형식도 스키마 범위 확인에서 검출했다."
+  },
+  {
+    "startedAt": "2026-12-01T18:56:23.626Z",
+    "finishedAt": "2026-12-01T18:56:34.792Z",
+    "targetCommit": "2d7609d355df4250ed5c041a60e9d41c12b82331",
+    "counts": {
+      "passed": 24,
+      "failed": 1,
+      "skipped": 0,
+      "not_run": 13
+    },
+    "failedCases": [
+      "windows-browser"
+    ],
+    "firstRerunTiming": null,
+    "rawResultSha256": "7d046e551157fa6679f1604fb6217f9a77cd1afb826246737a65aa35efdf3171",
+    "observation": "Windows에서 작성 중인 DevToolsActivePort의 공유 잠금. 정책·원본·멱등성·런처 검사는 실행됐다."
+  },
+  {
+    "startedAt": "2026-12-01T18:57:41.256Z",
+    "finishedAt": "2026-12-01T18:58:13.665Z",
+    "targetCommit": "2d7609d355df4250ed5c041a60e9d41c12b82331",
+    "counts": {
+      "passed": 11,
+      "failed": 2,
+      "skipped": 0,
+      "not_run": 6
+    },
+    "failedCases": [
+      "ui-narrow-320",
+      "ui-first-rerun"
+    ],
+    "firstRerunTiming": null,
+    "rawResultSha256": "9bcf74ef6672556f986f46a5b4c46254f44ce354bcc1a8344753b8db93fd25bb",
+    "observation": "320px 창의 세로 스크롤바 15px를 가로 넘침으로 해석했다. 첫 예비 재실행에서 보고서 문서의 프레임 시각을 확보하지 못했다."
+  },
+  {
+    "startedAt": "2026-12-01T18:59:27.005Z",
+    "finishedAt": "2026-12-01T19:00:21.337Z",
+    "targetCommit": "2d7609d355df4250ed5c041a60e9d41c12b82331",
+    "counts": {
+      "passed": 37,
+      "failed": 1,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "failedCases": [
+      "record-playback"
+    ],
+    "firstRerunTiming": {
+      "n": 1,
+      "clickUtc": "2026-12-01T18:59:54.381Z",
+      "reviewFrameUtc": "2026-12-01T18:59:54.430Z",
+      "clickToReviewMs": 49,
+      "reportFrameUtc": "2026-12-01T18:59:54.607Z",
+      "clickToReportMs": 226.3,
+      "reportLinkToReportMs": 152.9
+    },
+    "rawResultSha256": "7bd757654f713e2c8ba065f54c80132579321107b24c5c83cfc532e47f17a6aa",
+    "observation": "제품 검증을 마쳤고 최초 완전한 클릭 시각을 얻었다. 녹화와 PNG 캡처가 동시에 진행되어 프레임 수집 시간이 초과됐다."
+  },
+  {
+    "startedAt": "2026-12-01T19:02:06.585Z",
+    "finishedAt": "2026-12-01T19:03:27.359Z",
+    "targetCommit": "2d7609d355df4250ed5c041a60e9d41c12b82331",
+    "counts": {
+      "passed": 37,
+      "failed": 1,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "failedCases": [
+      "record-playback"
+    ],
+    "firstRerunTiming": {
+      "n": 1,
+      "clickUtc": "2026-12-01T19:02:34.645Z",
+      "reviewFrameUtc": "2026-12-01T19:02:34.694Z",
+      "clickToReviewMs": 48.4,
+      "reportFrameUtc": "2026-12-01T19:02:34.892Z",
+      "clickToReportMs": 246.4,
+      "reportLinkToReportMs": 173.3
+    },
+    "rawResultSha256": "6afd229cedbb24cd49163a03b055d4a74cf08f190c963438f4dce50d0d83e3ec",
+    "observation": "실제 WebM 기록 후 스트림의 끝으로 직접 탐색하는 검사가 시간 초과됐다. 같은 파일을 독립 Chrome에서 처음부터 끝까지 재생해 60.3초와 디코드 168프레임을 확인했다."
+  }
+]
