@@ -18,6 +18,7 @@ let rerunRequest;
 
 enableEvidenceDialog(byId('evidence-dialog'));
 window.addEventListener('pagehide', () => {
+  byId('save-report')?.remove();
   reportRequest?.abort();
   if (rerunRequest) {
     rerunRequest.controller.abort();
@@ -217,6 +218,7 @@ function showRerunRecovery(number, message) {
 }
 
 function requireBoardRefresh(number, message, interruptedReport) {
+  byId('save-report')?.remove();
   const refresh = showRerunRecovery(number, message);
   const button = byId('rerun');
   if (document.activeElement === button) refresh.focus();

@@ -1,0 +1,294 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { once } from 'node:events';
+import { copyFile, mkdir, mkdtemp, readFile, readdir, realpath, rm } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { basename, dirname, join } from 'node:path';
+import { test } from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+import { LocalProduct, within } from '../../tests/e2e/local-product.mjs';
+import { WindowsBrowser } from '../../tests/e2e/windows-browser.mjs';
+import { readFixtureRounds } from './fixture-backend.mjs';
+
+const { after, afterReport } = await readFixtureRounds();
+const other = JSON.parse(await readFile(new URL('../../contracts/examples/handoff-with-checks.json', import.meta.url), 'utf8'));
+const boardPath = '/api/prs/42';
+const reportPath = boardPath + '/handoff?include=checks';
+const initialRequests = ['GET /api/prs', 'GET ' + reportPath];
+
+function firstReport() {
+  const board = structuredClone(after), report = structuredClone(afterReport);
+  report.generatedAt = '2026-01-12T10:12:34.567Z';
+  const missing = board.checks.find(row => row.checkId === 'browser-compat');
+  board.history = board.history.filter(event => event.evidenceId !== missing.evidenceId);
+  report.evidence = report.evidence.filter(source => source.id !== missing.evidenceId);
+  Object.assign(missing, { reason: 'missing_event', attempt: null, evidenceId: null, sourceUrl: null });
+  return { board, report, header: board.reviewedAt };
+}
+
+function secondReport() {
+  const { report, checks } = structuredClone(other);
+  report.prNumber = 42;
+  report.generatedAt = '2026-01-12T11:03:00Z';
+  const pr = { ...after.pr, headSha: report.headSha, requiredChecks: checks.filter(row => row.required).map(row => row.checkId) };
+  const board = { schemaVersion: 1, pr, checks, history: [], reviewState: report.reviewState, reviewedAt: '2026-01-12T11:02:00Z' };
+  return { board, report, header: board.reviewedAt };
+}
+
+async function completedFile(directory, previousNames) {
+  for (const end = performance.now() + 7000; performance.now() < end;) {
+    const names = (await readdir(directory)).filter(name => name.endsWith('.txt') && !previousNames.includes(name));
+    if (names.length) {
+      assert.equal(names.length, 1);
+      const path = join(directory, names[0]);
+      const bytes = await readFile(path);
+      assert.deepEqual([...bytes.subarray(0, 3)], [0xef, 0xbb, 0xbf]);
+      const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      assert.ok(text.endsWith('\r\n'));
+      assert.doesNotMatch(text.replaceAll('\r\n', ''), /[\r\n]/);
+      return { name: names[0], path, bytes, text, hash: createHash('sha256').update(bytes).digest('hex') };
+    }
+    await delay(25);
+  }
+  throw new Error('Chrome의 텍스트 파일 다운로드 완료 시간 초과');
+}
+
+test('Windows Chrome에서 화면에 표시한 인수인계 보고서 저장', async t => {
+  const workRoot = fileURLToPath(new URL('../.qa-relay/', import.meta.url));
+  await mkdir(workRoot, { recursive: true });
+  const root = await realpath(workRoot);
+  const scratch = await mkdtemp(join(root, 'report-file-'));
+  const stack = new LocalProduct({ scratch, source: fileURLToPath(new URL('../../', import.meta.url)) }, 'frontend');
+  const browser = new WindowsBrowser(stack);
+  let fixture;
+  const requests = [], browserRequests = [];
+  const upstream = createServer(async (req, res) => {
+    requests.push(req.method + ' ' + req.url);
+    let value, status = 200;
+    if (req.method === 'GET' && req.url === '/api/prs') value = { schemaVersion: 1, prs: [fixture.board.pr] };
+    else if (req.method === 'GET' && req.url === boardPath) value = fixture.board;
+    else if (req.method === 'GET' && req.url === reportPath) {
+      if (fixture.gate) {
+        const gate = fixture.gate;
+        gate.started.resolve();
+        await gate.release.promise;
+      }
+      if (fixture.header) res.setHeader('QA-Reviewed-At', fixture.header);
+      value = fixture.plain ? fixture.report : { schemaVersion: 1, report: fixture.report, checks: fixture.board.checks };
+    } else if (req.method === 'POST' && req.url === '/api/demo/prs/42/rerun') value = fixture.board;
+    else { status = 404; value = { schemaVersion: 1, error: '합성 경로 없음' }; }
+    res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify(value));
+  });
+  t.after(async () => {
+    try { await browser.close(); }
+    finally {
+      try {
+        if (upstream.listening) {
+          const stopped = once(upstream, 'close');
+          upstream.close();
+          upstream.closeAllConnections();
+          await stopped;
+        }
+        await stack.close();
+      } finally {
+        const owned = await realpath(scratch);
+        assert.equal(dirname(owned).toLowerCase(), root.toLowerCase());
+        assert.ok(basename(owned).startsWith('report-file-'));
+        await rm(owned, { recursive: true, maxRetries: 4, retryDelay: 100 });
+      }
+    }
+  });
+  await stack.prepare();
+  upstream.listen(stack.ports.backend, '127.0.0.1');
+  await once(upstream, 'listening');
+  await stack.start('frontend');
+  const environment = await browser.open();
+  t.diagnostic(environment.browser + ' / ' + environment.platform);
+  const page = browser.page;
+  const url = stack.origin.frontend + '/?pr=42&view=handoff';
+  await page.send('Network.enable');
+  page.events.on('Network.requestWillBeSent', ({ request }) => {
+    const target = new URL(request.url);
+    if (target.origin === stack.origin.frontend && target.pathname.startsWith('/api/')) {
+      browserRequests.push(request.method + ' ' + target.pathname + target.search);
+    }
+  });
+
+  async function visit(state, ready = '#save-report') {
+    fixture = state;
+    await page.send('Page.navigate', { url: 'about:blank' });
+    await page.waitFor(() => location.href === 'about:blank');
+    requests.length = browserRequests.length = 0;
+    await page.send('Page.navigate', { url });
+    await page.waitFor(selector => !!document.querySelector(selector), ready);
+  }
+  async function downloadDirectory() {
+    const directory = await mkdtemp(join(scratch, 'downloads-'));
+    await page.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: directory });
+    return directory;
+  }
+  async function enterOnButton() {
+    // 네이티브 버튼에서 Enter가 click으로 이어지도록 Windows의 문자 입력까지 보낸다.
+    const enter = { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 };
+    await page.send('Input.dispatchKeyEvent', { ...enter, type: 'keyDown', text: '\r' });
+    await page.send('Input.dispatchKeyEvent', { ...enter, type: 'keyUp' });
+  }
+  async function save(directory, key) {
+    const names = await readdir(directory);
+    const browserCount = browserRequests.length, received = requests.length;
+    await page.tabTo('#save-report');
+    if (key === 'Enter') await enterOnButton();
+    else if (key) await page.key(key);
+    else await page.click('#save-report');
+    const file = await completedFile(directory, names);
+    assert.deepEqual(browserRequests.slice(browserCount), []);
+    assert.deepEqual(requests.slice(received), []);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'save-report');
+    return file;
+  }
+
+  await t.test('320px 키보드 저장과 같은 주소의 다음 SHA 다운로드 뒤 이전 파일 바이트 보존', async () => {
+    const a = firstReport(), b = secondReport();
+    await page.viewport(320, 800);
+    const directory = await downloadDirectory();
+    await visit(a);
+    assert.deepEqual(requests, initialRequests);
+    const fields = await page.evaluate(() => [...document.querySelectorAll('#view dt')].map(term =>
+      term.innerText + ' ' + term.nextElementSibling.textContent));
+    await page.tabTo('#save-report');
+    assert.deepEqual(await page.evaluate(() => [document.activeElement.tagName, document.activeElement.innerText,
+      document.activeElement.matches(':focus-visible'), innerWidth, document.documentElement.scrollWidth - document.documentElement.clientWidth]),
+    ['BUTTON', '보고서 저장', true, 320, 0]);
+    const capture = process.env.QA_REPORT_FILE_CAPTURE_DIR;
+    if (capture) {
+      await mkdir(capture, { recursive: true });
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        document.querySelector('#view').scrollIntoView({ block: 'start', behavior: 'instant' });
+        window.scrollBy({ top: -16, behavior: 'instant' });
+      });
+      await page.capture(join(capture, 'report-save-320.png'));
+    }
+    fixture = b;
+    const savedA = await save(directory, 'Enter');
+    assert.equal(savedA.name, 'qa-relay-pr-42-' + a.report.headSha + '-20260112T101000Z.txt');
+    for (const field of fields) assert.ok(savedA.text.split('\r\n').includes(field), field);
+    for (const value of [
+      '판정 기준 시각 2026-01-12 10:10:00 UTC', '생성 시각 2026-01-12 10:12:34.567 UTC', '검토 상태 검토 가능',
+      'checkout-flow · 필수 · 통과 · 2차 · ev-checkout-pass (/api/evidence/ev-checkout-pass)',
+      'browser-compat · 선택 · 미실행 · 대상 SHA의 검사 이벤트 없음 · 시도 없음 · 원본 없음',
+      '데모 요약\r\n' + a.report.summary.summary, '미해결 항목\r\n- ' + a.report.summary.unresolved[0],
+      '다음 단계\r\n- ' + a.report.summary.nextSteps[0], '인용 근거\r\n- ev-checkout-pass (/api/evidence/ev-checkout-pass)',
+    ]) assert.ok(savedA.text.includes(value), value);
+    for (const { id, sourceUrl } of a.report.evidence) assert.ok(savedA.text.includes(id + ' (' + sourceUrl + ')'));
+    if (capture) await copyFile(savedA.path, join(capture, savedA.name));
+
+    await page.send('Page.reload');
+    await page.waitFor(sha => document.querySelector('#head-sha')?.textContent === sha && !!document.querySelector('#save-report'), b.report.headSha);
+    assert.equal(await page.evaluate(() => location.href), url);
+    const savedB = await save(directory, 'Space');
+    assert.equal(savedB.name, 'qa-relay-pr-42-' + b.report.headSha + '-20260112T110200Z.txt');
+    assert.ok(savedB.text.includes('판정 기준 시각 2026-01-12 11:02:00 UTC') && savedB.text.includes('생성 시각 2026-01-12 11:03:00 UTC'));
+    assert.ok(savedB.text.includes('검토 상태 검토 보류') && savedB.text.includes('미확인 검사 없음'));
+    assert.ok(savedB.text.includes('checkout-flow · 필수 · 실패 · 1차 · ev-1bd52 (/api/evidence/ev-1bd52)'));
+    assert.ok(savedB.text.includes('report-format · 선택 · 실패 · 1차 · ev-c8513 (/api/evidence/ev-c8513)'));
+    assert.ok(savedB.text.includes('요약 미제공'));
+    assert.doesNotMatch(savedB.text, /데모 요약|ev-checkout-pass/);
+    assert.ok(!savedA.text.includes(b.report.headSha) && !savedB.text.includes(a.report.headSha));
+    const rereadA = await readFile(savedA.path);
+    assert.deepEqual(rereadA, savedA.bytes);
+    assert.equal(createHash('sha256').update(rereadA).digest('hex'), savedA.hash);
+    assert.notEqual(savedA.hash, savedB.hash);
+    assert.deepEqual(requests, [...initialRequests, ...initialRequests]);
+    t.diagnostic('같은 주소의 A ' + savedA.bytes.length + 'B SHA-256 ' + savedA.hash + ', B ' + savedB.bytes.length + 'B SHA-256 ' + savedB.hash);
+  });
+
+  for (const header of [true, false]) {
+    await t.test('일반 보고서의 검사별 상세 미제공과 원본 목록 보관, UTC 헤더 ' + (header ? '있음' : '없음'), async () => {
+      const state = firstReport();
+      state.plain = true;
+      state.report.summary.summary = '인계 메모 <재확인>\n다음 회차에서 결과를 읽는다.';
+      if (!header) state.header = null;
+      await visit(state);
+      assert.deepEqual(requests, header ? initialRequests : [...initialRequests, 'GET ' + boardPath]);
+      const file = await save(await downloadDirectory());
+      assert.ok(file.text.includes('검사별 상세 미제공\r\n\r\n원본 근거'));
+      assert.doesNotMatch(file.text, / · 필수 · | · 선택 · /);
+      for (const { id, sourceUrl } of state.report.evidence) assert.ok(file.text.includes('- ' + id + ' (' + sourceUrl + ')'));
+      assert.ok(file.text.includes('데모 요약') && file.text.includes('판정 기준 시각 2026-01-12 10:10:00 UTC'));
+      assert.ok(file.text.includes('인계 메모 <재확인>\r\n다음 회차에서 결과를 읽는다.'));
+    });
+  }
+
+  await t.test('확인하지 못한 원본 경로와 입력 밖의 요약 인용은 보관 대상에서 제외', async () => {
+    const state = firstReport();
+    state.plain = true;
+    state.report.evidence[0].sourceUrl = 'https://example.invalid/unverified';
+    state.report.summary.evidenceIds.push('ev-unlisted');
+    await visit(state);
+    assert.ok(await page.evaluate(() => document.querySelector('#view').innerText.includes('요약 미제공') &&
+      !document.querySelector('#view a[data-evidence-id="ev-unit"]')));
+    const file = await save(await downloadDirectory(), 'Enter');
+    assert.ok(file.text.includes('요약 미제공') && file.text.includes('- 원본 없음'));
+    assert.doesNotMatch(file.text, /example\.invalid|ev-unlisted|데모 요약|\/api\/evidence\/ev-unit/);
+    assert.deepEqual(requests, initialRequests);
+  });
+
+  await t.test('보고서를 다시 읽는 중과 검증 실패에서 저장 해제, 복구 후에는 새 보고서만 저장', async () => {
+    const state = firstReport();
+    const directory = await downloadDirectory();
+    await visit(state);
+    await page.evaluate(() => { window.previousSave = document.querySelector('#save-report'); });
+    state.report.headSha = 'f'.repeat(40);
+    const gate = { started: Promise.withResolvers(), release: Promise.withResolvers() };
+    state.gate = gate;
+    try {
+      await page.click('#rerun');
+      await within(gate.started.promise, 5000, '새 보고서 요청 대기');
+      assert.ok(await page.evaluate(() => !document.querySelector('#save-report') && !window.previousSave.isConnected &&
+        document.querySelector('#view').innerText.includes('보고서를 불러오는 중')));
+      await page.evaluate(() => window.previousSave.click());
+    } finally { gate.release.resolve(); }
+    await page.waitFor(() => document.querySelector('#view')?.innerText.includes('보고서 조회 실패'));
+    assert.ok(await page.evaluate(() => !document.querySelector('#save-report') && document.querySelector('#review-state').innerText === '판정 미확인'));
+    assert.deepEqual(await readdir(directory), []);
+    assert.deepEqual(requests, [...initialRequests, 'GET ' + boardPath, 'POST /api/demo/prs/42/rerun', 'GET ' + reportPath]);
+    fixture = firstReport();
+    fixture.header = '2026-01-12T10:13:00Z';
+    fixture.report.generatedAt = '2026-01-12T10:14:00Z';
+    await page.tabTo('#view button');
+    await enterOnButton();
+    await page.waitFor(() => !!document.querySelector('#save-report'));
+    const recovered = await save(directory, 'Enter');
+    assert.ok(recovered.text.includes('판정 기준 시각 2026-01-12 10:13:00 UTC') && recovered.text.includes('생성 시각 2026-01-12 10:14:00 UTC'));
+    await page.click('#checks-nav');
+    await page.waitFor(() => document.querySelector('#view-title')?.textContent === '대상 커밋의 검사');
+    assert.equal(await page.evaluate(() => document.querySelector('#save-report')), null);
+    assert.deepEqual(await readdir(directory), [recovered.name]);
+  });
+
+  await t.test('새 대상 SHA를 확인하면 이전 보고서의 저장 버튼 해제', async () => {
+    const directory = await downloadDirectory();
+    await visit(firstReport());
+    await page.evaluate(() => { window.previousSave = document.querySelector('#save-report'); });
+    fixture = secondReport();
+    await page.click('#rerun');
+    await page.waitFor(() => document.querySelector('#rerun-feedback')?.innerText.includes('대상 커밋이 변경'));
+    assert.ok(await page.evaluate(() => !document.querySelector('#save-report') && !window.previousSave.isConnected));
+    await page.evaluate(() => window.previousSave.click());
+    assert.deepEqual(await readdir(directory), []);
+    assert.deepEqual(requests, [...initialRequests, 'GET ' + boardPath]);
+  });
+
+  await t.test('대조할 수 없는 시각의 보고서는 파일 저장 불가', async () => {
+    for (const state of [{ ...firstReport(), header: null }, { ...firstReport(), plain: true }]) {
+      if (state.plain) state.report.generatedAt = '미확인';
+      await visit(state, '#view button');
+      assert.ok(await page.evaluate(() => document.querySelector('#view').innerText.includes('보고서 조회 실패') &&
+        !document.querySelector('#save-report')));
+      assert.deepEqual(requests, initialRequests);
+    }
+  });
+});
