@@ -88,6 +88,43 @@ def summary_fields(pairs):
     return fields
 
 
+# 숫자 버전을 직접 비교하면 현재 PowerShell이 허용하는 패치 버전도 차단으로 오판할 수 있다.
+# 보존한 진입점에서 파서가 읽은 버전 선언만 빈 스크립트에 옮겨 같은 엔진의 오류 ID를 확인한다.
+VERSION_REQUIREMENT_PROBE = """
+using namespace System.Management.Automation.Language
+$ErrorActionPreference = 'Stop'
+$reader = [IO.StreamReader]::new([Console]::OpenStandardInput())
+$tokens = $issues = $null
+$tree = [Parser]::ParseInput($reader.ReadToEnd(), [ref]$tokens, [ref]$issues)
+$required = $tree.ScriptRequirements.RequiredPSVersion
+if ($issues.Count -or $null -eq $required) { exit 0 }
+$probe = Join-Path $PWD 'required-version.ps1'
+[IO.File]::WriteAllText($probe, "#requires -Version $required")
+try { & $probe }
+catch [System.Management.Automation.ScriptRequiresException] {
+    if ($_.FullyQualifiedErrorId -ceq 'ScriptRequiresUnmatchedPSVersion') {
+        @{ required = $required.ToString(); actual = $PSVersionTable.PSVersion.ToString() } | ConvertTo-Json -Compress
+    }
+}
+"""
+
+
+def version_block_message(shell, source):
+    try:
+        with tempfile.TemporaryDirectory(prefix="qa-relay-ps-requirement-") as folder:
+            probe = subprocess.run(
+                [shell, "-NoProfile", "-NonInteractive", "-Command", VERSION_REQUIREMENT_PROBE],
+                cwd=folder, input=source, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True, timeout=8,
+            )
+        if not probe.stdout.strip():
+            return None
+        versions = json.loads(probe.stdout)
+        return (f"계약 검사 본문을 시작하지 못했다. 필요한 PowerShell 버전은 {versions['required']} 이상이고 "
+                f"실행 환경은 {versions['actual']}이다. 요구 버전을 충족하는 환경에서 같은 커밋의 수집기를 다시 실행한다.")
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+        return None
+
+
 def execute_suite(checkout):
     entry = checkout / CONTRACT_ENTRY
     if not entry.is_file():
@@ -95,6 +132,11 @@ def execute_suite(checkout):
     shell = shutil.which("pwsh")
     if not shell:
         return "environment_blocked", False, "PowerShell 7.5 이상을 찾을 수 없다.", None
+    # 본문이 실행 중 파일을 바꾸더라도 진단은 시작할 때의 진입점에만 근거한다.
+    try:
+        source = entry.read_bytes()
+    except OSError:
+        source = None
     try:
         run = subprocess.run(
             [shell, "-NoProfile", "-NonInteractive", "-File", str(entry), "-AsJson"],
@@ -105,6 +147,10 @@ def execute_suite(checkout):
     try:
         result = json.loads(run.stdout, object_pairs_hook=summary_fields)
     except (ValueError, UnicodeError):
+        if run.returncode != 0 and source is not None:
+            message = version_block_message(shell, source)
+            if message:
+                return "environment_blocked", False, message, None
         return "unknown", None, "개별 검사 집계가 반환되지 않았다.", None
     return classify_result(result, run.returncode, checkout)
 
