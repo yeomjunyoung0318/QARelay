@@ -143,3 +143,11 @@ node tests/e2e/rerun-feedback.mjs --target b1904ff
 수정 전에는 이력이 8→9, 9→9, 0→0으로 바뀌는 세 경우가 같은 문구를 표시했다. 각 조작에 POST가 한 번 있었고 키보드 초점은 버튼에 유지됐다. [기준 결과](evidence/product/rerun-feedback-before.json)
 
 통합 제품 `b1904ff`에서 신규·전체 건수는 각각 1/9, 0/9, 0/0이었다. 실제 새 이벤트가 없는 두 경우도 전체 이력 수로 구분됐다. 세 조작 모두 재실행 POST 한 번으로 알림을 표시했고 버튼 초점과 `role=status`를 유지했다. [세 알림과 요청](evidence/product/rerun-feedback-after.json)
+
+## RE-15 필수 검사와 개별 원본의 관찰 시각
+
+Windows에서 PR 42의 필수 결제 검사에 새 시도 4건을 차례대로 넣고 프론트 주소에서 보드, 보고서와 원본을 조회했다. `7dc5d12`에서는 65분 차이와 1µs 차이가 모두 검토 가능이었고 두 원본을 AI 요약이 인용했다. `f39c3ab`에서는 두 건 모두 미확인·검토 보류였고 잘못된 인용은 0건이었다. 이력에서 제출 시각과 원본을 계속 읽을 수 있었다. 같은 순간의 .125Z와 .125000Z, 그 다음 정상 시도는 통과했다. [수정 전](evidence/product/evidence-time-before.json) · [수정 후](evidence/product/evidence-time-after.json)
+
+```powershell
+py -3 -m unittest discover -s backend/tests -k observation_time -v
+```
