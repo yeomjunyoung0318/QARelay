@@ -28,6 +28,7 @@ Invoke-RestMethod "$api/api/prs/42/handoff"
 | `QA_BACKEND_PORT` | `4310` | 1–65535. 백엔드는 127.0.0.1에 바인딩한다. |
 | `QA_DB_PATH` | `backend/.qa-relay/events.sqlite3` | SQLite 파일 경로. 부모 폴더는 시작 시 만든다. 같은 경로로 재시작하면 수집·재실행 이력이 이어진다. |
 | `QA_EVIDENCE_DIR` | `contracts/examples/evidence` | 읽기 전용 합성 원본 폴더. 격리 시 이 폴더의 JSON 파일을 원하는 폴더로 복사한 뒤 지정한다. 빈 폴더에서는 원본 누락을 관찰할 수 있다. |
+| `QA_AI_ENABLED` | `1` | 시작 시 문자열 `0` 또는 `1`을 받는다. `0`이면 보드에서 바로 요약 미제공 보고서를 만든다. `1`이면 보고서를 요청할 때마다 설정된 로컬 AI를 호출한다. |
 | `QA_AI_PORT` | `4311` | 1–65535. 기본 AI 주소에 사용한다. |
 | `QA_AI_URL` | `http://127.0.0.1:<QA_AI_PORT>` | 로컬 데모 AI의 HTTP 주소. 설정한 주소의 `/v1/summaries`로 요청한다. 해당 전체 경로를 직접 지정해도 된다. |
 | `QA_AI_TIMEOUT_MS` | `1000` | 1–60000 밀리초. 응답 기한을 넘기면 요약을 미제공으로 표시한다. |
@@ -79,7 +80,7 @@ HTTP 진입점은 유효한 `traceparent`의 trace ID와 부모 span ID를 이�
 | `qa.http.request` | GET·POST 처리와 응답 쓰기. `http.request.method`, `http.response.status_code`를 기록한다. 400 이상, 응답 쓰기 중단, 처리 예외는 오류다. |
 | `qa.events.collect` | 검증을 거친 이벤트의 SQLite 수집 트랜잭션. `qa.ingest.source`는 `event` 또는 `demo_rerun`이다. `qa.ingest.result`는 `accepted`, `duplicate`, 배치의 `mixed`·`empty`, 또는 `conflict`다. 성공한 트랜잭션에만 `qa.ingest.accepted`와 `qa.ingest.duplicate` 건수를 기록한다. |
 | `qa.release.evaluate` | 이력 조회부터 대상 SHA의 최신 시도 선택, 파일 확인, 판정까지. `qa.review.state`는 보드의 검토 상태, `qa.checks.environment_blocked`는 현재 보드의 필수·선택 검사 중 환경 차단 건수다. |
-| `qa.handoff.build` | 보고서에 쓸 보드 조회, AI 호출, 결과와 원본 링크 조립. `qa.summary.mode`는 응답의 `demo` 또는 `unavailable`이다. |
+| `qa.handoff.build` | 보고서에 쓸 보드 조회, 선택적 AI 호출, 결과와 원본 링크 조립. `qa.summary.enabled`는 호출 설정을 나타내는 불리언이고 `qa.summary.mode`는 응답의 `demo` 또는 `unavailable`이다. |
 | `qa.summary.request` | 백엔드가 로컬 AI를 호출하고 응답·인용을 확인하는 시간. 유효한 데모 요약은 `demo`, 미제공은 `unavailable`과 오류 코드 2다. |
 
 각 span의 `status.code`는 해당 작업의 완료 성공 1 또는 오류 2다. 예를 들어 AI 호출이 실패해도 판정과 원본을 담은 보고서가 완성되면 보고서 span은 성공이다. 코드가 고른 열거값·건수만 속성으로 내보낸다. 경과 시간은 종료 시각과 시작 시각의 차이며 프로세스 시작 시각에 고해상도 카운터를 연결해 측정한다. 동시 요청은 각자의 span 목록을 사용하고 파일에 한 줄씩 직렬로 추가한다. 파일 쓰기에 실패한 요청의 추적은 유실될 수 있고, 다음 요청에서 기록을 다시 시도한다.
@@ -127,3 +128,31 @@ Win32NT · Python 3.12.10, 기준 백엔드 `991cf37`, 합성 PR 42의 대상 SH
 | 회귀 | 전체 백엔드 28개 통과(20.185초), 그중 추적 집중 검사 8개. 계약 예제 132개 통과. 실패 0, 스킵 0. |
 
 검증 범위는 로컬 HTTP와 표준 라이브러리 파일 내보내기다. OpenTelemetry SDK·외부 Collector·Prometheus·Grafana 설치 및 실행, 실 CI·클라우드·실제 모델 호출은 미실행이다.
+
+## RE-09 AI를 끈 로컬 보고서
+
+로컬 AI를 사용하지 않는 회차는 백엔드를 시작할 PowerShell에서 설정한다.
+
+```powershell
+$env:QA_AI_ENABLED = '0'
+py -3 backend/server.py
+```
+
+`GET /api/prs/42/handoff`는 현재 보드로 보고서를 조립하고 `summaryMode=unavailable`, `summary=null`을 반환한다. 추적을 켜면 `qa.handoff.build`에 `qa.summary.enabled=false`가 남는다. 기본값 또는 `1`에서는 이 속성이 `true`이고, 호출에 실패하면 `qa.summary.request`에 오류가 기록된다. AI를 다시 사용하려면 `QA_AI_ENABLED`를 `1`로 설정하고 백엔드를 재시작한다. 이미 활성 상태라면 다음 보고서 요청에서 복구된 AI를 바로 호출한다.
+
+### 재현과 검증
+
+```powershell
+py -3 -m unittest discover -s backend/tests -k ai_setting -v
+py -3 -m unittest discover -s backend/tests -v
+```
+
+Win32NT · Python 3.12.10, 기준 백엔드 `e923c42`와 합성 PR 42에서 확인했다.
+
+| 조건 | 관측 |
+| --- | --- |
+| 응답 가능한 AI 대역, 설정 `0` | 초기 보류와 재실행 후 검토 가능 상태에서 보고서 각 1건. AI 대역의 TCP 연결·HTTP 요청과 CLIENT span은 각각 0건. 두 보고서의 대상 SHA·현재 원본·범위·미확인 항목이 각각의 보드와 일치했고 이력 8건·9건을 보존했다. 별도 검사에서 AI 연결 객체·타이머 생성도 0건이었다. |
+| 설정 `1`, 같은 주소의 대역 중단·재시작 | 동일 백엔드에서 보고서 3건의 요약 모드는 `demo → unavailable → demo`, CLIENT span 결과는 성공·오류·성공이었다. 판정과 현재 증빙은 세 번 모두 같았다. |
+| 설정 검증 | 미설정 기본값은 활성. 빈 값 등 잘못된 값 7개를 거부했고, `QA_AI_ENABLED=2`로 서버 진입점을 실행했을 때 종료 코드는 1이었다. |
+
+집중 회귀 4개 통과(1.611초), 이를 포함한 전체 백엔드 회귀 32개 통과(21.960초), 계약 예제 검사 132개 통과. 각 실행의 실패·스킵은 모두 0개다. 통합 데모의 지연 분포와 실제 모델 호출은 이 백엔드 검증의 측정 범위 밖이다.

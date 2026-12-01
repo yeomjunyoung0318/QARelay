@@ -32,8 +32,17 @@ class DemoAIHandler(BaseHTTPRequestHandler):
         pass
 
 
-def start_demo_ai(test):
-    stub = ThreadingHTTPServer(("127.0.0.1", 0), DemoAIHandler)
+class DemoAIServer(ThreadingHTTPServer):
+    connections = 0
+
+    def get_request(self):
+        connection = super().get_request()
+        self.connections += 1
+        return connection
+
+
+def start_demo_ai(test, port=0):
+    stub = DemoAIServer(("127.0.0.1", port), DemoAIHandler)
     test.ai_port = stub.server_port
     stub.received = []
     stub.traceparents = []

@@ -8,8 +8,11 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from http.client import HTTPConnection
+from unittest.mock import patch
 
 from backend.src.otlp_file import otlp_attributes, parse_traceparent
+from backend.src.relay import Relay
+from backend.src.settings import Settings
 from local_ai import start_demo_ai
 from local_service import BackendProcessTest, example, http_json
 
@@ -79,6 +82,71 @@ class TraceHTTPTests(BackendProcessTest):
                 self.assertLessEqual(int(parent["startTimeUnixNano"]), start)
                 self.assertLessEqual(end, int(parent["endTimeUnixNano"]))
         return server
+
+    def traced_handoff(self, trace_id):
+        report = self.request("GET", self.board_url + "/handoff", headers=caller_headers(trace_id))
+        record, = self.records(1, trace_id)
+        return report, {span["name"]: span for span in spans(record)}
+
+    def test_ai_setting_off_preserves_current_evidence_without_contacting_live_ai(self):
+        stub = start_demo_ai(self)
+        self.start_backend(otlp_dir=self.trace_dir, ai_enabled="0")
+        for index, read_board in enumerate((self.board, self.rerun), 1):
+            board = read_board()
+            report, measured = self.traced_handoff(f"{index:032x}")
+            checks = board["checks"]
+            self.assertEqual((report["summaryMode"], report["summary"]), ("unavailable", None))
+            self.assertEqual((report["headSha"], report["reviewState"]), (board["pr"]["headSha"], board["reviewState"]))
+            self.assertCountEqual(report["scope"], [row["checkId"] for row in checks])
+            unverified = [row["checkId"] for row in checks if row["status"] not in ("passed", "failed")]
+            links = [{"id": row["evidenceId"], "sourceUrl": row["sourceUrl"]}
+                     for row in checks if row["evidenceId"]]
+            self.assertCountEqual(report["unverified"], unverified)
+            self.assertCountEqual(report["evidence"], links)
+            for item in report["evidence"]:
+                self.assertEqual(self.request("GET", item["sourceUrl"])["headSha"], report["headSha"])
+            self.assertEqual(board, self.board())
+            self.assertEqual(set(measured), {"qa.http.request", "qa.handoff.build", "qa.release.evaluate"})
+            self.assertEqual(attributes(measured["qa.handoff.build"]), {
+                "qa.summary.mode": "unavailable", "qa.summary.enabled": False,
+            })
+        self.assertEqual((stub.connections, len(stub.received)), (0, 0))
+        code, output = http_json(self.ai_port, "POST", "/v1/summaries", example("summary-input.json"))
+        self.assertEqual((code, output["mode"]), (200, "demo"))
+
+    def test_ai_setting_off_constructs_no_summary_connection_or_timer(self):
+        settings = Settings(self.port, self.db_path, self.evidence_dir, "127.0.0.1",
+                            self.ai_port, ai_timeout=1, ai_enabled=False)
+        relay = Relay(settings)
+        with (
+            patch("backend.src.summary_client.HTTPConnection") as connection,
+            patch("backend.src.summary_client.Timer") as timer,
+        ):
+            self.assertEqual(relay.handoff(self.pr["number"])["summaryMode"], "unavailable")
+            connection.assert_not_called()
+            timer.assert_not_called()
+
+    def test_ai_setting_on_calls_again_after_local_ai_shuts_down_and_restarts(self):
+        first = start_demo_ai(self)
+        self.start_backend(otlp_dir=self.trace_dir, ai_enabled="1")
+        ready = self.traced_handoff("1" * 32)
+        self.assertEqual(len(first.received), 1)
+        first.shutdown()
+        first.server_close()
+        outage = self.traced_handoff("2" * 32)
+        restarted = start_demo_ai(self, port=self.ai_port)
+        restored = self.traced_handoff("3" * 32)
+        self.assertEqual(len(restarted.received), 1)
+        stages = ((ready, "demo", 1), (outage, "unavailable", 2), (restored, "demo", 1))
+        for (report, measured), mode, client_status in stages:
+            self.assertEqual(report["summaryMode"], mode)
+            self.assertEqual(measured["qa.summary.request"]["status"]["code"], client_status)
+            self.assertEqual(attributes(measured["qa.summary.request"])["qa.summary.mode"], mode)
+            self.assertEqual(attributes(measured["qa.handoff.build"]), {
+                "qa.summary.mode": mode, "qa.summary.enabled": True,
+            })
+            for key in ("headSha", "reviewState", "unverified", "scope", "evidence"):
+                self.assertEqual(ready[0][key], report[key])
 
     def test_linked_rerun_review_handoffs_with_demo_and_timeout(self):
         stub = start_demo_ai(self)
