@@ -102,6 +102,32 @@ node --test --test-concurrency=1 frontend/test/*.test.mjs
 
 계약 커밋 `cd536cd`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.107에서 저장 시나리오 7개가 통과했다. Node 집계는 상위 테스트 포함 집중 8개, 프론트 전체 104개 통과였다. 기존 Orca 브라우저 검사는 Demo 9개와 RequiredSkip 10개가 통과했다. 실패·스킵·취소는 모두 0개였다.
 
+### 보고서 요약의 인용 확인
+
+이전 서버가 데모 요약을 보내면 `displayableSummary`가 본문·미해결 항목·다음 단계에서 `[증빙ID]`를 읽어 같은 요약의 `evidenceIds`와 대조한다. 선언한 ID는 각각 보고서의 유효한 원본 경로와 연결되어야 한다. 인용이 어긋나면 화면과 저장 파일에 **요약 미제공**을 표시하고 같은 PR·SHA의 판정, UTC 시각과 근거를 유지한다. 인용 없는 기존 문장과 선언한 ID를 여러 번 인용한 문장도 읽을 수 있다. [보고서 계약](../contracts/README.md#보고서와-ai-입력) · [데모 어댑터의 인용 규칙](../ai-server/src/handoff_summary/contract.py) · [변경 전 Windows 관찰](../ops/evidence/product/handoff-citations-before.json)
+
+일반·상세 보고서 모두 `renderHandoff`가 확인한 요약 하나를 기존 Bootstrap Dashboard 5.3.8 카드와 `saveReportFile`에 전달한다. 인용 확인에는 이미 받은 원본 목록을 사용한다. [화면과 저장의 공통 진입점](src/features/handoff/report.mjs) · [공식 Dashboard](https://getbootstrap.com/docs/5.3/examples/dashboard/) · [The Bootstrap Authors의 MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
+
+합성 PR 42의 계약 입력을 로컬 데모 서버의 `POST /v1/summaries`로 보낸 실제 응답을 회귀에 사용했다. 원본 7개가 선언됐고 `ev-checkout-blocked`가 본문과 미해결 항목에 반복된다. 이 기본 응답과 인용 없는 구형 문장, 한 ID를 두 번 쓴 다음 단계는 화면과 파일에 그대로 표시됐다. 세 구역 중 한 곳만 이전 ID를 쓰거나 본문이 인용한 현재 원본을 선언에서 빠뜨린 경우에는 둘 다 요약 미제공이었다. [계약 입력](../contracts/examples/summary-input.json) · [기본 데모 응답](test/fixtures/pr42-demo-summary.json) · [Chrome 다운로드 회귀](test/report-file.test.mjs)
+
+구버전 백엔드 두 개를 각각 로컬에서 실행하고 본문·미해결 항목·다음 단계에 `[ev-previous-checkout]`이 한 번씩 섞인 데모 응답을 공급했다. 두 백엔드 모두 `summaryMode`를 `demo`로 돌려줬다. Chrome은 PR 42의 검토 보류, 기준 시각 `2026-01-12 10:06:00 UTC`와 정상 원본 경로 7개를 보존했다. 보고서를 열 때 목록과 보고서 GET이 각 1회였고 원본 조회와 저장 시 추가 API 요청은 0회였다.
+
+| 구버전 백엔드 | 보고서 | 응답의 이전 인용 | 화면의 이전 인용 | 저장 파일의 이전 인용 | Windows 다운로드 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `8652b02` | 일반 · 검사별 상세 미제공 | 3 | 0 | 0 | 804바이트 |
+| `8544516` | 상세 · 필수 2개 포함 7행 | 3 | 0 | 0 | 1,080바이트 |
+
+고정 시각 합성 회귀에서 다음 단계 한 곳에만 이전 ID를 넣은 경우에도 다운로드 파일은 정상 원본 7개와 요약 미제공을 담았다. 이 파일은 UTF-8 BOM과 CRLF를 포함해 1,073바이트다. [실제 다운로드 파일](evidence/handoff/citations/qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt) · [Windows Chrome 화면](evidence/handoff/citations/summary-unavailable.png)
+
+```powershell
+$env:QA_CITATIONS_CAPTURE_DIR = Join-Path (Get-Location) 'frontend/.qa-relay/citation-evidence'
+node --test --test-concurrency=1 frontend/test/report-file.test.mjs
+$env:QA_CITATIONS_CAPTURE_DIR = $null
+node --test --test-concurrency=1 frontend/test/*.test.mjs
+```
+
+계약 커밋 `8544516`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.107에서 인용 대조 21건이 각각 실제 파일을 내려받아 통과했다. 저장 집중 검사는 이를 포함해 29개, 프론트 전체는 133개 통과였고 실패·스킵·취소는 0개였다.
+
 ### 인수인계 보고서의 검사별 결과
 
 담당자는 보고서에서 실패한 검사의 이름과 필수·선택 구분을 읽고 그 행의 원본으로 이동한다. 보고서 응답의 PR·SHA, 전체 검사 범위, 증빙 ID와 원본 경로를 대조한 뒤 상단과 본문에 보고서 판정과 단일 UTC `QA-Reviewed-At`을 표시한다. 보고서 생성 시각은 별도 항목이다. 요약이 꺼져 있어도 같은 검사 표를 읽을 수 있고, 원본이 없는 행에도 검사 결과와 사유가 남는다. 상세 응답의 기준 시각이나 대응 관계를 확인할 수 없으면 보고서와 보드를 다시 조회하는 경로를 제공한다. [보고서 계약](../contracts/README.md#보고서와-ai-입력)
