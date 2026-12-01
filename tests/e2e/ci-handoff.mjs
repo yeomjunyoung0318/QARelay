@@ -185,7 +185,12 @@ async function runJourney(output) {
     await page.click('#handoff-nav');
     const screen = await reportScreen(page);
     mark('reportCitationVisible');
-    const { value, headers } = await api(boardPath + '/handoff');
+    const { value: body, headers } = await api(boardPath + '/handoff');
+    const value = body.report ?? body;
+    if (body.report) {
+      assert.deepEqual(body.checks, [{ checkId: 'contracts', required: true, status: 'passed', reason: 'observed',
+        attempt: event.attempt, evidenceId: source.id, sourceUrl: '/api/evidence/' + source.id }]);
+    }
     assert.deepEqual([value.prNumber, value.headSha, value.reviewState, value.scope, value.unverified,
       value.summaryMode, value.summary.evidenceIds], [44, trusted.headSha, 'reviewable', ['contracts'], [], 'demo', [source.id]]);
     const href = '/api/evidence/' + source.id;
@@ -197,7 +202,7 @@ async function runJourney(output) {
     assert.deepEqual([screen.reviewedAt, screen.facts['판정 기준 시각'], screen.facts['대상 PR'], screen.facts['결과 기준 SHA'],
       screen.facts['검토 상태'], screen.facts['검사 범위']], [event.observedAt, displayUtc(event.observedAt), '#44',
       trusted.headSha, '검토 가능', 'contracts']);
-    return { screen, response: value, reviewedAtHeader: timeHeader };
+    return { screen, response: body, reviewedAtHeader: timeHeader };
   });
   await step('product', 'citation', async () => {
     mark('citationClick');

@@ -8,10 +8,11 @@ import { WindowsBrowser } from './windows-browser.mjs';
 
 const repo = resolve('.');
 const { values } = parseArgs({ options: {
-  target: { type: 'string' }, baseline: { type: 'boolean', default: false },
+  target: { type: 'string' }, 'backend-target': { type: 'string' }, baseline: { type: 'boolean', default: false },
 } });
 assert.equal(process.platform, 'win32');
-if (values.target) assert.match(values.target, /^[a-f0-9]{7,40}$/);
+for (const ref of [values.target, values['backend-target']]) if (ref) assert.match(ref, /^[a-f0-9]{7,40}$/);
+assert.ok(!(values.baseline && values['backend-target']), '수정 전 전체 제품과 구버전 백엔드 조합은 따로 실행합니다.');
 const definitions = [
   { checkId: 'unit-tests', required: true, status: 'passed', evidenceId: 'ev-724f1' },
   { checkId: 'checkout-flow', required: true, status: 'failed', evidenceId: 'ev-1bd52' },
@@ -60,6 +61,13 @@ try {
   const python = command('py', ['-3', '-c', 'import sys; print(sys.executable)']);
   stack = new LocalProduct({ scratch, source, python, http: [] }, 'product');
   await stack.prepare();
+  if (values['backend-target']) {
+    const snapshot = join(scratch, 'old-backend');
+    await mkdir(snapshot);
+    const previous = await exportProduct(repo, snapshot, values['backend-target']);
+    stack.backendSource = previous.source;
+    result.backendSha = previous.sha;
+  }
   await prepareDemo(stack);
   await stack.start('backend');
   await stack.start('frontend');
@@ -98,18 +106,44 @@ try {
     }
     assert.ok(result.originalsOpened.some(row => row.checkId === 'checkout-flow' && row.status === '실패'));
   } else {
-    for (const item of definitions) {
-      const row = await page.evaluate(id => {
-        const anchor = document.querySelector('#view a[data-evidence-id="' + id + '"]');
-        return anchor?.closest('tr,li,article')?.innerText;
-      }, item.evidenceId);
-      assert.ok(row?.includes(item.checkId) && row.includes(item.required ? '필수' : '선택')
-        && row.includes(item.status === 'failed' ? '실패' : '통과'), '검사와 원본의 연결 ' + item.checkId);
+    assert.deepEqual(apiRequests, ['/api/prs', '/api/prs/46', '/api/prs/46/handoff?include=checks']);
+    if (values['backend-target']) {
+      const boardHref = await page.evaluate(() => {
+        const anchors = [...document.querySelectorAll('#view a')];
+        return anchors.find(anchor => {
+          const url = new URL(anchor.href);
+          return url.pathname === '/' && url.searchParams.get('pr') === '46' && [null, 'checks'].includes(url.searchParams.get('view'));
+        })?.getAttribute('href');
+      });
+      assert.ok(boardHref, '이전 서버에서 같은 PR 검사 목록으로 이동');
+      result.fallbackBoard = boardHref;
+    } else {
+      const response = await stack.request('/api/prs/46/handoff?include=checks', 'HandoffWithChecks');
+      assert.deepEqual(response.checks, board.checks);
+      assert.equal(response.report.reviewState, report.reviewState);
+      assert.deepEqual(response.report.evidence, report.evidence);
+      result.visibleCheckRows = [];
+      for (const item of definitions) {
+        const rows = await page.evaluate(id => [...document.querySelectorAll('#view a[data-evidence-id="' + id + '"]')]
+          .map(anchor => anchor.closest('tr,li,article')?.innerText).filter(Boolean), item.evidenceId);
+        const row = rows.find(text => text.includes(item.checkId) && text.includes(item.required ? '필수' : '선택')
+          && text.includes(item.status === 'failed' ? '실패' : '통과'));
+        assert.ok(row, '검사와 원본의 연결 ' + item.checkId);
+        result.visibleCheckRows.push(row);
+      }
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);
     const original = await openOriginal(page, 'ev-1bd52');
     assert.deepEqual([original.checkId, original.status], ['checkout-flow', '실패']);
     result.originalsOpened.push(original);
+    assert.deepEqual(apiRequests.slice(3), ['/api/evidence/ev-1bd52']);
+    if (result.fallbackBoard) {
+      await page.key('Escape');
+      await page.click('#view a[href="' + result.fallbackBoard + '"]');
+      await page.waitFor(() => [...document.querySelectorAll('#view tbody tr')].some(row =>
+        ['checkout-flow', '필수', '실패'].every(value => row.innerText.includes(value))));
+      result.fallbackFailureVisible = true;
+    }
   }
   result.apiRequests = apiRequests;
   result.verified = true;

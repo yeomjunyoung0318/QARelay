@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~18의 로컬 인수를 완료했다. RE-19는 AI가 꺼져 있어도 인수인계 탭에서 실패한 필수 검사와 그 원본을 한 줄에서 확인하도록 기존 프론트·백엔드 워커가 구현 중이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~19의 로컬 인수를 완료했다. RE-20은 연이어 여는 원본 요청의 취소 문제, RE-21은 계약 검사 실패 원본의 재개 위치를 다룬다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -71,3 +71,6 @@
 | 2026-12-02 05:29 KST | task_1bee7e016d80 · ctx_0716043f7258 및 총괄 | 29da027 · d1bc45c → b98db55 | 새 Windows 계약 검사 172 통과, 준비 1·제품 8·정리 1 통과, 실패·스킵·미실행 0. 시작부터 Chrome 원본 JSON까지 7,296.4 ms(N=1). 원본 파일 SHA-256·실행 영수증·화면 두 장을 검토한 뒤 통합했다. 같은 묶음을 별도 4174 데모에 한 번 반영해 PR 44 검토 가능·이력 1건·데모 인용 일치와 PR 42 이력 8건 보존을 확인했다. [독립 증빙](ops/evidence/product/ci-handoff/README.md) | 진행 중인 RE-19 두 워커의 제출을 검토. 기존 데모: http://127.0.0.1:4174/?pr=44&view=handoff |
 | 2026-12-02 05:31 KST | run_3da2740439dd · 총괄 RE-20 기준 측정 | 29da027 | 원본을 연속 조회할 때 두 번째 HTTP 200에 100 ms 지연을 넣었다. 실제 Escape 후 클릭은 표시됐고 같은 이벤트 루프 회차의 닫기 버튼→다음 링크는 1,200 ms 뒤에도 로딩 중이었다. [두 조작](ops/evidence/product/source-switch-before.json) | RE-19 프론트 제출 후 같은 워커가 새 원본 요청의 생명주기를 수정. node tests/e2e/evidence-switch.mjs로 다시 측정 |
 | 2026-12-02 05:36 KST | run_3da2740439dd · 총괄 RE-21 실패 원본 | 8652b02 · 합성 검사 대상 62486e3 | 별도 로컬 Git 예제의 초기 보드 판정 한 값만 바꿨다. 실제 계약 검사는 152개 통과 뒤 initial review held에서 종료 1, 로컬 수집기 원본에는 파일·행이 없었다. 공통 집계 보완 후 같은 조건에서 실제 호출 행 99와 일치. 기본 계약 181 통과·실패/스킵 0. [기존 원본](ops/evidence/ci-to-board/failure-location-before.json) | 완료된 RE-18 운영 워커의 현행 설정을 확인하고 수집기 메시지·기존 묶음 호환을 배정 |
+| 2026-12-02 05:37 KST | task_a85348dc39a9 · ctx_74cea02e2dd8 | d1bc45c → 6be546f | 기존 운영 워커의 Win32NT·이번 gpt-6.2-astra / max, launch.effective, 실제 깨끗한 HEAD와 fast-forward를 확인하고 RE-21 수정 승인 | 제출 후 실패 원본의 상대 경로와 행을 대상 SHA에서 대조하고 구버전 근거 보존을 확인 |
+| 2026-12-02 05:38 KST | task_9484663a3b10 · ctx_90d7c7603a69 | a1db979 → b2b60a1 | 백엔드가 한 번 구한 Board로 기존 보고서·상세 검사·기준 시각을 조립하고 일반 요청을 보존하는 경로를 검토해 통합했다. Windows 백엔드 62개(집중 6개), 계약 181개, HTTP 스키마 28개 통과, 실패·스킵 0. AI 정상·장애·비활성 요청당 호출 1·1·0회. | 프론트 통합 후 현재 제품과 29da027 백엔드를 각각 실제 Windows Chrome으로 조회 |
+| 2026-12-02 05:43 KST | task_7b3ad6e99278 · ctx_2927c2cccd04 및 총괄 | 07778aa → 7f0863a | 기존 Bootstrap MIT 표 재사용과 320px 화면 검토. 프론트 65개와 Orca 19개 통과. 합친 Windows Chrome에서 AI 비활성 PR 46의 세 행을 확인하고 필수 실패 원본 한 번만 조회. 이전 29da027 백엔드는 같은 PR 검사 보드 이동 성공. 동시 수집 3/3·헤더 없는 이전 형식 3/3, CI 수집부터 원본까지 제품 8/8. [원시값](ops/evidence/product/handoff-checks-after.json) | 기존 프론트의 설정을 확인해 RE-20 원본 요청 정리를 배정. RE-21은 기존 운영 워커가 진행 |

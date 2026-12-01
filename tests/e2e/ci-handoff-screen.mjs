@@ -41,7 +41,7 @@ export async function reportScreen(page) {
     const [basis, summary] = document.querySelectorAll('#view section');
     const citations = summary?.querySelector('h4:last-of-type + ul');
     if (!citations?.getClientRects().length || summary.querySelector('h3').innerText !== '데모 요약') return false;
-    const links = section => [...section.querySelectorAll('a')].map(a => ({
+    const links = section => [...section.querySelectorAll('a[data-evidence-id]')].map(a => ({
       id: a.dataset.evidenceId, text: a.innerText, href: a.getAttribute('href'),
     }));
     return { facts: Object.fromEntries([...basis.querySelectorAll('dt')].map(dt => [dt.innerText, dt.nextElementSibling.textContent])),

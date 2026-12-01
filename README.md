@@ -54,6 +54,8 @@ node frontend/server.mjs
 
 Windows에서 실행한 계약 검사 묶음을 보드에 넣을 때는 원본 디렉터리와 로컬 백엔드 포트를 지정한다. 같은 명령을 다시 실행하면 기존 원본과 이벤트를 재사용한다. [PR 44 준비와 가져오기 명령](ops/ci/README.md)
 
+인수인계 보고서에서는 필수·선택 검사별 결과와 원본을 한 행에서 확인한다. AI를 끈 상태에서도 실패한 검사 옆의 원본을 열 수 있다. [320px 화면](frontend/evidence/handoff/checks-320.png)
+
 합성 검사 이벤트를 보내고 같은 프론트 주소에서 최신 보드와 인수인계 보고서가 준비될 때까지 걸린 시간을 측정할 수 있다. [로컬 측정 명령과 지표](ops/observability/README.md)
 
 Windows에서 실제 보드 사용과 장애 복구를 재현하거나 저장된 결과를 볼 수 있다. [제품 인수 검사](ops/VERIFY.md) · [60.5초 시연](ops/evidence/product/2d7609d-windows/windows-pr42.webm) · [운영 비교 화면](ops/evidence/observability/dashboard/comparison.html)

@@ -100,7 +100,7 @@ async function checkReportScreen(ctx, label, api) {
   await page.waitFor(viewText, label);
   const observed = await page.evaluate(() => {
     const values = Object.fromEntries([...document.querySelectorAll('#view dt')].map(dt => [dt.innerText, dt.nextElementSibling.textContent]));
-    const links = [...new Set([...document.querySelectorAll('#view a')].map(a => a.getAttribute('href')))].sort();
+    const links = [...new Set([...document.querySelectorAll('#view a[data-evidence-id]')].map(a => a.getAttribute('href')))].sort();
     return { values, links };
   });
   assert.equal(observed.values['결과 기준 SHA'], api.headSha);

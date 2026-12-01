@@ -22,7 +22,7 @@
 - [x] RE-17 같은 이벤트의 UTC 소수 자릿수만 달라진 재전송을 200 중복으로 처리했다. PR 44의 최초 시각 표기와 이력 1건·원본 바이트가 보존됐고 실제 1µs 차이는 409였다. Windows 백엔드 집중 4개, 전체 56개 통과. [수정 전](ops/evidence/ci-to-board/replay-time-before.json) · [통합 CLI 결과](ops/evidence/ci-to-board/replay-time-after.json)
 - [x] RE-18 Windows에서 제품 `29da027`의 새 계약 검사 172개가 통과했다. PR 44의 보류 화면에서 시작해 보고서 인용을 거쳐 원본 JSON까지 확인했다. 준비 포함 7.30초(N=1), 제품 단계 8/8개 통과, 재전송 후 이력은 PR 44가 1건, PR 42가 8건이었다. [화면·수집 원본·재현 명령](ops/evidence/product/ci-handoff/README.md)
 
-- [ ] RE-19 AI를 끈 PR 46의 인수인계 탭에서 필수 통과·필수 실패·선택 실패 세 검사의 결과와 원본을 같은 줄에서 확인한다. 기존 Chrome 화면에는 검사명과 원본 ID가 따로 표시돼 실패한 필수 검사를 찾으려면 목록 순서상 원본 두 개를 열었다. 목표는 원본을 열기 전에 실패한 필수 검사를 찾고 그 원본을 한 번에 여는 것이다. 이전 보고서 API·동시 수집·원본 누락 시 동작도 확인한다. [기존 화면 실측](ops/evidence/product/handoff-checks-before.json)
+- [x] RE-19 AI가 꺼진 PR 46 보고서에서 필수 통과·필수 실패·선택 실패를 확인하고 실패한 결제 검사의 원본만 한 번 열었다. Windows Chrome에서 보고서 조회 중 새 관찰 3/3개와 구버전 백엔드 호환을 확인했다. [수정 전](ops/evidence/product/handoff-checks-before.json) · [통합 결과](ops/evidence/product/handoff-checks-after.json) · [320px 화면](frontend/evidence/handoff/checks-320.png)
 
 - [ ] RE-20 첫 원본을 닫은 직후 다른 원본을 열면 새 창의 요청이 취소될 수 있다. Windows Chrome에서 두 번째 백엔드 응답은 정상 200이었으나 같은 이벤트 루프 회차에 닫기·열기가 일어난 경우 1.2초 뒤에도 로딩 문구가 남았다. 앞 창의 정리가 현재 열린 원본 요청에 영향을 주지 않도록 하고 두 조작의 실제 링크를 확인한다. [수정 전 두 전환](ops/evidence/product/source-switch-before.json)
 

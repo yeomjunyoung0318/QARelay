@@ -198,3 +198,17 @@ N=1이며 실행기 시작부터 Node 단조시계로 측정했다. 누적값은
 ```powershell
 node tests/e2e/ci-handoff.mjs --target 29da02762f60615880101371889f83faaa816c8e
 ```
+
+## RE-19 인수인계 보고서의 검사별 원본
+
+통합 제품 `7f0863a`에서 로컬 AI를 끄고 합성 PR 46 보고서를 열었다. 필수 단위 검사는 통과, 필수 결제 검사와 선택 보고서 검사는 실패였다. 390px 화면에서 필수 실패가 어느 검사인지 원본을 열기 전에 식별하고 그 원본 `ev-1bd52`만 조회했다. 이전 화면에서 표시 순서로 원본을 두 번 열었던 시나리오다. 같은 프론트와 이전 백엔드 `29da027`을 조합했을 때에는 일반 보고서와 원본이 열리고 같은 PR의 검사 보드로 이동해 실패를 확인했다. [이전 화면](evidence/product/handoff-checks-before.json) · [통합 측정](evidence/product/handoff-checks-after.json) · [320px 키보드 화면](../frontend/evidence/handoff/checks-320.png)
+
+보고서 조회 중 검사 수집을 완료한 세 경우 모두 새 결과의 기준 시각과 근거를 표시했다. 상세 응답을 쓰면 보드·보고서를 한 번씩 조회한다. 시각 헤더와 상세 응답을 모두 제공하지 않는 이전 서버 조건에서도 세 경우 모두 기존 대조 절차를 통과했다. 새로 생성한 계약 실행이 포함된 PR 44의 수집부터 Chrome 원본 JSON까지도 제품 8단계, 준비·종료 각 1단계를 통과했다.
+
+```powershell
+node tests/e2e/handoff-checks.mjs --target 7f0863a
+node tests/e2e/handoff-checks.mjs --target 7f0863a --backend-target 29da027
+node tests/e2e/handoff-change.mjs --target 7f0863a
+node tests/e2e/handoff-change.mjs --target 7f0863a --legacy
+node tests/e2e/ci-handoff.mjs --target 7f0863a
+```
