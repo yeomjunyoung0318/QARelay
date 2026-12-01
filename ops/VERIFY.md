@@ -1,0 +1,100 @@
+# Windows 제품 통합 검증
+
+**RE-02·03·04의 로컬 인수 검사 38개가 모두 통과했다.** 합성 PR 42는 필수 통과 1/2로 시작했고, 같은 SHA의 결제 검사 2차 원본을 받은 뒤 2/2로 검토 가능해졌다. 선택 검사 실패는 계속 표시됐다. [실행 집계·파일 해시](evidence/product/2d7609d-windows/result.json) · [60.5초 실제 시연](evidence/product/2d7609d-windows/windows-pr42.webm)
+
+## 어느 빌드에서 확인했나
+
+| 항목 | 최종 실행 |
+| --- | --- |
+| 검증한 제품 커밋 | `2d7609d355df4250ed5c041a60e9d41c12b82331` |
+| 재현 검증기 | `git rev-parse HEAD:tests/e2e`로 대조할 Git 트리 `fb5a290e14dbf5e8ecd88b255afe432614e9888a` |
+| 합성 PR 42의 대상 / 이전 SHA | `2222222222222222222222222222222222222222` / `1111111111111111111111111111111111111111` |
+| 제품 검증 | 2026-12-02 04:06:09.828–04:07:28.364 KST, 78.536초 |
+| 환경 | Win32NT 10.0.26200, PowerShell 7.7.0, Python 3.12.10, Node 26.13.1, Windows Chrome 158.0.8127.37 헤드리스 |
+| 기본 시나리오 | 프론트 65485, 백엔드 65486, AI 65487. 세 프로세스의 루프백 리스너 PID와 health를 대조 |
+| 정책 시나리오 | 55759 / 55760 / 55761, 별도 SQLite와 합성 증빙 사본. 이전 SHA만 있는 시작 상태를 위해 임시 시드에서 현재 결제 이벤트 1건을 제외 |
+| 수행 주체 | Orca 독립 검증 워커 `task_38e64d9d409a` / `ctx_3710f39cc4af`. 사용자가 허용한 로컬 합성 시험이고, 검토 가능 여부는 백엔드가 계산 |
+
+검증기는 로컬 Git 커밋에서 서비스·계약·데모 실행기를 추출한다. Windows 임시 폴더에 실행별 DB, 증빙 사본, 브라우저 프로필을 두고 로그인 없이 실행한다. 종료 시 직접 시작한 PID 트리를 정리하고 해당 포트의 재바인딩을 확인한다. 테스트 출력과 캡처는 유지한다.
+
+## 결과와 사용자 경로
+
+| 검증 그룹 | 통과 | 실패 | 스킵 | 미실행 |
+| --- | ---: | ---: | ---: | ---: |
+| 세 서비스, 사용자 화면, AI 복구, 실제 영상 | 18 | 0 | 0 | 0 |
+| 정책 실패 분기, 이벤트 수집, 원본·백엔드 복구 | 17 | 0 | 0 | 0 |
+| 데모 실행기 `--smoke`, `--without-ai --smoke` | 2 | 0 | 0 | 0 |
+| 실제 응답의 계약 검증 | 1 | 0 | 0 | 0 |
+| **합계** | **38** | **0** | **0** | **0** |
+
+| PR 42에서 확인한 단계 | 관찰 결과 |
+| --- | --- |
+| 초기 검사 결과 | 필수 `unit-tests` 통과, `checkout-flow` 환경 차단. 선택 `report-format` 실패, `accessibility` 스킵, `browser-compat` 미실행, `visual` 진행 중, `coverage` 미확인. 현재 7행에 7가지 상태가 각각 1회 보인다. [초기 보드](evidence/product/2d7609d-windows/windows-initial.png) |
+| 원본·키보드 | 첫 Tab의 ‘본문으로 이동’을 Enter로 연 뒤 Tab 8회로 결제 원본에 도달했다. Enter로 상세를 열자 닫기 버튼에 포커스가 갔고 Escape로 원래 링크에 복귀했다. ‘원본 JSON 열기’에서 `ev-checkout-blocked`와 `executed=false`를 읽었다. [원본 상세](evidence/product/2d7609d-windows/windows-keyboard-source.png) |
+| 이전 회차와 보고서 | 초기 이력 8건에 이전 SHA 결제 통과와 현재 SHA 환경 차단이 함께 보인다. 보고서의 결과 SHA, 생성 UTC, 검사 범위 7개, 미확인 5개, 현재 원본 링크 7개를 실제 응답과 대조했다. 데모 요약의 인용 7개가 모두 그 원본에 있었다. [이력](evidence/product/2d7609d-windows/windows-initial-history.png) · [초기 보고서](evidence/product/2d7609d-windows/windows-initial-report.png) |
+| 같은 SHA 재실행 | 결제 2차가 통과해 검토 가능, 선택 `report-format`은 실패. 이력은 8→9건, 두 번째 버튼 클릭 후 9건이었다. 보고서 미확인 항목은 5→4개로 줄었다. [검토 가능 화면](evidence/product/2d7609d-windows/windows-reviewable.png) · [재실행 이력](evidence/product/2d7609d-windows/windows-rerun-history.png) · [재실행 보고서](evidence/product/2d7609d-windows/windows-rerun-report.png) |
+| AI 실제 종료와 복구 | AI 종료 후 리스너가 사라졌고 `summaryMode=unavailable`, `summary=null`이었다. 보드·이력 9건, 보고서 범위·미확인·링크, 원본 7건의 JSON 내용이 중단 전과 같았다. 사용자가 보고서에서 통과 원본을 열 수 있었다. 새 PID의 AI를 기동하자 같은 근거로 동일한 데모 요약이 복구됐다. [AI 중단 중 보고서](evidence/product/2d7609d-windows/windows-ai-stopped.png) |
+| 좁은 화면 | Windows에서 320×740 CSS px로 줄였을 때 세로 스크롤바가 15px를 차지했다. 문서 너비와 가용 너비가 모두 305px로 가로 넘침이 0px였다. PR 선택과 7행을 확인했다. [320px 전체 화면](evidence/product/2d7609d-windows/windows-narrow.png) |
+
+## 통과로 오판하지 않는 조건
+
+아래 **9건 중 잘못된 검토 가능은 0건**이었다. 각 관찰의 판정·상태·사유·시도·증빙 ID는 실행 집계의 `nonpassingReviewCases`에 있다. 정책 테스트는 정상 수집 HTTP 경로를 사용하고, 원본 소실은 전용 폴더에서 파일을 잠시 옮겨 재현한다.
+
+| 입력 | 결제 검사에서 확인한 결과 |
+| --- | --- |
+| 이전 SHA의 통과만 있고 현재 이벤트가 없음 | `not_run / missing_event`, 시도·원본·링크 null |
+| 검토 가능이던 필수 원본 파일 소실 | `unknown / evidence_missing`, 직접 조회 404, 보고서 인용 제외, 이력 보존. 같은 파일 복구 후 새 이벤트 없이 검토 가능 |
+| 필수 스킵 | `skipped / observed`, 화면에 필수·건너뜀·검토 보류 표시. [필수 스킵 화면](evidence/product/2d7609d-windows/windows-required-skip.png) |
+| 나중에 도착한 통과 3건 | 낮은 시도, 같은 시도의 낮은 순번, 이전 SHA의 높은 시도를 각각 수락했다. 관찰 시각도 더 늦었지만 대상의 4차·순번 3 스킵이 최신으로 유지됨 |
+| 명시적 미실행 | `not_run / observed` |
+| 통과를 제출했지만 원본이 `executed=false` | `unknown / not_executed` |
+| 상위 작업만 성공 | `unknown / not_check_result`, 현재 행의 증빙 ID와 링크 null |
+
+8차 개별 실행·통과 원본으로 복구된 뒤 같은 이벤트를 총 3회 전달했다. 첫 응답은 201 accepted, 재전송 두 응답은 200 duplicate였다. 이 이벤트의 이력은 1건이고 추가 반영은 0/2건이다. 같은 ID에 다른 내용을 보내자 409였다. 이후 백엔드 종료 중 프론트 조회는 502, 같은 DB로 기동한 후 원래 보드와 이력 16건이 복구됐다. [실제 HTTP 요청·응답 원본](evidence/product/2d7609d-windows/http.jsonl)
+
+프론트 프록시를 거친 보드·수집·보고서·원본 응답, AI에 직접 요청한 요약 응답을 `contracts/v1.schema.json`의 해당 정의로 확인했다. PrList 1, Board 21, Handoff 5, Evidence 23, SummaryOutput 1, EventReceipt 10, Error 3으로 **64/64건**이 일치했다. Health는 서비스 준비 단계에서 따로 확인했다.
+
+## 화면 표시와 HTTP 시간
+
+최종 실행의 첫 재실행 클릭은 **19:06:37.112 UTC**였다. 검토 가능 DOM은 **19:06:37.154**, 보고서 DOM은 **19:06:37.332**에 관찰했다. Chrome의 실제 입력 이벤트와 가시 DOM의 `requestAnimationFrame` 시각을 `performance.timeOrigin + performance.now()`로 비교했다. 검토 가능을 확인한 직후 보고서 링크를 눌렀다. 보고서 관찰에는 20ms 간격의 DOM 확인과 프레임 대기가 포함된다.
+
+| 측정 구간 | 최초 완전 표본 | 최종 실행 표본 |
+| --- | ---: | ---: |
+| 재실행 클릭 → 검토 가능 DOM | 49.0ms | 42.2ms |
+| 같은 클릭 → 보고서 DOM | 226.3ms | 220.5ms |
+| 보고서 링크 클릭 → 보고서 DOM | 152.9ms | 149.5ms |
+
+각 열은 새 DB와 1440×1000 Windows Chrome에서 얻은 한 번의 관찰이다. 초기 예비 클릭은 새 문서에서 보고서 시각을 확보하지 못해 미측정으로 남겼다. 첫 완전 표본은 18:59:54.381 UTC에 시작했다. [예비 실행과 계측 보정 기록](evidence/product/measurement-history.json)
+
+HTTP 왕복은 검증 클라이언트의 전송 시작부터 JSON 본문을 다 읽을 때까지다. AI 정상 상태의 프론트 경유 보고서 조회는 초기 22.9ms, 재실행 후 29.4ms, AI 중단 중 1,014.4ms, 복구 후 24.4ms였다. 각 조건에서 1회 측정했고 AI 연결 제한은 1,000ms였다. 별도 정책 DB의 재실행 POST는 23.4ms였다. 다음 지연 측정 후보는 AI 중단 중 보고서 응답 시간의 반복 분포다.
+
+## 영상과 재현
+
+시연은 Windows Chrome의 실제 제품 탭에서 캡처한 무음 VP8 WebM이다. 화면 갱신 67회, 1152×800, 60.5초를 기록했다. **영상 단독 재검증**은 같은 제품 커밋의 저장 파일을 새 프로필에서 2026-12-02 04:08:56.692–04:09:01.384 KST에 16배속으로 끝까지 재생했다. 파일 SHA-256이 제품 실행 기록과 같았고 169프레임을 디코드했다. [영상 파일](evidence/product/2d7609d-windows/windows-pr42.webm) · [재생 SHA·시각·측정값](evidence/product/2d7609d-windows/replay.json)
+
+다음 명령은 저장소 루트의 Windows PowerShell에서 실행한다. 설치된 Node, Python 3, PowerShell 7.5 이상, Git, Windows 기본 tar와 Chrome 또는 Edge를 사용한다. 녹화를 생략하면 영상 시작·재생 검사 2개는 스킵으로 표시한다. 새 검증은 기본적으로 `ops/evidence/product/<UTC 시각>/`에 기록한다.
+
+```powershell
+$target = '2d7609d355df4250ed5c041a60e9d41c12b82331'
+node tests/e2e/run_product.mjs --target $target --record
+```
+
+특정 증상만 재현하려면 `--suite product`(보드·AI 복구), `--suite policy`(정책·원본·재전송), `--suite smoke`(실제 데모 실행기 두 모드)를 붙인다. 실행기 두 모드는 서로 다른 임시 DB에서 각각 종료 코드 0으로 끝났다. 영상이나 보관된 응답만 다시 확인할 때는 다음 명령을 사용한다.
+
+```powershell
+$proof = 'ops/evidence/product/2d7609d-windows'
+node tests/e2e/replay_recording.mjs "$proof/windows-pr42.webm"
+pwsh -NoProfile -File tests/e2e/Test-LiveContracts.ps1 -Trace "$proof/http.jsonl" -Schema contracts/v1.schema.json
+```
+
+## 수정 위치
+
+| 바꿀 내용 | 검토할 파일 |
+| --- | --- |
+| 대상 커밋, 검사 순서, 실패·미실행 집계, 유한 실행 | [통합 실행기](../tests/e2e/run_product.mjs) |
+| 서비스·포트·임시 DB 준비와 종료, HTTP 원본, 스키마 대조 | [프로세스와 HTTP](../tests/e2e/local-product.mjs) · [계약 검증](../tests/e2e/Test-LiveContracts.ps1) |
+| 초기 보고서와 AI 중단 복구, 합성 이벤트 순서·재전송·원본 소실 | [실제 API 확인](../tests/e2e/live-api.mjs) · [정책 시나리오](../tests/e2e/policy-journey.mjs) |
+| 사용자 동작·기대값·표시 시각, 격리 브라우저 입력과 캡처 | [보드 사용 경로](../tests/e2e/board-journey.mjs) · [Windows 브라우저](../tests/e2e/windows-browser.mjs) |
+| 제품 탭 프레임 녹화와 디코딩, 저장 영상 단독 재생 | [녹화](../tests/e2e/live-recording.mjs) · [독립 재생](../tests/e2e/replay_recording.mjs) |
+
+실 CI·실제 모델·외부 관측 대시보드·배포는 이번 검증 범위 밖이며 미실행이다. [승인 후 운영 인계](HANDOFF.md)
