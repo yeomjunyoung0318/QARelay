@@ -1,0 +1,192 @@
+{
+  "origin": "로컬 합성 (synthetic local)",
+  "startedAt": "2026-12-01T22:21:24.714Z",
+  "samples": 1,
+  "steps": [
+    {
+      "phase": "preparation",
+      "name": "isolated-windows-product",
+      "status": "passed",
+      "durationMs": 2268.3,
+      "observed": {
+        "windows": "10.0.26200",
+        "node": "v26.13.1",
+        "python": "Python 3.12.10",
+        "browser": "Chrome/158.0.8127.107",
+        "platform": "Win32",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "viewport": [
+          1440,
+          1000
+        ],
+        "ports": {
+          "frontend": 54552,
+          "backend": 54553,
+          "ai": 54555
+        },
+        "pids": {
+          "frontend": 56996,
+          "backend": 53396,
+          "ai": 52684
+        },
+        "database": {
+          "file": "events.sqlite3",
+          "device": "2325641309",
+          "inode": "13229323906219898"
+        },
+        "initialHistory": 0
+      }
+    },
+    {
+      "phase": "product",
+      "name": "keyboard-download-of-visible-a-report",
+      "status": "failed",
+      "durationMs": 8858.4,
+      "error": "Chrome 다운로드가 8초 안에 완료되지 않았습니다."
+    },
+    {
+      "phase": "preparation",
+      "name": "restart-only-owned-backend",
+      "status": "not_run",
+      "blockedBy": "keyboard-download-of-visible-a-report"
+    },
+    {
+      "phase": "product",
+      "name": "same-report-url-after-switch-to-b",
+      "status": "not_run",
+      "blockedBy": "keyboard-download-of-visible-a-report"
+    },
+    {
+      "phase": "preparation",
+      "name": "stop-services-before-offline-read",
+      "status": "not_run",
+      "blockedBy": "keyboard-download-of-visible-a-report"
+    },
+    {
+      "phase": "product",
+      "name": "read-downloaded-a-report-offline",
+      "status": "not_run",
+      "blockedBy": "keyboard-download-of-visible-a-report"
+    },
+    {
+      "phase": "cleanup",
+      "name": "close-owned-resources",
+      "status": "passed",
+      "durationMs": 1206.2,
+      "observed": {
+        "chromeExit": 0,
+        "backend": {
+          "pid": 53396,
+          "exit": 0,
+          "port": 54553
+        },
+        "releasedPorts": {
+          "frontend": 54552,
+          "backend": 54553,
+          "ai": 54555
+        },
+        "tempRemoved": true
+      }
+    }
+  ],
+  "productSha": "07436a7650c3e906a0e99d68a352ea593d9b1c80",
+  "mode": "save-report",
+  "configured": {
+    "A": {
+      "schemaVersion": 1,
+      "pr": {
+        "number": 50,
+        "title": "대상 커밋 전환 · 로컬 합성 (synthetic local)",
+        "headSha": "b80f06cd6c76b96ed8ec8650eacb9d43983ff96a",
+        "requiredChecks": [
+          "contracts"
+        ]
+      },
+      "initialEvents": [],
+      "rerunEvents": []
+    },
+    "B": {
+      "schemaVersion": 1,
+      "pr": {
+        "number": 50,
+        "title": "대상 커밋 전환 · 로컬 합성 (synthetic local)",
+        "headSha": "07436a7650c3e906a0e99d68a352ea593d9b1c80",
+        "requiredChecks": [
+          "contracts",
+          "unit-tests"
+        ]
+      },
+      "initialEvents": [],
+      "rerunEvents": [
+        {
+          "schemaVersion": 1,
+          "prNumber": 50,
+          "headSha": "07436a7650c3e906a0e99d68a352ea593d9b1c80",
+          "checkId": "unit-tests",
+          "attempt": 2,
+          "sequence": 1,
+          "observedAt": "2026-01-12T10:30:00Z",
+          "status": "failed",
+          "eventId": "event-pr50-b-rerun-unit",
+          "evidenceId": "ev-pr50-b-rerun-unit"
+        }
+      ]
+    }
+  },
+  "finishedAt": "2026-12-01T22:21:37.047Z",
+  "elapsedMs": 12333.3,
+  "counts": {
+    "preparation": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "not_run": 2
+    },
+    "product": {
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "not_run": 2
+    },
+    "observation": {
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "cleanup": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "manualSubmissions": [
+    {
+      "group": "pr50",
+      "service": "backend",
+      "method": "POST",
+      "path": "/api/events",
+      "status": 201,
+      "ms": 20.8,
+      "shape": "EventReceipt",
+      "request": {
+        "schemaVersion": 1,
+        "prNumber": 50,
+        "headSha": "b80f06cd6c76b96ed8ec8650eacb9d43983ff96a",
+        "checkId": "contracts",
+        "attempt": 1,
+        "sequence": 1,
+        "observedAt": "2026-01-12T10:00:00Z",
+        "status": "passed",
+        "eventId": "event-pr50-a-contracts",
+        "evidenceId": "ev-pr50-a-contracts"
+      },
+      "body": {
+        "schemaVersion": 1,
+        "eventId": "event-pr50-a-contracts",
+        "result": "accepted"
+      }
+    }
+  ]
+}

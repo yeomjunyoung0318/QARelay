@@ -267,3 +267,21 @@ $product = 'f3453ed90daa31f25f7bbf44131065e687d12320'
 node tests/e2e/pr-target-change.mjs --guard --target $product
 node tests/e2e/pr-target-change.mjs --guard --target $product --legacy-backend b0ee1c7f01723f6d682190ecb0708e191da4df8d
 ```
+
+## RE-28 저장한 A 보고서와 같은 주소의 B 보고서
+
+합성 PR 50에서 A 보고서를 키보드로 저장한 뒤 같은 주소 `/?pr=50&view=handoff`를 다시 열자 B의 현재 판정이 보였다. A는 필수 `contracts` 1차 통과·검토 가능이었다. B는 필수 `contracts` 통과·`unit-tests` 2차 실패로 검토 보류였고, 두 검사 모두 B의 원본을 열었다. 대상 전환 때 같은 SQLite와 백엔드 포트 64603을 사용했다. [A의 저장 버튼](evidence/product/saved-handoff/verified/windows-pr50-a-save.png) · [같은 주소의 B 화면](evidence/product/saved-handoff/verified/windows-pr50-b-current.png) · [B의 보고서 응답](evidence/product/saved-handoff/verified/b-response.json)
+
+Windows Chrome에서 Tab 9회로 **보고서 저장**에 도달했다. Enter 한 번에 신뢰된 버튼 클릭 1회와 다운로드 1건이 발생했다. 파일 완료까지 201.9 ms, 입력부터 완료 후까지 1,215.2 ms를 관찰했다(N=1). 이 구간의 보고서 재조회, 원본 GET, 이벤트·재실행 POST는 모두 0건이었다. [Chrome 키 이벤트·다운로드 시작과 완료·요청 기록](evidence/product/saved-handoff/verified/download.json)
+
+내려받은 파일은 863바이트의 UTF-8 텍스트다. A의 전체 SHA `b80f06cd6c76b96ed8ec8650eacb9d43983ff96a`, 판정 기준 `2026-01-12T10:00:00Z`, 생성 시각 `2026-12-01T22:24:16.565906Z`, 검사와 판정, 데모 요약·다음 단계·인용을 화면이 받은 응답과 대조했다. 파일에서 읽은 `/api/evidence/ev-pr50-a-contracts`를 B 전환 후 열어 PR 50·A SHA의 개별 원본 JSON을 확인했다. 세 서비스를 종료한 뒤에도 PowerShell로 파일을 읽었다. 다운로드 직후·B 전환 후·서비스 종료 후 SHA-256은 모두 `a9778a7d688250a3f0d4dc1e6327d3c1330043ddee6538a50065a59edae12463`이었다. [A 다운로드 원본](evidence/product/saved-handoff/verified/qa-relay-pr-50-b80f06cd6c76b96ed8ec8650eacb9d43983ff96a-20260112T100000Z.txt) · [A의 보고서 응답](evidence/product/saved-handoff/verified/a-response.json)
+
+첫 시도에서는 기존 Chrome 헬퍼가 보낸 `rawKeyDown` Enter 뒤 8초간 파일이 나타나지 않아 B로 전환하기 전에 종료했다(준비 1통과·2미실행, 제품 1실패·2미실행, 정리 1통과, 스킵 0). 이때는 클릭과 다운로드 시작 이벤트를 수집하지 않았다. 같은 제품 A 버튼에서 다시 계측하자 이 입력에는 `keydown/keyup`만 있었고 500 ms 동안 클릭·다운로드 시작·파일이 모두 0건이었다. 문자 CR을 담은 `keyDown` Enter에는 `keypress`, 신뢰된 `click`, `downloadWillBegin`과 같은 GUID의 완료가 기록됐다. [최초 실패 기록](evidence/product/saved-handoff/initial/result.json) · [합성 버튼 입력 대조](evidence/product/saved-handoff/keyboard-probe.json) · [실제 제품 버튼의 raw Enter 기록](evidence/product/saved-handoff/verified/raw-enter.json)
+
+최종 제품 `07436a7650c3e906a0e99d68a352ea593d9b1c80`에서 2026-12-02 07:24:14.195–07:24:22.155 KST에 실행했다. Windows NT 10.0.26200, Chrome 158.0.8127.107(1440×1000), Node 26.13.1, Python 3.12.10을 사용했다. 완주 1회에서 준비 3개·제품 3개·정리 1개가 통과했고 각 단계의 실패·스킵·미실행은 0개였다. 전체 경과는 7,960.0 ms였다. [시각·원본·PID·포트 반환·오프라인 결과](evidence/product/saved-handoff/verified/result.json)
+
+다음 명령은 같은 제품의 세 서비스를 로컬 Git에서 꺼내 새 격리 환경에서 검증한다. 당시 기록 명령에는 `--output ops/evidence/product/saved-handoff/verified`를 붙였다. 출력 경로를 생략하면 새 임시 결과 폴더를 사용한다. `--compare-enter`를 생략하면 정상 Enter 입력으로만 검증한다.
+
+```powershell
+node tests/e2e/pr-target-change.mjs --save-report --compare-enter --target 07436a7650c3e906a0e99d68a352ea593d9b1c80
+```

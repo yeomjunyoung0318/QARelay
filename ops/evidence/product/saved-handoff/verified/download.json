@@ -1,0 +1,66 @@
+{
+  "url": "http://127.0.0.1:64602/?pr=50&view=handoff",
+  "keyboard": {
+    "name": "보고서 저장",
+    "tag": "BUTTON",
+    "tabs": 9,
+    "activation": "Enter",
+    "input": "keyDown with CR and keyUp",
+    "dom": [
+      {
+        "type": "keydown",
+        "key": "Enter",
+        "trusted": true,
+        "ms": 1259.800000011921
+      },
+      {
+        "type": "keypress",
+        "key": "Enter",
+        "trusted": true,
+        "ms": 1259.800000011921
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "ms": 1259.800000011921
+      },
+      {
+        "type": "keyup",
+        "key": "Enter",
+        "trusted": true,
+        "ms": 1264.6000000238419
+      }
+    ]
+  },
+  "transfers": [
+    {
+      "event": "downloadWillBegin",
+      "guid": "40866d62-1af9-451a-ad3a-24f6c7d131b2",
+      "suggestedFilename": "qa-relay-pr-50-b80f06cd6c76b96ed8ec8650eacb9d43983ff96a-20260112T100000Z.txt",
+      "scheme": "blob:"
+    },
+    {
+      "event": "downloadProgress",
+      "guid": "40866d62-1af9-451a-ad3a-24f6c7d131b2",
+      "state": "completed",
+      "receivedBytes": 863
+    }
+  ],
+  "completedMs": 201.9,
+  "requestWindowMs": 1215.2,
+  "beforeSaveRequests": [
+    {
+      "method": "GET",
+      "path": "/api/prs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/50/handoff?include=checks"
+    }
+  ],
+  "automatic": [],
+  "file": "qa-relay-pr-50-b80f06cd6c76b96ed8ec8650eacb9d43983ff96a-20260112T100000Z.txt",
+  "fileCount": 1,
+  "bytes": 863,
+  "initialSha256": "a9778a7d688250a3f0d4dc1e6327d3c1330043ddee6538a50065a59edae12463"
+}

@@ -1,0 +1,21 @@
+{
+  "input": "rawKeyDown and keyUp",
+  "windowAfterKeyUpMs": 500,
+  "dom": [
+    {
+      "type": "keydown",
+      "key": "Enter",
+      "trusted": true,
+      "ms": 739.6000000238419
+    },
+    {
+      "type": "keyup",
+      "key": "Enter",
+      "trusted": true,
+      "ms": 740.5
+    }
+  ],
+  "transfers": [],
+  "files": [],
+  "automatic": []
+}
