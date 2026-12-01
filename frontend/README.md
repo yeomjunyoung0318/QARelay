@@ -31,6 +31,29 @@ node frontend/server.mjs
 
 보고서 조회는 [read-handoff.mjs](src/features/handoff/read-handoff.mjs)에서 대상 PR·SHA를 대조한다. 성공한 보고서 응답에 단일 UTC `QA-Reviewed-At`이 있으면 상단과 보고서에 그 기준 시각과 보고서의 판정을 함께 표시한다. 보고서 생성 시각은 별도 항목이다. 구버전이거나 헤더가 유효하지 않으면 Board를 한 번 더 읽고 PR·SHA·판정·검사 범위·원본 ID와 링크를 대조한다. 불일치 시 ‘보드 다시 조회’를 제공한다.
 
+### 검사별 재실행 이력
+
+이력 탭은 `Board.history`를 검사별로 묶고 전체 검사 수와 수신 이벤트 수를 표시한다. 한 건짜리 묶음은 닫힌 상태, 두 건 이상은 열린 상태로 시작한다. 대상 SHA의 기록을 먼저 놓고 같은 SHA 안에서는 시도와 순번이 큰 기록부터 읽는다. 5건이 넘는 검사는 처음 5건만 표시한다. 검사 제목 아래 버튼으로 나머지를 펼치거나 처음 5건으로 줄이며, 이미 받은 이력을 사용한다. 원본 링크를 열면 해당 증빙을 조회한다.
+
+이 화면은 The Bootstrap Authors의 Bootstrap Dashboard 5.3.8에서 채택한 `list-group`과 기본 버튼 `btn btn-sm btn-outline-secondary`를 사용한다. 각 검사 제목은 브라우저 기본 `details/summary`로 열고 닫는다. 버튼의 접근 가능한 이름에는 검사 ID와 동작이 들어가며 `aria-expanded`로 전체 기록의 펼침 상태를 알린다. 템플릿과 CSS의 MIT 저작권·허가 고지는 저장소에 보존한다. [공식 Dashboard 소스](https://github.com/twbs/bootstrap/blob/v5.3.8/site/src/assets/examples/dashboard/index.astro) · [화면별 적용 근거](../docs/frontend-design.md) · [MIT 라이선스 사본](../docs/frontend-evidence/bootstrap-LICENSE.txt)
+
+합성 PR 45의 12개 검사에 각각 24회가 있는 보드를 Windows Chrome 158에서 확인했다. 390px에서 변경 전 최초 화면은 288행·문서 높이 54,019px였고, 변경 후에는 60행·12,808px였다. 두 화면 모두 전체 수신 이벤트는 288건이다. [변경 전 제품 측정](../ops/evidence/product/long-history-before.json)
+
+| 실제 조작 | DOM과 API에서 확인한 결과 | Windows 캡처 |
+| --- | --- | --- |
+| 390px로 이력 열기 | PR 목록과 Board를 각 1회 조회. 열린 검사 12개에 각 5행, 가로 넘침 0px | [첫 5건과 검사별 버튼](evidence/history/preview-390.png) |
+| `case-01` 버튼에 Tab으로 이동해 Space로 펼치기 | 선택한 검사 24행, 다른 검사 각 5행으로 총 79행. 같은 버튼에 초점 유지. 320px에서 가로 넘침 0px | [펼친 상태와 키보드 초점](evidence/history/expanded-320.png) |
+| 가장 오래된 원본 열기, Esc로 닫고 다시 줄이기 | 이전 SHA의 1차·순번 1·실패 원본 GET 1회. Esc로 원본 링크에 복귀. 줄인 뒤 총 60행. 펼침·줄이기 자체의 API 요청 0회 | [이전 SHA의 원본 대화상자](evidence/history/evidence-390.png) |
+
+저장소 루트에서 다음 명령을 실행하면 실제 프론트 HTTP 서버, 합성 백엔드와 설치된 Windows Chrome 또는 Edge가 기동한다. 기본 8건과 빈 이력, 5·6건 경계, 같은 시도의 순번, 288건 및 PR 전환을 확인한다. `QA_HISTORY_CAPTURE_DIR`에 폴더를 지정하면 같은 세 화면의 PNG를 저장한다.
+
+```powershell
+$env:QA_HISTORY_CAPTURE_DIR = Join-Path $env:TEMP 'qa-relay-history-captures'
+node --test frontend/test/run-history.test.mjs
+```
+
+계약 기준 `69c00b3`, Win32NT 10.0.26200, Node 26.13.1, Chrome 158.0.8127.37에서 이력 회귀 6개(브라우저 시나리오 5개와 상위 테스트)가 통과했다. 프론트 Node 테스트 4개 파일을 함께 실행한 결과는 48개 통과, 실패 0개, 스킵 0개였다.
+
 ### 재실행 결과 알림
 
 재실행 버튼 바로 아래에서 직전 화면 이후 새로 보이는 검사 이벤트 수와 현재 이력 건수를 읽을 수 있다. 두 조회 사이 다른 경로로 수집된 이벤트도 포함한다. 신규 이벤트가 없으면 그 사실과 현재 이력 건수를 함께 알린다. 판정은 응답의 `Board.reviewState`를 사용한다. POST 실패, PR·SHA 불일치 또는 이력 식별자 누락·중복 시에는 결과 미확인 안내와 현재 보드를 다시 여는 링크를 표시한다.
