@@ -90,6 +90,23 @@ function Invoke-ExampleChecks {
     $extraInput = $summaryIn.Clone()
     $extraInput.rawLog = 'synthetic raw text'
     Confirm-Check 'reject unfiltered AI field' (-not (Test-Shape 'SummaryInput' $extraInput))
+    $outage = $handoff.Clone()
+    $outage.summaryMode = 'unavailable'
+    Confirm-Check 'outage cannot expose stale summary' (-not (Test-Shape 'Handoff' $outage))
+    $outage.summary = $null
+    Confirm-Check 'outage keeps report with no summary' (Test-Shape 'Handoff' $outage)
+    $outage.summaryMode = 'demo'
+    Confirm-Check 'demo label needs a summary' (-not (Test-Shape 'Handoff' $outage))
+    $row = $board.checks[0].Clone()
+    $row.evidenceId = $null
+    Confirm-Check 'row cannot link without a source ID' (-not (Test-Shape 'CheckRow' $row))
+    $row.sourceUrl = $null
+    Confirm-Check 'passed row requires evidence' (-not (Test-Shape 'CheckRow' $row))
+    $row.status = 'unknown'
+    $row.reason = 'evidence_missing'
+    Confirm-Check 'unavailable source has no link' (Test-Shape 'CheckRow' $row)
+    $row.evidenceId = $board.checks[0].evidenceId
+    Confirm-Check 'available source must have a link' (-not (Test-Shape 'CheckRow' $row))
     return [ordered]@{ events = $allEvents.Count; initial = $demo.initialEvents.Count; rerun = $demo.rerunEvents.Count; statuses = $states.Count; priorShaEvents = $old.Count }
 }
 

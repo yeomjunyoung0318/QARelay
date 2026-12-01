@@ -105,6 +105,17 @@
     "CheckRow": {
       "type": "object",
       "additionalProperties": false,
+      "if": {"properties": {"evidenceId": {"type": "null"}}},
+      "then": {"properties": {"sourceUrl": {"type": "null"}}},
+      "else": {"properties": {"sourceUrl": {"$ref": "#/$defs/SourceUrl"}}},
+      "allOf": [{
+        "if": {"properties": {"status": {"enum": ["passed", "failed"]}}},
+        "then": {"properties": {
+          "reason": {"const": "observed"},
+          "attempt": {"type": "integer"},
+          "evidenceId": {"$ref": "#/$defs/Identifier"}
+        }}
+      }],
       "required": ["checkId", "required", "status", "reason", "attempt", "evidenceId", "sourceUrl"],
       "properties": {
         "checkId": {"$ref": "#/$defs/Identifier"},
@@ -189,6 +200,9 @@
     "Handoff": {
       "type": "object",
       "additionalProperties": false,
+      "if": {"properties": {"summaryMode": {"const": "demo"}}},
+      "then": {"properties": {"summary": {"$ref": "#/$defs/SummaryOutput"}}},
+      "else": {"properties": {"summary": {"type": "null"}}},
       "required": [
         "schemaVersion",
         "prNumber",
