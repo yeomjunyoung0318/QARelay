@@ -83,3 +83,73 @@ class HandoffHTTPTests(BackendProcessTest):
                 self.assert_unavailable(self.handoff())
                 self.assertLess(time.monotonic() - start, 1)
                 self.assertEqual(self.board()["reviewState"], "on_hold")
+
+    def test_detailed_handoff_only_for_one_checks_value_on_the_report_route(self):
+        self.start_backend(ai_enabled="0")
+        path = self.board_url + "/handoff"
+        plain = self.handoff()
+        board = self.board()
+        for query in ("unknown=checks", "include", "include=", "include=other", "include=Checks",
+                      "include=checks&include=checks", "include=other&include=checks",
+                      "include=checks&include=", "include&include=checks"):
+            with self.subTest(query=query):
+                doc = self.request("GET", path + "?" + query)
+                self.assertEqual(doc, dict(plain, generatedAt=doc["generatedAt"]))
+        for query in ("include=checks", "other=x&include=checks&other=y", "%69nclude=ch%65cks"):
+            with self.subTest(query=query):
+                doc = self.request("GET", path + "?" + query)
+                self.assertEqual(set(doc), {"schemaVersion", "report", "checks"})
+                self.assertEqual(doc["schemaVersion"], 1)
+                self.assertEqual(doc["report"], dict(plain, generatedAt=doc["report"]["generatedAt"]))
+                self.assertEqual(doc["checks"], board["checks"])
+        for resource in ("/health", "/api/prs", self.board_url, "/api/evidence/ev-unit"):
+            with self.subTest(resource=resource):
+                self.assertEqual(self.request("GET", resource + "?include=checks"), self.request("GET", resource))
+        self.assertEqual(self.request("POST", self.rerun_url + "?include=checks"), self.rerun())
+        self.request("POST", path + "?include=checks", status=404)
+        self.request("GET", "/api/prs/unknown/handoff?include=checks", status=400)
+        self.request("GET", "/api/prs/999/handoff?include=checks", status=404)
+
+    def test_detailed_handoff_pr46_failed_checks_and_a_missing_original_with_ai_disabled(self):
+        expected = example("handoff-with-checks.json")
+        report = expected["report"]
+        rows = expected["checks"]
+        pr = dict(self.pr, number=report["prNumber"], headSha=report["headSha"],
+                  requiredChecks=[row["checkId"] for row in rows if row["required"]])
+        events = [
+            self.observation(f"pr46-{row['checkId']}", prNumber=pr["number"], headSha=pr["headSha"],
+                             checkId=row["checkId"], attempt=row["attempt"], status=row["status"],
+                             evidenceId=row["evidenceId"], observedAt=f"2026-01-12T09:{index:02d}:00Z")
+            for index, row in enumerate(rows)
+        ]
+        folder = self.temp / "demos"
+        folder.mkdir()
+        (folder / "46.json").write_text(json.dumps(dict(self.demo, pr=pr, initialEvents=events, rerunEvents=[])),
+                                        encoding="utf-8")
+        stub = start_demo_ai(self)
+        self.start_backend(ai_enabled="0", additional_demos_dir=folder)
+        path = "/api/prs/46/handoff?include=checks"
+        doc = self.request("GET", path)
+        self.assertCountEqual(doc["checks"], rows)
+        for field in ("scope", "unverified", "evidence"):
+            self.assertCountEqual(doc["report"][field], report[field])
+            report[field] = doc["report"][field]
+        self.assertEqual(doc["report"], dict(report, generatedAt=doc["report"]["generatedAt"]))
+        for row in doc["checks"]:
+            source = self.request("GET", row["sourceUrl"])
+            self.assertEqual((source["prNumber"], source["headSha"], source["checkId"], source["id"], source["status"]),
+                             (pr["number"], pr["headSha"], row["checkId"], row["evidenceId"], row["status"]))
+
+        checkout = next(event for event in events if event["checkId"] == "checkout-flow")
+        missing = dict(checkout, eventId="event-missing-original", evidenceId="ev-missing-original", attempt=2)
+        self.request("POST", "/api/events", missing, status=201)
+        updated = self.request("GET", path)
+        self.assertIn({"checkId": checkout["checkId"], "required": True, "status": "unknown",
+                       "reason": "evidence_missing", "attempt": 2, "evidenceId": None, "sourceUrl": None},
+                      updated["checks"])
+        self.assertCountEqual(updated["report"]["scope"], report["scope"])
+        self.assertEqual(updated["report"]["unverified"], [checkout["checkId"]])
+        remaining = [item for item in report["evidence"] if item["id"] != checkout["evidenceId"]]
+        self.assertCountEqual(updated["report"]["evidence"], remaining)
+        self.assertEqual((updated["report"]["reviewState"], updated["report"]["summary"]), ("on_hold", None))
+        self.assertEqual((stub.connections, len(stub.received)), (0, 0))
