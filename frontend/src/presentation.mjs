@@ -45,10 +45,10 @@ export function reviewBadge(state) {
   return badge(reviewStates.get(state) ?? ['판정 미확인', 'secondary'], 'fs-6');
 }
 
-export function evidenceLink(id, sourceUrl) {
+export function evidenceLink(id, sourceUrl, label = id) {
   const path = verifiedEvidencePath(id, sourceUrl);
   if (!path) return element('span', 'text-body-secondary', '원본 없음');
-  const anchor = element('a', 'font-monospace small link-offset-2', id);
+  const anchor = element('a', 'font-monospace small link-offset-2', label);
   anchor.href = path;
   anchor.dataset.evidenceId = id;
   anchor.setAttribute('aria-label', `원본 근거 ${id}`);

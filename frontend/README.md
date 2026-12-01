@@ -162,6 +162,25 @@ node --test --test-concurrency=1 frontend/test/*.test.mjs
 
 계약 커밋 `8544516`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.107에서 인용 대조 21건이 각각 실제 파일을 내려받아 통과했다. 저장 집중 검사는 이를 포함해 29개, 프론트 전체는 133개 통과였고 실패·스킵·취소는 0개였다.
 
+#### 보고서 문장에서 인용한 원본 열기
+
+PR 42의 미해결 항목은 여섯 줄이다. 담당자는 원하는 줄의 `[증빙ID]`에 Tab으로 이동해 Enter로 원본을 읽고, Escape로 그 인용에 돌아온다. 요약 본문·미해결 항목·다음 단계 모두 같은 조작을 쓴다. `displayableSummary`가 현재 보고서의 원본 경로와 요약의 선언 목록을 대조한 뒤, `renderHandoff`가 해당 표기를 기존 `evidenceLink`로 연결한다. 파일에는 같은 요약의 원문과 인용 ID가 담긴다. [계약](../contracts/README.md#보고서와-ai-입력) · [변경 전 여섯 행의 Windows 측정](../ops/evidence/product/inline-citations-before.json)
+
+인용은 The Bootstrap Authors의 Dashboard 5.3.8에서 채택한 기본 링크와 `link-offset-2`, 기존 원본 대화상자와 키보드 초점 표시를 사용한다. MIT 저작권 고지와 허가문은 배포 CSS와 로컬 라이선스 사본에 있다. [공식 링크 유틸리티](https://getbootstrap.com/docs/5.3/utilities/link/) · [화면별 출처](../docs/frontend-design.md) · [MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
+
+Windows Chrome 158.0.8127.107에서 미해결 여섯 행을 각 검사의 원본 ID와 대조했다. 링크는 변경 전 0개에서 6개가 됐다. 320px에서 가로 넘침은 0px였고 `[ev-checkout-blocked]`에 초점을 둔 시점까지 원본 GET은 0회였다. Enter를 누르자 `/api/evidence/ev-checkout-blocked` 한 건을 조회해 PR 42·같은 SHA의 `checkout-flow` 원본을 표시했다. Escape로 그 행의 인용에 복귀했고 POST는 0회였다. [키보드로 선택한 미해결 항목](evidence/handoff/inline-citations/unresolved-citation-320.png)
+
+화면에서 한 ID를 두 번 쓴 문장과 두 ID를 함께 쓴 문장은 각각 원래 순서대로 연결됐다. 일반 URL과 `<em>` 표기는 그대로 읽혔다. 구버전 일반·상세 응답에 현재 목록 밖의 인용이 있으면 화면과 파일에 요약 미제공이 표시됐다. PR 42의 기본 데모를 저장할 때 추가 API 요청은 0회였다. 변경 전후의 다운로드는 모두 UTF-8 BOM과 CRLF를 포함한 2,515바이트였고 SHA-256은 `1ec0910808fb80b465683dbd09283ecc72fd08cec3b9e17ee0daa1f1c26b3034`였다. [실제 다운로드](evidence/handoff/inline-citations/qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt) · [문장별 링크 검증](test/report-inline-citations.mjs)
+
+저장소 루트의 Windows PowerShell에서 다음 명령을 실행한다. 설치된 Chrome, 프론트 서버와 루프백 합성 응답을 쓴다. 기준 커밋 `60ef196`, Windows 10.0.26200, Node 26.13.1에서 보고서·다운로드·원본 대화상자 집중 회귀 80개가 통과했다. 나머지 여섯 테스트 파일의 78개를 합해 프론트 Node 회귀 158개가 통과했고 실패·스킵·취소는 0개였다.
+
+```powershell
+$env:QA_INLINE_CITATIONS_CAPTURE_DIR = Join-Path (Get-Location) 'frontend/.qa-relay/inline-citations'
+node --test --test-concurrency=1 frontend/test/report-file.test.mjs frontend/test/evidence-switch.test.mjs frontend/test/handoff-checks.test.mjs
+$env:QA_INLINE_CITATIONS_CAPTURE_DIR = $null
+node --test --test-concurrency=1 frontend/test/*.test.mjs
+```
+
 ### 인수인계 보고서의 검사별 결과
 
 담당자는 보고서에서 실패한 검사의 이름과 필수·선택 구분을 읽고 그 행의 원본으로 이동한다. 보고서 응답의 PR·SHA, 전체 검사 범위, 증빙 ID와 원본 경로를 대조한 뒤 상단과 본문에 보고서 판정과 단일 UTC `QA-Reviewed-At`을 표시한다. 보고서 생성 시각은 별도 항목이다. 요약이 꺼져 있어도 같은 검사 표를 읽을 수 있고, 원본이 없는 행에도 검사 결과와 사유가 남는다. 상세 응답의 기준 시각이나 대응 관계를 확인할 수 없으면 보고서와 보드를 다시 조회하는 경로를 제공한다. [보고서 계약](../contracts/README.md#보고서와-ai-입력)
