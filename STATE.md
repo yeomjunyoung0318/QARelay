@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~19와 RE-21의 로컬 인수를 완료했다. RE-20은 연이어 여는 원본 요청, RE-22는 이력이 쌓인 PR의 보고서 조회를 다룬다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~21의 로컬 인수를 완료했다. RE-22는 이력이 쌓인 PR의 보고서 조회를 다룬다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -77,3 +77,5 @@
 | 2026-12-02 05:45 KST | task_9ea72a7e13f5 · ctx_8163bacceec4 | 07778aa → fb0f7c0 | 기존 프론트 워커의 원래 실행 설정, 이번 Win32NT 및 최신 gpt-6.2-astra / max, 깨끗한 HEAD·fast-forward 확인 후 RE-20 수정 승인 | 제출 후 동일 이벤트 루프 회차의 닫기·열기와 일반 Escape 후 열기를 실제 제품에서 검증 |
 | 2026-12-02 05:51 KST | task_a85348dc39a9 · ctx_74cea02e2dd8 및 총괄 | c8cec81 → 48bdc96 | 고정된 검사 파일의 AST와 하나의 호출 행을 확인하는 수집기 검토. 운영 집중 검증 10개 통과. 합성 검사 152 통과 뒤 1 실패에서 종료 1, 보드 실패·보류·이력 1건. 별도 Windows Chrome에서 새 묶음의 99행과 기존 묶음의 원래 문구를 각각 원본 JSON까지 확인했다. 첫 화면 측정에서 여러 줄 링크의 전체 경계 중앙이 빈 곳이어서 실제 텍스트 조각을 클릭하도록 검증기를 수정했다. [화면과 원시값](ops/evidence/ci-to-board/failure-location-after/windows-report.json) | RE-20 기존 프론트 배정 진행. 이전 SHA의 이력이 많은 보고서에서 읽는 SQLite 행과 지연 실측 |
 | 2026-12-02 05:52 KST | run_3da2740439dd · 총괄 RE-22 실제 보고서 GET | 7f0863a | 합성 PR 48의 현재 4행·이전 2,048행이 모두 보고서 조회에서 변환됐다. 현재 4행만 있는 PR 49와 교대 측정한 7쌍의 p50은 15.174·8.542 ms. 첫 예비 전체 보드 읽기가 시간 초과하여 본문을 분할해 Content-Length와 전체 길이를 대조했고 이후 2,052건과 과거 통과 원본을 확인했다. [원시값](ops/evidence/observability/report-history-before.json) | 기존 백엔드에 두 보고서 형태 모두 PR·대상 SHA로 조회하도록 배정하고 같은 Windows HTTP 표본으로 확인 |
+| 2026-12-02 05:53 KST | task_c2e912e3bd41 · ctx_9134d81c1dc3 | a1db979 → 13df9b5 | 기존 백엔드의 원래 실행 설정과 이번 Win32NT·gpt-6.2-astra / max, 깨끗한 HEAD·fast-forward를 확인해 보고서의 대상 SHA 조회를 승인했다. | py -3 tests/e2e/report-history-cost.py --target <통합 SHA>로 이전 행 0·전체 이력과 현재 판정 보존을 확인 |
+| 2026-12-02 05:55 KST | task_9ea72a7e13f5 · ctx_8163bacceec4 및 총괄 | ab056f5 → bb933af | 닫힌 요청이 새 대화상자의 성공·실패를 덮지 않도록 현재 요청과 열림 상태를 확인하는 경로를 검토했다. 프론트 집중 10·전체 75 및 Orca 19 통과. 실제 제품 Chrome 두 전환 모두 두 번째 원본과 JSON 링크 표시, 로딩 잔류 1→0. [실측](ops/evidence/product/source-switch-after.json) | RE-22 결과 인수. 같은 SQLite에서 실제 PR 커밋이 바뀔 때의 Windows 전환 검증을 준비 |

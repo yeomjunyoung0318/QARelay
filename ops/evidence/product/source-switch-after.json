@@ -1,0 +1,40 @@
+{
+  "startedAt": "2026-12-01T20:55:05.621Z",
+  "windows": "10.0.26200",
+  "secondResponseDelayMs": 100,
+  "observationWindowMs": 1200,
+  "cases": [
+    {
+      "action": "escape-and-click",
+      "open": true,
+      "id": "ev-checkout-blocked",
+      "displayed": true,
+      "rawPath": "/api/evidence/ev-checkout-blocked",
+      "pending": false
+    },
+    {
+      "action": "close-button-and-next-link-in-one-task",
+      "open": true,
+      "id": "ev-checkout-blocked",
+      "displayed": true,
+      "rawPath": "/api/evidence/ev-checkout-blocked",
+      "pending": false
+    }
+  ],
+  "upstream": [
+    {
+      "id": "ev-checkout-blocked",
+      "status": 200,
+      "checkId": "checkout-flow"
+    },
+    {
+      "id": "ev-checkout-blocked",
+      "status": 200,
+      "checkId": "checkout-flow"
+    }
+  ],
+  "productSha": "bb933af5de1f7942efa8ce76708dcc637c38b2bd",
+  "browser": "Chrome/158.0.8127.37",
+  "verified": true,
+  "finishedAt": "2026-12-01T20:55:08.993Z"
+}

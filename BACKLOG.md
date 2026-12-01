@@ -24,7 +24,7 @@
 
 - [x] RE-19 AI가 꺼진 PR 46 보고서에서 필수 통과·필수 실패·선택 실패를 확인하고 실패한 결제 검사의 원본만 한 번 열었다. Windows Chrome에서 보고서 조회 중 새 관찰 3/3개와 구버전 백엔드 호환을 확인했다. [수정 전](ops/evidence/product/handoff-checks-before.json) · [통합 결과](ops/evidence/product/handoff-checks-after.json) · [320px 화면](frontend/evidence/handoff/checks-320.png)
 
-- [ ] RE-20 첫 원본을 닫은 직후 다른 원본을 열면 새 창의 요청이 취소될 수 있다. Windows Chrome에서 두 번째 백엔드 응답은 정상 200이었으나 같은 이벤트 루프 회차에 닫기·열기가 일어난 경우 1.2초 뒤에도 로딩 문구가 남았다. 앞 창의 정리가 현재 열린 원본 요청에 영향을 주지 않도록 하고 두 조작의 실제 링크를 확인한다. [수정 전 두 전환](ops/evidence/product/source-switch-before.json)
+- [x] RE-20 원본을 닫자마자 다음 원본을 열어도 선택한 자료가 표시된다. Windows Chrome에서 Escape 후 클릭과 같은 회차의 닫기·열기 두 경우 모두 두 번째 원본과 JSON 링크를 확인했다. 새 404와 늦은 첫 응답도 분리됐다. [수정 전](ops/evidence/product/source-switch-before.json) · [수정 후](ops/evidence/product/source-switch-after.json)
 
 - [x] RE-21 합성 PR 47에서 152개 통과 뒤 첫 실패를 수집했다. Windows 보고서의 필수 실패 원본에서 검사한 파일의 99행을 확인했고 첫 실패 이후의 결과는 미확인으로 표시됐다. 이전 묶음의 원본 바이트도 보존됐다. [수집기와 실제 HTTP](ops/evidence/ci-to-board/failure-location-after/README.md) · [인수인계 화면](ops/evidence/ci-to-board/failure-location-after/windows-pr47-source.png)
 

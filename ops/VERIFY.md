@@ -222,3 +222,12 @@ Windows에서 합성 PR 47의 필수 검사 원본을 실제로 열었다. 대�
 ```powershell
 node tests/e2e/ci-failure-source.mjs --target 48bdc96 --bundle ops/evidence/ci-to-board/failure-location-after/bundle --pr-sha 783619937bd3668289205bfbb95ae26fbc9cb188 --line 99
 ```
+
+## RE-20 연이어 다른 검사 원본 열기
+
+결제 원본의 정상 HTTP 200을 100 ms 늦추고, 앞 원본 닫기와 다음 원본 열기를 Windows Chrome에서 확인했다. 이전 제품은 같은 이벤트 루프 회차에 두 컨트롤을 작동시키면 1,200 ms 뒤에도 로딩 상태였다. 수정 후에는 그 경우와 실제 Escape 후 클릭 모두 선택한 결제 원본과 JSON 링크를 표시했다. [전환 전](evidence/product/source-switch-before.json) · [전환 후](evidence/product/source-switch-after.json)
+
+```powershell
+node tests/e2e/evidence-switch.mjs --target 29da027 --baseline
+node tests/e2e/evidence-switch.mjs --target bb933af
+```
