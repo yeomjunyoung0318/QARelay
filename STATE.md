@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~09의 로컬 인수 완료. RE-10은 두 PR의 동일 SHA·검사 ID에 대한 격리를 구현 중이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~10의 로컬 인수 완료. 예상하지 않은 AI 중단의 연결 대기(RE-11)와 보고서 기준 시각(RE-12)을 각 worktree에서 수정 중이다. RE-13은 로컬 CI 묶음을 보드에 넣는 데 필요한 수동 원본 복사를 줄인다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -42,3 +42,6 @@
 | 2026-12-02 04:20 KST | task_2dff407c4f6e · ctx_de235a8d2c46 | 510a4a5 → cdd5aae | 설정 전체 검증, 시드 트랜잭션, PR별 조회와 SQLite의 이전 기록 처리, 충돌 롤백 검토. 집중 9개 포함 백엔드 41 통과·실패 0·스킵 0, 계약 170/170. #43 재실행 후 #42에 영향 0건 | 이미 통합된 전체 38개를 반복하지 않고 `cdd5aae`의 두 PR 화면만 기존 독립 검증 워커에 배정 |
 | 2026-12-02 04:21 KST | task_3eb63b7cefa0 · ctx_ebbd2cbce28d (검증), task_97f074bce3e0 · ctx_0bcf148b953e (백엔드) | cdd5aae | 검증 워커 Win32NT / gpt-6.2-astra / max 및 기존 3582004 확인 후 두 PR 검증 승인. 별도 백엔드 후속은 RE-11 실행 환경 확인 단계 | 각 워커의 기존 Dispatch에서 결과 확인 |
 | 2026-12-02 04:21 KST | run_3da2740439dd · 총괄 보고서 실측 | 5e7ea74 | 실제 Chrome·세 서비스에서 보드와 보고서 사이 정상 이벤트를 수집해 상단 10:06과 보고서 새 원본 11:45가 한 화면에 섞이는 것을 확인. 두 판정 모두 보류. [실측 원본](ops/evidence/product/handoff-freshness-before.json) | 보고서의 같은 판정 시각 헤더와 구버전 호환 계약 확정. 기존 프론트는 헤더·화면, 백엔드는 RE-11 이후 보고서 메타데이터만 구현 |
+| 2026-12-02 04:23 KST | task_97f074bce3e0 · ctx_0bcf148b953e, task_1136afdfb810 · ctx_e1a334cd0126 | cdd5aae, 81d56c5 | 각 워커 최신 turn_context·Win32NT, 원래 launch.effective 및 실제 HEAD 확인 후 RE-11 백엔드와 RE-12 프론트 수정 승인 | 백엔드 지연 제출 후 실제 중단 7건 비교. RE-12 후속 백엔드에 메타데이터를 연결하고 `node tests/e2e/handoff-change.mjs`로 같은 시각이 표시되는지 검증 |
+| 2026-12-02 04:27 KST | task_3eb63b7cefa0 · ctx_ebbd2cbce28d | 제품 cdd5aae · 검증 527f167 → c47b154 | Windows Chrome 9 통과·실패/스킵/미실행 0, 두 PR 인용 24조회 귀속 오류 0, HTTP 계약 49/49. 두 PR DB 9/2건과 별도 단일 DB 8건 격리. [증빙](ops/evidence/product/multiple-pr/result.json) | 로컬 CI에서 생성한 개별 검사 산출물이 보드에 들어가는 지점 확인 |
+| 2026-12-02 04:28 KST | run_3da2740439dd · 총괄 CI→보드 실측 | c47b154 | 미리 지정한 PR 44·현재 Git SHA로 실제 계약 검사 170개 통과. 이벤트 수집 후 원본 수동 복사 전 `unknown / evidence_missing`, 복사 후 `passed / reviewable`, 재전송 후 이력 1건. [원본·이벤트·결과](ops/evidence/ci-to-board/before/result.json) | RE-13 원본 설치→이벤트 수집 계약 확정 후 기존 운영 워커가 로컬 가져오기와 재시도 검증 |
