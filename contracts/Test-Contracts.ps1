@@ -8,6 +8,7 @@ $spec = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'v1.schema.json') -Raw
 $spec.Remove('oneOf')
 $checks = [System.Collections.Generic.List[string]]::new()
 $failedChecks = [System.Collections.Generic.List[string]]::new()
+$firstFailureLine = $null
 
 function Read-Example([string]$Name) {
     Get-Content -LiteralPath (Join-Path $examplesPath $Name) -Raw -Encoding utf8 |
@@ -17,6 +18,7 @@ function Read-Example([string]$Name) {
 function Confirm-Check([string]$Name, [bool]$Condition) {
     if (-not $Condition) {
         $failedChecks.Add($Name)
+        $script:firstFailureLine = $MyInvocation.ScriptLineNumber
         throw "계약 검사 실패 — $Name"
     }
     $checks.Add($Name)
@@ -160,6 +162,7 @@ $result = [ordered]@{
     failedChecks = $failedChecks.ToArray()
     coverage = $coverage
 }
+if ($status -eq 'failed') { $result['firstFailureLine'] = $firstFailureLine }
 if ($AsJson) {
     $result | ConvertTo-Json -Depth 4 -Compress
 } else {

@@ -1,0 +1,64 @@
+{
+  "productCommit": "8652b028b604116f0ed70cacdbeb64f85888a0b6",
+  "fixtureCommit": "62486e39987d11ca16b342f40deb462e81b875cd",
+  "changedFixture": "contracts/examples/board.json",
+  "pr": 47,
+  "testEntry": "contracts/Test-Contracts.ps1",
+  "assertionLine": 97,
+  "assertion": "initial review held",
+  "suiteExit": 1,
+  "suiteCounts": {
+    "passed": 152,
+    "failed": 1,
+    "skipped": 0
+  },
+  "collectorExit": 1,
+  "runId": "a846cff4810741af86a2bed8837f6d9d",
+  "originalId": "ev-a846cff4810741af86a2bed8837f6d9d",
+  "originalMessage": "개별 계약 검사가 실패했다.",
+  "origin": "local",
+  "sameTarget": true,
+  "namesFailedAssertion": false,
+  "givesCodeLocation": false,
+  "run": {
+    "origin": "local",
+    "runId": "a846cff4810741af86a2bed8837f6d9d",
+    "headSha": "62486e39987d11ca16b342f40deb462e81b875cd",
+    "platform": "Windows",
+    "durationMs": 1155,
+    "counts": {
+      "passed": 152,
+      "failed": 1,
+      "skipped": 0
+    },
+    "status": "failed",
+    "eventId": "event-a846cff4810741af86a2bed8837f6d9d",
+    "evidenceId": "ev-a846cff4810741af86a2bed8837f6d9d"
+  },
+  "event": {
+    "schemaVersion": 1,
+    "prNumber": 47,
+    "headSha": "62486e39987d11ca16b342f40deb462e81b875cd",
+    "checkId": "contracts",
+    "attempt": 1,
+    "sequence": 1,
+    "status": "failed",
+    "observedAt": "2026-12-01T20:34:43.843Z",
+    "eventId": "event-a846cff4810741af86a2bed8837f6d9d",
+    "evidenceId": "ev-a846cff4810741af86a2bed8837f6d9d"
+  },
+  "evidence": {
+    "schemaVersion": 1,
+    "prNumber": 47,
+    "headSha": "62486e39987d11ca16b342f40deb462e81b875cd",
+    "checkId": "contracts",
+    "attempt": 1,
+    "sequence": 1,
+    "status": "failed",
+    "observedAt": "2026-12-01T20:34:43.843Z",
+    "id": "ev-a846cff4810741af86a2bed8837f6d9d",
+    "kind": "check_result",
+    "executed": true,
+    "message": "개별 계약 검사가 실패했다."
+  }
+}
