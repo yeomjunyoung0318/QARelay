@@ -12,9 +12,12 @@ from .wire_format import InvalidDocument, decode_json, validate_summary
 MAX_SUMMARY_BYTES = 65536
 
 
-def request_summary(settings, prepared):
+def request_summary(settings, prepared, *, traceparent=None):
     allowed_ids = {row["evidenceId"] for row in prepared["checks"] if row["evidenceId"]}
     body = json.dumps(prepared, ensure_ascii=False).encode("utf-8")
+    headers = {"Content-Type": "application/json"}
+    if traceparent is not None:
+        headers["traceparent"] = traceparent
     deadline = time.monotonic() + settings.ai_timeout
     connection = HTTPConnection(settings.ai_host, settings.ai_port, timeout=settings.ai_timeout)
     try:
@@ -24,7 +27,7 @@ def request_summary(settings, prepared):
             timer = Timer(max(0, deadline - time.monotonic()), interrupt_read, args=(connection.sock,))
             timer.start()
             try:
-                connection.request("POST", "/v1/summaries", body, {"Content-Type": "application/json"})
+                connection.request("POST", "/v1/summaries", body, headers)
                 with connection.getresponse() as response:
                     if response.status != 200:
                         raise InvalidDocument("데모 AI 응답 상태 오류")

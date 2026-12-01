@@ -31,6 +31,9 @@ Invoke-RestMethod "$api/api/prs/42/handoff"
 | `QA_AI_PORT` | `4311` | 1–65535. 기본 AI 주소에 사용한다. |
 | `QA_AI_URL` | `http://127.0.0.1:<QA_AI_PORT>` | 로컬 데모 AI의 HTTP 주소. 설정한 주소의 `/v1/summaries`로 요청한다. 해당 전체 경로를 직접 지정해도 된다. |
 | `QA_AI_TIMEOUT_MS` | `1000` | 1–60000 밀리초. 응답 기한을 넘기면 요약을 미제공으로 표시한다. |
+| `QA_OTLP_DIR` | 미설정 | 지정한 로컬 폴더에 백엔드 프로세스별 UTF-8 JSON Lines 추적 파일을 쓴다. 빈 값은 추적을 끈다. |
+
+RE-06은 HTTP 요청의 실제 수집·판정·보고서·로컬 AI 호출 시간을 측정한다. HTTP 경계에서 W3C `traceparent`를 읽고 요청 안의 작업에 부모 span을 연결한다. 파일 기록은 HTTP 응답 전송을 시도한 뒤에 수행한다. SQLite 트랜잭션, 정책 함수 및 응답 본문은 추적 파일에 의존하지 않는다.
 
 기본 파일 경로는 소스 트리를 기준으로 정한다. 환경 변수에 지정한 상대 파일 경로는 프로세스의 작업 디렉터리를 기준으로 해석한다.
 수집 요청 본문과 AI 응답은 각각 최대 64 KiB다. 원본이 사라지면 개별 조회는 404, 저장된 원본의 형식 또는 ID가 잘못됐으면 500, 파일을 읽을 수 없는 I/O 오류는 503이다. 보드는 해당 행을 `unknown`으로 표시하고 수락한 이벤트를 이력에 보존한다.
@@ -64,3 +67,63 @@ py -3 -m unittest discover -s backend/tests -v
 | AI 장애 | 독립 호출에서 AI 연결 차단 시 요약 미제공, 보류 판정과 현재 원본 7건 유지. 시간제한 200 ms에서 보고서 왕복 212 ms, 표본 1건. 로컬 대역으로 데모 응답, ID 오류, 잘린 응답, 무응답과 지연 전송도 검증했다. |
 
 실 CI·클라우드·실제 모델 호출은 미실행이다. 다음 통합 검증은 프론트와 실제 로컬 결정론적 AI 서버를 함께 띄워 보드·재실행·인수인계 보고서 흐름을 확인하는 작업이다.
+
+## RE-06 로컬 파일 추적
+
+`src/otlp_file.py`가 Python 표준 라이브러리로 OTLP의 추적 파일 형식을 작성한다. `QA_OTLP_DIR` 아래 `traces-<프로세스 ID>-<임의 식별자>.jsonl`의 UTF-8 한 줄이 HTTP 요청 한 건의 `ExportTraceServiceRequest`다. 최상위 `resourceSpans`는 파일 규격의 `TracesData`와 같은 구조다. 줄 끝은 LF, `service.name`은 `qa-relay-backend`다. ID는 각각 16바이트·8바이트의 16진수, 시작·종료 시각은 Unix 나노초의 십진 문자열이다. [파일 규격](https://opentelemetry.io/docs/specs/otel/protocol/file-exporter/) · [OTLP JSON 인코딩](https://opentelemetry.io/docs/specs/otlp/#json-protobuf-encoding) · [ExportTraceServiceRequest 정의](https://github.com/open-telemetry/opentelemetry-proto/blob/main/opentelemetry/proto/collector/trace/v1/trace_service.proto)
+
+HTTP 진입점은 유효한 `traceparent`의 trace ID와 부모 span ID를 이어받는다. 헤더가 없거나 잘못됐으면 새 trace에서 처리한다. 파일 추적을 켠 프로세스는 모든 처리 요청을 기록하고, 로컬 AI에는 백엔드 CLIENT span을 부모로 한 `traceparent`만 추가한다. AI 서버 내부와 시작 시드 작업은 계측 범위 밖이다. [W3C Trace Context](https://www.w3.org/TR/trace-context/#traceparent-header)
+
+| 고정 span 이름 | 실제 측정 구간과 허용 속성 |
+| --- | --- |
+| `qa.http.request` | GET·POST 처리와 응답 쓰기. `http.request.method`, `http.response.status_code`를 기록한다. 400 이상, 응답 쓰기 중단, 처리 예외는 오류다. |
+| `qa.events.collect` | 검증을 거친 이벤트의 SQLite 수집 트랜잭션. `qa.ingest.source`는 `event` 또는 `demo_rerun`이다. `qa.ingest.result`는 `accepted`, `duplicate`, 배치의 `mixed`·`empty`, 또는 `conflict`다. 성공한 트랜잭션에만 `qa.ingest.accepted`와 `qa.ingest.duplicate` 건수를 기록한다. |
+| `qa.release.evaluate` | 이력 조회부터 대상 SHA의 최신 시도 선택, 파일 확인, 판정까지. `qa.review.state`는 보드의 검토 상태, `qa.checks.environment_blocked`는 현재 보드의 필수·선택 검사 중 환경 차단 건수다. |
+| `qa.handoff.build` | 보고서에 쓸 보드 조회, AI 호출, 결과와 원본 링크 조립. `qa.summary.mode`는 응답의 `demo` 또는 `unavailable`이다. |
+| `qa.summary.request` | 백엔드가 로컬 AI를 호출하고 응답·인용을 확인하는 시간. 유효한 데모 요약은 `demo`, 미제공은 `unavailable`과 오류 코드 2다. |
+
+각 span의 `status.code`는 해당 작업의 완료 성공 1 또는 오류 2다. 예를 들어 AI 호출이 실패해도 판정과 원본을 담은 보고서가 완성되면 보고서 span은 성공이다. 코드가 고른 열거값·건수만 속성으로 내보낸다. 경과 시간은 종료 시각과 시작 시각의 차이며 프로세스 시작 시각에 고해상도 카운터를 연결해 측정한다. 동시 요청은 각자의 span 목록을 사용하고 파일에 한 줄씩 직렬로 추가한다. 파일 쓰기에 실패한 요청의 추적은 유실될 수 있고, 다음 요청에서 기록을 다시 시도한다.
+
+### Windows 재현
+
+아래 집중 회귀는 독립 백엔드와 로컬 AI 대역을 임시 포트에 띄운다. AI 대역이 정상 응답한 뒤 응답을 지연시키므로 한 trace의 두 보고서를 비교할 수 있다.
+
+```powershell
+py -3 -m unittest discover -s backend/tests -p test_otlp_http.py -v
+```
+
+직접 파일을 남기려면 첫 번째 PowerShell에서 전용 DB와 추적 폴더로 시작한다.
+
+```powershell
+$runDir = Join-Path 'backend/.qa-relay' ([Guid]::NewGuid().ToString('N'))
+$env:QA_DB_PATH = Join-Path $runDir 'events.sqlite3'
+$env:QA_OTLP_DIR = Join-Path $runDir 'traces'
+$env:QA_BACKEND_PORT = '14310'
+py -3 backend/server.py
+```
+
+같은 저장소의 두 번째 PowerShell에서 하나의 trace로 연결한다. 보고서는 설정된 로컬 AI의 실제 응답 여부에 따라 요약 모드를 반환한다.
+
+```powershell
+$api = 'http://127.0.0.1:14310'
+$trace = [Guid]::NewGuid().ToString('N')
+$headers = @{traceparent = "00-$trace-b25938f83e057ab3-01"}
+(Invoke-RestMethod "$api/api/prs/42" -Headers $headers).reviewState
+(Invoke-RestMethod "$api/api/demo/prs/42/rerun" -Method Post -Headers $headers).reviewState
+(Invoke-RestMethod "$api/api/prs/42" -Headers $headers).reviewState
+Invoke-RestMethod "$api/api/prs/42/handoff" -Headers $headers | Select-Object reviewState, summaryMode
+```
+
+### 실측과 미실행 범위
+
+Win32NT · Python 3.12.10, 기준 백엔드 `991cf37`, 합성 PR 42의 대상 SHA `2222222222222222222222222222222222222222`. 실제 파일에서 연결된 HTTP 요청 5줄을 추출했다. [실측 NDJSON 샘플](examples/re06-trace.jsonl)
+
+| 항목 | 관측 |
+| --- | --- |
+| 같은 trace 1건 | 초기 GET → 재실행 POST → 보드 GET → 정상·지연 보고서 GET 2건. HTTP 5, 수집 1, 판정 5, 보고서 2, AI 호출 2로 총 15개 span. |
+| 판정 5회 | 초기 `on_hold`·환경 차단 1건에서 재실행 후 `reviewable`·0건. 판정 2.926–4.488 ms, 재실행 수집 5.306 ms. |
+| AI 호출 2회 | 데모 7.554 ms, 미응답 165.968 ms(설정 기한 150 ms). 보고서 2건 모두 HTTP 200, 같은 검토 상태와 원본. |
+| 동시 수집·장애 | 같은 이벤트 12회 동시 전송에서 수락 1·중복 11, 추가 충돌은 HTTP 409. 본문 전송 중단은 400, 수집 0. 기록 꺼짐, 출력 경로가 파일인 경우, Windows 읽기 전용 파일에서 판정·저장·원본 조회를 확인했다. |
+| 회귀 | 전체 백엔드 28개 통과(20.185초), 그중 추적 집중 검사 8개. 계약 예제 132개 통과. 실패 0, 스킵 0. |
+
+검증 범위는 로컬 HTTP와 표준 라이브러리 파일 내보내기다. OpenTelemetry SDK·외부 Collector·Prometheus·Grafana 설치 및 실행, 실 CI·클라우드·실제 모델 호출은 미실행이다.
