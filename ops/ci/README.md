@@ -57,7 +57,7 @@ py -3 ops/ci/import_ci_bundle.py --bundle $bundle --evidence-dir $sourceDir --po
 ## 입력, 설치와 응답 확인
 
 1. `ci_bundle.py`는 `run.json`과 `event.json`, 실행 ID에 대응하는 `evidence/ev-<runId>.json`만 UTF-8 JSON으로 읽는다. 수집기 실행 ID, 로컬 출처, 플랫폼, 상태, 시간, 개별 검사 집계와 SHA·이벤트 ID·원본 ID를 확인한다. `Test-BundleShapes.ps1`은 저장소의 v1 `CheckEvent`·`Evidence` 정의를 사용한다.
-2. 이 수집기가 실행한 `contracts`의 개별 원본인지 확인한다. PR 번호·SHA·검사명·시도·순번·상태·관찰 시각과 원본 ID를 대조한다. `passed`와 `failed`에는 실행 근거가 필요하다. 입력의 텍스트·URL은 JSON 값으로만 처리한다.
+2. 이 수집기가 실행한 `contracts`의 개별 원본인지 확인한다. PR 번호·SHA·검사명·시도·순번·상태와 원본 ID를 대조한다. 두 `observedAt`은 v1 UTC 형식(`Z`, 소수 초 생략 또는 1–6자리)과 달력에서 유효해야 한다. 같은 날의 `19:27:49.544Z`와 `19:27:49.544000Z`는 같은 순간이다. 1µs라도 다르면 원본 설치와 HTTP 전송 전에 종료 코드 2를 반환한다. 수락한 이벤트와 원본은 각각 입력의 시각 표기를 유지한다. `passed`와 `failed`에는 실행 근거가 필요하다. 입력의 텍스트·URL은 JSON 값으로만 처리한다.
 3. `import_ci_bundle.py`는 검증한 원본 바이트를 `$sourceDir`의 임시 파일에 끝까지 기록하고 동기화한 뒤 `<evidenceId>.json` 이름으로 설치한다. Windows의 이름 변경은 기존 이름을 교체하지 않는다. 먼저 설치된 원본이 같은 JSON이면 기존 바이트를 재사용한다. 내용이 다르면 충돌을 보고한다.
 4. `127.0.0.1`의 지정 포트에서 `GET /api/evidence/{id}`로 서버에 보이는 원본과 입력을 대조한 뒤 `POST /api/events`를 보낸다. v1 영수증의 이벤트 ID와 HTTP 상태를 함께 확인한다. 신규 수락은 `201 accepted`, 재전송은 `200 duplicate`다.
 
@@ -93,3 +93,16 @@ py -3 ops/ci/import_ci_bundle.py --bundle $bundle --evidence-dir $sourceDir --po
 ```powershell
 py -3 ops/ci/test_import_ci_bundle.py
 ```
+
+### RE-15 관찰 시각
+
+2026-12-02 05:03:11.241–05:03:23.550 KST, Win32NT 10.0.26200·Python 3.12.10·PowerShell 7.7.0에서 UTC 집중 검사 **4개 통과, 실패 0, 스킵 0, 미실행 0**. 기준 제품은 `b26ab88c29e07e423d5f7160f62f3bb6a316fc7e`, 검사한 PR 44의 대상은 `c47b154ddeb376a0ab928290c486e5772b3ccd98`이다. 사례마다 새 SQLite와 원본 폴더로 백엔드를 기동했고, 실제 CLI 영수증·보드 이력·원본 바이트와 백엔드의 로컬 HTTP 기록을 대조했다. [수정 전 결과](../evidence/ci-to-board/time-before.json) · [수정 후 영수증·시각·해시](../evidence/ci-to-board/time-after/result.json)
+
+| 입력 또는 조작 | 실제 결과 |
+| --- | --- |
+| 이벤트 `.544000Z`, 원본 `.544Z` | 이전에는 종료 2였던 묶음을 941.3 ms에 `201 accepted`로 반영했다(1회). 이력 1건은 여섯 자리, 원본 HTTP 응답은 세 자리였다. 설치 파일과 수집기 원본의 SHA-256도 일치했다. |
+| 이벤트 `.544001Z`, 원본 `.544Z` | 종료 2. 원본 0·POST 0·이력 0이었다. |
+| 2026년 2월 29일, 소수 초 일곱 자리, `+00:00` 표기 | 잘못된 입력 조합 여섯 개 모두 종료 2. 원본 0·POST 0·이력 0이었다. |
+| 같은 묶음 재전송 | 2024년 2월 29일의 `08:15:20Z`와 `08:15:20.000000Z`를 같은 순간으로 받아들였다. 기존 원본은 재사용했고 첫 POST는 201, 재전송은 200 `duplicate`, 이력은 1건이었다. 이후 같은 원본 ID에 시각 표기를 바꾼 파일을 넣으려 하자 종료 3이었고, 기존 파일의 BOM·공백까지 보존됐다. |
+
+측정 명령은 `py -3 ops/ci/test_import_observed_at.py --record ops/evidence/ci-to-board/time-after`였다. 다음 실행은 `py -3 ops/ci/test_import_observed_at.py`로 같은 네 가지 검사를 임시 환경에서 재현한다. 기존 가져오기 회귀 `py -3 ops/ci/test_import_ci_bundle.py`도 39.347초에 11개가 모두 통과했다. 여기에는 ID와 문서 불일치, 원본 충돌, 중단 뒤 재개가 포함된다.

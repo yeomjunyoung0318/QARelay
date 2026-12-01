@@ -134,13 +134,15 @@ def load_bundle(path):
     require(source["id"] == run["evidenceId"], "원본 ID가 실행 기록과 다릅니다.")
     require(source["kind"] == "check_result", "개별 검사 원본이 필요합니다.")
     require(event["checkId"] == "contracts", "이 로컬 수집기가 실행한 검사는 contracts입니다.")
-    for field in ("prNumber", "headSha", "checkId", "attempt", "sequence", "status", "observedAt"):
+    for field in ("prNumber", "headSha", "checkId", "attempt", "sequence", "status"):
         require(event[field] == source[field], f"이벤트와 원본의 {field}가 다릅니다.")
     validate_observation_values(event, source)
     try:
-        datetime.fromisoformat(event["observedAt"])
+        event_time = datetime.fromisoformat(event["observedAt"])
+        source_time = datetime.fromisoformat(source["observedAt"])
     except ValueError as error:
         raise InvalidBundle("실제 UTC 관찰 시각이 필요합니다.") from error
+    require(event_time == source_time, "이벤트와 원본의 observedAt이 다른 UTC 시각입니다.")
     if event["status"] in ("passed", "failed"):
         require(source["executed"] is True, "개별 검사 집계와 원본의 실행 여부가 다릅니다.")
     return Bundle(event, source, event_bytes, source_bytes)
