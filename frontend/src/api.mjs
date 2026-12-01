@@ -1,0 +1,36 @@
+export async function requestJson(path, options) {
+  let response;
+  try {
+    response = await fetch(path, { cache: 'no-store', ...options });
+  } catch {
+    throw new Error('서버에 연결할 수 없습니다.');
+  }
+  if (!response.ok) {
+    const messages = {
+      404: '요청한 자료를 찾을 수 없습니다.',
+      409: '기록이 충돌했습니다. 보드를 다시 확인하세요.',
+      502: '백엔드에 연결할 수 없습니다.',
+      504: '백엔드 응답 시간이 초과됐습니다.',
+    };
+    throw new Error(`${messages[response.status] ?? '요청을 처리하지 못했습니다.'} (HTTP ${response.status})`);
+  }
+  let value;
+  try {
+    value = await response.json();
+  } catch {
+    throw new Error('서버의 JSON 응답을 읽을 수 없습니다.');
+  }
+  if (value?.schemaVersion !== 1) throw new Error('지원하는 v1 응답 형식을 확인할 수 없습니다.');
+  return value;
+}
+
+export function boardUrl(number, view = 'checks') {
+  const params = new URLSearchParams({ pr: String(number) });
+  if (view !== 'checks') params.set('view', view);
+  return '/?' + params;
+}
+
+export function evidencePath(id) {
+  return typeof id === 'string' && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(id)
+    ? '/api/evidence/' + id : null;
+}
