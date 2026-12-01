@@ -1,11 +1,15 @@
-import shutil
+import json
+import os
 from pathlib import Path
+import shutil
+import subprocess
 from subprocess import CompletedProcess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from collect_contract_evidence import CONTRACT_ENTRY, ROOT, classify_result, execute_suite
+from collect_contract_evidence import CONTRACT_ENTRY, ROOT, classify_result, collect, execute_suite
 
 
 class EvidenceTests(unittest.TestCase):
@@ -89,6 +93,50 @@ class EvidenceTests(unittest.TestCase):
     def test_missing_runtime_keeps_environment_blocked(self):
         with patch("collect_contract_evidence.shutil.which", return_value=None):
             self.assertEqual(execute_suite(ROOT)[:2], ("environment_blocked", False))
+
+    def test_missing_entry_cli_publishes_one_not_run_bundle_per_commit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory)
+            env = {key: value for key, value in os.environ.items() if not key.upper().startswith("GIT_")}
+            env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", GITHUB_ACTIONS="false",
+                       GIT_AUTHOR_NAME="QA Fixture", GIT_AUTHOR_EMAIL="qa@example.invalid",
+                       GIT_COMMITTER_NAME="QA Fixture", GIT_COMMITTER_EMAIL="qa@example.invalid")
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=fixture, env=env, timeout=10)
+
+            git("init", "-q", "--template=", "--object-format=sha1")
+            script = fixture / "ops/ci/collect_contract_evidence.py"
+            script.parent.mkdir(parents=True)
+            shutil.copyfile(ROOT / "ops/ci/collect_contract_evidence.py", script)
+            for relative in ("README.md", "contracts/README.md"):
+                with self.subTest(relative=relative):
+                    file = fixture / relative
+                    file.parent.mkdir(exist_ok=True)
+                    file.write_text("Synthetic fixture.\n", encoding="utf-8")
+                    git("add", "--", relative)
+                    git("commit", "-qm", relative)
+                    sha = git("rev-parse", "HEAD").decode().strip()
+                    output = fixture / "bundles" / sha
+                    result = subprocess.run([sys.executable, str(script), "--pr-number", "51", "--output-root", str(output)],
+                                            cwd=fixture, env=env, capture_output=True, timeout=20)
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    record = json.loads(result.stdout)
+                    self.assertEqual((record["status"], record["headSha"], record["counts"]), ("not_run", sha, None))
+                    bundle = Path(record["artifact"])
+                    self.assertEqual(list(output.iterdir()), [bundle])
+                    event = json.loads((bundle / "event.json").read_bytes())
+                    source = json.loads((bundle / "evidence" / (event["evidenceId"] + ".json")).read_bytes())
+                    self.assertEqual((event["status"], event["headSha"], source["headSha"]), ("not_run", sha, sha))
+                    self.assertIs(source["executed"], False)
+
+    def test_git_read_failure_does_not_publish_a_missing_check(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "bundles"
+            failure = subprocess.CalledProcessError(128, "git ls-tree")
+            with patch("collect_contract_evidence.subprocess.check_output", side_effect=["2" * 40, failure]), \
+                    patch.dict(os.environ, GITHUB_ACTIONS="false"), self.assertRaises(subprocess.CalledProcessError):
+                collect(51, 1, output)
+            self.assertFalse(output.exists())
 
     @unittest.skipUnless(shutil.which("pwsh"), "PowerShell runtime unavailable")
     def test_missing_suite_and_broken_fixture(self):

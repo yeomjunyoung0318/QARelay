@@ -56,6 +56,8 @@ py -3 ops/ci/import_ci_bundle.py --bundle $bundle --evidence-dir $sourceDir --po
 
 ## 입력, 설치와 응답 확인
 
+대상 커밋에 `contracts/Test-Contracts.ps1`이 없으면 수집기는 종료 코드 1과 `not_run` 묶음 경로를 출력한다. 원본의 `executed`는 false이고 개별 검사 수는 미측정이다. 출력한 묶음을 가져오면 필수 계약 검사는 보류로 유지되고 이력에서 미실행 원본을 열 수 있다. `contracts/` 폴더 전체가 없는 경우에도 같은 절차를 쓴다. Git 트리 읽기 오류로 묶음을 만들 수 없으면 먼저 체크아웃을 확인한다.
+
 계약 검사가 첫 실패에서 멈추면 개별 원본의 `message`에 재개 위치를 표시한다. 수집기는 실패 종료와 개별 실패 집계를 확인하고, 검사에 사용한 Git 스냅샷의 `contracts/Test-Contracts.ps1`에서 보고된 행에 `Confirm-Check` 호출이 하나인지 대조한다. 행 정보가 없거나 모호하면 실패 상태를 보존하고 위치를 미확인으로 표시한다. 첫 실패 이후의 검사 결과도 미확인이다.
 
 1. `ci_bundle.py`는 `run.json`과 `event.json`, 실행 ID에 대응하는 `evidence/ev-<runId>.json`만 UTF-8 JSON으로 읽는다. 수집기 실행 ID, 로컬 출처, 플랫폼, 상태, 시간, 개별 검사 집계와 SHA·이벤트 ID·원본 ID를 확인한다. `Test-BundleShapes.ps1`은 저장소의 v1 `CheckEvent`·`Evidence` 정의를 사용한다.

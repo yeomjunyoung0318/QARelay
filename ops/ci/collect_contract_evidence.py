@@ -29,12 +29,12 @@ def summary_fields(pairs):
 
 
 def execute_suite(checkout):
-    shell = shutil.which("pwsh")
-    if not shell:
-        return "environment_blocked", False, "PowerShell 7.5 이상을 찾을 수 없다.", None
     entry = checkout / CONTRACT_ENTRY
     if not entry.is_file():
         return "not_run", False, "대상 커밋에 계약 검사 진입점이 없다.", None
+    shell = shutil.which("pwsh")
+    if not shell:
+        return "environment_blocked", False, "PowerShell 7.5 이상을 찾을 수 없다.", None
     try:
         run = subprocess.run(
             [shell, "-NoProfile", "-NonInteractive", "-File", str(entry), "-AsJson"],
@@ -89,10 +89,13 @@ def collect(pr_number, attempt, output_root):
     if hosted and os.environ.get("GITHUB_SHA") != sha:
         raise ValueError("호스팅 실행의 대상 커밋과 체크아웃이 다르다.")
     start = perf_counter()
-    archive = subprocess.check_output(["git", "archive", "--format=zip", sha, "contracts"], cwd=ROOT)
     with tempfile.TemporaryDirectory(prefix="qa-relay-contracts-") as folder:
-        with zipfile.ZipFile(io.BytesIO(archive)) as snapshot:
-            snapshot.extractall(folder)
+        # ls-tree는 경로 부재를 빈 결과로, 커밋 조회 실패를 종료 오류로 구분한다.
+        entry = subprocess.check_output(["git", "ls-tree", "-z", "--name-only", sha, "--", CONTRACT_ENTRY], cwd=ROOT)
+        if entry:
+            archive = subprocess.check_output(["git", "archive", "--format=zip", sha, "contracts"], cwd=ROOT)
+            with zipfile.ZipFile(io.BytesIO(archive)) as snapshot:
+                snapshot.extractall(folder)
         status, executed, message, counts = execute_suite(Path(folder))
 
     run_id = uuid.uuid4().hex
