@@ -1,0 +1,39 @@
+import http from 'node:http';
+import https from 'node:https';
+
+export function proxyApi(request, response, backendOrigin, path) {
+  const target = new URL(backendOrigin);
+  const transport = target.protocol === 'https:' ? https : http;
+  const headers = { accept: 'application/json' };
+  if (request.headers['content-type']) headers['content-type'] = request.headers['content-type'];
+  if (request.headers['content-length'] !== undefined) headers['content-length'] = request.headers['content-length'];
+
+  const upstream = transport.request(target, {
+    method: request.method, path, headers, signal: AbortSignal.timeout(15000),
+  }, received => {
+    if (received.statusCode >= 300 && received.statusCode < 400) {
+      received.resume();
+      return sendJson(response, 502, { schemaVersion: 1, error: '백엔드가 다른 주소로 응답했습니다.' });
+    }
+    response.writeHead(received.statusCode, { 'Content-Type': 'application/json; charset=utf-8' });
+    received.on('error', () => response.destroy());
+    received.pipe(response);
+  });
+  response.on('close', () => upstream.destroy());
+  upstream.on('error', error => {
+    if (response.destroyed || response.writableEnded) return;
+    if (response.headersSent) return response.destroy();
+    const timedOut = error.code === 'ABORT_ERR';
+    sendJson(response, timedOut ? 504 : 502, {
+      schemaVersion: 1,
+      error: timedOut ? '백엔드 응답 시간이 초과됐습니다.' : '백엔드에 연결할 수 없습니다.',
+    });
+  });
+  request.on('error', () => upstream.destroy());
+  request.pipe(upstream);
+}
+
+export function sendJson(response, statusCode, body) {
+  response.writeHead(statusCode, { 'Content-Type': 'application/json; charset=utf-8' });
+  response.end(JSON.stringify(body));
+}

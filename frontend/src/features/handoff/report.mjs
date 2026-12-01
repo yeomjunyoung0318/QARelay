@@ -1,0 +1,52 @@
+import { evidencePath } from '../../api.mjs';
+import { commitSha, element, evidenceLink, facts, formatUtc, reviewBadge, viewTitle } from '../../presentation.mjs';
+
+export function renderHandoff(container, report, board) {
+  if (report.prNumber !== board.pr.number || report.headSha !== board.pr.headSha ||
+      report.reviewState !== board.reviewState) {
+    throw new Error('보드와 보고서의 PR, 대상 SHA 또는 판정이 다릅니다. 보드를 다시 조회하세요.');
+  }
+  const sources = new Map(report.evidence.map(source => [source.id, source.sourceUrl]));
+  const summary = displayableSummary(report, sources);
+  const summaryCard = element('section', 'card card-body');
+  const summaryMode = summary ? '데모 요약' : '요약 미제공';
+  summaryCard.append(element('h3', 'h6 fw-semibold mb-3', summaryMode));
+  if (summary) {
+    summaryCard.append(element('p', '', summary.summary),
+      element('h4', 'h6 mb-1', '미해결 항목'), textList(summary.unresolved, '미해결 항목 없음'),
+      element('h4', 'h6 mb-1', '다음 단계'), textList(summary.nextSteps, '제시된 다음 단계 없음'),
+      element('h4', 'h6 mb-2', '인용 근거'), sourceList(summary.evidenceIds, sources));
+  } else {
+    summaryCard.append(element('p', 'mb-0 text-body-secondary', '요약 없이 검사 범위와 원본 근거를 확인할 수 있습니다.'));
+  }
+
+  container.replaceChildren(element('div', 'mb-3', viewTitle('인수인계 보고서')),
+    element('div', 'row g-3',
+      element('div', 'col-xl-6', element('section', 'card card-body',
+        element('h3', 'h6 fw-semibold mb-3', '보고서 기준'),
+        facts([['대상 PR', `#${report.prNumber}`],
+          ['결과 기준 SHA', commitSha(report.headSha)],
+          ['생성 시각', formatUtc(report.generatedAt)], ['검토 상태', reviewBadge(report.reviewState)],
+          ['검사 범위', report.scope.join(', ') || '없음'], ['미확인 검사', report.unverified.join(', ') || '없음']]),
+        element('h4', 'h6 border-top pt-3 mt-3', '원본 근거'), sourceList([...sources.keys()], sources))),
+      element('div', 'col-xl-6', summaryCard)));
+}
+
+function displayableSummary(report, sources) {
+  const summary = report.summary;
+  if (report.summaryMode !== 'demo' || summary?.mode !== 'demo' || typeof summary.summary !== 'string') return null;
+  if (![summary.unresolved, summary.nextSteps, summary.evidenceIds].every(Array.isArray)) return null;
+  if (!summary.evidenceIds.every(id => evidencePath(id) && sources.get(id) === evidencePath(id))) return null;
+  return summary;
+}
+
+function textList(items, empty) {
+  if (!items.length) return element('p', 'small text-body-secondary', empty);
+  return element('ul', 'small ps-3', ...items.map(text => element('li', '', text)));
+}
+
+function sourceList(ids, sources) {
+  if (!ids.length) return element('p', 'small text-body-secondary mb-0', '연결된 원본 없음');
+  return element('ul', 'list-unstyled d-flex flex-wrap gap-2 mb-0', ...ids.map(id =>
+    element('li', 'bg-body-tertiary rounded px-2 py-1', evidenceLink(id, sources.get(id)))));
+}

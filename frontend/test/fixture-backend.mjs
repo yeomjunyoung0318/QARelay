@@ -1,0 +1,84 @@
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+
+const examples = new URL('../../contracts/examples/', import.meta.url);
+const readExample = async name => JSON.parse(await readFile(new URL(name, examples), 'utf8'));
+
+// 두 회차의 계약 예제만 돌려준다. 제품의 이벤트 검증·검토 정책은 백엔드 테스트에서 실행한다.
+export async function createFixtureBackend({ noSummary = false, missingEvidence, sampleText, requiredSkip = false } = {}) {
+  const [initial, initialReport, demo] = await Promise.all([
+    readExample('board.json'), readExample('handoff.json'), readExample('demo.json'),
+  ]);
+  if (sampleText) initial.pr.title = sampleText;
+  if (requiredSkip) {
+    initial.pr.requiredChecks.push('accessibility');
+    initial.checks.find(check => check.checkId === 'accessibility').required = true;
+    initialReport.summary.summary = '필수로 지정한 키보드 검사를 이번 회차에서 건너뛰었다.';
+  }
+  const after = structuredClone(initial);
+  const afterReport = structuredClone(initialReport);
+  const rerun = demo.rerunEvents[0];
+  const row = after.checks.find(check => check.checkId === rerun.checkId);
+  const oldEvidence = row.evidenceId;
+  Object.assign(row, {
+    status: rerun.status, attempt: rerun.attempt,
+    evidenceId: rerun.evidenceId, sourceUrl: '/api/evidence/' + rerun.evidenceId,
+  });
+  after.history.push(rerun);
+  after.reviewState = afterReport.reviewState = requiredSkip ? 'on_hold' : 'reviewable';
+  after.reviewedAt = afterReport.generatedAt = rerun.observedAt;
+  afterReport.unverified = afterReport.unverified.filter(check => check !== rerun.checkId);
+  Object.assign(afterReport.evidence.find(source => source.id === oldEvidence), {
+    id: row.evidenceId, sourceUrl: row.sourceUrl,
+  });
+  Object.assign(afterReport.summary, {
+    summary: '합성 결제 흐름의 두 번째 시도가 통과했다.',
+    unresolved: ['선택 검사인 보고서 날짜 형식 검사가 실패했다.'],
+    nextSteps: ['보고서 날짜 형식 검사의 원본을 확인한다.'],
+    evidenceIds: [rerun.evidenceId, 'ev-report'],
+  });
+  let rerunApplied = false;
+  const prPath = '/api/prs/' + initial.pr.number;
+  return createServer(async (request, response) => {
+    const send = (status, body) => {
+      response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+      response.end(JSON.stringify(body));
+    };
+    const path = new URL(request.url, 'http://127.0.0.1').pathname;
+    if (request.method === 'POST' && path === `/api/demo/prs/${initial.pr.number}/rerun`) {
+      rerunApplied = true;
+      return send(200, after);
+    }
+    if (request.method === 'GET') {
+      if (path === '/api/prs') return send(200, { schemaVersion: 1, prs: [initial.pr] });
+      if (path === prPath) return send(200, rerunApplied ? after : initial);
+      if (path === prPath + '/handoff') {
+        const report = rerunApplied ? afterReport : initialReport;
+        return send(200, noSummary ? { ...report, summaryMode: 'unavailable', summary: null } : report);
+      }
+      const match = /^\/api\/evidence\/([a-z0-9][a-z0-9_-]{0,63})$/.exec(path);
+      if (match && match[1] !== missingEvidence) {
+        try {
+          const evidence = await readExample('evidence/' + match[1] + '.json');
+          if (sampleText) evidence.message = sampleText;
+          return send(200, evidence);
+        } catch (error) {
+          if (error.code !== 'ENOENT') return send(500, { schemaVersion: 1, error: '예제 읽기 실패' });
+        }
+      }
+    }
+    send(404, { schemaVersion: 1, error: '예제에 없는 리소스입니다.' });
+  });
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const server = await createFixtureBackend({
+    noSummary: process.argv.includes('--no-summary'),
+    requiredSkip: process.argv.includes('--required-skip'),
+    missingEvidence: process.argv.find(arg => arg.startsWith('--missing='))?.slice('--missing='.length),
+    sampleText: process.argv.includes('--literal-text') ? '<em>합성 텍스트</em>' : undefined,
+  });
+  const port = Number(process.env.QA_BACKEND_PORT ?? 4310);
+  server.listen(port, '127.0.0.1', () => console.log(`QA Relay test fixture http://127.0.0.1:${port}`));
+}
