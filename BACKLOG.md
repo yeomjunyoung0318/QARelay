@@ -15,6 +15,7 @@
 - [x] RE-11 실행 중 AI 종료 시 보고서 GET p95 1030.1→279.6 ms. 원본 7/7 유지, AI 복구 첫 조회 데모 요약. 450 ms 뒤 반환되는 연결된 정상 응답도 전체 시간 한도 내에 수신했다. [중단 측정 전](ops/evidence/observability/unexpected-ai-outage-before.json) · [후](ops/evidence/observability/unexpected-ai-outage-after.json)
 - [ ] RE-12 보고서가 가리키는 판정 시각과 원본의 일치. Windows Chrome에서 보드와 보고서 조회 사이에 정상 이벤트를 수집했더니 새 11:45 근거와 이전 10:06 기준 시각이 함께 표시됐다. 보고서와 같은 판정에서 가져온 시각을 표시하고, 구버전 서버와 AI 미제공 경로에서도 서로 다른 결과를 섞지 않는지 확인한다. [재현 결과](ops/evidence/product/handoff-freshness-before.json)
 - [ ] RE-13 로컬 CI 산출물을 인수인계 보드에 한 번에 반영. 개별 계약 검사 170개가 통과한 PR 44에서 이벤트만 수집하자 `evidence_missing`이었고 원본 수동 복사 뒤에야 검토 가능이었다. 검증된 원본 설치 후 수집을 한 명령으로 수행하고, 재전송·중단 후 복구에서 이력 1건·동일 원본을 유지한다. [기준 실행](ops/evidence/ci-to-board/before/result.json)
+- [ ] RE-14 로컬 재실행 후 새로 보이는 검사 이벤트 수를 알린다. Windows Chrome에서 첫 재실행(8→9), 중복(9→9), 등록된 재실행이 없는 PR(0→0)의 알림이 모두 같았다. POST 한 번과 기존 초점을 유지하며 변경 건수와 현재 이력을 구분한다. [세 번의 실제 조작](ops/evidence/product/rerun-feedback-before.json)
 
 후속 과제는 실제 관측에 따라 판정 회귀, 장애 복구, 보고서 정확성, 지연, 접근성·사용성 순으로 등록한다.
 

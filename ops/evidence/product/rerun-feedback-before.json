@@ -1,0 +1,62 @@
+{
+  "startedAt": "2026-12-01T19:40:09.182Z",
+  "platform": "Win32NT",
+  "baseline": true,
+  "cases": [
+    {
+      "name": "첫 재실행",
+      "pr": 42,
+      "expectedNew": 1,
+      "expectedTotal": 9,
+      "outcome": "passed",
+      "previousCount": 8,
+      "currentCount": 9,
+      "added": [
+        "event-checkout-pass"
+      ],
+      "requests": [
+        "POST /api/demo/prs/42/rerun"
+      ],
+      "message": "로컬 데모 재실행 응답을 반영했습니다.",
+      "role": "status",
+      "focused": "rerun"
+    },
+    {
+      "name": "같은 재실행 반복",
+      "pr": 42,
+      "expectedNew": 0,
+      "expectedTotal": 9,
+      "outcome": "passed",
+      "previousCount": 9,
+      "currentCount": 9,
+      "added": [],
+      "requests": [
+        "POST /api/demo/prs/42/rerun"
+      ],
+      "message": "로컬 데모 재실행 응답을 반영했습니다.",
+      "role": "status",
+      "focused": "rerun"
+    },
+    {
+      "name": "재실행 이벤트가 없는 PR",
+      "pr": 44,
+      "expectedNew": 0,
+      "expectedTotal": 0,
+      "outcome": "passed",
+      "previousCount": 0,
+      "currentCount": 0,
+      "added": [],
+      "requests": [
+        "POST /api/demo/prs/44/rerun"
+      ],
+      "message": "로컬 데모 재실행 응답을 반영했습니다.",
+      "role": "status",
+      "focused": "rerun"
+    }
+  ],
+  "codeSha": "ab6605e48b6361d0314f46412677f00ad09412cf",
+  "browser": "Chrome/158.0.8127.37",
+  "distinctMessages": 1,
+  "verified": true,
+  "finishedAt": "2026-12-01T19:40:12.301Z"
+}
