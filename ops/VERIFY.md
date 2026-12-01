@@ -162,3 +162,28 @@ Windows Chrome에서 새 합성 PR 45의 12개 검사에 각각 24개의 이벤�
 ```powershell
 node tests/e2e/long-history.mjs --target b26ab88 --baseline
 ```
+
+## RE-18 새 계약 검사에서 보고서 인용과 원본 JSON까지
+
+**제품 `29da02762f60615880101371889f83faaa816c8e`에서 새로 실행한 계약 검사 172개가 통과했고 실패·스킵은 0개였다.** 2026-12-02 05:24:18–05:24:28 KST에 Win32NT 10.0.26200, Chrome 158.0.8127.37(1440×1000), Node 26.13.1, Python 3.12.10, PowerShell 7.7.0에서 측정했다. 로컬 합성(synthetic local) PR 44의 대상 SHA와 필수 검사 `contracts`를 수집 전에 지정했다. 새 SQLite와 원본 폴더, 격리 브라우저 프로필, 실제 프론트·백엔드·데모 AI 프로세스를 사용했다. [수집기 실행 기록](evidence/product/ci-handoff/bundles/a6b5746e111a4b538c5caf5516cc247e/run.json) · [단계별 검증 결과](evidence/product/ci-handoff/result.json)
+
+Chrome 큐에서 PR 42 다음의 PR 44를 선택하자 필수 검사 1개가 미실행·검토 보류로 표시됐다. 첫 영수증은 `accepted`였고, 새로고침 후 `contracts` 1차가 통과·검토 가능으로 바뀌었다. 보고서의 데모 요약 인용을 클릭하고 ‘원본 JSON 열기’를 누르자 수집기 파일과 같은 PR·전체 SHA·검사명·시도·순번·상태·관찰 시각·증빙 ID·172개 실행 메시지가 표시됐다. 관찰 시각은 `2026-12-01T20:24:23.896Z`였다. [초기 보류 화면](evidence/product/ci-handoff/windows-pr44-initial.png) · [보고서 인용에서 연 원본](evidence/product/ci-handoff/windows-pr44-source.png) · [해당 JSON](evidence/product/ci-handoff/bundles/a6b5746e111a4b538c5caf5516cc247e/evidence/ev-a6b5746e111a4b538c5caf5516cc247e.json)
+
+| 도달한 단계 | 시작부터 누적 | 해당 조작에서 표시·응답까지 |
+| --- | ---: | ---: |
+| 세 서비스와 Chrome 준비 | 3,176.9 ms | — |
+| PR 44의 초기 보류 화면 | 3,523.4 ms | — |
+| 새 수집기 명령 종료 | 5,745.3 ms | 1,921.2 ms (수집기 내부 1,610 ms) |
+| 가져오기 수락 영수증 | 6,720.0 ms | 966.2 ms |
+| 새로고침 후 검토 가능 표시 | 6,839.4 ms | 116.0 ms |
+| 보고서 탭 클릭 후 인용 표시 | 6,995.5 ms | 155.0 ms |
+| 인용 클릭 후 원본 상세 표시 | 7,044.4 ms | 45.2 ms |
+| ‘원본 JSON 열기’ 후 본문 표시 | **7,296.4 ms** | 55.9 ms |
+
+N=1이며 실행기 시작부터 Node 단조시계로 측정했다. 누적값은 서비스 준비, 실제 Chrome 입력과 가시 DOM 확인, 화면 캡처 시간을 포함한다. **수집기 호출부터 JSON 본문까지는 3,472.3 ms**였다. 재전송 영수증은 `duplicate`였고 Chrome 이력에서 PR 44는 1건, PR 42는 처음과 같은 8개 이벤트였다. 준비 1개·제품 8개·정리 1개가 통과했고 각 그룹의 실패·스킵·미실행은 0개였다. Chrome 종료 코드 0 및 격리 포트 3개의 반환을 확인했다. 실 CI·외부 모델은 미실행이다. [첫 영수증](evidence/product/ci-handoff/receipts/first.json) · [재전송 영수증](evidence/product/ci-handoff/receipts/replay.json)
+
+저장소 루트의 Windows PowerShell에서 다음 명령으로 같은 제품을 새로 검사한다. 실행기는 로컬 임시 체크아웃에서 `py -3 ops/ci/collect_contract_evidence.py --pr-number 44 --attempt 1`에 새 출력 경로를 주고, 생성된 묶음으로 `import_ci_bundle.py`를 두 번 호출한다. 기본 출력은 `tests/e2e/.qa-relay/ci-handoff-*`이며 각 실행의 경로를 출력한다. [보존한 증빙과 재현 명령](evidence/product/ci-handoff/README.md)
+
+```powershell
+node tests/e2e/ci-handoff.mjs --target 29da02762f60615880101371889f83faaa816c8e
+```
