@@ -1,44 +1,33 @@
 import assert from 'node:assert/strict';
 import { boardPath } from './pr-target-state.mjs';
+import { observeRerunPosts } from './pr-rerun-requests.mjs';
 
 const snapshot = board => ({ sha: board.pr.headSha, review: board.reviewState, reviewedAt: board.reviewedAt,
   history: board.history.map(event => event.eventId), checks: board.checks });
+
+export const displayedTab = () => ({
+  sha: document.querySelector('#head-sha').textContent, review: document.querySelector('#review-state').innerText,
+  feedback: document.querySelector('#rerun-feedback').innerText, retry: document.querySelector('#rerun-feedback a')?.href ?? null,
+});
 
 export async function measureStaleRerun(page, stack, shaA, expectedRerun) {
   await page.send('Page.bringToFront');
   const before = await stack.request(boardPath, 'Board');
   assert.equal(before.pr.headSha, expectedRerun.event.headSha);
   assert.equal(before.reviewState, 'reviewable');
-  const displayed = () => ({
-    sha: document.querySelector('#head-sha').textContent, review: document.querySelector('#review-state').innerText,
-    feedback: document.querySelector('#rerun-feedback').innerText, retry: document.querySelector('#rerun-feedback a')?.href ?? null,
-  });
-  const oldTab = await page.evaluate(displayed);
+  const oldTab = await page.evaluate(displayedTab);
   assert.equal(oldTab.sha, shaA);
   assert.equal(oldTab.feedback, '');
-  const posts = new Map();
-  const url = stack.origin.frontend + '/api/demo/prs/50/rerun';
-  await page.send('Network.enable');
-  const onRequest = ({ requestId, request }) => {
-    if (request.method === 'POST' && request.url === url) {
-      posts.set(requestId, { method: request.method, address: request.url, body: request.postData ?? null });
-    }
-  };
-  const onResponse = ({ requestId, response }) => {
-    if (posts.has(requestId)) posts.get(requestId).status = response.status;
-  };
-  page.events.on('Network.requestWillBeSent', onRequest);
-  page.events.on('Network.responseReceived', onResponse);
+  const trace = await observeRerunPosts(page, stack.origin.frontend);
   try {
     await page.click('#rerun');
     await page.waitFor(() => !document.querySelector('#rerun').hasAttribute('aria-disabled')
       && document.querySelector('#rerun-feedback').innerText.trim().length > 0);
-    const afterTab = await page.evaluate(displayed);
-    for (const [id, post] of posts) {
-      const { body, base64Encoded } = await page.send('Network.getResponseBody', { requestId: id });
-      const received = JSON.parse(base64Encoded ? Buffer.from(body, 'base64').toString('utf8') : body);
-      post.response = received.pr ? snapshot(received) : received;
-    }
+    const afterTab = await page.evaluate(displayedTab);
+    const posts = (await trace.read()).map(({ method, address, body, status, response, readError, networkError }) => {
+      assert.ok(response, readError ?? networkError ?? '재실행 응답 본문 없음');
+      return { method, address, body, status, response: response.pr ? snapshot(response) : response };
+    });
     const after = await stack.request(boardPath, 'Board');
     const oldIds = new Set(before.history.map(event => event.eventId));
     const added = after.history.filter(event => !oldIds.has(event.eventId));
@@ -49,10 +38,9 @@ export async function measureStaleRerun(page, stack, shaA, expectedRerun) {
       original = await stack.request('/api/evidence/' + expectedRerun.source.id, 'Evidence');
       assert.deepEqual(original, expectedRerun.source);
     }
-    return { oldTab, afterTab, postCount: posts.size, posts: [...posts.values()], before: snapshot(before),
+    return { oldTab, afterTab, postCount: posts.length, posts, before: snapshot(before),
       after: snapshot(after), added, configuredEventApplied, original };
   } finally {
-    page.events.off('Network.requestWillBeSent', onRequest);
-    page.events.off('Network.responseReceived', onResponse);
+    await trace.close();
   }
 }

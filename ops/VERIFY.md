@@ -255,3 +255,15 @@ Windows Chrome에서 PR 50의 A(`ed742b7`) 보고서 주소를 저장한 뒤, �
 ```powershell
 node tests/e2e/pr-target-change.mjs --target b0ee1c7f01723f6d682190ecb0708e191da4df8d
 ```
+
+## RE-25 이전 탭에서 다른 커밋의 재실행 방지
+
+Windows Chrome에서 열린 PR 50의 A(`45b3748`) 탭이 보낸 `expectedHeadSha: A` 요청은 HTTP 412로 끝났다. 화면은 재실행이 적용되지 않았음을 알리고 현재 보드 링크를 표시했다. B(`f3453ed`)는 이력 4건·10:20 UTC·검토 가능을 유지했고, 두 필수 통과 원본의 내용과 파일 해시도 같았다. 사용자가 링크로 B를 확인한 뒤 다시 누르자 `expectedHeadSha: B`를 담은 POST 한 건이 HTTP 200을 받았다. B는 이력 5건·10:30 UTC·검토 보류로 바뀌었고, 현재 `unit-tests` 2차 실패 원본은 `ev-pr50-b-rerun-unit`이었다. [Chrome의 두 요청과 응답](evidence/product/pr-target-guard/integrated/rerun-http.json) · [412 안내 화면](evidence/product/pr-target-guard/integrated/windows-pr50-a-412.png) · [B에서 연 실패 원본](evidence/product/pr-target-guard/integrated/windows-pr50-b-failure-source.png)
+
+같은 프론트와 이전 `b0ee1c7` 백엔드에서는 A 본문 한 건이 400을 받았다. 자동 재전송은 0건이었고 B의 이력 4건과 판정·원본이 보존됐다. 완주한 두 실행에서 준비 8개·제품 4개·정리 4개가 통과했고 실패·스킵·미실행은 0개였다. 첫 계측 시도의 오류 응답 본문 대기 시간 초과와 이후 보완, 기본 RE-23 명령의 호환 결과를 함께 기록했다. [이전 서버의 실제 요청](evidence/product/pr-target-guard/legacy-backend/rerun-http.json) · [환경·집계·재현 명령](evidence/product/pr-target-guard/README.md)
+
+```powershell
+$product = 'f3453ed90daa31f25f7bbf44131065e687d12320'
+node tests/e2e/pr-target-change.mjs --guard --target $product
+node tests/e2e/pr-target-change.mjs --guard --target $product --legacy-backend b0ee1c7f01723f6d682190ecb0708e191da4df8d
+```

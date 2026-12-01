@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-export async function submitDemoRerun(page, { keyboard = false } = {}) {
+export async function submitDemoRerun(page, { keyboard = false, allowRetryLink = false } = {}) {
   if (keyboard) await page.tabTo('#rerun');
   // 완료 문구가 지난 요청과 같아도 현재 요청이 끝난 뒤에만 보드를 읽는다.
   await page.evaluate(() => {
@@ -26,6 +26,6 @@ export async function submitDemoRerun(page, { keyboard = false } = {}) {
       focused: document.activeElement.id, retry: Boolean(feedback.querySelector('a')) };
   });
   assert.ok(display.message);
-  assert.equal(display.retry, false, display.message);
+  if (!allowRetryLink) assert.equal(display.retry, false, display.message);
   return display;
 }

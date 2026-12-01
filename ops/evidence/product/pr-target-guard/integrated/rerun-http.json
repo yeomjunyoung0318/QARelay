@@ -1,0 +1,149 @@
+{
+  "frontendSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+  "backendSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+  "idleAfterFeedbackMs": 1000,
+  "checkpoints": [
+    {
+      "name": "after-a-feedback-and-board-read",
+      "ms": 1252.3,
+      "postCount": 1
+    },
+    {
+      "name": "b-open-before-explicit-click",
+      "ms": 1426,
+      "postCount": 1
+    },
+    {
+      "name": "after-explicit-b-click-and-original",
+      "ms": 2862.5,
+      "postCount": 2
+    },
+    {
+      "name": "end",
+      "ms": 2862.8,
+      "postCount": 2
+    }
+  ],
+  "posts": [
+    {
+      "method": "POST",
+      "address": "http://127.0.0.1:59838/api/demo/prs/50/rerun",
+      "contentType": "application/json",
+      "body": "{\"expectedHeadSha\":\"45b3748d9e5e5204dbefb1a3dad8d2cc80e3135d\"}",
+      "atMs": 13.9,
+      "status": 412,
+      "responseType": "application/json; charset=utf-8",
+      "response": {
+        "schemaVersion": 1,
+        "error": "PR의 대상 커밋이 변경되어 재실행하지 않았습니다. 현재 보드를 확인하세요."
+      },
+      "endedAtMs": 33.8
+    },
+    {
+      "method": "POST",
+      "address": "http://127.0.0.1:59838/api/demo/prs/50/rerun",
+      "contentType": "application/json",
+      "body": "{\"expectedHeadSha\":\"f3453ed90daa31f25f7bbf44131065e687d12320\"}",
+      "atMs": 1433.6,
+      "status": 200,
+      "responseType": "application/json; charset=utf-8",
+      "response": {
+        "schemaVersion": 1,
+        "pr": {
+          "number": 50,
+          "title": "대상 커밋 전환 · 로컬 합성 (synthetic local)",
+          "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+          "requiredChecks": [
+            "contracts",
+            "unit-tests"
+          ]
+        },
+        "reviewedAt": "2026-01-12T10:30:00Z",
+        "reviewState": "on_hold",
+        "checks": [
+          {
+            "checkId": "contracts",
+            "required": true,
+            "status": "passed",
+            "reason": "observed",
+            "attempt": 1,
+            "evidenceId": "ev-pr50-b-contracts",
+            "sourceUrl": "/api/evidence/ev-pr50-b-contracts"
+          },
+          {
+            "checkId": "unit-tests",
+            "required": true,
+            "status": "failed",
+            "reason": "observed",
+            "attempt": 2,
+            "evidenceId": "ev-pr50-b-rerun-unit",
+            "sourceUrl": "/api/evidence/ev-pr50-b-rerun-unit"
+          }
+        ],
+        "history": [
+          {
+            "eventId": "event-pr50-a-contracts",
+            "prNumber": 50,
+            "headSha": "45b3748d9e5e5204dbefb1a3dad8d2cc80e3135d",
+            "checkId": "contracts",
+            "attempt": 1,
+            "sequence": 1,
+            "status": "passed",
+            "observedAt": "2026-01-12T10:00:00Z",
+            "evidenceId": "ev-pr50-a-contracts",
+            "schemaVersion": 1
+          },
+          {
+            "eventId": "event-pr50-b-contracts",
+            "prNumber": 50,
+            "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+            "checkId": "contracts",
+            "attempt": 1,
+            "sequence": 1,
+            "status": "passed",
+            "observedAt": "2026-01-12T10:10:00Z",
+            "evidenceId": "ev-pr50-b-contracts",
+            "schemaVersion": 1
+          },
+          {
+            "eventId": "event-pr50-a-late-contracts",
+            "prNumber": 50,
+            "headSha": "45b3748d9e5e5204dbefb1a3dad8d2cc80e3135d",
+            "checkId": "contracts",
+            "attempt": 2,
+            "sequence": 1,
+            "status": "passed",
+            "observedAt": "2026-01-12T11:00:00Z",
+            "evidenceId": "ev-pr50-a-late-contracts",
+            "schemaVersion": 1
+          },
+          {
+            "eventId": "event-pr50-b-unit",
+            "prNumber": 50,
+            "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+            "checkId": "unit-tests",
+            "attempt": 1,
+            "sequence": 1,
+            "status": "passed",
+            "observedAt": "2026-01-12T10:20:00Z",
+            "evidenceId": "ev-pr50-b-unit",
+            "schemaVersion": 1
+          },
+          {
+            "eventId": "event-pr50-b-rerun-unit",
+            "prNumber": 50,
+            "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+            "checkId": "unit-tests",
+            "attempt": 2,
+            "sequence": 1,
+            "status": "failed",
+            "observedAt": "2026-01-12T10:30:00Z",
+            "evidenceId": "ev-pr50-b-rerun-unit",
+            "schemaVersion": 1
+          }
+        ]
+      },
+      "endedAtMs": 1462.7
+    }
+  ]
+}
