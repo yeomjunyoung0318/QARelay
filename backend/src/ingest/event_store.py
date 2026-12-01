@@ -1,5 +1,5 @@
 import sqlite3
-from contextlib import closing
+from contextlib import closing, contextmanager
 from datetime import datetime
 
 
@@ -41,6 +41,11 @@ class EventStore:
             return self._insert_events(db, events)
 
     def history(self, pr_number, *, head_sha=None):
+        with self.read_history(pr_number, head_sha=head_sha) as events:
+            return list(events)
+
+    @contextmanager
+    def read_history(self, pr_number, *, head_sha=None):
         query = "SELECT * FROM check_events WHERE prNumber = ?"
         parameters = [str(pr_number)]
         if head_sha is not None:
@@ -48,8 +53,8 @@ class EventStore:
             parameters.append(head_sha)
         with closing(self._connect()) as db:
             # 관찰 시각이 같을 때의 표기와 선택 검사 순서는 최초 수신 순서를 따른다.
-            rows = db.execute(query + " ORDER BY rowid", parameters)
-            return [event_from_row(row) for row in rows]
+            with closing(db.execute(query + " ORDER BY rowid", parameters)) as rows:
+                yield (event_from_row(row) for row in rows)
 
     def _connect(self):
         db = sqlite3.connect(self.path)

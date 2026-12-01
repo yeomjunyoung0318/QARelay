@@ -190,7 +190,7 @@ class HandoffMetadataTests(BackendProcessTest):
             self.serving_relay(ai_enabled=True, additional_dir=EXAMPLES / "additional-pr") as relay,
             patch("backend.src.relay.evaluate_release", side_effect=collect_during_policy) as policy,
             patch("backend.src.relay.request_summary", side_effect=summarize),
-            patch.object(relay.events, "history", wraps=relay.events.history) as history,
+            patch.object(relay.events, "read_history", wraps=relay.events.read_history) as history,
         ):
             original = self.report()
         self.assertEqual((receipts[0][0], receipts[0][1]["result"]), (201, "accepted"))
@@ -222,7 +222,7 @@ class HandoffMetadataTests(BackendProcessTest):
             with (
                 self.subTest(enabled=enabled, upstream_status=upstream_status),
                 self.serving_relay(ai_enabled=enabled) as relay,
-                patch.object(relay.events, "history", wraps=relay.events.history) as history,
+                patch.object(relay.events, "read_history", wraps=relay.events.read_history) as history,
                 patch("backend.src.relay.evaluate_release", wraps=evaluate_release) as policy,
                 patch("backend.src.relay.read_evidence", wraps=read_evidence) as sources,
                 patch("backend.src.relay.build_handoff", wraps=build_handoff) as assembly,
