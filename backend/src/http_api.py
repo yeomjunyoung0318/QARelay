@@ -1,0 +1,134 @@
+import json
+import logging
+import re
+import sqlite3
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from .ingest.event_store import EventConflict
+from .relay import EvidenceUnavailable, InvalidEvidence, NotFound
+from .settings import LOOPBACK
+from .wire_format import InvalidDocument, decode_json
+
+
+ERROR_STATUS = {
+    InvalidDocument: 400,
+    NotFound: 404,
+    EventConflict: 409,
+    InvalidEvidence: 500,
+    EvidenceUnavailable: 503,
+}
+
+
+class RelayHTTPServer(ThreadingHTTPServer):
+    def __init__(self, relay):
+        self.relay = relay
+        super().__init__((LOOPBACK, relay.settings.port), RelayHandler)
+
+
+class RelayHandler(BaseHTTPRequestHandler):
+    timeout = 5
+
+    def do_GET(self):
+        self.respond(self.get_resource)
+
+    def do_POST(self):
+        self.respond(self.post_resource)
+
+    def get_resource(self, path):
+        relay = self.server.relay
+        if path == "/health":
+            return 200, {"status": "ok"}
+        if path == "/api/prs":
+            return 200, relay.pr_list()
+        match = re.fullmatch(r"/api/prs/([^/]+)(/handoff)?", path)
+        if match:
+            number = pr_number(match[1])
+            return 200, relay.handoff(number) if match[2] else relay.board(number)
+        match = re.fullmatch(r"/api/evidence/([^/]+)", path)
+        if match:
+            return 200, relay.evidence(match[1])
+        raise NotFound("경로를 찾을 수 없습니다.")
+
+    def post_resource(self, path):
+        relay = self.server.relay
+        if path == "/api/events":
+            receipt = relay.collect(self.read_json())
+            return (201 if receipt["result"] == "accepted" else 200), receipt
+        match = re.fullmatch(r"/api/demo/prs/([^/]+)/rerun", path)
+        if match:
+            number = pr_number(match[1])
+            if self.read_json(optional=True) != {}:
+                raise InvalidDocument("재실행 본문은 생략하거나 빈 객체를 보내세요.")
+            return 200, relay.rerun(number)
+        raise NotFound("경로를 찾을 수 없습니다.")
+
+    def read_json(self, optional=False):
+        lengths = self.headers.get_all("Content-Length", [])
+        if "Transfer-Encoding" in self.headers or len(lengths) > 1:
+            raise InvalidDocument("하나의 Content-Length로 JSON을 보내세요.")
+        raw_size = lengths[0] if lengths else "0"
+        if not re.fullmatch(r"[0-9]{1,10}", raw_size) or int(raw_size) > 65536:
+            raise InvalidDocument("요청 본문 한도는 64 KiB입니다.")
+        size = int(raw_size)
+        if not size and optional:
+            return {}
+        try:
+            raw = self.rfile.read(size)
+        except TimeoutError as error:
+            raise InvalidDocument("요청 본문 수신 시간이 지났습니다.") from error
+        if len(raw) != size:
+            raise InvalidDocument("요청 본문이 중단됐습니다.")
+        return decode_json(raw)
+
+    def respond(self, route):
+        try:
+            status, document = route(self.path.partition("?")[0])
+        except tuple(ERROR_STATUS) as error:
+            self.write_error(ERROR_STATUS[type(error)], str(error))
+        except sqlite3.OperationalError as error:
+            unavailable = (error.sqlite_errorcode & 0xff) in {
+                sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED, sqlite3.SQLITE_CANTOPEN,
+                sqlite3.SQLITE_IOERR, sqlite3.SQLITE_FULL, sqlite3.SQLITE_READONLY,
+            }
+            self.write_error(503 if unavailable else 500, "검사 저장소를 사용할 수 없습니다.")
+        except Exception as error:
+            logging.getLogger(__name__).error("요청 처리 실패 (%s)", type(error).__name__)
+            self.write_error(500, "요청을 처리할 수 없습니다.")
+        else:
+            self.write_json(status, document)
+
+    def send_error(self, code, message=None, explain=None):
+        # 기본 HTTP 파서 오류에는 요청 문자열이 섞일 수 있다.
+        self.write_error(code, "지원하지 않는 HTTP 요청입니다.")
+
+    def write_error(self, code, message):
+        self.write_json(code, {"schemaVersion": 1, "error": message})
+
+    def write_json(self, status, document):
+        raw = json.dumps(document, separators=(",", ":")).encode("utf-8")
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(raw)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass
+
+    def log_message(self, format, *args):
+        # 경로·요청 원문은 로컬 로그에 남기지 않는다.
+        pass
+
+
+def pr_number(value):
+    if not re.fullmatch(r"[0-9]+", value):
+        raise InvalidDocument("PR 번호는 양의 정수여야 합니다.")
+    try:
+        number = int(value)
+    except ValueError as error:
+        raise InvalidDocument("PR 번호의 길이를 확인하세요.") from error
+    if number < 1:
+        raise InvalidDocument("PR 번호는 양의 정수여야 합니다.")
+    return number

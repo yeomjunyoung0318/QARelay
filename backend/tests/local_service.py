@@ -1,0 +1,140 @@
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from contextlib import closing
+from http.client import HTTPConnection
+from pathlib import Path
+
+
+BACKEND = Path(__file__).resolve().parents[1]
+CONTRACTS = BACKEND.parent / "contracts"
+EXAMPLES = CONTRACTS / "examples"
+
+
+def example(name):
+    return json.loads((EXAMPLES / name).read_text(encoding="utf-8"))
+
+
+def http_json(port, method, path, body=None):
+    if body is not None and not isinstance(body, bytes):
+        body = json.dumps(body).encode("utf-8")
+    with closing(HTTPConnection("127.0.0.1", port, timeout=5)) as conn:
+        conn.request(method, path, body, {"Content-Type": "application/json"})
+        with conn.getresponse() as response:
+            return response.status, json.loads(response.read().decode("utf-8"))
+
+
+def available_port():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+class BackendProcessTest(unittest.TestCase):
+    def setUp(self):
+        scratch = BACKEND / ".qa-relay"
+        scratch.mkdir(exist_ok=True)
+        temp = tempfile.TemporaryDirectory(dir=scratch)
+        self.addCleanup(temp.cleanup)
+        self.temp = Path(temp.name)
+        self.evidence_dir = self.temp / "originals"
+        shutil.copytree(EXAMPLES / "evidence", self.evidence_dir)
+        self.db_path = self.temp / "data" / "events.sqlite3"
+        self.demo = example("demo.json")
+        self.pr = self.demo["pr"]
+        self.board_url = f"/api/prs/{self.pr['number']}"
+        self.rerun_url = f"/api/demo/prs/{self.pr['number']}/rerun"
+        self.port = available_port()
+        # 주소를 예약하고 listen하지 않아 다른 서비스와 무관하게 연결 실패를 재현한다.
+        self.refused_socket = socket.socket()
+        self.addCleanup(self.refused_socket.close)
+        self.refused_socket.bind(("127.0.0.1", 0))
+        self.ai_port = self.refused_socket.getsockname()[1]
+        self.entry = BACKEND / "server.py"
+        self.process = None
+        self.addCleanup(self.stop_backend)
+
+    def start_backend(self, timeout_ms=250):
+        env = dict(os.environ, QA_BACKEND_PORT=str(self.port), QA_DB_PATH=str(self.db_path),
+                   QA_EVIDENCE_DIR=str(self.evidence_dir), QA_AI_TIMEOUT_MS=str(timeout_ms),
+                   QA_AI_URL=f"http://127.0.0.1:{self.ai_port}")
+        self.process = subprocess.Popen(
+            [sys.executable, str(self.entry)], cwd=self.temp, env=env,
+            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        deadline = time.monotonic() + 8
+        while time.monotonic() < deadline:
+            if self.process.poll() is not None:
+                self.fail(f"backend exited: {self.process.stderr.read()!r}")
+            try:
+                if http_json(self.port, "GET", "/health") == (200, {"status": "ok"}):
+                    return
+            except OSError:
+                pass
+            time.sleep(0.015)
+        self.fail("backend readiness timed out")
+
+    def stop_backend(self):
+        if self.process is not None:
+            if self.process.poll() is None:
+                self.process.terminate()
+            self.process.wait(timeout=5)
+            self.process.stderr.close()
+            self.process = None
+
+    def request(self, method, path, body=None, *, status=200):
+        actual_status, value = http_json(self.port, method, path, body)
+        self.assertEqual(actual_status, status, (method, path, value))
+        if actual_status >= 400:
+            self.assertEqual(set(value), {"schemaVersion", "error"})
+            self.assertEqual(value["schemaVersion"], 1)
+            self.assertTrue(value["error"])
+        return value
+
+    def board(self):
+        return self.request("GET", self.board_url)
+
+    def rerun(self):
+        return self.request("POST", self.rerun_url)
+
+    def handoff(self):
+        return self.request("GET", self.board_url + "/handoff")
+
+    def write_source(self, source, file_id=None):
+        path = self.evidence_dir / ((file_id or source["id"]) + ".json")
+        path.write_text(json.dumps(source, ensure_ascii=False), encoding="utf-8")
+
+    def observation(self, name, *, executed=True, **changes):
+        event = dict(self.demo["rerunEvents"][0], eventId="event-" + name, evidenceId="ev-" + name)
+        event.update(changes)
+        source = example("evidence/ev-checkout-pass.json")
+        for field in ("prNumber", "checkId", "headSha", "attempt", "sequence", "status", "observedAt"):
+            source[field] = event[field]
+        source.update(id=event["evidenceId"], executed=executed)
+        self.write_source(source)
+        return event
+
+    def use_demo_events(self, initial, reruns):
+        # 운영 계약 원본을 보존한 채 다른 시드 이력을 가진 복제본으로 같은 진입점을 실행한다.
+        checkout = self.temp / "checkout"
+        scripts = checkout / "backend"
+        shutil.copytree(BACKEND / "src", scripts / "src", ignore=shutil.ignore_patterns("__pycache__"))
+        self.entry = scripts / "server.py"
+        shutil.copy2(BACKEND / "server.py", self.entry)
+        examples = checkout / "contracts/examples"
+        examples.mkdir(parents=True)
+        shutil.copy2(CONTRACTS / "v1.schema.json", examples.parent)
+        (examples / "demo.json").write_text(
+            json.dumps(dict(self.demo, initialEvents=initial, rerunEvents=reruns)), encoding="utf-8"
+        )
+
+
+def check_row(board, check_id="checkout-flow"):
+    return next(row for row in board["checks"] if row["checkId"] == check_id)

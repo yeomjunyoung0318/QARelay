@@ -1,0 +1,50 @@
+import json
+import logging
+import socket
+import time
+from contextlib import closing
+from http.client import HTTPConnection, HTTPException
+from threading import Timer
+
+from .wire_format import InvalidDocument, decode_json, validate_summary
+
+
+MAX_SUMMARY_BYTES = 65536
+
+
+def request_summary(settings, prepared):
+    allowed_ids = {row["evidenceId"] for row in prepared["checks"] if row["evidenceId"]}
+    body = json.dumps(prepared, ensure_ascii=False).encode("utf-8")
+    deadline = time.monotonic() + settings.ai_timeout
+    connection = HTTPConnection(settings.ai_host, settings.ai_port, timeout=settings.ai_timeout)
+    try:
+        with closing(connection):
+            connection.connect()
+            # 소켓 기본 타임아웃은 읽기마다 갱신된다. 조금씩 도착하는 응답에도 전체 기한을 적용한다.
+            timer = Timer(max(0, deadline - time.monotonic()), interrupt_read, args=(connection.sock,))
+            timer.start()
+            try:
+                connection.request("POST", "/v1/summaries", body, {"Content-Type": "application/json"})
+                with connection.getresponse() as response:
+                    if response.status != 200:
+                        raise InvalidDocument("데모 AI 응답 상태 오류")
+                    raw = response.read(MAX_SUMMARY_BYTES + 1)
+                    if len(raw) > MAX_SUMMARY_BYTES or response.length not in (0, None):
+                        raise InvalidDocument("데모 AI 응답 크기 오류")
+                    result = validate_summary(decode_json(raw), allowed_ids)
+                    if time.monotonic() >= deadline:
+                        raise TimeoutError("데모 AI 응답 기한 초과")
+                    return result
+            finally:
+                timer.cancel()
+    except (OSError, HTTPException, InvalidDocument) as error:
+        logging.getLogger(__name__).warning("데모 요약 미제공 (%s)", type(error).__name__)
+        return None
+
+
+def interrupt_read(sock):
+    try:
+        sock.shutdown(socket.SHUT_RDWR)
+    except OSError:
+        # 기한과 응답 종료가 겹칠 때는 소켓이 이미 닫혀 있을 수 있다.
+        pass
