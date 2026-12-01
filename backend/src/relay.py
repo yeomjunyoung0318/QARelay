@@ -72,10 +72,14 @@ class Relay:
             yield event
 
     def board(self, number):
+        return self._evaluate_board(number, include_prior_shas=True)
+
+    def _evaluate_board(self, number, *, include_prior_shas):
         pr = self.registered_demo(number)["pr"]
+        target_sha = pr["headSha"]
         with self.traces.span("qa.release.evaluate") as span:
-            history = self.events.history(number)
-            latest, reviewed_at = latest_for_target(history, pr["headSha"])
+            history = self.events.history(number, head_sha=None if include_prior_shas else target_sha)
+            latest, reviewed_at = latest_for_target(history, target_sha)
             ids = {event["evidenceId"] for event in latest.values() if event["evidenceId"]}
             originals = {key: read_evidence(self.settings.evidence_dir, key) for key in ids}
             rows, review_state = evaluate_release(pr, latest, originals)
@@ -104,7 +108,7 @@ class Relay:
     def handoff_with_reviewed_at(self, number, *, include_checks=False):
         with self.traces.span("qa.handoff.build") as report_span:
             report_span.attributes["qa.summary.enabled"] = self.settings.ai_enabled
-            board = self.board(number)
+            board = self._evaluate_board(number, include_prior_shas=False)
             summary = None
             if self.settings.ai_enabled:
                 prepared = summary_input(board)

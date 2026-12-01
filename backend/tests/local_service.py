@@ -7,9 +7,14 @@ import sys
 import tempfile
 import time
 import unittest
-from contextlib import closing
+from contextlib import closing, contextmanager
 from http.client import HTTPConnection
 from pathlib import Path
+from threading import Thread
+
+from backend.src.http_api import RelayHTTPServer
+from backend.src.relay import Relay
+from backend.src.settings import Settings
 
 
 BACKEND = Path(__file__).resolve().parents[1]
@@ -84,6 +89,20 @@ class BackendProcessTest(unittest.TestCase):
         )
         self.wait_for_health(self.process, self.port)
 
+    @contextmanager
+    def serving_relay(self, *, ai_enabled, additional_dir=None):
+        settings = Settings(self.port, self.db_path, self.evidence_dir, "127.0.0.1", self.ai_port,
+                            ai_timeout=2, ai_enabled=ai_enabled, additional_demos_dir=additional_dir)
+        relay = Relay(settings)
+        with RelayHTTPServer(relay) as server:
+            thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True)
+            thread.start()
+            try:
+                yield relay
+            finally:
+                server.shutdown()
+                thread.join(timeout=2)
+
     def wait_for_health(self, process, port):
         deadline = time.monotonic() + 8
         while time.monotonic() < deadline:
@@ -113,6 +132,24 @@ class BackendProcessTest(unittest.TestCase):
             self.assertEqual(value["schemaVersion"], 1)
             self.assertTrue(value["error"])
         return value
+
+    def response(self, path, method="GET", status=200, *, receive_buffer_bytes=None):
+        with closing(HTTPConnection("127.0.0.1", self.port, timeout=5)) as connection:
+            if receive_buffer_bytes is not None:
+                connection.connect()
+                connection.sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, receive_buffer_bytes)
+            connection.request(method, path)
+            with connection.getresponse() as reply:
+                raw = bytearray()
+                while chunk := reply.read1(65536):
+                    raw.extend(chunk)
+                self.assertEqual(reply.status, status, (method, path, raw))
+                self.assertEqual(len(reply.headers.get_all("Server", [])), 1)
+                self.assertEqual(len(reply.headers.get_all("Date", [])), 1)
+                self.assertEqual(reply.headers.get_all("Content-Type"), ["application/json; charset=utf-8"])
+                self.assertEqual(reply.headers.get_all("Cache-Control"), ["no-store"])
+                self.assertEqual(reply.headers.get_all("Content-Length"), [str(len(raw))])
+                return json.loads(raw), reply.headers.get_all("QA-Reviewed-At", [])
 
     def board(self):
         return self.request("GET", self.board_url)

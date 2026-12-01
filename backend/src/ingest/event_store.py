@@ -40,9 +40,15 @@ class EventStore:
             db.execute("BEGIN IMMEDIATE")
             return self._insert_events(db, events)
 
-    def history(self, pr_number):
+    def history(self, pr_number, *, head_sha=None):
+        query = "SELECT * FROM check_events WHERE prNumber = ?"
+        parameters = [str(pr_number)]
+        if head_sha is not None:
+            query += " AND headSha = ?"
+            parameters.append(head_sha)
         with closing(self._connect()) as db:
-            rows = db.execute("SELECT * FROM check_events WHERE prNumber = ? ORDER BY rowid", (str(pr_number),))
+            # 관찰 시각이 같을 때의 표기와 선택 검사 순서는 최초 수신 순서를 따른다.
+            rows = db.execute(query + " ORDER BY rowid", parameters)
             return [event_from_row(row) for row in rows]
 
     def _connect(self):

@@ -308,7 +308,7 @@ Win32NT 빌드 26200과 Python 3.12.10에서 보존된 PR 44 수집기 파일을
 
 `GET /api/prs/{number}/handoff?include=checks`는 `schemaVersion`, `report`, `checks`를 반환한다. `report`는 기존 Handoff 본문이고, `checks`는 해당 보고서에 사용한 보드의 전체 검사 행이다. 필수·선택 여부, 상태, 사유, 시도와 원본 링크를 한 행에서 읽는다. 원본이 없으면 그 행의 `evidenceId`와 `sourceUrl`은 null이다. [상세 보고서 계약 예제](../contracts/examples/handoff-with-checks.json)
 
-`src/http_api.py`가 보고서 GET의 쿼리를 읽고 `Relay.handoff_with_reviewed_at`에 상세 여부를 전달한다. 이 함수가 `Relay.board`를 한 번 평가한 뒤, AI가 활성화된 경우에만 그 보드에서 만든 입력으로 요약을 요청한다. `build_handoff`에 전달한 보드의 `checks`를 상세 응답에 넣고, 같은 보드의 `reviewedAt`을 `QA-Reviewed-At` 헤더에 싣는다. 요약이 미제공이어도 검사 행과 해당 원본을 조회할 수 있다.
+`src/http_api.py`가 보고서 GET의 쿼리를 읽고 `Relay.handoff_with_reviewed_at`에 상세 여부를 전달한다. 이 함수가 `Relay._evaluate_board`로 보드를 한 번 평가한 뒤, AI가 활성화된 경우에만 그 보드에서 만든 입력으로 요약을 요청한다. `build_handoff`에 전달한 보드의 `checks`를 상세 응답에 넣고, 같은 보드의 `reviewedAt`을 `QA-Reviewed-At` 헤더에 싣는다. 요약이 미제공이어도 검사 행과 해당 원본을 조회할 수 있다.
 
 `include` 값이 정확히 하나이고 `checks`일 때 상세 응답을 선택한다. 다른 이름의 쿼리 인자는 무시한다. `include` 생략·빈 값·다른 값·중복은 기본 Handoff를 반환한다. Python의 `Relay.handoff(number)`는 Handoff를, `Relay.handoff_with_reviewed_at(number)`는 Handoff와 기준 시각을 반환한다.
 
@@ -334,3 +334,36 @@ Win32NT 빌드 26200 · Python 3.12.10 · 기준 커밋 `8652b02`. 집중 회귀
 | 보고서 조립 도중 같은 SHA에 새 이벤트 수집 | 진행 중인 PR 42 보고서는 환경 차단 1차·10:06 UTC·기존 원본을, 다음 보고서는 통과 2차·10:10 UTC·새 원본을 반환했다. 같은 SHA와 검사 ID를 쓰는 PR 43은 자신의 1차 원본과 10:11 UTC를 반환했다. 세 응답 모두 해당 행·헤더·요약 인용이 일치했다. |
 
 독립 백엔드와 로컬 결정론적 AI를 실행해 PR 42의 상세 응답을 받았다. AI 종료 후에도 보류 판정과 원본 7개를 읽었고, 합성 재실행 후 검토 가능 판정과 10:10 UTC 헤더를 확인했다. 이때의 상세 응답 3개, 기본·중첩 Handoff 4개, 개별 CheckRow 21개가 모두 공통 스키마를 통과했다. 프론트 화면 통합은 별도 검증 범위다. 실 CI·클라우드·실제 모델 호출은 미실행이다.
+
+## RE-22 보고서의 SQLite 조회 범위
+
+기본 보고서와 `?include=checks` 보고서는 등록된 PR 번호와 대상 SHA를 함께 조건으로 주어 SQLite에서 이벤트를 읽는다. 기존 복합 인덱스의 앞 두 열이 `prNumber`, `headSha`다. 전체 보드와 로컬 재실행 응답은 그 PR의 모든 SHA 이력을 반환하며, 이전 시도의 원본은 이력의 증빙 ID로 조회할 수 있다. [변경 전 PR 48·49 측정](../ops/evidence/observability/report-history-before.json)
+
+두 조회 모두 최초 수신 순서(`rowid`)로 이벤트를 복구해 같은 정책을 적용한다. 검사 결과는 가장 높은 시도·순번을 따르고, `QA-Reviewed-At`은 현재 SHA에 수집된 **모든 시도** 중 가장 늦은 관찰을 따른다. 시간이 같은 관찰은 먼저 수신한 시각 표기를 사용한다. 현재 SHA에 관찰이 없으면 그 평가 시각과 미실행 필수 행을 반환한다.
+
+`Relay._evaluate_board`는 보고서 요청에서 `EventStore.history(number, head_sha=target_sha)`를 호출한다. SQLite가 반환한 행을 `event_from_row`로 복구하고 `latest_for_target`, `evaluate_release`를 거쳐 기존 요약 입력과 보고서를 조립한다. 합성 PR 48의 실제 SELECT 실행 계획은 `sqlite_autoindex_check_events_2 (prNumber=? AND headSha=?)`를 사용했다. 관찰이 있는 PR과 빈 PR에서 기본·상세 보고서 모두 이벤트 SELECT와 정책 평가가 각 1회였다. 활성 AI의 정상·503 응답에는 요약을 각 1회 요청했고, 명시적 비활성에서는 0회였다.
+
+저장소 루트의 Windows PowerShell에서 검증한다. 첫 명령은 두 보고서의 SQL·복구 행 수, 빈 PR, AI 가용 여부와 동시 수집을 확인한다.
+
+```powershell
+py -3 -m unittest discover -s backend/tests -k report_history -k detailed_handoff -k collection_during_evaluation -v
+py -3 -m unittest discover -s backend/tests -v
+pwsh -NoProfile -File contracts/Test-Contracts.ps1
+```
+
+Win32NT 빌드 26200 · Python 3.12.10 · SQLite 3.49.1에서 `13df9b5`가 만든 DB를 재사용했다. 추가 PR의 초기 시드를 비운 뒤 새 백엔드를 기동해 보드 전체, 생성 시각을 제외한 두 보고서, 이전 원본이 종전 응답과 일치하고 SQLite 스키마 버전 1이 보존되는 것을 확인했다. 실제 HTTP 회귀에서 전체 보드는 2,052행을 복구했고, 기본·상세 보고서는 각각 현재 SHA 4행과 이전 SHA 0행을 복구했다. 현재 필수 검사 결과는 10차 통과였고 기준 시각은 9차 관찰의 `12:00:00.125000Z`였다. 같은 시각의 `.125Z` 표기, 누락된 선택 원본, 같은 SHA인 다른 PR도 함께 검증했다.
+
+AI를 끄고 독립 백엔드 프로세스에서 경로별로 한 번 예열한 뒤 7번씩 조회했다. 표본은 루프백 HTTP 연결부터 JSON 해석까지이며, PR·경로의 요청 순서는 회차마다 뒤집었다. 각 셀은 p50 / p95 밀리초다. 통과 조건은 조회 행 수와 응답 계약이다.
+
+| PR · 전체 이력 | 보고서 | 변경 전 | 변경 후 |
+| --- | --- | ---: | ---: |
+| 48 · 2,052행 | 기본 | 15.993 / 18.031 | 6.617 / 8.798 |
+| 48 · 2,052행 | 상세 | 14.713 / 16.151 | 5.956 / 6.143 |
+| 49 · 4행 | 기본 | 7.918 / 8.793 | 6.227 / 10.230 |
+| 49 · 4행 | 상세 | 6.894 / 11.573 | 6.046 / 7.138 |
+
+공통 합성 PR 48·49로 상세 보고서의 행 수와 지연을 독립 측정하는 총괄 재현 명령은 `py -3 tests/e2e/report-history-cost.py --target (git rev-parse --short HEAD)`다.
+
+Windows에서 전체 보드·재실행의 481,360바이트 응답을 기본 수신 버퍼의 Python HTTP 클라이언트로 반복 조회하자 5초 읽기 시간 초과가 변경 전 12건 중 6건, 변경 후 12건 중 3건 발생했다. 같은 DB에서 클라이언트 소켓에 1 MiB 수신 버퍼를 지정한 경우 두 버전 모두 12건 전부 응답했다. 변경 후 PowerShell `Invoke-WebRequest`로도 전체 보드·재실행을 두 번씩 호출해 4건 모두 HTTP 200, 본문 481,360바이트, 이력 2,052건을 확인했다. 대용량 회귀는 이 버퍼와 최대 64 KiB 단위 읽기를 사용해 실제 본문 길이가 `Content-Length`와 같은지 확인한다. 이 회귀를 24회 반복해 전체 보드와 재실행 응답 48건의 이력 2,052개를 각각 대조했다.
+
+첫 전체 회귀에서 재실행 응답 수신 오류가 1건 있었다. 수신 검증을 보완한 최종 실행은 집중 9개, 이를 포함한 백엔드 전체 63개, 공통 계약 181개가 통과했고 각 실행의 실패·스킵은 0개였다. 실 CI·외부 운영 연동·실제 모델 호출은 미실행이다.
