@@ -20,7 +20,7 @@ async function snapshot(page, number) {
   }));
 }
 
-export async function inspectViewSwitch(page, origin, view, width, from, to, mode) {
+export async function inspectViewSwitch(page, origin, view, width, from, to, mode, checksQuery) {
   await page.viewport(width, 850);
   const url = origin + '/?pr=' + from + (view === 'checks' ? '' : '&view=' + view);
   await page.send('Page.navigate', { url });
@@ -55,8 +55,9 @@ export async function inspectViewSwitch(page, origin, view, width, from, to, mod
     assert.ok(ids.every(id => final.sources.includes(id)));
     assert.ok(final.sources.every(id => to === 42 ? !id.startsWith('ev-pr43-') : ids.includes(id)));
     const board = '/api/prs/' + to;
-    const listAndBoard = [['GET', '/api/prs'], ['GET', board]];
-    const directRoute = [['GET', '/api/prs'], ['GET', view === 'handoff' ? board + '/handoff?include=checks' : board]];
+    const listAndBoard = [['GET', '/api/prs'], ['GET', board + checksQuery]];
+    const routes = { checks: board + checksQuery, history: board, handoff: board + '/handoff?include=checks' };
+    const directRoute = [['GET', '/api/prs'], ['GET', routes[view]]];
     const expectedDirect = mode === 'after' || view === 'checks';
     assert.equal(direct, expectedDirect);
     assert.deepEqual(requests, expectedDirect ? directRoute : [...listAndBoard, ...directRoute]);

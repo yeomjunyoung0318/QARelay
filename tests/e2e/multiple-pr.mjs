@@ -142,7 +142,7 @@ async function main() {
   const browser = new WindowsBrowser(multi);
   const record = { startedAt: new Date().toISOString(), platform: 'Win32NT', windows: release(), node: process.version, cases: [] };
   const posts = [];
-  let page, pr42, pr43, initial42, failed43, first42;
+  let page, pr42, pr43, initial42, failed43, first42, checksQuery = '';
   const cases = [
     ['multi-start', async () => {
       Object.assign(run, await exportProduct(repo, scratch, values.target));
@@ -150,6 +150,10 @@ async function main() {
       run.python = command('py', ['-3', '-c', 'import sys; print(sys.executable)']);
       record.python = command(run.python, ['--version']);
       const examples = join(run.source, 'contracts/examples');
+      if (switchMode) {
+        const schema = await loadJson(join(run.source, 'contracts/v1.schema.json'));
+        if (Object.hasOwn(schema.$defs, 'CheckOverview')) checksQuery = '?include=checks';
+      }
       pr42 = await loadJson(join(examples, 'demo.json'));
       pr43 = await loadJson(join(examples, 'additional-pr/pr-43.json'));
       assert.equal(pr42.pr.headSha, pr43.pr.headSha);
@@ -231,7 +235,7 @@ async function main() {
       ['handoff', 1440, 42, 43], ['handoff', 320, 43, 42],
       ['history', 1440, 42, 43], ['checks', 320, 43, 42],
     ].map(([view, width, from, to]) => [view + '-' + width,
-      () => inspectViewSwitch(page, multi.origin.frontend, view, width, from, to, switchMode)])];
+      () => inspectViewSwitch(page, multi.origin.frontend, view, width, from, to, switchMode, checksQuery)])];
     for (const [id, verify] of selectedCases) {
       if (blockedBy) { record.cases.push({ id, status: 'not_run', blockedBy }); continue; }
       const started = performance.now();
