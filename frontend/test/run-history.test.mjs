@@ -251,11 +251,10 @@ test('Windows Chrome 검사별 재실행 이력', async t => {
     await openHistory(45);
     await page.click(second + ' button');
     assert.equal((await page.evaluate(historyState)).rows[1], 24);
-    await page.click('#pr-links a[href="/?pr=46"]');
-    await page.waitFor(() => document.querySelector('#pr-number')?.textContent === 'PR #46' &&
-      document.querySelector('#view-title')?.textContent === '대상 커밋의 검사');
-    await page.click('#history-nav');
+    const start = requests.length;
+    await page.click('#pr-links a[href="/?pr=46&view=history"]');
     await waitHistory(46);
+    assert.deepEqual(requests.slice(start), ['GET /api/prs', 'GET /api/prs/46']);
     assert.deepEqual((await page.evaluate(historyState)).rows, [5, 5]);
     assert.equal(await page.evaluate(s => document.querySelector(s).getAttribute('aria-expanded'), second + ' button'), 'false');
     assert.ok((await evidenceIds(second)).every(id => id.startsWith('ev-edge-case-02-')));
