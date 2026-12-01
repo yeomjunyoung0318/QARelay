@@ -1,16 +1,10 @@
 import json
-from contextlib import closing, contextmanager
 from datetime import UTC, datetime
-from http.client import HTTPConnection
-from threading import Thread
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 from backend.src.evidence import read_evidence
 from backend.src.handoff import build_handoff
-from backend.src.http_api import RelayHTTPServer
-from backend.src.relay import Relay
 from backend.src.release_policy import evaluate_release
-from backend.src.settings import Settings
 from backend.src.summary_client import request_summary
 from backend.src.wire_format import UTC_TIME
 from local_ai import start_demo_ai
@@ -24,19 +18,6 @@ def cite(stub, *ids):
 
 
 class HandoffMetadataTests(BackendProcessTest):
-    def response(self, path, method="GET", status=200):
-        with closing(HTTPConnection("127.0.0.1", self.port, timeout=5)) as connection:
-            connection.request(method, path)
-            with connection.getresponse() as reply:
-                raw = reply.read()
-                self.assertEqual(reply.status, status, (method, path, raw))
-                self.assertEqual(len(reply.headers.get_all("Server", [])), 1)
-                self.assertEqual(len(reply.headers.get_all("Date", [])), 1)
-                self.assertEqual(reply.headers.get_all("Content-Type"), ["application/json; charset=utf-8"])
-                self.assertEqual(reply.headers.get_all("Cache-Control"), ["no-store"])
-                self.assertEqual(reply.headers.get_all("Content-Length"), [str(len(raw))])
-                return json.loads(raw), reply.headers.get_all("QA-Reviewed-At", [])
-
     def report(self, number=42):
         document, stamps = self.response(f"/api/prs/{number}/handoff")
         self.assertEqual(set(document), set(example("handoff.json")))
@@ -58,20 +39,6 @@ class HandoffMetadataTests(BackendProcessTest):
         links = [{"id": row["evidenceId"], "sourceUrl": row["sourceUrl"]} for row in checks if row["evidenceId"]]
         self.assertCountEqual(report["evidence"], links)
         return document, stamps[0]
-
-    @contextmanager
-    def serving_relay(self, *, ai_enabled, additional_dir=None):
-        settings = Settings(self.port, self.db_path, self.evidence_dir, "127.0.0.1", self.ai_port,
-                            ai_timeout=2, ai_enabled=ai_enabled, additional_demos_dir=additional_dir)
-        relay = Relay(settings)
-        with RelayHTTPServer(relay) as server:
-            thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True)
-            thread.start()
-            try:
-                yield relay
-            finally:
-                server.shutdown()
-                thread.join(timeout=2)
 
     def test_only_successful_handoffs_have_the_header(self):
         self.start_backend(ai_enabled="0")
@@ -152,7 +119,7 @@ class HandoffMetadataTests(BackendProcessTest):
                 self.assertEqual((report["reviewState"], report["evidence"], report["summaryMode"]),
                                  ("on_hold", [], mode))
 
-    def test_one_history_select_and_evaluation_for_observed_and_empty_pr(self):
+    def test_one_report_history_select_and_evaluation_for_observed_and_empty_pr(self):
         folder = self.temp / "demos"
         folder.mkdir()
         extra = dict(example("additional-pr/pr-43.json"), initialEvents=[], rerunEvents=[])
@@ -166,17 +133,22 @@ class HandoffMetadataTests(BackendProcessTest):
                 db.set_trace_callback(statements.append)
                 return db
 
-            for number, source_count in ((42, 7), (43, 0)):
+            for number, source_count, reader in ((42, 7, self.report), (43, 0, self.report),
+                                                 (42, 7, self.detailed_handoff), (43, 0, self.detailed_handoff)):
                 with (
-                    self.subTest(pr=number),
+                    self.subTest(pr=number, reader=reader.__name__),
                     patch.object(relay.events, "_connect", side_effect=traced_connection),
                     patch("backend.src.relay.evaluate_release", wraps=evaluate_release) as policy,
                     patch("backend.src.relay.read_evidence", wraps=read_evidence) as originals,
                     patch("backend.src.relay.build_handoff", wraps=build_handoff) as assembly,
                 ):
                     statements.clear()
-                    report, stamp = self.report(number)
-                    self.assertEqual(sum(query.lstrip().upper().startswith("SELECT") for query in statements), 1)
+                    document, stamp = reader(number)
+                    report = document.get("report", document)
+                    selects = [query for query in statements if query.lstrip().upper().startswith("SELECT")]
+                    self.assertEqual(len(selects), 1)
+                    self.assertIn(f"prNumber = '{number}'", selects[0])
+                    self.assertIn(f"headSha = '{self.pr['headSha']}'", selects[0])
                     policy.assert_called_once()
                     self.assertEqual(originals.call_count, source_count)
                     self.assertEqual(report["summaryMode"], "unavailable")
@@ -223,6 +195,7 @@ class HandoffMetadataTests(BackendProcessTest):
             original = self.report()
         self.assertEqual((receipts[0][0], receipts[0][1]["result"]), (201, "accepted"))
         self.assertEqual((history.call_count, policy.call_count, len(stub.received)), (3, 3, 3))
+        self.assertEqual(history.call_args_list, [call(number, head_sha=self.pr["headSha"]) for number in (42, 43, 42)])
         inputs = {(body["prNumber"], body["reviewedAt"]): body for _, body in stub.received}
         for (report, stamp), expected_time, state, source_id in (
             (original, old_time, "on_hold", old_id),
@@ -255,7 +228,7 @@ class HandoffMetadataTests(BackendProcessTest):
                 patch("backend.src.relay.build_handoff", wraps=build_handoff) as assembly,
             ):
                 doc, stamp = self.detailed_handoff()
-                history.assert_called_once_with(42)
+                history.assert_called_once_with(42, head_sha=self.pr["headSha"])
                 policy.assert_called_once()
                 assembly.assert_called_once()
                 self.assertEqual(sources.call_count, 7)
