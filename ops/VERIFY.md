@@ -137,6 +137,9 @@ Windows 브라우저에서 Tab으로 버튼을 선택하고 Space로 재실행�
 
 ```powershell
 node tests/e2e/rerun-feedback.mjs --target ab6605e --baseline
+node tests/e2e/rerun-feedback.mjs --target b1904ff
 ```
 
 수정 전에는 이력이 8→9, 9→9, 0→0으로 바뀌는 세 경우가 같은 문구를 표시했다. 각 조작에 POST가 한 번 있었고 키보드 초점은 버튼에 유지됐다. [기준 결과](evidence/product/rerun-feedback-before.json)
+
+통합 제품 `b1904ff`에서 신규·전체 건수는 각각 1/9, 0/9, 0/0이었다. 실제 새 이벤트가 없는 두 경우도 전체 이력 수로 구분됐다. 세 조작 모두 재실행 POST 한 번으로 알림을 표시했고 버튼 초점과 `role=status`를 유지했다. [세 알림과 요청](evidence/product/rerun-feedback-after.json)

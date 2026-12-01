@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~12의 로컬 인수 완료. RE-13은 운영 워커가 로컬 CI 원본 가져오기와 검사명 대조를 검증하고 있다. RE-14는 프론트 워커가 재실행 후 새로 표시되는 검사 이벤트 수를 구분한다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~14의 로컬 인수 완료. RE-15는 필수 검사 원본과 이벤트의 UTC 관찰 시각을 대조한다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -53,3 +53,5 @@
 | 2026-12-02 04:42 KST | task_133bf0d71e90 · ctx_0ecdde45e0b4, task_e5a5173e46d2 · ctx_0802938813ee | RE-14 0fe099c · RE-13 c0e81e1 | 기존 프론트의 Win32NT·Astra Max·깨끗한 869a006과 fast-forward를 확인해 RE-14 수정 승인. RE-13 검토 중 계약 검사 묶음의 이벤트와 원본을 둘 다 `unit-tests`로 잘못 표시하면 입력 검증이 받아들이는 것을 로컬 파일에서 확인. HTTP 전송 0건 | 같은 운영 워커가 실제 수집기 검사명도 대조한 뒤 정상 가져오기·오표기 거절 증빙 제출 |
 | 2026-12-02 04:46 KST | task_628330d55701 · ctx_884591213d2b 및 총괄 | 1373970 → 1c6c121 | 보고서 조립과 기준 시각이 같은 보드를 쓰는 경로와 v1 호환 검토. 백엔드 50개·계약 170개 통과. Windows Chrome 통합 3/3 통과, 각 보드/보고서 1회, 11:42/11:43/11:44 UTC 원본·판정 일치. [원시 결과](ops/evidence/product/handoff-freshness-after.json) | RE-13 제출 후 로컬 CI 묶음을 새 DB에 두 번 가져와 프론트 보고서의 인용 확인. RE-14는 기존 프론트 제출 뒤 `node tests/e2e/rerun-feedback.mjs` |
 | 2026-12-02 04:48 KST | run_3da2740439dd · 총괄 RE-15 기준 측정 | 7dc5d12 | 필수 결제 검사에서 이벤트·원본 관찰 시각이 65분 또는 1µs 다른 2/2건이 검토 가능으로 표시되고 보고서·데모 AI가 인용했다. 같은 시점을 다른 소수 자릿수로 쓴 경우와 다음 정상 시도도 실측. [네 관찰](ops/evidence/product/evidence-time-before.json) | 계약 회귀 후 기존 백엔드의 설정 확인, 시간 불일치를 `evidence_mismatch`로 보류하도록 배정 |
+| 2026-12-02 04:54 KST | task_73c95a11ec44 · ctx_f88695ba7370 | 1373970 → aca6d85 | 공통 계약 172 통과·실패/스킵 0. 기존 백엔드의 Win32NT / gpt-6.2-astra / max, 깨끗한 HEAD, fast-forward 확인 후 RE-15 판정 수정 승인 | 제출된 판정 변경을 검토한 뒤 네 가지 시각 관찰을 통합 서비스로 재측정 |
+| 2026-12-02 04:55 KST | task_e5a5173e46d2 · ctx_0802938813ee, task_133bf0d71e90 · ctx_0ecdde45e0b4 | 3bdbeb5 → b189fe2, 1d8599a → b1904ff | 원본의 원자적 설치·중복·검사명 검증을 검토해 RE-13 통합. 집중 11/11, 통합 보고서에서 원본 해시·인용 일치, 이력 1건 유지·인접 PR 이력 8건 유지. RE-14는 프론트 42개, 별도 화면 시나리오 9/10개씩 모두 통과. 통합 Chrome 세 조작에서 1/9·0/9·0/0, 각 POST 1회. [CI](ops/evidence/ci-to-board/integrated.json) · [화면 알림](ops/evidence/product/rerun-feedback-after.json) | RE-15 백엔드 제출을 기다리며 같은 UTC를 다른 소수 자릿수로 쓴 로컬 CI 묶음의 가져오기 결과 확인 |

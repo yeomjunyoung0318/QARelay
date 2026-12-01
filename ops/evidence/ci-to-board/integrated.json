@@ -1,0 +1,30 @@
+{
+  "productSha": "b1904ff78e559e2fc369cac5659a06e4c7b5429e",
+  "prNumber": 44,
+  "targetSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+  "startedAt": "2026-12-01T19:54:36.379121+00:00",
+  "shell": "Win32NT",
+  "receipts": [
+    {
+      "afterCall": 1,
+      "source": "installed",
+      "event": "accepted",
+      "history": 1,
+      "review": "reviewable"
+    },
+    {
+      "afterCall": 2,
+      "source": "reused",
+      "event": "duplicate",
+      "history": 1,
+      "review": "reviewable"
+    }
+  ],
+  "frontendSource": "/api/evidence/ev-f172300443b0488fba1796ed1253d052",
+  "sourceSha256": "56917e22e75db3bbee0048758b2e216733fc9481e5f16e262e0e0bcb9c69b50b",
+  "summaryMode": "demo",
+  "citedOriginals": 1,
+  "neighborHistory": 8,
+  "neighborUnchanged": true,
+  "finishedAt": "2026-12-01T19:54:39.400336+00:00"
+}

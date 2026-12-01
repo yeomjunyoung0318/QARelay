@@ -52,6 +52,8 @@ node frontend/server.mjs
 
 검증 SHA와 측정값은 [프로젝트 상태](STATE.md), 포트와 요청 예제는 [서비스 계약](contracts/README.md), 호스팅 CI 승인 항목은 [운영 인계](ops/HANDOFF.md)에 있다.
 
+Windows에서 실행한 계약 검사 묶음을 보드에 넣을 때는 원본 디렉터리와 로컬 백엔드 포트를 지정한다. 같은 명령을 다시 실행하면 기존 원본과 이벤트를 재사용한다. [PR 44 준비와 가져오기 명령](ops/ci/README.md)
+
 합성 검사 이벤트를 보내고 같은 프론트 주소에서 최신 보드와 인수인계 보고서가 준비될 때까지 걸린 시간을 측정할 수 있다. [로컬 측정 명령과 지표](ops/observability/README.md)
 
 Windows에서 실제 보드 사용과 장애 복구를 재현하거나 저장된 결과를 볼 수 있다. [제품 인수 검사](ops/VERIFY.md) · [60.5초 시연](ops/evidence/product/2d7609d-windows/windows-pr42.webm) · [운영 비교 화면](ops/evidence/observability/dashboard/comparison.html)
@@ -61,7 +63,7 @@ Windows에서 실제 보드 사용과 장애 복구를 재현하거나 저장된
 저장소 루트의 Windows PowerShell에서 담당 경로에 해당하는 명령을 실행한다. 프론트 보고서 검증은 설치된 Windows 브라우저를 사용한다.
 
 ```powershell
-node --test frontend/test/frontend.test.mjs frontend/test/handoff-freshness.test.mjs
+node --test frontend/test/frontend.test.mjs frontend/test/handoff-freshness.test.mjs frontend/test/rerun-feedback.test.mjs
 py -3 -m unittest discover -s backend/tests -v
 py -3 -m unittest discover -s ai-server/tests -v
 ```

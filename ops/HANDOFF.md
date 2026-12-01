@@ -10,6 +10,8 @@ GitHub Actions 수동 워크플로는 Windows 실행기에서 계약 검사를 �
 
 Windows PowerShell 7.7.0 / Python 3.12.10에서 실행했다.
 
+보존한 로컬 실행의 PR 44 묶음은 명령 한 번에 원본을 설치하고 검사 이벤트를 수집한다. 두 번째 가져오기 후에도 보드 이력은 1건이고 프론트 보고서의 인용이 설치한 원본과 일치했다. [가져오기와 중단 복구](ci/README.md) · [통합 확인](evidence/ci-to-board/integrated.json)
+
 ```powershell
 py -3 ops/ci/collect_contract_evidence.py --pr-number 42 --attempt 1
 py -3 -m unittest discover -s ops/ci -p 'test_*.py' -v
