@@ -1,12 +1,19 @@
 # 프로젝트 상태
 
-- 현재: 오르카 지침 작성 완료. 구현 및 오케스트레이션 실행 전.
-- 실행 환경 목표: Windows 네이티브, Windows 호스트 Codex.
-- 필수 모델: 총괄·모든 워커 GPT-6.2 Astra / Max. 실행 세션 확인 전.
-- Git / Run / Task / Dispatch / 테스트 결과: 아직 생성 또는 실행하지 않음.
-- 다음 작업: Orca에서 이 프로젝트를 선택하고 ORCA_RUNBOOK.md 시작 단계를 따라 RE-01부터 진행.
+- RE-01 검증 완료. RE-02 세 서비스 구현 중. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
+- 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
+- 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
 
 ## 회차별 기록
 | 시각 | Run · Task · Dispatch | 대상 SHA | 완료·차단 및 증빙 | 다음 작업 |
 | --- | --- | --- | --- | --- |
 | 초기 | 없음 | 없음 | MD 준비만 완료 | RE-01 |
+| 2026-12-02 03:04 KST | run_3da2740439dd · task_b411d2d6f50a · 총괄 직접 수행 | 148461a | RE-01 인수 기준 착수. 테스트·워커 배정 미실행 | 계약, 예제 및 검사 실행 |
+| 2026-12-02 03:07 KST | run_3da2740439dd · task_b411d2d6f50a · 총괄 직접 수행 | 0c59df33d7863681b21e66a96e20ab0f97d28765 | `pwsh -NoProfile -File contracts/Test-Contracts.ps1` 132개 통과, 실패 0, 스킵 0. 초기 이벤트 8개, 재실행 1개, 현재 상태 7종, 이전 SHA 1개. 제품 E2E 미실행 | RE-02 세 워커 기동 |
+| RE-02 배정 직전 | run_3da2740439dd · 프론트 / 백엔드 / AI | 0c59df3 | 세 개의 별도 로컬 worktree 예정. 실제 모델·추론 설정 확인 전 구현 보류 | 각각 worker-start 후 설정 확인, 담당 워커의 배정 확인 요청에 회신 |
+| 2026-12-02 03:10 KST | task_3956ffad4522 · ctx_780858b67316 (프론트) | 0c59df3 | launch.requested와 effective 모두 codex/gpt-6.2-astra/max, 워커 turn_context·Win32NT 및 HEAD 일치. qa-relay-front 배정 승인 | 소스·라이선스, UI 경로와 테스트 검토 |
+| 2026-12-02 03:10 KST | task_cb181cd53bfc · ctx_188111df4138 (백엔드) | 0c59df3 | 같은 launch 설정 및 워커 turn_context·Win32NT·HEAD 일치. qa-relay-back 배정 승인 | 정책·수집·복구 검토 |
+| 2026-12-02 03:10 KST | task_6023af7846fc · ctx_1d63c767605b (AI) | 0c59df3 | 같은 launch 설정 및 워커 turn_context·Win32NT·HEAD 일치. qa-relay-ai 배정 승인 | 데모·근거 평가 검토 |
+| 2026-12-02 03:14 KST | run_3da2740439dd · 기존 세 Dispatch | 0c59df3 | 연결 복구 후 run-current, task-list, worker-list, worktree 및 상태 기록 대조. RE-01 완료, 세 워커 모두 live/in_progress. 런북 작업본 5257a80 보존 | 기존 배정의 결과를 받아 검토. 총괄은 독립적인 RE-05 로컬 산출물 경로 진행 |
+| 2026-12-02 03:17 KST | run_3da2740439dd · task_510e85d97367 · 총괄 직접 수행 | e38f25a | RE-05 로컬 수집 ID 91f6c6095df2488ba86ea556820ac28f, 940 ms. 132개 통과, 실패·스킵 0. 수집기 회귀 3개 통과, 이벤트·원본 스키마 및 ID 대조 통과. 이전 SHA에서 집계 부재는 unknown. 실 CI 승인 대기·미실행 | [재현 명령·승인 인계](ops/HANDOFF.md). RE-02 기존 워커 결과 취합 |
