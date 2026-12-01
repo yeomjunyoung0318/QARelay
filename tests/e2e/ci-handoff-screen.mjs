@@ -39,7 +39,7 @@ export async function checksScreen(page, review) {
 export async function reportScreen(page) {
   return page.waitFor(() => {
     const [basis, summary] = document.querySelectorAll('#view section');
-    const citations = summary?.querySelector('h4:last-of-type + ul');
+    const citations = summary?.querySelector('h4:last-of-type + :is(ul, p)');
     if (!citations?.getClientRects().length || summary.querySelector('h3').innerText !== '데모 요약') return false;
     const links = section => [...section.querySelectorAll('a[data-evidence-id]')].map(a => ({
       id: a.dataset.evidenceId, text: a.innerText, href: a.getAttribute('href'),

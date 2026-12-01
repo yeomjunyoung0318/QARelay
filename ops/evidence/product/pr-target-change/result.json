@@ -1,0 +1,856 @@
+{
+  "origin": "로컬 합성 (synthetic local)",
+  "startedAt": "2026-12-01T21:17:00.050Z",
+  "samples": 1,
+  "steps": [
+    {
+      "phase": "preparation",
+      "name": "isolated-windows-product",
+      "status": "passed",
+      "durationMs": 2180.4,
+      "observed": {
+        "windows": "10.0.26200",
+        "node": "v26.13.1",
+        "python": "Python 3.12.10",
+        "browser": "Chrome/158.0.8127.37",
+        "platform": "Win32",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "viewport": [
+          1440,
+          1000
+        ],
+        "ports": {
+          "frontend": 57679,
+          "backend": 57680,
+          "ai": 57681
+        },
+        "pids": {
+          "frontend": 22700,
+          "backend": 47080,
+          "ai": 48980
+        },
+        "database": {
+          "file": "events.sqlite3",
+          "device": "2325641309",
+          "inode": "7318349395039245"
+        },
+        "initialHistory": 0
+      }
+    },
+    {
+      "phase": "product",
+      "name": "a-reviewable-report-and-original",
+      "status": "passed",
+      "durationMs": 908.2,
+      "observed": {
+        "receipt": {
+          "schemaVersion": 1,
+          "eventId": "event-pr50-a-contracts",
+          "result": "accepted"
+        },
+        "report": {
+          "url": "http://127.0.0.1:57679/?pr=50&view=handoff",
+          "controls": [
+            {
+              "label": "ev-pr50-a-contracts",
+              "target": "/api/evidence/ev-pr50-a-contracts"
+            },
+            {
+              "label": "ev-pr50-a-contracts",
+              "target": "/api/evidence/ev-pr50-a-contracts"
+            }
+          ],
+          "sha": "ed742b7a7392a0fe273d202c491b908470207b3b",
+          "review": "reviewable",
+          "scope": [
+            "contracts"
+          ],
+          "unverified": [],
+          "reviewedAt": "2026-01-12T10:00:00Z",
+          "boardTime": "2026-01-12T10:00:00Z",
+          "generatedAt": "2026-12-01T21:17:02.739290Z",
+          "sourceIds": [
+            "ev-pr50-a-contracts"
+          ],
+          "citations": [
+            {
+              "id": "ev-pr50-a-contracts",
+              "text": "ev-pr50-a-contracts",
+              "href": "/api/evidence/ev-pr50-a-contracts"
+            }
+          ],
+          "summary": "데모 요약 · PR #50 · SHA ed742b7a7392a0fe273d202c491b908470207b3b · 2026-01-12T10:00:00Z 백엔드 판정 · 검토 가능 필수 검사 1개, 선택 검사 0개. 필수 검사 contracts · 통과 [ev-pr50-a-contracts]",
+          "checks": [
+            {
+              "checkId": "contracts",
+              "required": true,
+              "status": "passed",
+              "reason": "observed",
+              "attempt": 1,
+              "evidenceId": "ev-pr50-a-contracts",
+              "sourceUrl": "/api/evidence/ev-pr50-a-contracts"
+            }
+          ],
+          "history": [
+            "event-pr50-a-contracts"
+          ]
+        },
+        "original": {
+          "href": "/api/evidence/ev-pr50-a-contracts",
+          "original": {
+            "schemaVersion": 1,
+            "prNumber": 50,
+            "headSha": "ed742b7a7392a0fe273d202c491b908470207b3b",
+            "checkId": "contracts",
+            "attempt": 1,
+            "sequence": 1,
+            "observedAt": "2026-01-12T10:00:00Z",
+            "status": "passed",
+            "id": "ev-pr50-a-contracts",
+            "kind": "check_result",
+            "executed": true,
+            "message": "로컬 합성 (synthetic local) · a-contracts"
+          }
+        },
+        "originalJsonVisible": true
+      }
+    },
+    {
+      "phase": "preparation",
+      "name": "restart-only-owned-backend",
+      "status": "passed",
+      "durationMs": 812,
+      "observed": {
+        "stopped": {
+          "pid": 47080,
+          "exit": 0,
+          "port": 57680
+        },
+        "backend": 51708,
+        "port": 57680,
+        "database": {
+          "file": "events.sqlite3",
+          "device": "2325641309",
+          "inode": "7318349395039245"
+        },
+        "unchangedPids": {
+          "frontend": 22700,
+          "ai": 48980
+        }
+      }
+    },
+    {
+      "phase": "product",
+      "name": "b-new-head-held",
+      "status": "passed",
+      "durationMs": 147.2,
+      "observed": {
+        "url": "http://127.0.0.1:57679/?pr=50&view=handoff",
+        "controls": [],
+        "sha": "b0ee1c7f01723f6d682190ecb0708e191da4df8d",
+        "review": "on_hold",
+        "scope": [
+          "contracts",
+          "unit-tests"
+        ],
+        "unverified": [
+          "contracts",
+          "unit-tests"
+        ],
+        "reviewedAt": "2026-12-01T21:17:04.047231Z",
+        "boardTime": "2026-12-01T21:17:04.031204Z",
+        "generatedAt": "2026-12-01T21:17:04.056283Z",
+        "sourceIds": [],
+        "citations": [],
+        "summary": "데모 요약 · PR #50 · SHA b0ee1c7f01723f6d682190ecb0708e191da4df8d · 2026-12-01T21:17:04.047231Z 백엔드 판정 · 검토 보류 필수 검사 2개, 선택 검사 0개. 필수 검사 contracts · 기록상 미실행. 실행 근거가 없어 결과를 알 수 없음 필수 검사 unit-tests · 기록상 미실행. 실행 근거가 없어 결과를 알 수 없음",
+        "checks": [
+          {
+            "checkId": "contracts",
+            "required": true,
+            "status": "not_run",
+            "reason": "missing_event",
+            "attempt": null,
+            "evidenceId": null,
+            "sourceUrl": null
+          },
+          {
+            "checkId": "unit-tests",
+            "required": true,
+            "status": "not_run",
+            "reason": "missing_event",
+            "attempt": null,
+            "evidenceId": null,
+            "sourceUrl": null
+          }
+        ],
+        "history": [
+          "event-pr50-a-contracts"
+        ]
+      }
+    },
+    {
+      "phase": "product",
+      "name": "b-first-required-check",
+      "status": "passed",
+      "durationMs": 154.3,
+      "observed": {
+        "receipt": {
+          "schemaVersion": 1,
+          "eventId": "event-pr50-b-contracts",
+          "result": "accepted"
+        },
+        "report": {
+          "url": "http://127.0.0.1:57679/?pr=50&view=handoff",
+          "controls": [
+            {
+              "label": "ev-pr50-b-contracts",
+              "target": "/api/evidence/ev-pr50-b-contracts"
+            },
+            {
+              "label": "ev-pr50-b-contracts",
+              "target": "/api/evidence/ev-pr50-b-contracts"
+            }
+          ],
+          "sha": "b0ee1c7f01723f6d682190ecb0708e191da4df8d",
+          "review": "on_hold",
+          "scope": [
+            "contracts",
+            "unit-tests"
+          ],
+          "unverified": [
+            "unit-tests"
+          ],
+          "reviewedAt": "2026-01-12T10:10:00Z",
+          "boardTime": "2026-01-12T10:10:00Z",
+          "generatedAt": "2026-12-01T21:17:04.216636Z",
+          "sourceIds": [
+            "ev-pr50-b-contracts"
+          ],
+          "citations": [
+            {
+              "id": "ev-pr50-b-contracts",
+              "text": "ev-pr50-b-contracts",
+              "href": "/api/evidence/ev-pr50-b-contracts"
+            }
+          ],
+          "summary": "데모 요약 · PR #50 · SHA b0ee1c7f01723f6d682190ecb0708e191da4df8d · 2026-01-12T10:10:00Z 백엔드 판정 · 검토 보류 필수 검사 2개, 선택 검사 0개. 필수 검사 contracts · 통과 [ev-pr50-b-contracts] 필수 검사 unit-tests · 기록상 미실행. 실행 근거가 없어 결과를 알 수 없음",
+          "checks": [
+            {
+              "checkId": "contracts",
+              "required": true,
+              "status": "passed",
+              "reason": "observed",
+              "attempt": 1,
+              "evidenceId": "ev-pr50-b-contracts",
+              "sourceUrl": "/api/evidence/ev-pr50-b-contracts"
+            },
+            {
+              "checkId": "unit-tests",
+              "required": true,
+              "status": "not_run",
+              "reason": "missing_event",
+              "attempt": null,
+              "evidenceId": null,
+              "sourceUrl": null
+            }
+          ],
+          "history": [
+            "event-pr50-a-contracts",
+            "event-pr50-b-contracts"
+          ]
+        }
+      }
+    },
+    {
+      "phase": "product",
+      "name": "later-a-event-only-in-history",
+      "status": "passed",
+      "durationMs": 383.2,
+      "observed": {
+        "receipt": {
+          "schemaVersion": 1,
+          "eventId": "event-pr50-a-late-contracts",
+          "result": "accepted"
+        },
+        "report": {
+          "url": "http://127.0.0.1:57679/?pr=50&view=handoff",
+          "controls": [
+            {
+              "label": "ev-pr50-b-contracts",
+              "target": "/api/evidence/ev-pr50-b-contracts"
+            },
+            {
+              "label": "ev-pr50-b-contracts",
+              "target": "/api/evidence/ev-pr50-b-contracts"
+            }
+          ],
+          "sha": "b0ee1c7f01723f6d682190ecb0708e191da4df8d",
+          "review": "on_hold",
+          "scope": [
+            "contracts",
+            "unit-tests"
+          ],
+          "unverified": [
+            "unit-tests"
+          ],
+          "reviewedAt": "2026-01-12T10:10:00Z",
+          "boardTime": "2026-01-12T10:10:00Z",
+          "generatedAt": "2026-12-01T21:17:04.367854Z",
+          "sourceIds": [
+            "ev-pr50-b-contracts"
+          ],
+          "citations": [
+            {
+              "id": "ev-pr50-b-contracts",
+              "text": "ev-pr50-b-contracts",
+              "href": "/api/evidence/ev-pr50-b-contracts"
+            }
+          ],
+          "summary": "데모 요약 · PR #50 · SHA b0ee1c7f01723f6d682190ecb0708e191da4df8d · 2026-01-12T10:10:00Z 백엔드 판정 · 검토 보류 필수 검사 2개, 선택 검사 0개. 필수 검사 contracts · 통과 [ev-pr50-b-contracts] 필수 검사 unit-tests · 기록상 미실행. 실행 근거가 없어 결과를 알 수 없음",
+          "checks": [
+            {
+              "checkId": "contracts",
+              "required": true,
+              "status": "passed",
+              "reason": "observed",
+              "attempt": 1,
+              "evidenceId": "ev-pr50-b-contracts",
+              "sourceUrl": "/api/evidence/ev-pr50-b-contracts"
+            },
+            {
+              "checkId": "unit-tests",
+              "required": true,
+              "status": "not_run",
+              "reason": "missing_event",
+              "attempt": null,
+              "evidenceId": null,
+              "sourceUrl": null
+            }
+          ],
+          "history": [
+            "event-pr50-a-contracts",
+            "event-pr50-b-contracts",
+            "event-pr50-a-late-contracts"
+          ]
+        },
+        "historyRow": "2차 · 순번 1\n통과\n2026-01-12 11:00:00 UTC\n이전 SHA ed742b7a7392a0fe273d202c491b908470207b3b\n이벤트 event-pr50-a-late-contracts · 제출 원본 ev-pr50-a-late-contracts",
+        "lateOriginal": {
+          "href": "/api/evidence/ev-pr50-a-late-contracts",
+          "original": {
+            "schemaVersion": 1,
+            "prNumber": 50,
+            "headSha": "ed742b7a7392a0fe273d202c491b908470207b3b",
+            "checkId": "contracts",
+            "attempt": 2,
+            "sequence": 1,
+            "observedAt": "2026-01-12T11:00:00Z",
+            "status": "passed",
+            "id": "ev-pr50-a-late-contracts",
+            "kind": "check_result",
+            "executed": true,
+            "message": "로컬 합성 (synthetic local) · a-late-contracts"
+          }
+        },
+        "firstOriginal": {
+          "href": "/api/evidence/ev-pr50-a-contracts",
+          "original": {
+            "schemaVersion": 1,
+            "prNumber": 50,
+            "headSha": "ed742b7a7392a0fe273d202c491b908470207b3b",
+            "checkId": "contracts",
+            "attempt": 1,
+            "sequence": 1,
+            "observedAt": "2026-01-12T10:00:00Z",
+            "status": "passed",
+            "id": "ev-pr50-a-contracts",
+            "kind": "check_result",
+            "executed": true,
+            "message": "로컬 합성 (synthetic local) · a-contracts"
+          }
+        }
+      }
+    },
+    {
+      "phase": "product",
+      "name": "b-reviewable-at-saved-report-address",
+      "status": "passed",
+      "durationMs": 310.8,
+      "observed": {
+        "receipt": {
+          "schemaVersion": 1,
+          "eventId": "event-pr50-b-unit",
+          "result": "accepted"
+        },
+        "report": {
+          "url": "http://127.0.0.1:57679/?pr=50&view=handoff",
+          "controls": [
+            {
+              "label": "ev-pr50-b-contracts",
+              "target": "/api/evidence/ev-pr50-b-contracts"
+            },
+            {
+              "label": "ev-pr50-b-unit",
+              "target": "/api/evidence/ev-pr50-b-unit"
+            },
+            {
+              "label": "ev-pr50-b-contracts",
+              "target": "/api/evidence/ev-pr50-b-contracts"
+            },
+            {
+              "label": "ev-pr50-b-unit",
+              "target": "/api/evidence/ev-pr50-b-unit"
+            }
+          ],
+          "sha": "b0ee1c7f01723f6d682190ecb0708e191da4df8d",
+          "review": "reviewable",
+          "scope": [
+            "contracts",
+            "unit-tests"
+          ],
+          "unverified": [],
+          "reviewedAt": "2026-01-12T10:20:00Z",
+          "boardTime": "2026-01-12T10:20:00Z",
+          "generatedAt": "2026-12-01T21:17:04.751186Z",
+          "sourceIds": [
+            "ev-pr50-b-contracts",
+            "ev-pr50-b-unit"
+          ],
+          "citations": [
+            {
+              "id": "ev-pr50-b-contracts",
+              "text": "ev-pr50-b-contracts",
+              "href": "/api/evidence/ev-pr50-b-contracts"
+            },
+            {
+              "id": "ev-pr50-b-unit",
+              "text": "ev-pr50-b-unit",
+              "href": "/api/evidence/ev-pr50-b-unit"
+            }
+          ],
+          "summary": "데모 요약 · PR #50 · SHA b0ee1c7f01723f6d682190ecb0708e191da4df8d · 2026-01-12T10:20:00Z 백엔드 판정 · 검토 가능 필수 검사 2개, 선택 검사 0개. 필수 검사 contracts · 통과 [ev-pr50-b-contracts] 필수 검사 unit-tests · 통과 [ev-pr50-b-unit]",
+          "checks": [
+            {
+              "checkId": "contracts",
+              "required": true,
+              "status": "passed",
+              "reason": "observed",
+              "attempt": 1,
+              "evidenceId": "ev-pr50-b-contracts",
+              "sourceUrl": "/api/evidence/ev-pr50-b-contracts"
+            },
+            {
+              "checkId": "unit-tests",
+              "required": true,
+              "status": "passed",
+              "reason": "observed",
+              "attempt": 1,
+              "evidenceId": "ev-pr50-b-unit",
+              "sourceUrl": "/api/evidence/ev-pr50-b-unit"
+            }
+          ],
+          "history": [
+            "event-pr50-a-contracts",
+            "event-pr50-b-contracts",
+            "event-pr50-a-late-contracts",
+            "event-pr50-b-unit"
+          ]
+        },
+        "originals": [
+          {
+            "href": "/api/evidence/ev-pr50-b-contracts",
+            "original": {
+              "schemaVersion": 1,
+              "prNumber": 50,
+              "headSha": "b0ee1c7f01723f6d682190ecb0708e191da4df8d",
+              "checkId": "contracts",
+              "attempt": 1,
+              "sequence": 1,
+              "observedAt": "2026-01-12T10:10:00Z",
+              "status": "passed",
+              "id": "ev-pr50-b-contracts",
+              "kind": "check_result",
+              "executed": true,
+              "message": "로컬 합성 (synthetic local) · b-contracts"
+            }
+          },
+          {
+            "href": "/api/evidence/ev-pr50-b-unit",
+            "original": {
+              "schemaVersion": 1,
+              "prNumber": 50,
+              "headSha": "b0ee1c7f01723f6d682190ecb0708e191da4df8d",
+              "checkId": "unit-tests",
+              "attempt": 1,
+              "sequence": 1,
+              "observedAt": "2026-01-12T10:20:00Z",
+              "status": "passed",
+              "id": "ev-pr50-b-unit",
+              "kind": "check_result",
+              "executed": true,
+              "message": "로컬 합성 (synthetic local) · b-unit"
+            }
+          }
+        ],
+        "savedAddress": "http://127.0.0.1:57679/?pr=50&view=handoff",
+        "sameAddress": true,
+        "addressParameters": [
+          "pr",
+          "view"
+        ],
+        "priorShaInReport": false,
+        "priorSourceInReport": false,
+        "previousShaInLinks": false
+      }
+    },
+    {
+      "phase": "observation",
+      "name": "rerun-from-unrefreshed-a-tab",
+      "status": "passed",
+      "durationMs": 122.7,
+      "observed": {
+        "oldTab": {
+          "sha": "ed742b7a7392a0fe273d202c491b908470207b3b",
+          "review": "검토 가능",
+          "feedback": "",
+          "retry": null
+        },
+        "afterTab": {
+          "sha": "ed742b7a7392a0fe273d202c491b908470207b3b",
+          "review": "검토 가능",
+          "feedback": "재실행 결과 미확인 · 직전 화면과 응답의 PR과 대상 SHA가 일치하는지 확인할 수 없습니다.현재 보드 다시 조회",
+          "retry": "http://127.0.0.1:57679/?pr=50"
+        },
+        "postCount": 1,
+        "posts": [
+          {
+            "method": "POST",
+            "address": "http://127.0.0.1:57679/api/demo/prs/50/rerun",
+            "body": null,
+            "status": 200,
+            "response": {
+              "sha": "b0ee1c7f01723f6d682190ecb0708e191da4df8d",
+              "review": "on_hold",
+              "reviewedAt": "2026-01-12T10:30:00Z",
+              "history": [
+                "event-pr50-a-contracts",
+                "event-pr50-b-contracts",
+                "event-pr50-a-late-contracts",
+                "event-pr50-b-unit",
+                "event-pr50-b-rerun-unit"
+              ],
+              "checks": [
+                {
+                  "checkId": "contracts",
+                  "required": true,
+                  "status": "passed",
+                  "reason": "observed",
+                  "attempt": 1,
+                  "evidenceId": "ev-pr50-b-contracts",
+                  "sourceUrl": "/api/evidence/ev-pr50-b-contracts"
+                },
+                {
+                  "checkId": "unit-tests",
+                  "required": true,
+                  "status": "failed",
+                  "reason": "observed",
+                  "attempt": 2,
+                  "evidenceId": "ev-pr50-b-rerun-unit",
+                  "sourceUrl": "/api/evidence/ev-pr50-b-rerun-unit"
+                }
+              ]
+            }
+          }
+        ],
+        "before": {
+          "sha": "b0ee1c7f01723f6d682190ecb0708e191da4df8d",
+          "review": "reviewable",
+          "reviewedAt": "2026-01-12T10:20:00Z",
+          "history": [
+            "event-pr50-a-contracts",
+            "event-pr50-b-contracts",
+            "event-pr50-a-late-contracts",
+            "event-pr50-b-unit"
+          ],
+          "checks": [
+            {
+              "checkId": "contracts",
+              "required": true,
+              "status": "passed",
+              "reason": "observed",
+              "attempt": 1,
+              "evidenceId": "ev-pr50-b-contracts",
+              "sourceUrl": "/api/evidence/ev-pr50-b-contracts"
+            },
+            {
+              "checkId": "unit-tests",
+              "required": true,
+              "status": "passed",
+              "reason": "observed",
+              "attempt": 1,
+              "evidenceId": "ev-pr50-b-unit",
+              "sourceUrl": "/api/evidence/ev-pr50-b-unit"
+            }
+          ]
+        },
+        "after": {
+          "sha": "b0ee1c7f01723f6d682190ecb0708e191da4df8d",
+          "review": "on_hold",
+          "reviewedAt": "2026-01-12T10:30:00Z",
+          "history": [
+            "event-pr50-a-contracts",
+            "event-pr50-b-contracts",
+            "event-pr50-a-late-contracts",
+            "event-pr50-b-unit",
+            "event-pr50-b-rerun-unit"
+          ],
+          "checks": [
+            {
+              "checkId": "contracts",
+              "required": true,
+              "status": "passed",
+              "reason": "observed",
+              "attempt": 1,
+              "evidenceId": "ev-pr50-b-contracts",
+              "sourceUrl": "/api/evidence/ev-pr50-b-contracts"
+            },
+            {
+              "checkId": "unit-tests",
+              "required": true,
+              "status": "failed",
+              "reason": "observed",
+              "attempt": 2,
+              "evidenceId": "ev-pr50-b-rerun-unit",
+              "sourceUrl": "/api/evidence/ev-pr50-b-rerun-unit"
+            }
+          ]
+        },
+        "added": [
+          {
+            "eventId": "event-pr50-b-rerun-unit",
+            "prNumber": 50,
+            "headSha": "b0ee1c7f01723f6d682190ecb0708e191da4df8d",
+            "checkId": "unit-tests",
+            "attempt": 2,
+            "sequence": 1,
+            "status": "failed",
+            "observedAt": "2026-01-12T10:30:00Z",
+            "evidenceId": "ev-pr50-b-rerun-unit",
+            "schemaVersion": 1
+          }
+        ],
+        "configuredEventApplied": true,
+        "original": {
+          "schemaVersion": 1,
+          "prNumber": 50,
+          "headSha": "b0ee1c7f01723f6d682190ecb0708e191da4df8d",
+          "checkId": "unit-tests",
+          "attempt": 2,
+          "sequence": 1,
+          "observedAt": "2026-01-12T10:30:00Z",
+          "status": "failed",
+          "id": "ev-pr50-b-rerun-unit",
+          "kind": "check_result",
+          "executed": true,
+          "message": "로컬 합성 (synthetic local) · b-rerun-unit"
+        }
+      }
+    },
+    {
+      "phase": "cleanup",
+      "name": "close-owned-resources",
+      "status": "passed",
+      "durationMs": 1130.7,
+      "observed": {
+        "chromeExit": 0,
+        "backend": {
+          "pid": 51708,
+          "exit": 0,
+          "port": 57680
+        },
+        "releasedPorts": {
+          "frontend": 57679,
+          "backend": 57680,
+          "ai": 57681
+        },
+        "tempRemoved": true
+      }
+    }
+  ],
+  "productSha": "b0ee1c7f01723f6d682190ecb0708e191da4df8d",
+  "configured": {
+    "A": {
+      "schemaVersion": 1,
+      "pr": {
+        "number": 50,
+        "title": "대상 커밋 전환 · 로컬 합성 (synthetic local)",
+        "headSha": "ed742b7a7392a0fe273d202c491b908470207b3b",
+        "requiredChecks": [
+          "contracts"
+        ]
+      },
+      "initialEvents": [],
+      "rerunEvents": []
+    },
+    "B": {
+      "schemaVersion": 1,
+      "pr": {
+        "number": 50,
+        "title": "대상 커밋 전환 · 로컬 합성 (synthetic local)",
+        "headSha": "b0ee1c7f01723f6d682190ecb0708e191da4df8d",
+        "requiredChecks": [
+          "contracts",
+          "unit-tests"
+        ]
+      },
+      "initialEvents": [],
+      "rerunEvents": [
+        {
+          "schemaVersion": 1,
+          "prNumber": 50,
+          "headSha": "b0ee1c7f01723f6d682190ecb0708e191da4df8d",
+          "checkId": "unit-tests",
+          "attempt": 2,
+          "sequence": 1,
+          "observedAt": "2026-01-12T10:30:00Z",
+          "status": "failed",
+          "eventId": "event-pr50-b-rerun-unit",
+          "evidenceId": "ev-pr50-b-rerun-unit"
+        }
+      ]
+    }
+  },
+  "finishedAt": "2026-12-01T21:17:06.199Z",
+  "elapsedMs": 6149.5,
+  "counts": {
+    "preparation": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "product": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "observation": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "cleanup": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "manualSubmissions": [
+    {
+      "group": "pr50",
+      "service": "backend",
+      "method": "POST",
+      "path": "/api/events",
+      "status": 201,
+      "ms": 16.6,
+      "shape": "EventReceipt",
+      "request": {
+        "schemaVersion": 1,
+        "prNumber": 50,
+        "headSha": "ed742b7a7392a0fe273d202c491b908470207b3b",
+        "checkId": "contracts",
+        "attempt": 1,
+        "sequence": 1,
+        "observedAt": "2026-01-12T10:00:00Z",
+        "status": "passed",
+        "eventId": "event-pr50-a-contracts",
+        "evidenceId": "ev-pr50-a-contracts"
+      },
+      "body": {
+        "schemaVersion": 1,
+        "eventId": "event-pr50-a-contracts",
+        "result": "accepted"
+      }
+    },
+    {
+      "group": "pr50",
+      "service": "backend",
+      "method": "POST",
+      "path": "/api/events",
+      "status": 201,
+      "ms": 12.5,
+      "shape": "EventReceipt",
+      "request": {
+        "schemaVersion": 1,
+        "prNumber": 50,
+        "headSha": "b0ee1c7f01723f6d682190ecb0708e191da4df8d",
+        "checkId": "contracts",
+        "attempt": 1,
+        "sequence": 1,
+        "observedAt": "2026-01-12T10:10:00Z",
+        "status": "passed",
+        "eventId": "event-pr50-b-contracts",
+        "evidenceId": "ev-pr50-b-contracts"
+      },
+      "body": {
+        "schemaVersion": 1,
+        "eventId": "event-pr50-b-contracts",
+        "result": "accepted"
+      }
+    },
+    {
+      "group": "pr50",
+      "service": "backend",
+      "method": "POST",
+      "path": "/api/events",
+      "status": 201,
+      "ms": 14.5,
+      "shape": "EventReceipt",
+      "request": {
+        "schemaVersion": 1,
+        "prNumber": 50,
+        "headSha": "ed742b7a7392a0fe273d202c491b908470207b3b",
+        "checkId": "contracts",
+        "attempt": 2,
+        "sequence": 1,
+        "observedAt": "2026-01-12T11:00:00Z",
+        "status": "passed",
+        "eventId": "event-pr50-a-late-contracts",
+        "evidenceId": "ev-pr50-a-late-contracts"
+      },
+      "body": {
+        "schemaVersion": 1,
+        "eventId": "event-pr50-a-late-contracts",
+        "result": "accepted"
+      }
+    },
+    {
+      "group": "pr50",
+      "service": "backend",
+      "method": "POST",
+      "path": "/api/events",
+      "status": 201,
+      "ms": 12.9,
+      "shape": "EventReceipt",
+      "request": {
+        "schemaVersion": 1,
+        "prNumber": 50,
+        "headSha": "b0ee1c7f01723f6d682190ecb0708e191da4df8d",
+        "checkId": "unit-tests",
+        "attempt": 1,
+        "sequence": 1,
+        "observedAt": "2026-01-12T10:20:00Z",
+        "status": "passed",
+        "eventId": "event-pr50-b-unit",
+        "evidenceId": "ev-pr50-b-unit"
+      },
+      "body": {
+        "schemaVersion": 1,
+        "eventId": "event-pr50-b-unit",
+        "result": "accepted"
+      }
+    }
+  ]
+}

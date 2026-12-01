@@ -243,3 +243,15 @@ py -3 ops/ci/test_contract_evidence.py -v
 node tests/e2e/ci-failure-source.mjs --target 1f92a52 --absent-suite --bundle ops/evidence/ci-to-board/absent-suite-after/bundle --pr-sha 812e98f93b6173d993423c1d36d9f08894c14ab7
 node tests/e2e/ci-failure-source.mjs --target 1f92a52 --absent-suite --bundle ops/evidence/ci-to-board/absent-suite-after/readme-only-bundle --pr-sha ba58fb0fdff5e3fa78bf6a98b01718703d34e0b5
 ```
+
+## RE-23 같은 PR의 대상 커밋 전환
+
+Windows Chrome에서 PR 50의 A(`ed742b7`) 보고서 주소를 저장한 뒤, 같은 SQLite와 백엔드 포트에서 신뢰 대상을 B(`b0ee1c7`)로 바꾸고 필수 검사에 `unit-tests`를 추가했다. 같은 주소를 다시 열자 B는 검사 2개 미실행·검토 보류였다. B의 `contracts` 통과 뒤에 A의 11:00 UTC 통과를 수집해도 B 보고서는 10:10 UTC·검토 보류·B 인용 1건이었다. 뒤늦은 A 원본은 이력에서 열렸고, B의 두 번째 필수 검사가 통과하자 10:20 UTC·검토 가능·B 인용 2건으로 바뀌었다. 저장한 주소는 현재 보고서를 열며 이전 A 보고서를 선택할 링크는 보이지 않았다. [A 보고서](evidence/product/pr-target-change/windows-pr50-a-report.png) · [같은 주소의 B 보고서](evidence/product/pr-target-change/windows-pr50-b-report.png)
+
+**열린 A 탭의 재실행은 B에 반영됐다.** A 탭에서 한 번 클릭한 POST는 HTTP 200을 반환했고, B용으로 준비한 `unit-tests` 2차 실패가 기록됐다. B의 이력은 4→5건, 판정은 검토 가능→보류였지만 A 탭에는 A의 검토 가능 표시와 ‘재실행 결과 미확인’, 현재 보드 다시 조회 링크가 남았다. 예전 탭의 조작을 표시된 SHA에 묶는 동작은 후속 검토 대상이다. [실제 POST·탭 안내·전후 보드](evidence/product/pr-target-change/result.json)
+
+최종 제품 `b0ee1c7f01723f6d682190ecb0708e191da4df8d`에서 1회 실행했다. 준비 2개·제품 5개·별도 관찰 1개·정리 1개가 완료됐고 각 그룹의 실패·스킵·미실행은 0개다. 전체 경과는 6,149.5 ms였다. 다음 명령은 새 임시 DB·격리 Chrome 프로필·로컬 데모 AI로 같은 순서를 재현한다. [환경·시각·원본과 재현 조건](evidence/product/pr-target-change/README.md)
+
+```powershell
+node tests/e2e/pr-target-change.mjs --target b0ee1c7f01723f6d682190ecb0708e191da4df8d
+```
