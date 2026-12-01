@@ -17,7 +17,7 @@ const latestTime = '2026-01-12T11:45:00Z';
 const prPath = '/api/prs/' + initial.pr.number;
 let scenario, counts, upstream, frontend, origin, dir, browser, page;
 
-function createScenario({ pass = false, noSummary = false, header = latestTime } = {}) {
+function createScenario({ pass = false, noSummary = false, header = latestTime, legacy = false } = {}) {
   const board = structuredClone(initial);
   const report = structuredClone(template);
   const row = board.checks.find(check => check.checkId === 'checkout-flow');
@@ -33,7 +33,7 @@ function createScenario({ pass = false, noSummary = false, header = latestTime }
   else Object.assign(report.summary, { summary: '새 검사 근거가 수집됐다.', evidenceIds: [id], unresolved: [], nextSteps: [] });
   report.scope.reverse();
   report.evidence.reverse();
-  return { board, report, id, header, status: 200 };
+  return { board, report, id, header, legacy, status: 200 };
 }
 
 function reset(settings) {
@@ -52,12 +52,16 @@ async function serve(req, res) {
       paused.started.resolve();
       await paused.release.promise;
     }
-  } else if (req.url === prPath + '/handoff') {
+  } else if ([prPath + '/handoff', prPath + '/handoff?include=checks'].includes(req.url)) {
     counts.report++;
     if (scenario.header !== null) res.setHeader('QA-Reviewed-At', scenario.header);
     res.setHeader('X-Fixture-Only', 'synthetic');
     status = scenario.status;
-    body = status === 200 ? scenario.report : { schemaVersion: 1, error: '합성 보고서 조회 오류' };
+    body = { schemaVersion: 1, error: '합성 보고서 조회 오류' };
+    if (status === 200) {
+      body = req.url.endsWith('?include=checks') && !scenario.legacy ?
+        { schemaVersion: 1, report: scenario.report, checks: scenario.board.checks } : scenario.report;
+    }
   } else if (req.url === '/api/demo/prs/' + initial.pr.number + '/rerun' && req.method === 'POST') {
     counts.rerun++;
     body = scenario.board;
@@ -128,8 +132,11 @@ async function expectReport(boardReads, { reruns = 0, reports = 1 } = {}) {
     const time = document.querySelector('#reviewed-at');
     const facts = Object.fromEntries([...panel.querySelectorAll('dt')].map(term =>
       [term.textContent, term.nextElementSibling.textContent]));
+    const checkout = [...panel.querySelectorAll('tbody tr')].find(row => row.cells[0].firstElementChild.textContent === 'checkout-flow');
     return { time: time.dateTime, timeText: time.textContent, state: document.querySelector('#review-state').textContent,
-      facts, sourcePath: source.getAttribute('href'), report: panel.innerText };
+      facts, sourcePath: source.getAttribute('href'), report: panel.innerText,
+      checkout: checkout && [checkout.querySelector('.badge').textContent, checkout.querySelector('a')?.dataset.evidenceId],
+      rows: panel.querySelectorAll('tbody tr').length, boardLink: panel.querySelector('a[href="/?pr=42"]')?.textContent };
   }, scenario.id);
   assert.equal(display.time, latestTime);
   assert.equal(display.timeText, '2026-01-12 11:45:00 UTC');
@@ -138,6 +145,13 @@ async function expectReport(boardReads, { reruns = 0, reports = 1 } = {}) {
   assert.equal(display.facts['판정 기준 시각'], display.timeText);
   assert.equal(display.facts['생성 시각'], '2026-01-12 12:00:00 UTC');
   assert.equal(display.sourcePath, '/api/evidence/' + scenario.id);
+  assert.equal(display.rows, scenario.legacy ? 0 : scenario.board.checks.length);
+  if (scenario.legacy) {
+    assert.equal(display.boardLink, '검사 보드 열기');
+  } else {
+    const checkout = scenario.board.checks.find(row => row.checkId === 'checkout-flow');
+    assert.deepEqual(display.checkout, [{ passed: '통과', skipped: '건너뜀' }[checkout.status], checkout.evidenceId]);
+  }
   assert.ok(display.report.includes(scenario.report.summaryMode === 'unavailable' ? '요약 미제공' : '데모 요약'));
   assert.deepEqual(counts, { board: boardReads, report: reports, rerun: reruns });
 }
@@ -150,8 +164,9 @@ test('Windows 브라우저의 보고서 근거·판정 기준 시각과 요청 �
   page = browser.page;
   for (const [name, settings, boardReads] of [
     ['보류 유지', {}, 1], ['검토 가능으로 변경', { pass: true }, 1],
-    ['AI 미제공', { noSummary: true }, 1], ['구버전·증빙 순서 변경', { header: null, pass: true }, 2],
-    ['UTC 오류', { header: 'not-a-time' }, 2], ['헤더 중복', { header: [latestTime, latestTime] }, 2],
+    ['AI 미제공', { noSummary: true }, 1], ['구버전·유효 헤더', { legacy: true }, 1],
+    ['구버전·증빙 순서 변경', { legacy: true, header: null, pass: true }, 2],
+    ['UTC 오류', { legacy: true, header: 'not-a-time' }, 2], ['헤더 중복', { legacy: true, header: [latestTime, latestTime] }, 2],
   ]) {
     await t.test(name, async () => {
       reset(settings);
@@ -159,19 +174,20 @@ test('Windows 브라우저의 보고서 근거·판정 기준 시각과 요청 �
       await expectReport(boardReads);
     });
   }
-  for (const [name, change, reads] of [
-    ['보고서 PR 불일치', () => { scenario.report.prNumber++; }, 1],
-    ['보고서 SHA 불일치', () => { scenario.report.headSha = 'f'.repeat(40); }, 1],
-    ['구버전 보드 PR 불일치', () => { scenario.header = null; scenario.board.pr.number++; }, 2],
-    ['구버전 보드 SHA 불일치', () => { scenario.header = null; scenario.board.pr.headSha = 'f'.repeat(40); }, 2],
-    ['구버전 판정 불일치', () => { scenario.header = null; scenario.board.reviewState = 'reviewable'; }, 2],
-    ['구버전 범위 불일치', () => { scenario.header = null; scenario.board.checks.pop(); }, 2],
-    ['구버전 원본 ID 불일치', () => { scenario.header = null; scenario.board.checks[0].evidenceId = 'ev-new'; }, 2],
-    ['구버전 원본 링크 불일치', () => { scenario.header = null; scenario.board.checks[0].sourceUrl = '/api/evidence/ev-new'; }, 2],
-    ['보고서 HTTP 오류', () => { scenario.status = 503; }, 1],
+  const legacy = { legacy: true, header: null };
+  for (const [name, settings, change, reads] of [
+    ['보고서 PR 불일치', {}, () => { scenario.report.prNumber++; }, 1],
+    ['보고서 SHA 불일치', {}, () => { scenario.report.headSha = 'f'.repeat(40); }, 1],
+    ['구버전 보드 PR 불일치', legacy, () => { scenario.board.pr.number++; }, 2],
+    ['구버전 보드 SHA 불일치', legacy, () => { scenario.board.pr.headSha = 'f'.repeat(40); }, 2],
+    ['구버전 판정 불일치', legacy, () => { scenario.board.reviewState = 'reviewable'; }, 2],
+    ['구버전 범위 불일치', legacy, () => { scenario.board.checks.pop(); }, 2],
+    ['구버전 원본 ID 불일치', legacy, () => { scenario.board.checks[0].evidenceId = 'ev-new'; }, 2],
+    ['구버전 원본 링크 불일치', legacy, () => { scenario.board.checks[0].sourceUrl = '/api/evidence/ev-new'; }, 2],
+    ['보고서 HTTP 오류', {}, () => { scenario.status = 503; }, 1],
   ]) {
     await t.test(name, async () => {
-      reset(); change();
+      reset(settings); change();
       await openReport();
       await page.waitFor(() => document.querySelector('#view')?.innerText.includes('보고서 조회 실패'));
       assert.ok(await page.evaluate(() => !!document.querySelector('#view a[href]') && !document.querySelector('#view dl')));
@@ -181,7 +197,7 @@ test('Windows 브라우저의 보고서 근거·판정 기준 시각과 요청 �
   }
   for (const action of ['재실행', '검사 화면 이동']) {
     await t.test('구버전 보드 호환 조회 중 ' + action, async () => {
-      reset({ header: null });
+      reset({ legacy: true, header: null });
       const paused = { started: Promise.withResolvers(), release: Promise.withResolvers(), closed: Promise.withResolvers() };
       scenario.pauseBoard = paused;
       try {

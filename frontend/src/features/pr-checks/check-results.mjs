@@ -1,12 +1,4 @@
-import { checkBadge, checkStates, element, evidenceLink, viewTitle } from '../../presentation.mjs';
-
-const reasons = new Map([
-  ['missing_event', '대상 SHA의 검사 이벤트 없음'],
-  ['evidence_missing', '원본 소실'],
-  ['evidence_mismatch', '이벤트와 원본 불일치'],
-  ['not_check_result', '상위 작업의 결과만 확인됨'],
-  ['not_executed', '개별 실행 미확인'],
-]);
+import { checkBadge, checkReasons, checkStates, element, evidenceLink, viewTitle } from '../../presentation.mjs';
 
 export function renderChecks(container, checks, filters) {
   const requiredCount = checks.filter(row => row.required === true).length;
@@ -20,16 +12,7 @@ export function renderChecks(container, checks, filters) {
   const controls = element('div', 'd-flex gap-2', scope, status);
   const count = element('span', 'visually-hidden');
   count.setAttribute('role', 'status');
-  const table = element('table', 'checks-table table table-hover align-middle mb-0');
-  table.setAttribute('aria-label', '현재 검사 결과');
-  const header = element('tr', '');
-  for (const name of ['검사', '실행 결과', '최근 시도', '원본 근거']) {
-    const th = element('th', 'small text-body-secondary fw-semibold', name);
-    th.scope = 'col';
-    header.append(th);
-  }
-  const tbody = element('tbody', '');
-  table.append(element('thead', 'table-light', header), tbody);
+  const table = createCheckTable('현재 검사 결과');
   const empty = element('p', 'p-3 mb-0 text-body-secondary', '조건에 맞는 검사가 없습니다.');
   const redraw = () => {
     filters.scope = scope.value;
@@ -37,7 +20,7 @@ export function renderChecks(container, checks, filters) {
     const visible = checks.filter(row =>
       (scope.value === 'all' || row.required === (scope.value === 'required')) &&
       (status.value === 'all' || status.value === row.status));
-    tbody.replaceChildren(...visible.map(checkRow));
+    table.tBodies[0].replaceChildren(...visible.map(checkRow));
     empty.hidden = visible.length > 0;
     table.hidden = visible.length === 0;
     count.textContent = `검사 ${visible.length}개 표시`;
@@ -58,12 +41,25 @@ function filterSelect(label, options, initial) {
   return select;
 }
 
+export function createCheckTable(label, checks = []) {
+  const table = element('table', 'checks-table table table-hover align-middle mb-0');
+  table.setAttribute('aria-label', label);
+  const header = element('tr', '');
+  for (const name of ['검사', '실행 결과', '최근 시도', '원본 근거']) {
+    const th = element('th', 'small text-body-secondary fw-semibold', name);
+    th.scope = 'col';
+    header.append(th);
+  }
+  table.append(element('thead', 'table-light', header), element('tbody', '', ...checks.map(checkRow)));
+  return table;
+}
+
 function checkRow(row) {
   const name = element('td', '', element('span', 'fw-semibold', row.checkId),
     element('span', 'd-block small text-body-secondary', row.required ? '필수' : '선택'));
   const state = element('td', '', checkBadge(row.status));
   if (row.reason !== 'observed') state.append(element('span', 'd-block small mt-1 text-body-secondary',
-    reasons.get(row.reason) ?? '사유 미확인'));
+    checkReasons.get(row.reason) ?? '사유 미확인'));
   const attempt = row.attempt === null ? '시도 없음' : `${row.attempt}차`;
   return element('tr', '', name, state, element('td', 'small', attempt),
     element('td', '', evidenceLink(row.evidenceId, row.sourceUrl)));

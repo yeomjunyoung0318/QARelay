@@ -27,9 +27,29 @@ node frontend/server.mjs
 2. [check-results.mjs](src/features/pr-checks/check-results.mjs)가 Board의 현재 행을 표시하고 필터링한다. 검토 라벨은 [presentation.mjs](src/presentation.mjs)의 `reviewBadge`가 Board.reviewState에 대응시킨다. 검토 정책은 백엔드에서 관리한다.
 3. 원본 링크를 열면 [evidence-dialog.mjs](src/features/pr-checks/evidence-dialog.mjs)가 `GET /api/evidence/{id}`를 호출한다. 원본 종류·실제 실행 여부·결과·메시지를 확인하고 같은 출처의 JSON으로 이동할 수 있다.
 4. 로컬 데모 재실행은 `POST /api/demo/prs/{number}/rerun`의 Board로 화면을 갱신한다. [rerun-feedback.mjs](src/features/pr-checks/rerun-feedback.mjs)가 직전 화면과 응답의 PR·대상 SHA를 확인한 뒤 두 이력의 `eventId`를 비교한다. [run-history.mjs](src/features/pr-checks/run-history.mjs)가 이전 SHA를 포함한 모든 회차를 검사별로 보여준다.
-5. 보고서 화면은 Board를 그린 뒤 `GET /api/prs/{number}/handoff`를 호출한다. [report.mjs](src/features/handoff/report.mjs)가 받은 범위·미확인·시각·근거와 데모 요약 또는 미제공을 표시한다. 보고서 요청이 실패해도 검사와 이력을 열 수 있다.
+5. 보고서 화면은 Board를 그린 뒤 `GET /api/prs/{number}/handoff?include=checks`를 한 번 호출한다. [read-handoff.mjs](src/features/handoff/read-handoff.mjs)가 응답의 대상과 근거를 대조하고, [report.mjs](src/features/handoff/report.mjs)가 같은 평가의 판정·시각과 검사별 결과를 표시한다. 원본은 사용자가 링크를 열 때 조회한다.
 
-보고서 조회는 [read-handoff.mjs](src/features/handoff/read-handoff.mjs)에서 대상 PR·SHA를 대조한다. 성공한 보고서 응답에 단일 UTC `QA-Reviewed-At`이 있으면 상단과 보고서에 그 기준 시각과 보고서의 판정을 함께 표시한다. 보고서 생성 시각은 별도 항목이다. 구버전이거나 헤더가 유효하지 않으면 Board를 한 번 더 읽고 PR·SHA·판정·검사 범위·원본 ID와 링크를 대조한다. 불일치 시 ‘보드 다시 조회’를 제공한다.
+### 인수인계 보고서의 검사별 결과
+
+담당자는 보고서에서 실패한 검사의 이름과 필수·선택 구분을 읽고 그 행의 원본으로 이동한다. 보고서 응답의 PR·SHA, 전체 검사 범위, 증빙 ID와 원본 경로를 대조한 뒤 상단과 본문에 보고서 판정과 단일 UTC `QA-Reviewed-At`을 표시한다. 보고서 생성 시각은 별도 항목이다. 요약이 꺼져 있어도 같은 검사 표를 읽을 수 있고, 원본이 없는 행에도 검사 결과와 사유가 남는다. 상세 응답의 기준 시각이나 대응 관계를 확인할 수 없으면 보고서와 보드를 다시 조회하는 경로를 제공한다. [보고서 계약](../contracts/README.md#보고서와-ai-입력)
+
+이전 서버가 기본 Handoff를 반환하면 보고서 자체의 원본과 해당 PR의 검사 보드 링크를 표시한다. 유효한 기준 시각이 없을 때만 Board를 한 번 더 읽어 PR·SHA·판정·범위·근거를 대조한다. 호환 조회는 시각 확인에만 쓰므로 다른 평가의 검사 행이 보고서에 섞이지 않는다.
+
+보고서 기준 카드 안의 표는 기존 검사 화면의 Bootstrap `table`, 상태 `badge`, 원본 링크와 한국어 사유 표시를 재사용한다. 좁은 화면에서는 각 행에 검사명, 상태, 시도와 링크가 함께 배치된다. The Bootstrap Authors의 Dashboard 5.3.8 및 CSS를 로컬에서 사용하고 MIT 저작권·허가 고지를 보존한다. [공식 Dashboard 소스](https://github.com/twbs/bootstrap/blob/v5.3.8/site/src/assets/examples/dashboard/index.astro) · [공식 표 스타일](https://github.com/twbs/bootstrap/blob/v5.3.8/scss/_tables.scss) · [화면별 출처](../docs/frontend-design.md) · [MIT 라이선스 사본](../docs/frontend-evidence/bootstrap-LICENSE.txt)
+
+AI를 끈 합성 PR 46의 보고서에서 `unit-tests`는 필수 통과, `checkout-flow`는 필수 실패, `report-format`은 선택 실패로 표시됐다. 변경 전에는 필수 결제 실패를 찾으려고 원본 2건을 열었다. 변경 후에는 해당 행에서 `ev-1bd52` 하나를 열었다. 320px 화면에서 가로 넘침은 0px였고 Tab과 Enter로 연 뒤 Esc로 닫으면 같은 링크에 초점이 돌아왔다. [변경 전 측정](../ops/evidence/product/handoff-checks-before.json) · [Windows Chrome에서 본 보고서](evidence/handoff/checks-320.png)
+
+실제 호출 순서는 `openBoard`의 PR 목록 GET → 선택한 PR의 Board GET → `loadReport`와 `readHandoff`의 상세 보고서 GET이다. 세 요청은 각각 한 번이었다. `renderHandoff`는 `createCheckTable`로 받은 행을 표시하고, `showReview`는 같은 응답의 판정과 기준 시각을 상단에 반영한다. 담당자가 원본 링크를 열 때 `enableEvidenceDialog`가 그 ID로 GET을 한 번 보낸다. [보고서 진입점](src/board-page.mjs) · [검사 표](src/features/pr-checks/check-results.mjs) · [원본 대화상자](src/features/pr-checks/evidence-dialog.mjs)
+
+저장소 루트에서 아래 명령을 실행하면 독립 프론트 HTTP 서버, 루프백 합성 백엔드와 Windows 브라우저로 재현한다. `QA_HANDOFF_CAPTURE_DIR`를 지정한 경우 첫 시나리오의 보고서 전체를 320px 폭의 PNG 한 장으로 저장한다.
+
+```powershell
+$env:QA_HANDOFF_CAPTURE_DIR = Join-Path $env:TEMP 'qa-relay-handoff-capture'
+node --test frontend/test/handoff-checks.test.mjs frontend/test/handoff-freshness.test.mjs
+node --test frontend/test/*.test.mjs
+```
+
+계약 `8652b02`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.37에서 보고서 집중 회귀 36개가 통과했다. 빈 범위, 원본 없는 미실행·미확인, 요약 인용, 지연 수집에 따른 판정 변경, 구버전의 보드 이동, 잘못된 행·근거·기준 시각과 재조회 복구를 확인했다. 이 회귀를 포함한 프론트 Node 테스트는 65개 통과, 실패 0개, 스킵 0개였다. 아래 Orca 브라우저 회귀는 Demo 9개와 RequiredSkip 10개가 통과했다. 제품 백엔드와의 전체 서비스 통합은 총괄 검증 범위다.
 
 ### 검사별 재실행 이력
 
@@ -94,7 +114,8 @@ node --test frontend/test/handoff-freshness.test.mjs
 | 시차 조건 | Board GET | Handoff GET | 기대 결과 |
 | --- | ---: | ---: | --- |
 | 유효 헤더, 보류 유지 또는 검토 가능 전환 | 1 | 1 | 상단과 보고서 모두 11:45. 요약 미제공도 동일 |
-| 헤더 누락·중복·잘못된 UTC, 새 Board와 근거 일치 | 2 | 1 | 새 Board의 기준 시각과 보고서 표시 |
+| 기본 Handoff의 헤더 누락·중복·잘못된 UTC, 새 Board와 근거 일치 | 2 | 1 | 새 Board의 기준 시각과 보고서 표시 |
+| 상세 응답의 헤더 또는 검사별 원본 대응 불일치 | 1 | 1 | 보고서 조회 오류와 보고서·보드 재조회 경로 |
 | 호환 조회에서 PR·SHA·판정·검사 범위·근거 불일치 | 2 | 1 | 보고서 조회 오류와 보드 재조회 링크 |
 | 처음 선택한 PR·SHA와 다른 보고서 또는 보고서 HTTP 오류 | 1 | 1 | 기존 Board의 기준 시각 유지, 보고서 조회 오류 |
 

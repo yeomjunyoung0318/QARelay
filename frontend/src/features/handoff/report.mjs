@@ -1,7 +1,8 @@
-import { evidencePath } from '../../api.mjs';
+import { boardUrl, evidencePath } from '../../api.mjs';
 import { commitSha, element, evidenceLink, facts, formatUtc, reviewBadge, viewTitle } from '../../presentation.mjs';
+import { createCheckTable } from '../pr-checks/check-results.mjs';
 
-export function renderHandoff(container, report, reviewedAt) {
+export function renderHandoff(container, report, reviewedAt, checks) {
   const sources = new Map(report.evidence.map(source => [source.id, source.sourceUrl]));
   const summary = displayableSummary(report, sources);
   const summaryCard = element('section', 'card card-body');
@@ -25,14 +26,28 @@ export function renderHandoff(container, report, reviewedAt) {
           ['판정 기준 시각', formatUtc(reviewedAt)],
           ['생성 시각', formatUtc(report.generatedAt)], ['검토 상태', reviewBadge(report.reviewState)],
           ['검사 범위', report.scope.join(', ') || '없음'], ['미확인 검사', report.unverified.join(', ') || '없음']]),
-        element('h4', 'h6 border-top pt-3 mt-3', '원본 근거'), sourceList([...sources.keys()], sources))),
+        ...reportEvidence(report.prNumber, sources, checks))),
       element('div', 'col-xl-6', summaryCard)));
+}
+
+function reportEvidence(prNumber, sources, checks) {
+  const detailed = Array.isArray(checks);
+  const heading = element('h4', 'h6 border-top pt-3 mt-3', detailed ? '검사별 결과' : '원본 근거');
+  if (detailed) {
+    return [heading, checks.length ? createCheckTable('보고서 검사별 결과', checks) :
+      element('p', 'small text-body-secondary mb-0', '보고서에 포함된 검사가 없습니다.')];
+  }
+  const board = element('a', 'small align-self-start mt-3', '검사 보드 열기');
+  board.href = boardUrl(prNumber);
+  return [heading, sourceList([...sources.keys()], sources), board];
 }
 
 function displayableSummary(report, sources) {
   const summary = report.summary;
-  if (report.summaryMode !== 'demo' || summary?.mode !== 'demo' || typeof summary.summary !== 'string') return null;
-  if (![summary.unresolved, summary.nextSteps, summary.evidenceIds].every(Array.isArray)) return null;
+  if (report.summaryMode !== 'demo' || summary?.schemaVersion !== 1 || summary.mode !== 'demo' ||
+      typeof summary.summary !== 'string') return null;
+  if (![summary.unresolved, summary.nextSteps, summary.evidenceIds].every(items =>
+    Array.isArray(items) && items.every(item => typeof item === 'string'))) return null;
   if (!summary.evidenceIds.every(id => evidencePath(id) && sources.get(id) === evidencePath(id))) return null;
   return summary;
 }

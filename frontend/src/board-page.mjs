@@ -112,9 +112,9 @@ async function loadReport(board) {
   const panel = byId('view');
   panel.replaceChildren(viewTitle('인수인계 보고서'), element('p', 'mt-3', '보고서를 불러오는 중입니다.'));
   try {
-    const { report, reviewedAt } = await readHandoff(board.pr, request.signal);
+    const { report, reviewedAt, checks } = await readHandoff(board.pr, request.signal);
     if (request.signal.aborted) return;
-    renderHandoff(panel, report, reviewedAt);
+    renderHandoff(panel, report, reviewedAt, checks);
     showReview(report.reviewState, reviewedAt);
   } catch (error) {
     if (request.signal.aborted) return;
