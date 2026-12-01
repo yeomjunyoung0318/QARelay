@@ -1,0 +1,31 @@
+﻿QA Relay 인수인계 보고서
+
+대상 PR #42
+결과 기준 SHA 2222222222222222222222222222222222222222
+판정 기준 시각 2026-01-12 10:10:00 UTC
+생성 시각 2026-01-12 10:12:34.567 UTC
+검토 상태 검토 보류
+검사 범위 unit-tests, checkout-flow, report-format, accessibility, browser-compat, visual, coverage
+미확인 검사 accessibility, browser-compat, visual, coverage, unit-tests
+
+검사별 결과
+- unit-tests · 필수 · 미확인 · 현재 원본 확인 불가 · 1차 · 유효한 원본 없음
+- checkout-flow · 필수 · 통과 · 2차 · ev-checkout-pass (/api/evidence/ev-checkout-pass)
+- report-format · 선택 · 실패 · 1차 · ev-report (/api/evidence/ev-report)
+- accessibility · 선택 · 건너뜀 · 1차 · ev-keyboard (/api/evidence/ev-keyboard)
+- browser-compat · 선택 · 미실행 · 대상 SHA의 검사 이벤트 없음 · 시도 없음 · 원본 없음
+- visual · 선택 · 진행 중 · 1차 · ev-visual (/api/evidence/ev-visual)
+- coverage · 선택 · 미확인 · 1차 · ev-coverage (/api/evidence/ev-coverage)
+
+데모 요약
+합성 결제 흐름의 두 번째 시도가 통과했다.
+
+미해결 항목
+- 선택 검사인 보고서 날짜 형식 검사가 실패했다.
+
+다음 단계
+- 보고서 날짜 형식 검사의 원본을 확인한다.
+
+인용 근거
+- ev-checkout-pass (/api/evidence/ev-checkout-pass)
+- ev-report (/api/evidence/ev-report)

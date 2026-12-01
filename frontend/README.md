@@ -76,6 +76,27 @@ node --test frontend/test/*.test.mjs
 
 계약 `fb0f7c0`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.37에서 원본 전환 시나리오 9개가 통과했다. Node 집계는 상위 테스트를 포함해 집중 회귀 10개, 프론트 전체 75개 통과였고 두 실행 모두 실패 0개·스킵 0개였다. Orca 브라우저 회귀는 Demo 9개와 RequiredSkip 10개가 통과했다. 실제 제품 백엔드와의 전환 검증은 총괄이 통합 후 실행한다. [제품 통합 진입점](../tests/e2e/evidence-switch.mjs)
 
+### 현재 읽을 수 없는 원본 다시 조회
+
+`evidence_missing`은 판정 시점에 서버가 원본을 확인할 수 없었다는 뜻이다. 검사 보드, 상세 보고서와 다운로드는 공통 사유 표와 `checkRowLabels`를 통해 **현재 원본 확인 불가**를 표시한다. 제출 이력에서 원본을 열어 HTTP 503을 받으면 대화상자에 ID와 **원본 다시 조회** 버튼이 나타난다. 버튼을 누르면 현재 열린 원본의 같은 주소로 GET 한 건을 보낸다. [v1 원본 조회 계약](../contracts/README.md#이벤트와-판정) · [공통 사유](src/presentation.mjs) · [검사 행](src/features/pr-checks/check-results.mjs) · [보고서 파일](src/features/handoff/save-report.mjs)
+
+`enableEvidenceDialog`는 원본 ID와 로컬 링크를 대조한 뒤 `requestJson`으로 조회한다. 각 조회에는 `AbortController`가 있다. 닫기·전환 시 진행 중인 요청을 취소하고, 열린 창의 현재 요청만 결과를 표시한다. 503이 반복되면 같은 버튼으로 다시 읽을 수 있다. 404는 자료 부재, 500은 서버의 원본 확인 실패, 프록시의 502는 백엔드 연결 실패로 표시한다. 200이어도 JSON·ID·표시 필드가 잘못되면 해당 응답 오류를 알린다. [원본 대화상자](src/features/pr-checks/evidence-dialog.mjs) · [HTTP 오류 처리](src/api.mjs)
+
+오류 안내에는 기존 `aria-live="polite"` 영역을, 재조회에는 The Bootstrap Authors의 Bootstrap 5.3.8 작은 윤곽선 버튼을 사용한다. Tab으로 버튼에 도달하고 Space로 재조회한다. 요청 중에는 버튼에 초점이 유지되고, 성공한 뒤 Escape를 누르면 원래 링크로 돌아간다. MIT 저작권과 허가문은 로컬 CSS와 라이선스 사본에 보존한다. [공식 버튼 소스](https://github.com/twbs/bootstrap/blob/v5.3.8/scss/_buttons.scss) · [화면별 디자인 출처](../docs/frontend-design.md) · [MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
+
+변경 전 PR 42의 371바이트 원본 `ev-unit`은 다른 프로세스가 사용 중일 때 503을 반환했다. 읽기를 복구하려면 창을 닫고 다시 열어야 했다. Windows Chrome과 루프백 합성 서버에서 이제 같은 창에서 한 번의 조작으로 503 → 200을 확인했다. 최초 GET 1회, 명시적 재조회 GET 1회, POST 0회였다. 보드·보고서·1,445바이트 UTF-8 다운로드에는 필수 `unit-tests`의 미확인 사유가 같았고, 그 원본 ID는 보고서 근거에서 제외됐다. [변경 전 Windows 파일 잠금 측정](../ops/evidence/product/busy-original-before.json) · [390px 보고서](evidence/source-retry/source-unavailable-report-390.png) · [320px 재조회 버튼](evidence/source-retry/source-503-320.png) · [복구된 원본](evidence/source-retry/source-restored-320.png) · [실제 다운로드](evidence/source-retry/qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T101000Z.txt)
+
+저장소 루트에서 합성 HTTP 응답, 키보드와 파일 다운로드를 순차 검증한다. 캡처 경로를 지정하면 PNG 세 장과 다운로드한 텍스트 파일을 보관한다.
+
+```powershell
+$env:QA_SOURCE_RETRY_CAPTURE_DIR = Join-Path (Get-Location) 'frontend/.qa-relay/source-retry-captures'
+node --test --test-concurrency=1 frontend/test/evidence-switch.test.mjs frontend/test/handoff-checks.test.mjs frontend/test/report-file.test.mjs
+$env:QA_SOURCE_RETRY_CAPTURE_DIR = $null
+node --test --test-concurrency=1 frontend/test/*.test.mjs
+```
+
+계약 `03d1f6c`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.107에서 집중 회귀 73개와 이를 포함한 프론트 전체 151개가 통과했다. 실패·스킵·취소는 모두 0개다. 재조회 대기 중 연타, 다시 받은 503, 404·500·502, 잘못된 JSON과 응답 필드, 닫은 요청의 취소, 이전 요청의 늦은 완료를 확인했다. 실제 제품의 Windows 파일 잠금은 통합 후 총괄이 검증한다. [대화상자 회귀](test/evidence-switch.test.mjs) · [보드·보고서·실제 파일 회귀](test/report-file.test.mjs)
+
 ### 화면에 표시된 보고서 저장
 
 보고서 주소를 다시 열면 그 PR의 현재 결과가 나온다. 특정 시점의 판정과 근거를 보관하려면 인수인계 보고서 제목 옆의 **보고서 저장**을 누른다. PR·대상 SHA와 기준 시각을 확인한 보고서에 이 버튼이 나타난다. The Bootstrap Authors의 Bootstrap 5.3.8 작은 윤곽선 버튼을 사용하며, 저작권 고지와 MIT 허가문은 로컬 CSS와 라이선스 사본에 보존한다. [저장 계약](../contracts/README.md#화면에-표시된-인수인계-보고서-보관) · [변경 전 PR 50의 주소 재방문](../ops/evidence/product/pr-target-change/README.md) · [공식 버튼 소스](https://github.com/twbs/bootstrap/blob/v5.3.8/scss/_buttons.scss) · [MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
@@ -276,7 +297,7 @@ Orca worktree에서 다음 브라우저 회귀를 실행한다. 이 명령은 �
 pwsh -NoProfile -File frontend/test/Test-BoardBrowser.ps1 -Scenario Demo
 ```
 
-필수 스킵·요약 중단·원본 소실은 첫 번째 PowerShell의 fixture를 종료한 뒤 다음 설정으로 바꿔 재현한다. 세 번째 PowerShell에서 `pwsh -NoProfile -File frontend/test/Test-BoardBrowser.ps1 -Scenario RequiredSkip`을 실행한다. 보고서의 `ev-coverage`를 직접 열면 원본 조회 시점의 404도 확인할 수 있다.
+필수 스킵·요약 중단·원본 404는 첫 번째 PowerShell의 fixture를 종료한 뒤 다음 설정으로 바꿔 재현한다. 세 번째 PowerShell에서 `pwsh -NoProfile -File frontend/test/Test-BoardBrowser.ps1 -Scenario RequiredSkip`을 실행한다. 보고서의 `ev-coverage`를 직접 열면 원본 조회 시점의 404도 확인할 수 있다.
 
 ```powershell
 node frontend/test/fixture-backend.mjs --required-skip --no-summary --missing=ev-coverage
