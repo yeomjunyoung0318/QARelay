@@ -303,3 +303,34 @@ Win32NT 빌드 26200과 Python 3.12.10에서 보존된 PR 44 수집기 파일을
 | 기존 행과의 충돌 및 설정 재적용 | 시간·상태·원본 ID·다른 이벤트 ID의 순번 점유 등을 바꾼 11건은 모두 409였다. 기존 행을 동등한 시각의 재실행 또는 초기 시드로 다시 설정한 두 경우에도 이력은 1건이었다. |
 
 집중 회귀 4개(4.025초), 이를 포함한 백엔드 전체 56개(43.356초), 계약 검사 172개가 통과했다. 각 실행의 실패·스킵은 0개였다. 프론트와 운영 CLI를 통한 묶음 재전송은 총괄이 별도로 검증한다. 외부 CI와 실제 모델 호출은 미실행이다.
+
+## RE-19 인수인계 보고서의 검사별 결과와 원본
+
+`GET /api/prs/{number}/handoff?include=checks`는 `schemaVersion`, `report`, `checks`를 반환한다. `report`는 기존 Handoff 본문이고, `checks`는 해당 보고서에 사용한 보드의 전체 검사 행이다. 필수·선택 여부, 상태, 사유, 시도와 원본 링크를 한 행에서 읽는다. 원본이 없으면 그 행의 `evidenceId`와 `sourceUrl`은 null이다. [상세 보고서 계약 예제](../contracts/examples/handoff-with-checks.json)
+
+`src/http_api.py`가 보고서 GET의 쿼리를 읽고 `Relay.handoff_with_reviewed_at`에 상세 여부를 전달한다. 이 함수가 `Relay.board`를 한 번 평가한 뒤, AI가 활성화된 경우에만 그 보드에서 만든 입력으로 요약을 요청한다. `build_handoff`에 전달한 보드의 `checks`를 상세 응답에 넣고, 같은 보드의 `reviewedAt`을 `QA-Reviewed-At` 헤더에 싣는다. 요약이 미제공이어도 검사 행과 해당 원본을 조회할 수 있다.
+
+`include` 값이 정확히 하나이고 `checks`일 때 상세 응답을 선택한다. 다른 이름의 쿼리 인자는 무시한다. `include` 생략·빈 값·다른 값·중복은 기본 Handoff를 반환한다. Python의 `Relay.handoff(number)`는 Handoff를, `Relay.handoff_with_reviewed_at(number)`는 Handoff와 기준 시각을 반환한다.
+
+백엔드를 실행한 상태에서 다른 PowerShell로 헤더와 검사별 원본을 조회한다. 회귀 명령은 저장소 루트에서 실행하며, 각 테스트가 임시 DB와 합성 원본 사본을 사용한다.
+
+```powershell
+$reply = Invoke-WebRequest 'http://127.0.0.1:4310/api/prs/42/handoff?include=checks'
+$detail = $reply.Content | ConvertFrom-Json
+$reply.Headers['QA-Reviewed-At']
+$detail.checks | Format-Table checkId, required, status, reason, attempt, sourceUrl
+
+py -3 -m unittest discover -s backend/tests -k detailed_handoff -v
+py -3 -m unittest discover -s backend/tests -v
+pwsh -NoProfile -File contracts/Test-Contracts.ps1
+```
+
+Win32NT 빌드 26200 · Python 3.12.10 · 기준 커밋 `8652b02`. 집중 회귀는 6개, 이를 포함한 전체 백엔드 회귀는 62개, 공통 계약 검사는 181개가 통과했다. 각 실행의 실패·스킵은 0개였다.
+
+| 실제 HTTP 검증 | 관측 결과 |
+| --- | --- |
+| PR 46의 필수·선택 실패 | AI를 명시적으로 끄고 요청했을 때 연결은 0회였다. 필수 결제 검사와 선택 보고서 검사의 실패가 각각 올바른 원본에 연결됐다. 다음 결제 검사 원본이 없자 해당 행은 `unknown / evidence_missing`으로 남고 나머지 두 원본만 보고서에 포함됐다. |
+| 판정과 요약 호출 수 | PR 42의 일곱 상태가 모두 보였다. AI 정상·503·비활성 세 요청에서 각각 이력 조회 1회, 원본 읽기 7회, 정책 평가 1회, 보고서 조립 1회였다. 요약 요청은 각각 1·1·0회였다. 이전 SHA의 관찰만 있는 경우 두 필수 행은 모두 `not_run / missing_event`였고 현재 원본 링크는 0개였다. |
+| 보고서 조립 도중 같은 SHA에 새 이벤트 수집 | 진행 중인 PR 42 보고서는 환경 차단 1차·10:06 UTC·기존 원본을, 다음 보고서는 통과 2차·10:10 UTC·새 원본을 반환했다. 같은 SHA와 검사 ID를 쓰는 PR 43은 자신의 1차 원본과 10:11 UTC를 반환했다. 세 응답 모두 해당 행·헤더·요약 인용이 일치했다. |
+
+독립 백엔드와 로컬 결정론적 AI를 실행해 PR 42의 상세 응답을 받았다. AI 종료 후에도 보류 판정과 원본 7개를 읽었고, 합성 재실행 후 검토 가능 판정과 10:10 UTC 헤더를 확인했다. 이때의 상세 응답 3개, 기본·중첩 Handoff 4개, 개별 CheckRow 21개가 모두 공통 스키마를 통과했다. 프론트 화면 통합은 별도 검증 범위다. 실 CI·클라우드·실제 모델 호출은 미실행이다.

@@ -4,6 +4,7 @@ import re
 import sqlite3
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs
 
 from .ingest.event_store import EventConflict
 from .relay import EvidenceUnavailable, InvalidEvidence, NotFound
@@ -43,6 +44,7 @@ class RelayHandler(BaseHTTPRequestHandler):
         self.respond(self.post_resource)
 
     def get_resource(self, path):
+        path, _, query = path.partition("?")
         relay = self.server.relay
         if path == "/health":
             return JsonResponse(200, {"status": "ok"})
@@ -52,8 +54,9 @@ class RelayHandler(BaseHTTPRequestHandler):
         if match:
             number = pr_number(match[1])
             if match[2]:
-                report, reviewed_at = relay.handoff_with_reviewed_at(number)
-                return JsonResponse(200, report, reviewed_at=reviewed_at)
+                include = parse_qs(query, keep_blank_values=True).get("include")
+                document, reviewed_at = relay.handoff_with_reviewed_at(number, include_checks=include == ["checks"])
+                return JsonResponse(200, document, reviewed_at=reviewed_at)
             return JsonResponse(200, relay.board(number))
         match = re.fullmatch(r"/api/evidence/([^/]+)", path)
         if match:
@@ -61,6 +64,7 @@ class RelayHandler(BaseHTTPRequestHandler):
         raise NotFound("경로를 찾을 수 없습니다.")
 
     def post_resource(self, path):
+        path = path.partition("?")[0]
         relay = self.server.relay
         if path == "/api/events":
             receipt = relay.collect(self.read_json())
@@ -101,7 +105,7 @@ class RelayHandler(BaseHTTPRequestHandler):
 
     def route_response(self, route):
         try:
-            return route(self.path.partition("?")[0])
+            return route(self.path)
         except tuple(ERROR_STATUS) as error:
             return JsonResponse(ERROR_STATUS[type(error)], error_document(str(error)))
         except sqlite3.OperationalError as error:

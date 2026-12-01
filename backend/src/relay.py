@@ -101,7 +101,7 @@ class Relay:
         report, _ = self.handoff_with_reviewed_at(number)
         return report
 
-    def handoff_with_reviewed_at(self, number):
+    def handoff_with_reviewed_at(self, number, *, include_checks=False):
         with self.traces.span("qa.handoff.build") as report_span:
             report_span.attributes["qa.summary.enabled"] = self.settings.ai_enabled
             board = self.board(number)
@@ -114,6 +114,8 @@ class Relay:
                     ai_span.attributes["qa.summary.mode"] = "unavailable" if ai_span.failed else "demo"
             report = build_handoff(board, summary, utc_now())
             report_span.attributes["qa.summary.mode"] = report["summaryMode"]
+            if include_checks:
+                return {"schemaVersion": 1, "report": report, "checks": board["checks"]}, board["reviewedAt"]
             return report, board["reviewedAt"]
 
     def registered_demo(self, number):

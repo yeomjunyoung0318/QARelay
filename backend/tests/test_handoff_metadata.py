@@ -45,6 +45,20 @@ class HandoffMetadataTests(BackendProcessTest):
         self.assertEqual(document["prNumber"], number)
         return document, stamps[0]
 
+    def detailed_handoff(self, number=42):
+        document, stamps = self.response(f"/api/prs/{number}/handoff?include=checks")
+        self.assertEqual(set(document), {"schemaVersion", "report", "checks"})
+        self.assertEqual(document["schemaVersion"], 1)
+        self.assertEqual(len(stamps), 1)
+        self.assertRegex(stamps[0], UTC_TIME)
+        report, checks = document["report"], document["checks"]
+        self.assertEqual(set(report), set(example("handoff.json")))
+        self.assertEqual(report["prNumber"], number)
+        self.assertCountEqual(report["scope"], [row["checkId"] for row in checks])
+        links = [{"id": row["evidenceId"], "sourceUrl": row["sourceUrl"]} for row in checks if row["evidenceId"]]
+        self.assertCountEqual(report["evidence"], links)
+        return document, stamps[0]
+
     @contextmanager
     def serving_relay(self, *, ai_enabled, additional_dir=None):
         settings = Settings(self.port, self.db_path, self.evidence_dir, "127.0.0.1", self.ai_port,
@@ -224,3 +238,102 @@ class HandoffMetadataTests(BackendProcessTest):
             self.assertCountEqual([item["id"] for item in report["evidence"]], ids)
             self.assertEqual(report["summary"]["evidenceIds"], [source_id])
             self.assertIn(source_id, ids)
+
+    def test_detailed_handoff_reads_and_evaluates_once_in_each_summary_mode(self):
+        expected = example("board.json")
+        stub = start_demo_ai(self)
+        for enabled, upstream_status, mode in ((True, 200, "demo"), (True, 503, "unavailable"),
+                                               (False, 200, "unavailable")):
+            stub.status = upstream_status
+            previous = len(stub.received)
+            with (
+                self.subTest(enabled=enabled, upstream_status=upstream_status),
+                self.serving_relay(ai_enabled=enabled) as relay,
+                patch.object(relay.events, "history", wraps=relay.events.history) as history,
+                patch("backend.src.relay.evaluate_release", wraps=evaluate_release) as policy,
+                patch("backend.src.relay.read_evidence", wraps=read_evidence) as sources,
+                patch("backend.src.relay.build_handoff", wraps=build_handoff) as assembly,
+            ):
+                doc, stamp = self.detailed_handoff()
+                history.assert_called_once_with(42)
+                policy.assert_called_once()
+                assembly.assert_called_once()
+                self.assertEqual(sources.call_count, 7)
+                evaluated = assembly.call_args.args[0]
+                self.assertEqual((doc["checks"], stamp), (evaluated["checks"], evaluated["reviewedAt"]))
+                self.assertCountEqual(doc["checks"], expected["checks"])
+                self.assertEqual(stamp, expected["reviewedAt"])
+                self.assertEqual((doc["report"]["summaryMode"], doc["report"]["summary"]),
+                                 (mode, example("summary-output.json") if mode == "demo" else None))
+                self.assertEqual(len(stub.received) - previous, int(enabled))
+                if enabled:
+                    self.assertEqual(stub.received[-1][1]["reviewedAt"], stamp)
+
+    def test_detailed_handoff_keeps_default_python_callers_and_error_header(self):
+        with self.serving_relay(ai_enabled=False) as relay:
+            plain, stamp = self.report()
+            default, service_stamp = relay.handoff_with_reviewed_at(42)
+            self.assertEqual(stamp, service_stamp)
+            for report in (default, relay.handoff(42)):
+                self.assertEqual(report, dict(plain, generatedAt=report["generatedAt"]))
+            error, stamps = self.response("/api/prs/999/handoff?include=checks", status=404)
+            self.assertEqual(set(error), {"schemaVersion", "error"})
+            self.assertEqual(stamps, [])
+
+    def test_detailed_handoff_keeps_required_rows_without_a_current_observation(self):
+        prior = [event for event in self.demo["initialEvents"] if event["headSha"] != self.pr["headSha"]]
+        self.assertTrue(prior)
+        self.use_demo_events(prior, [])
+        stub = start_demo_ai(self)
+        cite(stub)
+        self.start_backend(timeout_ms=1000)
+        doc, stamp = self.detailed_handoff()
+        self.assertCountEqual(doc["checks"], [
+            {"checkId": check_id, "required": True, "status": "not_run", "reason": "missing_event",
+             "attempt": None, "evidenceId": None, "sourceUrl": None}
+            for check_id in self.pr["requiredChecks"]
+        ])
+        report = doc["report"]
+        self.assertEqual((report["headSha"], report["reviewState"], report["evidence"], report["summaryMode"]),
+                         (self.pr["headSha"], "on_hold", [], "demo"))
+        self.assertCountEqual(report["unverified"], self.pr["requiredChecks"])
+        self.assertEqual(len(stub.received), 1)
+        self.assertEqual(stamp, stub.received[0][1]["reviewedAt"])
+
+    def test_detailed_handoff_keeps_its_rows_during_collection_and_across_prs(self):
+        stub = start_demo_ai(self)
+        rerun = self.demo["rerunEvents"][0]
+        other = example("additional-pr/pr-43.json")["initialEvents"][0]
+        initial = example("board.json")
+        old_id = "ev-checkout-blocked"
+        receipts = []
+
+        def collect_during_summary(settings, prepared, *, traceparent):
+            receipts.append(http_json(self.port, "POST", "/api/events", rerun))
+            return request_summary(settings, prepared, traceparent=traceparent)
+
+        with self.serving_relay(ai_enabled=True, additional_dir=EXAMPLES / "additional-pr"):
+            cite(stub, old_id)
+            with patch("backend.src.relay.request_summary", side_effect=collect_during_summary):
+                first = self.detailed_handoff(42)
+            cite(stub, rerun["evidenceId"])
+            latest = self.detailed_handoff(42)
+            cite(stub, other["evidenceId"])
+            separate = self.detailed_handoff(43)
+
+        self.assertEqual(receipts, [(201, {"schemaVersion": 1, "eventId": rerun["eventId"], "result": "accepted"})])
+        self.assertEqual(len(stub.received), 3)
+        for (doc, stamp), number, when, state, status, attempt, evidence_id in (
+            (first, 42, initial["reviewedAt"], "on_hold", "environment_blocked", 1, old_id),
+            (latest, 42, rerun["observedAt"], "reviewable", "passed", 2, rerun["evidenceId"]),
+            (separate, 43, other["observedAt"], "reviewable", "passed", 1, other["evidenceId"]),
+        ):
+            with self.subTest(number=number, when=when):
+                report = doc["report"]
+                self.assertEqual((stamp, report["prNumber"], report["headSha"], report["reviewState"]),
+                                 (when, number, self.pr["headSha"], state))
+                checkout = next(row for row in doc["checks"] if row["checkId"] == "checkout-flow")
+                self.assertEqual((checkout["status"], checkout["attempt"], checkout["evidenceId"]),
+                                 (status, attempt, evidence_id))
+                self.assertEqual(checkout["sourceUrl"], f"/api/evidence/{evidence_id}")
+                self.assertEqual(report["summary"]["evidenceIds"], [evidence_id])
