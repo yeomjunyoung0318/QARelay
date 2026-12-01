@@ -29,6 +29,11 @@ function Test-Shape([string]$Definition, $Value) {
     Test-Json -Json $jsonText -Schema $schemaText -ErrorAction SilentlyContinue
 }
 
+function Test-SameObservedAt([string]$EventTime, [string]$EvidenceTime) {
+    $culture = [Globalization.CultureInfo]::InvariantCulture
+    return [DateTimeOffset]::Parse($EventTime, $culture) -eq [DateTimeOffset]::Parse($EvidenceTime, $culture)
+}
+
 function Invoke-ExampleChecks {
     $demo = Read-Example 'demo.json'
     $board = Read-Example 'board.json'
@@ -59,14 +64,17 @@ function Invoke-ExampleChecks {
         $artifact = Read-Example "evidence/$($event.evidenceId).json"
         Confirm-Check "evidence $($artifact.id)" (Test-Shape 'Evidence' $artifact)
         Confirm-Check "linked $($artifact.id)" ($artifact.id -ceq $event.evidenceId)
-        foreach ($field in 'prNumber','headSha','checkId','attempt','sequence','status','observedAt') {
+        foreach ($field in 'prNumber','headSha','checkId','attempt','sequence','status') {
             Confirm-Check "$($artifact.id) $field" ($artifact[$field] -ceq $event[$field])
         }
+        Confirm-Check "$($artifact.id) observedAt" (Test-SameObservedAt $event.observedAt $artifact.observedAt)
         if ($event.status -in 'passed','failed') {
             Confirm-Check "individual execution $($artifact.id)" ($artifact.executed -is [bool] -and $artifact.executed -and $artifact.kind -ceq 'check_result')
         }
     }
 
+    Confirm-Check 'same instant with trailing zeros' (Test-SameObservedAt '2026-01-12T11:16:00.125Z' '2026-01-12T11:16:00.125000Z')
+    Confirm-Check 'different observation one microsecond later' (-not (Test-SameObservedAt '2026-01-12T11:17:00.123400Z' '2026-01-12T11:17:00.123401Z'))
     $current = @($demo.initialEvents | Where-Object headSha -CEQ $demo.pr.headSha)
     $old = @($demo.initialEvents | Where-Object headSha -CNE $demo.pr.headSha)
     $states = @($current.status | Sort-Object -Unique)

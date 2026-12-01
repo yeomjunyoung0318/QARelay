@@ -16,6 +16,7 @@
 - [x] RE-12 보고서를 여는 사이 새 이벤트가 들어와도 판정·원본·기준 시각이 같은 평가를 가리킨다. Windows Chrome에서 스킵, 통과, AI 중단 중 실패 3/3개 일치. 새 서버는 보드·보고서를 각 한 번 조회했고 이전 서버 호환도 3/3개 통과했다. [통합 결과](ops/evidence/product/handoff-freshness-after.json) · [기존 동작](ops/evidence/product/handoff-freshness-before.json)
 - [ ] RE-13 로컬 CI 산출물을 인수인계 보드에 한 번에 반영. 개별 계약 검사 170개가 통과한 PR 44에서 이벤트만 수집하자 `evidence_missing`이었고 원본 수동 복사 뒤에야 검토 가능이었다. 검증된 원본 설치 후 수집을 한 명령으로 수행하고, 재전송·중단 후 복구에서 이력 1건·동일 원본을 유지한다. [기준 실행](ops/evidence/ci-to-board/before/result.json)
 - [ ] RE-14 로컬 재실행 후 새로 보이는 검사 이벤트 수를 알린다. Windows Chrome에서 첫 재실행(8→9), 중복(9→9), 등록된 재실행이 없는 PR(0→0)의 알림이 모두 같았다. POST 한 번과 기존 초점을 유지하며 변경 건수와 현재 이력을 구분한다. [세 번의 실제 조작](ops/evidence/product/rerun-feedback-before.json)
+- [ ] RE-15 필수 검사 이벤트와 개별 원본의 관찰 시각을 대조한다. 세 서비스를 통해 65분 차이와 1마이크로초 차이 모두 검토 가능으로 처리되고 보고서가 불일치 원본을 인용하는 것을 확인했다. 시각이 다른 2건은 보류, 동일 시점의 표기 차이와 다음 유효 시도 2건은 통과해야 한다. [기준 결과](ops/evidence/product/evidence-time-before.json)
 
 후속 과제는 실제 관측에 따라 판정 회귀, 장애 복구, 보고서 정확성, 지연, 접근성·사용성 순으로 등록한다.
 

@@ -35,7 +35,7 @@ Windows에서 세 프로세스를 각각 루프백에 바인딩한다. 기본 �
 - [demo.json](examples/demo.json)의 `pr`은 신뢰된 로컬 설정이다. 시작 시 `initialEvents`만 적재하고, `rerunEvents`는 사용자가 로컬 재실행을 선택할 때 적용한다. 요청에서 PR의 대상 SHA나 필수 검사 목록을 바꿀 수 없다.
 - 검사별 최신 순서는 같은 PR·SHA·검사에서 `(attempt, sequence)`가 큰 순서다. 수신 순서와 `observedAt`은 순위에 영향을 주지 않는다. Board.history에는 이전 SHA를 포함해 이 PR에 수락한 모든 이벤트를 한 번씩 넣는다.
 - Board.checks는 대상 SHA의 개별 검사 및 설정에 있는 필수 검사를 포함한다. 같은 SHA의 필수 이벤트가 없으면 `not_run / missing_event`이고 attempt와 증빙 필드는 null이다. 과거 SHA의 통과는 이력에서만 조회한다.
-- 백엔드는 이벤트의 evidenceId로 신뢰된 로컬 원본을 조회한다. 원본의 ID, PR·SHA·검사·시도·순번·상태가 일치해야 한다. 원본 부재는 `unknown / evidence_missing`, 불일치는 `unknown / evidence_mismatch`, 상위 작업만 확인된 경우는 `unknown / not_check_result`로 표시한다. 이 세 경우 보드 현재 행의 증빙 ID 및 링크는 null이다. 제출된 ID는 이력에 보존한다.
+- 백엔드는 이벤트의 evidenceId로 신뢰된 로컬 원본을 조회한다. 원본의 ID, PR·SHA·검사·시도·순번·상태와 관찰 시각이 일치해야 한다. 두 `observedAt`은 같은 관찰을 나타내므로 UTC 시점을 마이크로초까지 대조한다. `11:16:00.125Z`와 `11:16:00.125000Z`는 같은 날에는 일치하고 `11:17:00.123400Z`와 `11:17:00.123401Z`는 다르다. 원본 부재는 `unknown / evidence_missing`, 불일치는 `unknown / evidence_mismatch`, 상위 작업만 확인된 경우는 `unknown / not_check_result`로 표시한다. 이 세 경우 보드 현재 행의 증빙 ID 및 링크는 null이다. 제출된 ID와 시각은 이력에 보존한다.
 - 원본이 개별 검사이고 상태가 passed 또는 failed인데 `executed`가 true가 아니면 `unknown / not_executed`다. 다른 유효한 관찰값은 일곱 상태를 그대로 표시한다. `reviewable`은 모든 필수 행이 passed인 경우다. 선택 검사의 실패도 계속 표시한다.
 - 로컬 원본은 [examples/evidence](examples/evidence/)의 UTF-8 JSON이다. 파일명은 검증된 ID에 `.json`을 붙인다. 읽을 수 없는 원본이 이전 성공으로 대체되지 않아야 한다. 계약에서 생성하는 원본 링크는 같은 출처의 `/api/evidence/{id}`다. 외부 이벤트 텍스트와 그 안의 링크·명령은 데이터로만 취급한다.
 
