@@ -40,7 +40,7 @@
 
 - [x] RE-27 로컬 수집기의 새 실행은 PR·SHA·검사별 회차를 예약한다. 같은 SHA에서 두 번 실행한 PR 52의 1·2차가 모두 수락됐고, 두 묶음을 재전송한 뒤에도 이력은 2건이었다. Windows Chrome에서 두 원본을 열었고 현재 보고서는 2차를 인용했다. [변경 전 409](ops/evidence/ci-to-board/fresh-attempt-before.json) · [두 회차의 화면](ops/evidence/ci-to-board/fresh-attempt-after/windows-pr52-history.png)
 
-- [ ] RE-28 PR 50의 저장된 보고서 주소를 새 커밋에서 열었더니 필수 검사와 원본이 모두 B 것으로 바뀌었다. QA 담당자가 보고 있는 A 보고서를 읽기 전용 파일로 저장하고, B로 전환한 뒤에도 A의 전체 SHA·기준 시각·필수 검사·원본 ID를 한 파일에서 확인하도록 한다. [실제 주소 재방문과 표시 내용](ops/evidence/product/pr-target-change/README.md)
+- [x] RE-28 Windows에서 PR 50 A의 보고서를 UTF-8 파일로 저장했다. 같은 주소에서 B의 검토 보류와 두 원본을 본 뒤에도 A의 기준 시각·검토 가능·원본 ID가 보존됐다. 863바이트 파일은 세 서비스 종료 뒤에도 읽혔고 세 시점의 SHA-256이 일치했다. [실제 다운로드](ops/evidence/product/saved-handoff/verified/qa-relay-pr-50-b80f06cd6c76b96ed8ec8650eacb9d43983ff96a-20260112T100000Z.txt) · [재현과 첫 입력 실패](ops/VERIFY.md#re-28-저장한-a-보고서와-같은-주소의-b-보고서)
 
 - [ ] RE-29 PR 48의 이력 탭에서 Windows Chrome이 HTTP 200 본문 488,853바이트 중 456,960바이트만 받은 뒤 15초에 전송 오류를 표시했다. 백엔드 직접·프론트 경유의 전송 구간을 구분해 원인을 수정하고, 같은 페이로드의 2,052개 이벤트·과거 원본·기존 HTTP 응답을 검증한다. [중단 시각·수신 바이트](ops/evidence/observability/history-transfer-incomplete.json)
 

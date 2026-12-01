@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~25와 RE-27의 로컬 인수를 완료했다. RE-26의 이력 탭에서 간헐적으로 누락되는 응답은 RE-29에서 추적한다. RE-28 보고서 저장을 통합해 Windows 인수가 진행 중이다. RE-30은 다른 PR을 선택해도 보고서와 이력 탭을 유지하는 작업이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~25 및 RE-27~28의 로컬 인수를 완료했다. RE-26·29는 긴 이력의 Windows 전송, RE-30은 다른 PR 선택 시 보고서·이력 탭 유지, RE-31은 요약 문장의 원본 ID 대조다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -111,3 +111,4 @@
 | 2026-12-02 07:22 KST | task_b1631f689d1f · ctx_cbd3ec880f9b | 53405a3 → 2b573f2 | 기존 프론트 워커의 현재 Win32NT·Astra Max, 실제 실행 설정, 깨끗한 브랜치와 fast-forward를 확인해 RE-30 구현을 승인했다. | RE-28 독립 다운로드 인수와 별도로 PR 전환 제출 검토 |
 | 2026-12-02 07:22 KST | task_a72e148db324 · ctx_4cc633f77103 | 07436a7 | RE-28 첫 인수에서 버튼에 초점이 갔지만 Enter 입력 뒤 A 파일이 없어 제품 1개 실패·2개 미실행이었다. 독립 버튼에서 문자 CR 없는 Enter는 click 0회, 문자 포함 Enter는 click 1회·다운로드 1회였다. 첫 제품 시도의 click은 미계측이다. | 같은 제품에서 신뢰된 클릭과 Chrome 다운로드 시작·완료를 대조 |
 | 2026-12-02 07:24 KST | run_3da2740439dd · 총괄 RE-31 | 07436a7 | 정상 로컬 AI는 현재 원본만 표시했다. 동일한 PR 42에 이전 회차의 인용을 섞은 합성 응답은 본문·미해결·다음 단계 모두 과거 ID를 포함한 채 일반 보고서와 Windows 화면에 데모 요약으로 표시됐다. 판정과 현재 원본 7개는 정상이다. [원시값](ops/evidence/product/handoff-citations-before.json) | RE-29 백엔드와 RE-30 프론트의 기존 배정이 끝나는 대로 각 응답 경계에 공통 인용 조건 적용. `node tests/e2e/handoff-citations.mjs --target <통합 SHA>` |
+| 2026-12-02 07:27 KST | task_a72e148db324 · ctx_4cc633f77103 및 총괄 | 07436a7, 0439408, 3335f7c → 08ae900 | RE-28 독립 인수에서 A의 863바이트 파일 해시를 B 전환·종료 후까지 대조했다. 같은 버튼에서 신뢰된 Enter 클릭과 Chrome 다운로드 각 1회, 자동 API 0회였다. 완주 7개 통과, 실패·스킵·미실행 0. 첫 실패 기록은 별도로 남겼다. [원본](ops/evidence/product/saved-handoff/verified/result.json) | 기존 검증 워커에 RE-26·29 제품 흐름 배정. 최종 SHA에서 긴 이력 GET·조건부 재실행 POST의 완전한 수신과 과거 원본을 확인 |
