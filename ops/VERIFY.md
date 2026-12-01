@@ -98,3 +98,22 @@ pwsh -NoProfile -File tests/e2e/Test-LiveContracts.ps1 -Trace "$proof/http.jsonl
 | 제품 탭 프레임 녹화와 디코딩, 저장 영상 단독 재생 | [녹화](../tests/e2e/live-recording.mjs) · [독립 재생](../tests/e2e/replay_recording.mjs) |
 
 실 CI·실제 모델·외부 관측 대시보드·배포는 이번 검증 범위 밖이며 미실행이다. [승인 후 운영 인계](HANDOFF.md)
+
+## RE-10 두 PR 전환과 재실행 격리
+
+제품 `cdd5aae2474b6343a81edfae98b95d6998248036`을 2026-12-02 04:25:13–04:25:21 KST에 확인했다. Windows 10.0.26200(Win32NT), Chrome 158.0.8127.37, Node 26.13.1, Python 3.12.10에서 실제 프론트·백엔드·결정론적 AI 프로세스와 새 SQLite를 사용했다. `QA_ADDITIONAL_DEMOS_DIR=contracts/examples/additional-pr`에서 두 PR은 대상 SHA `2222222222222222222222222222222222222222`와 `checkout-flow` 검사 ID를 공유한다. **준비·종료 포함 9개 통과, 실패·스킵·미실행 0개, 8.230초**였다. [단계별 기록](evidence/product/multiple-pr/result.json)
+
+| 실제 조작 | PR 42 | PR 43 |
+| --- | --- | --- |
+| 데스크톱에서 42 → 43 링크 선택 | 필수 결제 환경 차단·보류, 이력 8 | 필수 결제 통과·검토 가능, 이력 1 |
+| 43 재실행 후 320px 화면 PR 선택기에서 ↑로 42 복귀 | 초기 보드 그대로, 이력 8 | 필수 결제 2차 실패·보류, 이력 2 |
+| 42 재실행 두 번 후 43 재방문 | 검토 가능, 이력 9 | 실패·보류 유지, 이력 2 |
+
+브라우저에서 관찰한 재실행 POST의 PR 번호는 43, 42, 42였다. 보드와 이력은 계약 이벤트와 대조했고 보고서 인용 원본 24회 조회에서 PR 번호·SHA·검사·원본 ID 불일치가 0건이었다. 같은 시간에 추가 PR 설정을 끈 별도 DB에서는 42만 처음 상태로 열렸고 이력은 8건, 43 직접 조회는 404였다. 두 PR DB의 이력은 계속 9/2건이었다. 프론트 경유 HTTP 응답 49건이 해당 계약 스키마와 일치했다. [PR 43 실패 보고서 화면](evidence/product/multiple-pr/windows-pr43-failed.png) · [HTTP 원본](evidence/product/multiple-pr/responses.jsonl)
+
+다음 명령은 RE-10만 재현한다. 첫 예비 실행에서 제품 단계 8개가 통과했지만 종료 응답 전에 Chrome 연결이 닫혀 검증기가 오류를 기록했다. 최종 실행은 Chrome 종료 코드 0과 서비스 포트 반환까지 확인했다.
+
+```powershell
+node tests/e2e/multiple-pr.mjs --target cdd5aae
+pwsh -NoProfile -File tests/e2e/Test-LiveContracts.ps1 -Trace ops/evidence/product/multiple-pr/responses.jsonl -Schema contracts/v1.schema.json
+```
