@@ -4,7 +4,7 @@ import { release, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { sourceDialog } from './ci-handoff-screen.mjs';
-import { command, exportProduct, LocalProduct, roundMs } from './local-product.mjs';
+import { command, exportProduct, LocalProduct, roundMs, within } from './local-product.mjs';
 import { WindowsBrowser } from './windows-browser.mjs';
 
 const { values } = parseArgs({ options: {
@@ -31,6 +31,37 @@ async function receivedBodies(page, events) {
     readings.push({ path, bytes: bytes.length, historyRows: value.history?.length ?? 0 });
   }
   return readings;
+}
+
+function observeHistoryTransfer(page, url) {
+  const started = performance.now();
+  const snapshot = { bytesReceived: 0, chunks: 0 };
+  const terminal = Promise.withResolvers();
+  let id;
+  const elapsed = () => roundMs(performance.now() - started);
+  page.events.on('Network.requestWillBeSent', ({ requestId, request }) => {
+    if (request.method === 'GET' && request.url === url) {
+      id = requestId;
+      snapshot.requestMs = elapsed();
+    }
+  });
+  page.events.on('Network.responseReceived', ({ requestId, response }) => {
+    if (requestId === id) Object.assign(snapshot, { headersMs: elapsed(), status: response.status });
+  });
+  page.events.on('Network.dataReceived', ({ requestId, dataLength }) => {
+    if (requestId !== id) return;
+    snapshot.bytesReceived += dataLength;
+    snapshot.chunks++;
+    snapshot.lastChunkMs = elapsed();
+  });
+  for (const name of ['loadingFinished', 'loadingFailed']) {
+    page.events.on('Network.' + name, event => {
+      if (event.requestId !== id) return;
+      Object.assign(snapshot, { terminal: name, terminalMs: elapsed(), error: event.errorText ?? null });
+      terminal.resolve();
+    });
+  }
+  return { snapshot, done: terminal.promise };
 }
 
 try {
@@ -77,9 +108,19 @@ try {
   }
 
   events.length = 0;
+  const transfer = observeHistoryTransfer(page, stack.origin.frontend + '/api/prs/48');
+  result.historyTransfer = transfer.snapshot;
   await page.click('#history-nav');
   const firstSource = 'ev-48-1-0-2';
-  await page.waitFor(id => document.querySelector('#view details a[data-evidence-id="' + id + '"]')?.getClientRects().length, firstSource);
+  try {
+    await page.waitFor(id => document.querySelector('#view details a[data-evidence-id="' + id + '"]')?.getClientRects().length, firstSource);
+  } catch (error) {
+    // 원래 7초 인수 실패를 보존하고, 프록시가 오류를 반환했는지 또는 본문이 늦었는지만 추가로 관찰한다.
+    result.historyAtDeadline = { ...transfer.snapshot };
+    try { await within(transfer.done, 10000, '이력 네트워크 완료 미관찰'); }
+    catch (networkError) { result.historyObservation = networkError.message; }
+    throw error;
+  }
   const history = await receivedBodies(page, events);
   assert.equal(history.reduce((sum, r) => sum + r.historyRows, 0), 2052);
   await page.click('#view details a[data-evidence-id="' + firstSource + '"]');
