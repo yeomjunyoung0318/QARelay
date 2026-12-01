@@ -9,14 +9,17 @@ import { WindowsBrowser } from './windows-browser.mjs';
 import { observeApi, visibleOriginal } from './ci-handoff-screen.mjs';
 import { boardPath, closeSource, fixture, inspectReport, navigate, openSource, publish, save, title } from './pr-target-state.mjs';
 import { verifyRerunGuard } from './pr-target-guard.mjs';
+import { verifyReportRerun } from './report-rerun.mjs';
 import { measureStaleRerun } from './pr-target-stale-tab.mjs';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 const { values } = parseArgs({ options: { target: { type: 'string' }, output: { type: 'string' },
-  guard: { type: 'boolean', default: false }, 'legacy-backend': { type: 'string' } } });
+  guard: { type: 'boolean', default: false }, 'report-rerun': { type: 'boolean', default: false }, 'legacy-backend': { type: 'string' } } });
+const reportRerun = values['report-rerun'];
+const rerunOnly = values.guard || reportRerun;
 assert.match(values.target ?? '', /^[a-f0-9]{7,40}$/, '--target에 검증할 로컬 제품 SHA를 지정하세요.');
 if (values['legacy-backend']) {
-  assert.ok(values.guard, '--legacy-backend는 --guard와 함께 사용합니다.');
+  assert.ok(rerunOnly, '--legacy-backend에는 재실행 검증 모드를 지정하세요.');
   assert.match(values['legacy-backend'], /^[a-f0-9]{7,40}$/);
 }
 const backendControl = { entry: fileURLToPath(new URL('interruptible-backend.py', import.meta.url)), stdin: 'pipe' };
@@ -82,8 +85,8 @@ async function run(output) {
     cases = fixture(prA.headSha, prB.headSha);
     record.configured = { A: config(prA), B: config(prB, [cases.bRerun.event]) };
     stack = new LocalProduct(env, 'pr50');
-    if (values.guard) {
-      record.mode = 'conditional-rerun';
+    if (rerunOnly) {
+      record.mode = reportRerun ? 'report-rerun' : 'conditional-rerun';
       record.backendSha = product.sha;
       if (values['legacy-backend']) {
         const archive = join(env.scratch, 'legacy');
@@ -111,7 +114,7 @@ async function run(output) {
     const chrome = await browser.open();
     assert.match(chrome.browser, /^(Headless)?Chrome\//);
     oldTab = browser.page;
-    if (!values.guard) {
+    if (!rerunOnly) {
       page = await browser.newBlankPage();
       await page.send('Page.enable');
       await page.viewport(1440, 1000);
@@ -120,13 +123,15 @@ async function run(output) {
     return { windows: release(), node: process.version, python: command(env.python, ['--version']), ...chrome,
       ports: stack.ports, pids: { frontend, backend, ai }, database: dbId, initialHistory: empty.history.length };
   });
-  await step(values.guard ? 'preparation' : 'product', values.guard ? 'open-a-board' : 'a-reviewable-report-and-original', async () => {
+  const firstScreen = reportRerun ? 'open-a-report' : (values.guard ? 'open-a-board' : 'a-reviewable-report-and-original');
+  await step(rerunOnly ? 'preparation' : 'product', firstScreen, async () => {
     const receipt = await publish(stack, cases.a);
     const checksUrl = stack.origin.frontend + '/?pr=50';
-    await navigate(oldTab, checksUrl);
+    const oldUrl = reportRerun ? checksUrl + '&view=handoff' : checksUrl;
+    await navigate(oldTab, oldUrl);
     await oldTab.waitFor(sha => document.querySelector('#head-sha')?.textContent === sha &&
       document.querySelector('#review-state')?.innerText === '검토 가능' && document.querySelector('#view tbody a'), prA.headSha);
-    if (values.guard) return { receipt, url: checksUrl, displayedSha: prA.headSha };
+    if (rerunOnly) return { receipt, url: oldUrl, displayedSha: prA.headSha };
     await navigate(page, checksUrl);
     await page.waitFor(() => document.querySelector('#handoff-nav')?.getAttribute('href')?.includes('pr=50'));
     await page.click('#handoff-nav');
@@ -150,7 +155,9 @@ async function run(output) {
     assert.deepEqual([stack.children.get('frontend').processHandle.pid, stack.children.get('ai').processHandle.pid], [frontend, ai]);
     return { stopped, backend, port: stack.ports.backend, database: dbId, unchangedPids: { frontend, ai } };
   });
-  if (values.guard) {
+  if (reportRerun) {
+    await verifyReportRerun({ step, page: oldTab, stack, prA, prB, cases, legacy: Boolean(values['legacy-backend']) });
+  } else if (values.guard) {
     await verifyRerunGuard({ step, page: oldTab, stack, prA, prB, cases, output, record, legacy: Boolean(values['legacy-backend']) });
   } else {
     await step('product', 'b-new-head-held', async () => revisit([], [cases.a], 'on_hold'));

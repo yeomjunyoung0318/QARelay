@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~24의 로컬 인수를 완료했다. RE-25는 오래 열린 보드에서 새 커밋의 재실행을 막는 작업이고, RE-26은 보고서 첫 화면이 전체 이력을 받는 비용을 다룬다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~25의 로컬 인수를 완료했다. RE-26은 보고서 첫 화면의 전체 이력 전송을 줄이고, RE-27은 로컬 수집기를 다시 실행할 때 검사 회차가 충돌하는 문제를 다룬다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -96,3 +96,5 @@
 | 2026-12-02 06:42 KST | task_c4921f19e34e · ctx_52b4d2f26734 및 총괄 | d721d2e → f3453ed | 표시한 SHA를 담는 단일 POST, 412에서 복구 링크로 초점 이동, 구버전·연결 실패 회귀를 검토했다. 워커 프론트 82개와 Orca 브라우저 19개 통과. 통합본에서 일반 재실행 3/3개, 각각 POST 1회·추가 GET 0회. | 기존 독립 검증 질문에 전체 제품 SHA 회신. PR 50의 이전 탭, 새 탭, 구버전 조합을 실측 |
 | 2026-12-02 06:43 KST | task_4fd73d650322 · ctx_797d79ed5235 | d721d2e → f3453ed | 기존 프론트 후속. 실제 로컬 실행의 gpt-6.2-astra/max, 최신 turn_context·Win32NT, 깨끗한 작업 트리와 fast-forward 가능 여부를 확인하고 RE-26을 배정했다. | 제출 후 Windows에서 report-open-cost.mjs와 현재·구버전 handoff-change 및 handoff-checks를 실행 |
 | 2026-12-02 06:46 KST | run_3da2740439dd · 총괄 RE-27 실측 | f3453ed | 격리 PR 52에서 같은 로컬 명령으로 두 번 새로 검사했다. 각각 188개 통과·실패 0·스킵 0이지만 두 번째 실행도 시도 번호 1로 발행돼 새 묶음·재전송 모두 409, 설치 원본 2개 중 보드 이력 1건이었다. [실행별 영수증](ops/evidence/ci-to-board/fresh-attempt-before.json) | 같은 출력 폴더의 새 실행에는 고유 회차를 예약하고 이전 묶음 재전송에는 같은 번호를 유지하는 계약으로 구현·검증 |
+| 2026-12-02 06:49 KST | task_704d7748918f · ctx_ec105ea88dd6 및 총괄 | f3453ed → 79fb584 → 5e2d96d | 독립 Windows Chrome에서 A의 조건부 POST 1건은 412, B의 판정·이력·원본 변화 0건이었다. B를 직접 열고 누른 POST 1건은 200, 이력 4→5 및 실패 원본을 확인했다. 이전 서버의 400 이후 추가 POST는 0건이었다. 최종 준비 8·제품 4·정리 4개 통과. 최초 계측 시간 초과도 [결과](ops/evidence/product/pr-target-guard/README.md)에 보존했다. | RE-26 첫 화면과 명시적 클릭의 요청을 따로 검증 |
+| 2026-12-02 06:50 KST | task_2fcdc71a64c5 · ctx_e7db78972dfd | 79fb584 → 5e2d96d | 기존 검증·운영 워커의 Win32NT, 이번 turn_context(21:49:38 UTC) 및 실제 실행 gpt-6.2-astra/max, 깨끗한 브랜치와 fast-forward를 확인해 RE-27을 배정했다. | PR 52에 새 묶음 두 개를 가져온 뒤 재전송하고 각 회차의 원본과 이력 변화량을 확인 |

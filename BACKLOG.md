@@ -34,7 +34,7 @@
 
 - [x] RE-24 계약 폴더가 없는 합성 PR 51에서 수집기가 미실행 묶음 1개를 남긴다. README만 있는 비교 커밋도 포함해 두 경우 모두 Windows 보고서에서 필수 검사 보류와 원본을 확인했고 재전송 뒤 이력은 1건이었다. [개선 전](ops/evidence/ci-to-board/absent-suite-before.json) · [두 커밋의 수집·화면 검증](ops/VERIFY.md#re-24-검사-파일이-없는-커밋의-인수인계)
 
-- [ ] RE-25 열린 이전 A 보드의 재실행 한 번이 새 B의 이력을 4→5건으로 늘리고 검토 가능을 보류로 바꿨다. 표시 대상이 바뀌었을 때 조건부 요청을 412로 거절하고 B 이력 증가 0건, 사용자에게 재실행되지 않았다는 안내, 새 B에서 명시적으로 재실행한 후 고유 이벤트 1건을 확인한다. [Windows 관찰](ops/evidence/product/pr-target-change/README.md#열어-둔-a-보드에서-재실행한-결과)
+- [x] RE-25 열린 이전 보드에서 누른 재실행은 HTTP 412로 거절돼 새 SHA의 이력 4건과 검토 가능 판정을 보존했다. 새 보드를 열고 명시적으로 눌렀을 때만 실패 원본 한 건이 추가됐다. 이전 백엔드의 400 뒤 자동 재전송은 0건이었다. [변경 전](ops/evidence/product/pr-target-change/README.md#열어-둔-a-보드에서-재실행한-결과) · [독립 Windows 검증](ops/evidence/product/pr-target-guard/README.md)
 
 - [ ] RE-26 직접 연 PR 48 보고서는 검사 네 건을 표시하기 전에 전체 보드 본문 488,853바이트와 이력 2,052건을 내려받았다. 일반 보고서 첫 화면의 전체 이력 전송을 0건으로 줄이고, 이력 탭의 전체 행·이전 원본과 구버전 보고서의 기준 시각 검증을 유지한다. [Windows Chrome 실제 응답 크기](ops/evidence/observability/report-open-before.json)
 
