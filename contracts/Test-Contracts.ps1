@@ -35,6 +35,12 @@ function Invoke-ExampleChecks {
     $handoff = Read-Example 'handoff.json'
     $summaryIn = Read-Example 'summary-input.json'
     $summaryOut = Read-Example 'summary-output.json'
+    $additional = Read-Example 'additional-pr/pr-43.json'
+    Confirm-Check 'default local demo' (Test-Shape 'LocalDemo' $demo)
+    Confirm-Check 'additional local demo' (Test-Shape 'LocalDemo' $additional)
+    Confirm-Check 'two PRs at the same target SHA' ($demo.pr.number -ne $additional.pr.number -and $demo.pr.headSha -ceq $additional.pr.headSha)
+    Confirm-Check 'same check shows a different PR outcome' ($additional.initialEvents[0].checkId -cin $demo.pr.requiredChecks -and $additional.initialEvents[0].status -ceq 'passed')
+    Confirm-Check 'second PR rerun regresses' ($additional.rerunEvents[0].status -ceq 'failed' -and $additional.rerunEvents[0].attempt -gt $additional.initialEvents[0].attempt)
     Confirm-Check 'PR object' (Test-Shape 'PullRequest' $demo.pr)
     Confirm-Check 'board' (Test-Shape 'Board' $board)
     Confirm-Check 'handoff' (Test-Shape 'Handoff' $handoff)
@@ -43,7 +49,11 @@ function Invoke-ExampleChecks {
 
     $ids = [System.Collections.Generic.HashSet[string]]::new()
     $allEvents = @($demo.initialEvents) + @($demo.rerunEvents)
-    foreach ($event in $allEvents) {
+    $additionalEvents = @($additional.initialEvents) + @($additional.rerunEvents)
+    foreach ($event in $additionalEvents) {
+        Confirm-Check "additional PR identity $($event.eventId)" ($event.prNumber -eq $additional.pr.number -and $event.headSha -ceq $additional.pr.headSha)
+    }
+    foreach ($event in ($allEvents + $additionalEvents)) {
         Confirm-Check "event $($event.eventId)" (Test-Shape 'CheckEvent' $event)
         Confirm-Check "unique $($event.eventId)" ($ids.Add($event.eventId))
         $artifact = Read-Example "evidence/$($event.evidenceId).json"
@@ -107,7 +117,7 @@ function Invoke-ExampleChecks {
     Confirm-Check 'unavailable source has no link' (Test-Shape 'CheckRow' $row)
     $row.evidenceId = $board.checks[0].evidenceId
     Confirm-Check 'available source must have a link' (-not (Test-Shape 'CheckRow' $row))
-    return [ordered]@{ events = $allEvents.Count; initial = $demo.initialEvents.Count; rerun = $demo.rerunEvents.Count; statuses = $states.Count; priorShaEvents = $old.Count }
+    return [ordered]@{ events = $allEvents.Count; initial = $demo.initialEvents.Count; rerun = $demo.rerunEvents.Count; statuses = $states.Count; priorShaEvents = $old.Count; additionalPrEvents = $additionalEvents.Count }
 }
 
 $status = 'unknown'

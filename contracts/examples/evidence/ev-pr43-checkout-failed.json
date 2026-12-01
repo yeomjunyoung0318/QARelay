@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "prNumber": 43,
+  "headSha": "2222222222222222222222222222222222222222",
+  "checkId": "checkout-flow",
+  "attempt": 2,
+  "sequence": 1,
+  "status": "failed",
+  "observedAt": "2026-01-12T10:15:00Z",
+  "id": "ev-pr43-checkout-failed",
+  "kind": "check_result",
+  "executed": true,
+  "message": "합성 PR 43을 재실행했고 결제 완료 후 키보드 이동 검사가 실패했다."
+}

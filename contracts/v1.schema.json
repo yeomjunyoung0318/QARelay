@@ -42,6 +42,17 @@
         }
       }
     },
+    "LocalDemo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "pr", "initialEvents", "rerunEvents"],
+      "properties": {
+        "schemaVersion": {"type": "integer", "const": 1},
+        "pr": {"$ref": "#/$defs/PullRequest"},
+        "initialEvents": {"type": "array", "items": {"$ref": "#/$defs/CheckEvent"}},
+        "rerunEvents": {"type": "array", "items": {"$ref": "#/$defs/CheckEvent"}}
+      }
+    },
     "CheckEvent": {
       "type": "object",
       "additionalProperties": false,
