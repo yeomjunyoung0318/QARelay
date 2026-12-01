@@ -19,40 +19,10 @@ from time import perf_counter
 from unittest.mock import patch
 from zipfile import ZipFile
 
+from report_history_fixture import HEAD, OLD_CHECKS, OLD_COMMITS, prepare_reports, save
 
 ROOT = Path(__file__).resolve().parents[2]
-HEAD = "7" * 40
-OLD_COMMITS = 128
-OLD_CHECKS = 8
 SAMPLES = 7
-
-
-def save(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-
-def setup_pr(number, previous_commits, originals, configs):
-    checks = ["unit-tests", "checkout-flow", "report-format", "keyboard"]
-    pr = dict(number=number, title="합성 보고서 이력 측정", headSha=HEAD, requiredChecks=checks[:2])
-    observations = []
-
-    def add(tag, sha, check, sequence, status, observed_at):
-        evidence_id = None if status == "pending" else "ev-" + tag
-        observation = dict(schemaVersion=1, prNumber=number, headSha=sha, checkId=check, attempt=1,
-                           sequence=sequence, status=status, observedAt=observed_at)
-        observations.append(dict(observation, eventId="event-" + tag, evidenceId=evidence_id))
-        if evidence_id:
-            save(originals / (evidence_id + ".json"), dict(observation, id=evidence_id, kind="check_result",
-                 executed=status in ("passed", "failed"), message="로컬 합성 관찰"))
-
-    for revision in range(1, previous_commits + 1):
-        for check in range(OLD_CHECKS):
-            for seq, state in enumerate(("pending", "passed"), 1):
-                tag = f"{number}-{revision}-{check}-{seq}"
-                add(tag, f"{revision:040x}", f"suite-{check}", seq, state, "2025-12-01T08:00:00Z")
-    for index, (check, status) in enumerate(zip(checks, ("passed", "passed", "failed", "skipped"))):
-        add(f"{number}-current-{index}", HEAD, check, 1, status, "2026-01-12T11:00:00Z")
-    save(configs / f"pr-{number}.json", dict(schemaVersion=1, pr=pr, initialEvents=observations, rerunEvents=[]))
 
 
 def get(port, path):
@@ -148,9 +118,7 @@ def main():
         store = importlib.import_module("backend.src.ingest.event_store")
         originals, configs = work / "originals", work / "prs"
         shutil.copytree(work / "contracts/examples/evidence", originals)
-        configs.mkdir()
-        setup_pr(48, OLD_COMMITS, originals, configs)
-        setup_pr(49, 0, originals, configs)
+        prepare_reports(originals, configs)
         config = settings(port=0, db_path=work / "history.sqlite3", evidence_dir=originals, ai_host="127.0.0.1",
                           ai_port=4311, ai_timeout=1, ai_enabled=False, additional_demos_dir=configs)
         with server(relay(config)) as http:

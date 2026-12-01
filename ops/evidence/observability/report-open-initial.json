@@ -1,0 +1,74 @@
+{
+  "startedAt": "2026-12-01T21:19:05.093Z",
+  "windows": "10.0.26200",
+  "reports": {
+    "48": {
+      "view": {
+        "review": "검토 가능",
+        "checks": [
+          "통과",
+          "통과",
+          "실패",
+          "건너뜀"
+        ],
+        "sha": "7777777777777777777777777777777777777777"
+      },
+      "requests": [
+        {
+          "path": "/api/prs",
+          "bytes": 595,
+          "historyRows": 0
+        },
+        {
+          "path": "/api/prs/48",
+          "bytes": 488853,
+          "historyRows": 2052
+        },
+        {
+          "path": "/api/prs/48/handoff?include=checks",
+          "bytes": 1292,
+          "historyRows": 0
+        }
+      ],
+      "historyRows": 2052,
+      "bytes": 490740,
+      "readyMs": 186.5
+    },
+    "49": {
+      "view": {
+        "review": "검토 가능",
+        "checks": [
+          "통과",
+          "통과",
+          "실패",
+          "건너뜀"
+        ],
+        "sha": "7777777777777777777777777777777777777777"
+      },
+      "requests": [
+        {
+          "path": "/api/prs",
+          "bytes": 595,
+          "historyRows": 0
+        },
+        {
+          "path": "/api/prs/49",
+          "bytes": 1973,
+          "historyRows": 4
+        },
+        {
+          "path": "/api/prs/49/handoff?include=checks",
+          "bytes": 1292,
+          "historyRows": 0
+        }
+      ],
+      "historyRows": 4,
+      "bytes": 3860,
+      "readyMs": 222.8
+    }
+  },
+  "productSha": "b0ee1c7f01723f6d682190ecb0708e191da4df8d",
+  "browser": "Chrome/158.0.8127.37",
+  "error": "DOM 대기 시간 초과 id => document.querySelector('#view details a[data-evidence-id=\"' + id + '\"]')?.getClientRects().length [\"ev-48-1-0-2\"]",
+  "finishedAt": "2026-12-01T21:19:15.751Z"
+}
