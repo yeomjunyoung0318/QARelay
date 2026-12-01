@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01, RE-05·06 로컬, RE-07 데모 평가와 RE-09 완료. 세 서비스 통합본 `2d7609d`에서 RE-02/03/04 독립 검증 중이다. RE-08 제품 시연과 운영 측정 화면을 별도 담당자가 검증 중이다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~09의 로컬 인수 완료. RE-10은 두 PR의 동일 SHA·검사 ID에 대한 격리를 구현 중이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -37,3 +37,4 @@
 | 2026-12-02 04:06 KST | run_3da2740439dd · 총괄 제품 점검 | 92fcb95 | 임시 DB와 실제 프론트·백엔드로 목록 1건, PR 42 보드 200, PR 43 보드·보고서 모두 404 확인. 두 PR의 동일 SHA·검사 ID와 상반된 판정을 함께 인수할 수 있도록 RE-10 등록 | 먼저 `pwsh -NoProfile -File contracts/Test-Contracts.ps1 -AsJson`으로 추가 PR 계약 확정, 이후 백엔드만 배정 |
 | 2026-12-02 04:07 KST | task_2dff407c4f6e · ctx_de235a8d2c46 | 7b3a976 → 75165a3 | 추가 합성 PR 계약과 기존 예제 검사 170 통과·실패 0·스킵 0. Win32NT / gpt-6.2-astra / max, 깨끗한 기존 백엔드 확인 후 fast-forward와 구현 승인 | 백엔드 변경과 DB 재시작 증빙 검토 후 별도 검증 워커에 두 PR 전환 확인 배정 |
 | 2026-12-02 04:11 KST | task_1aa840cc9daa · ctx_bca4340c1ee3 | c928565 → 7eeb203 | 출처가 확인된 Bootstrap MIT, 셀 단위 측정 대조·잘못된 입력 시 원본 보존 검토. 실측 4조건으로 갱신한 Windows 브라우저에서 80개 값, 외부 자원 요청 0건, 390px 폭 Tab 이동으로 네 번째 개선 열에 도달 | `py -3 -m unittest ops.observability.dashboard.test_render ops.observability.test_flow_snapshot`. 실제 제품 시연 증빙을 합쳐 RE-08 판정 |
+| 2026-12-02 04:14 KST | task_38e64d9d409a · ctx_3710f39cc4af | 제품 2d7609d · 검증 3582004 → 통합 5e7ea74 | Windows Chrome 제품 인수 38 통과·실패/스킵/미실행 0, HTTP 스키마 64/64, 필수 오판 0/9, 재전송 추가 이력 0/2. 시연 60.5초·169프레임, 증빙 파일 SHA256 12/12 일치. 운영 비교표 회귀 8/8. [검증과 영상](ops/VERIFY.md) | RE-10 백엔드 제출 후 두 PR 화면을 별도 검증. 예기치 않은 AI 프로세스 장애 1,014.4 ms 단일 표본은 반복 분포와 연결 시점을 확인 |
