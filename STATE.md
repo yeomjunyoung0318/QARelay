@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01, RE-05 로컬 및 RE-07 데모 평가 완료. 세 서비스 통합본 `2d7609d`에서 RE-02/03/04 독립 검증 중이다. RE-06 로컬 파일 계측은 `e7ff610`에 통합했다. AI를 명시적으로 끈 데모의 보고서 지연을 RE-09로 등록했다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01, RE-05·06 로컬, RE-07 데모 평가와 RE-09 완료. 세 서비스 통합본 `2d7609d`에서 RE-02/03/04 독립 검증 중이다. RE-08 제품 시연과 운영 측정 화면을 별도 담당자가 검증 중이다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -32,3 +32,5 @@
 | 2026-12-02 03:53 KST | task_3191e52f533e · ctx_c18ae3f63234 | e923c42 → e7ff610 | HTTP 진입→SQLite 수집·동일 SHA 판정·보고서→AI 클라이언트의 실제 구간과 기록 실패 처리를 검토해 통합. 백엔드 28 통과·실패 0·스킵 0. 통합 전후 14건씩 모두 올바른 판정·원본을 반환. AI 비활성 상태에서도 7/7 판정·원본 유지, 보고서 HTTP p50 1,063.032 ms·p95 1,093.285 ms | 명시적 AI 비활성에서 연결 0회 기준을 RE-09로 추가. 기존 백엔드 워커에 환경 확인 후 후속 배정, 총괄은 실행기 옵션과 측정·운영 증빙 담당 |
 | 2026-12-02 03:55 KST | task_19dbdaa94bac · ctx_1cd716651ad3 | e923c42 | 기존 백엔드에서 현재 스레드 Win32NT / gpt-6.2-astra / max 및 HEAD 확인 후 RE-09 배정. 계약의 `summaryMode: unavailable`과 현재 판정·원본을 유지한다 | 백엔드 커밋 통합 후 `py -3 -m ops.observability.measure_flow --samples 7 --without-ai --traces` |
 | 2026-12-02 04:00 KST | run_3da2740439dd · 총괄 추적 인수 | e7ff610 | 실측 14개 trace·112개 span에서 호출 부모 관계 14/14, 요약 오류 0/14, 환경 차단 시도 2개. AI 미기동 표본에선 연결 7/7·요약 오류 7/7·환경 차단 시도 1개. 지표 집계 회귀 4 통과·실패 0·스킵 0. Prometheus·Grafana 기동은 승인 대기. [전후 원본 및 숫자](ops/evidence/observability/README.md) | 기존 프론트 워커에 RE-08 운영 측정 화면만 배정. 독립 검증 워커는 Windows 제품 화면·시연을 계속 확인 |
+| 2026-12-02 04:01 KST | task_1aa840cc9daa · ctx_bca4340c1ee3 | 54f3ed4 → 7201d92 | 기존 프론트 워커의 Win32NT / gpt-6.2-astra / max와 깨끗한 worktree·fast-forward 가능 여부 확인 후 운영 측정 화면 배정 | 해당 워커의 HTML·실측 일치 검사·Windows 캡처를 인수 |
+| 2026-12-02 04:03 KST | task_19dbdaa94bac · ctx_1cd716651ad3 | 7b3a976 → d9cefde | 설정·연결 생략·명시적 span 속성과 정상 모드 복구를 검토한 뒤 실행기와 통합. 백엔드 32 통과·실패 0·스킵 0. Windows 프론트 경유 명시적 비활성 7/7, 요약 호출 0, 보고서 p50 1063.032→52.264 ms·p95 1093.285→69.761 ms. 기존 4311이 사용 중인 상태에서도 별도 보드가 정상 기동 | `py -3 -m ops.observability.flow_snapshot ops/evidence/observability/ai-off-after`. 다음 제품 점검은 다른 PR의 근거와 이력 격리 |

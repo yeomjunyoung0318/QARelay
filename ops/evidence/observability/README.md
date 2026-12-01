@@ -7,11 +7,13 @@ Windows 네이티브, PowerShell 7.7.0, Python 3.12.10, Node.js 26.13.1에서 �
 | `7e9f2b7` 계측 전 | 14/14 | 18.614 / 41.076 | 31.913 / 54.105 | 53.906 / 78.663 | 0/14 | 미측정 | 미측정 |
 | `e7ff610` 계측 후 | 14/14 | 18.654 / 22.672 | 32.693 / 38.230 | 55.503 / 80.873 | 14/14 | 14 / 0 | 2 |
 | `e7ff610` AI 미기동 | 7/7 | 20.205 / 39.236 | 34.850 / 71.785 | 1063.032 / 1093.285 | 7/7 | 7 / 7 | 1 |
+| `d9cefde` AI 명시적 비활성 | 7/7 | 21.249 / 34.143 | 35.111 / 55.693 | 52.264 / 69.761 | 7/7 | 0 / 0 | 1 |
 
-세 조건 모두 실패·스킵·미측정 지연 0건이다. 합성 PR의 SHA는 `2222222222222222222222222222222222222222`다. 각 상태에 맞는 필수 검사 판정과 같은 증빙 ID가 보고서에 나타났다. 요약 연결 실패 7건에서도 제품 흐름은 성공했다. 표본 수와 Windows 프로세스 부하에 따라 백분위는 달라진다.
+네 조건 모두 실패·스킵·미측정 지연 0건이다. 합성 PR의 SHA는 `2222222222222222222222222222222222222222`다. 각 상태에 맞는 필수 검사 판정과 같은 증빙 ID가 보고서에 나타났다. RE-09 이전에는 AI 미기동 중에도 일곱 번 연결 기한을 기다렸다. 이후 일곱 보고서 모두 명시적 비활성을 기록했고 요약 연결은 0번이었다. 같은 Windows 환경에서 보고서 p50이 1,010.768 ms 줄었다. 표본 수와 프로세스 부하에 따라 백분위는 달라진다.
 
 - 계측 전 [시도별 HTTP 응답 검증](before-tracing/measurements.json). 당시 생성된 추적 파일은 0개였다.
 - 계측 후 [시도별 HTTP 응답 검증](with-tracing/measurements.json) · [OTLP 원본](with-tracing/traces.jsonl). 샘플에 속한 span은 112개다.
 - AI 미기동 [시도별 HTTP 응답 검증](ai-off-before/measurements.json) · [OTLP 원본](ai-off-before/traces.jsonl). 샘플에 속한 span은 56개다.
+- AI 명시적 비활성 [시도별 HTTP 응답 검증](ai-off-after/measurements.json) · [OTLP 원본](ai-off-after/traces.jsonl). 샘플에 속한 span은 49개다. 7개 보고서 span 모두 `qa.summary.enabled=false`다.
 
 운영 지표는 `py -3 -m ops.observability.flow_snapshot ops/evidence/observability/ai-off-before`로 다시 집계할 수 있다. [측정 도구](../../observability/README.md)
