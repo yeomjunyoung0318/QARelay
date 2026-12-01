@@ -31,7 +31,7 @@ window.addEventListener('pageshow', event => {
   if (event.persisted && view === 'handoff') location.reload();
 });
 byId('rerun').addEventListener('click', rerunDemo);
-byId('pr-select').addEventListener('change', event => { location.href = boardUrl(event.target.value); });
+byId('pr-select').addEventListener('change', event => { location.href = boardUrl(event.target.value, view); });
 openBoard().catch(error => {
   byId('board').hidden = true;
   byId('page-status').hidden = false;
@@ -70,7 +70,7 @@ function renderPrList(prs, selected) {
     const link = element('a', 'list-group-item list-group-item-action text-break',
       element('span', 'small fw-semibold d-block', `PR #${pr.number}`),
       element('span', 'small', pr.title));
-    link.href = boardUrl(pr.number);
+    link.href = boardUrl(pr.number, view);
     if (pr.number === selected?.number) {
       link.classList.add('list-group-item-primary');
       link.setAttribute('aria-current', 'true');

@@ -29,6 +29,32 @@ node frontend/server.mjs
 4. 로컬 데모 재실행은 화면에 표시한 PR의 번호와 전체 SHA로 조건부 POST를 한 번 보낸다. 검사·이력 탭에서는 직전 보드와 응답 이력을 비교한다. 보고서에 이력이 없으면 버튼을 누른 시점에 보드를 한 번 조회한다. 대상이 같을 때만 POST하고 ‘재실행 직전 조회 이후’ 새로 보이는 검사 이벤트를 알린다. 대상이 바뀌었으면 현재 보드를 열 수 있는 링크를 제공한다. [재실행 알림](src/features/pr-checks/rerun-feedback.mjs) · [재실행 대상 계약](../contracts/README.md#화면에서-재실행할-대상-확인)
 5. 보고서 탭은 선택한 PR의 `GET /api/prs/{number}/handoff?include=checks`를 요청한다. PR과 SHA, 판정·근거·기준 시각을 확인하면 상단과 보고서 본문을 함께 표시한다. 이전 일반 보고서에 유효한 시각 헤더가 없을 때만 전체 보드를 한 번 읽어 대조한다. 이때 확인한 보드는 다음 재실행의 비교에도 사용한다. [보고서 조회](src/features/handoff/read-handoff.mjs) · [보고서 표시](src/features/handoff/report.mjs)
 
+### 같은 화면에서 다른 PR 열기
+
+보고서를 읽다가 데스크톱 왼쪽의 PR 링크를 누르거나 작은 화면에서 **PR 선택**의 값을 바꾸면 새 PR의 보고서가 열린다. 이력이나 검사 결과를 보는 중에도 같은 탭으로 이동한다. 주소의 `pr`이 대상을, `view`가 탭을 정한다. `/?pr=42`와 **검사 결과** 탭은 검사를 연다. 브라우저 뒤로·앞으로도 각 주소의 PR과 탭을 연다. [화면 전환 계약](../contracts/README.md#같은-화면에서-다른-pr-열기) · [변경 전 Windows 측정](../ops/evidence/product/pr-view-switch-before.json)
+
+PR 선택에는 The Bootstrap Authors의 Dashboard 5.3.8 사이드바, `list-group` 링크와 `form-select`를 사용한다. 저작권 및 MIT 허가문은 로컬 배포 CSS와 라이선스 사본에 보존한다. [공식 Dashboard](https://getbootstrap.com/docs/5.3/examples/dashboard/) · [목록 스타일](https://github.com/twbs/bootstrap/blob/v5.3.8/scss/_list-group.scss) · [선택기 스타일](https://github.com/twbs/bootstrap/blob/v5.3.8/scss/forms/_form-select.scss) · [MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
+
+저장소 루트의 PowerShell에서 두 PR의 로컬 데모를 실행하고 `http://127.0.0.1:4174/?pr=42&view=handoff`를 연다. PR 43을 선택하면 주소는 `/?pr=43&view=handoff`가 된다.
+
+```powershell
+$env:QA_ADDITIONAL_DEMOS_DIR = (Resolve-Path contracts/examples/additional-pr).Path
+py -3 ops/run_demo.py --frontend-port 4174 --backend-port 4320 --ai-port 4321 --db-path .qa-relay/multiple-demo.sqlite3
+```
+
+`renderPrList`가 만드는 링크의 `href`와 선택기의 `change` 처리는 `boardUrl`에 새 PR 번호와 현재 탭을 전달한다. 새 페이지의 `openBoard`는 `GET /api/prs`로 대상을 찾는다. 보고서는 `GET /api/prs/{number}/handoff?include=checks`, 이력과 검사 결과는 `GET /api/prs/{number}`를 한 번 더 호출한다. [주소 생성](src/api.mjs) · [PR 전환과 조회](src/board-page.mjs)
+
+Windows Chrome에서 같은 SHA의 PR 42와 43을 1440px 링크와 320px 키보드 선택기로 전환했다. 세 탭 모두 추가 탭 클릭 0회, 브라우저와 합성 백엔드 양쪽에서 GET 2회·POST 0회였다. 보고서의 원본을 열면 해당 원본만 한 번 GET했다. PR 42는 검토 보류와 `ev-checkout-blocked`의 환경 차단을, PR 43은 검토 가능과 `ev-pr43-checkout-passed`의 통과를 표시했다. 뒤로·앞으로 이동해도 PR 선택, 판정, 원본이 주소와 일치했다. [320px에서 PR 42로 전환한 보고서](evidence/navigation/pr-switch-handoff-320.png)
+
+프론트 서버와 루프백 합성 데이터를 사용하는 회귀 명령이다. 첫 명령에 `QA_PR_SWITCH_CAPTURE_DIR` 환경 변수로 출력 폴더를 지정하면 320px 캡처도 남긴다. [PR 전환 회귀](test/pr-navigation.test.mjs) · [긴 이력의 PR 격리 회귀](test/run-history.test.mjs)
+
+```powershell
+node --test --test-concurrency=1 frontend/test/pr-navigation.test.mjs frontend/test/run-history.test.mjs
+node --test --test-concurrency=1 frontend/test/*.test.mjs
+```
+
+계약 커밋 `2b573f2`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.107에서 집중 검사 14개와 이를 포함한 프론트 전체 검사 112개가 통과했다. 두 실행 모두 실패·스킵·취소 0개였다.
+
 ### 원본을 닫고 다른 원본 열기
 
 검사 결과·이력·보고서의 원본 링크는 같은 대화상자를 사용한다. 새 링크를 열 때는 진행 중인 이전 조회를 취소하고, 선택한 ID의 응답이나 조회 오류를 표시한다. 창을 닫은 상태에서는 진행 중인 조회를 정리한다. 브라우저가 앞 창의 `close` 이벤트를 늦게 보내더라도 다시 연 창의 요청은 계속된다. 원본 JSON 이동과 키보드 초점 복귀는 기본 링크와 네이티브 `dialog`가 처리한다. 대화상자는 기존 Bootstrap 5.3.8 MIT의 카드·닫기 버튼을 사용한다. [원본 조회 계약](../contracts/README.md#이벤트와-판정) · [디자인 출처](../docs/frontend-design.md) · [MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
