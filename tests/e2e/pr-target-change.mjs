@@ -8,11 +8,17 @@ import { assertPortsClosed, command, exportProduct, LocalProduct, roundMs, withi
 import { WindowsBrowser } from './windows-browser.mjs';
 import { observeApi, visibleOriginal } from './ci-handoff-screen.mjs';
 import { boardPath, closeSource, fixture, inspectReport, navigate, openSource, publish, save, title } from './pr-target-state.mjs';
+import { verifyRerunGuard } from './pr-target-guard.mjs';
 import { measureStaleRerun } from './pr-target-stale-tab.mjs';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
-const { values } = parseArgs({ options: { target: { type: 'string' }, output: { type: 'string' } } });
+const { values } = parseArgs({ options: { target: { type: 'string' }, output: { type: 'string' },
+  guard: { type: 'boolean', default: false }, 'legacy-backend': { type: 'string' } } });
 assert.match(values.target ?? '', /^[a-f0-9]{7,40}$/, '--target에 검증할 로컬 제품 SHA를 지정하세요.');
+if (values['legacy-backend']) {
+  assert.ok(values.guard, '--legacy-backend는 --guard와 함께 사용합니다.');
+  assert.match(values['legacy-backend'], /^[a-f0-9]{7,40}$/);
+}
 const backendControl = { entry: fileURLToPath(new URL('interruptible-backend.py', import.meta.url)), stdin: 'pipe' };
 const phases = ['preparation', 'product', 'observation', 'cleanup'];
 const citation = id => '#view section:nth-of-type(1) h4:last-of-type + ul a[data-evidence-id="' + id + '"]';
@@ -76,6 +82,18 @@ async function run(output) {
     cases = fixture(prA.headSha, prB.headSha);
     record.configured = { A: config(prA), B: config(prB, [cases.bRerun.event]) };
     stack = new LocalProduct(env, 'pr50');
+    if (values.guard) {
+      record.mode = 'conditional-rerun';
+      record.backendSha = product.sha;
+      if (values['legacy-backend']) {
+        const archive = join(env.scratch, 'legacy');
+        await mkdir(archive);
+        const previous = await exportProduct(repo, archive, values['legacy-backend']);
+        assert.notEqual(previous.sha, product.sha);
+        stack.backendSource = previous.source;
+        record.backendSha = previous.sha;
+      }
+    }
     await stack.prepare();
     assert.ok(Object.values(stack.ports).every(port => ![4173, 4174].includes(port)));
     const demos = join(stack.dir, 'boards');
@@ -93,19 +111,22 @@ async function run(output) {
     const chrome = await browser.open();
     assert.match(chrome.browser, /^(Headless)?Chrome\//);
     oldTab = browser.page;
-    page = await browser.newBlankPage();
-    await page.send('Page.enable');
-    await page.viewport(1440, 1000);
-    api = await observeApi(page, stack.origin.frontend);
+    if (!values.guard) {
+      page = await browser.newBlankPage();
+      await page.send('Page.enable');
+      await page.viewport(1440, 1000);
+      api = await observeApi(page, stack.origin.frontend);
+    }
     return { windows: release(), node: process.version, python: command(env.python, ['--version']), ...chrome,
       ports: stack.ports, pids: { frontend, backend, ai }, database: dbId, initialHistory: empty.history.length };
   });
-  await step('product', 'a-reviewable-report-and-original', async () => {
+  await step(values.guard ? 'preparation' : 'product', values.guard ? 'open-a-board' : 'a-reviewable-report-and-original', async () => {
     const receipt = await publish(stack, cases.a);
     const checksUrl = stack.origin.frontend + '/?pr=50';
     await navigate(oldTab, checksUrl);
     await oldTab.waitFor(sha => document.querySelector('#head-sha')?.textContent === sha &&
       document.querySelector('#review-state')?.innerText === '검토 가능' && document.querySelector('#view tbody a'), prA.headSha);
+    if (values.guard) return { receipt, url: checksUrl, displayedSha: prA.headSha };
     await navigate(page, checksUrl);
     await page.waitFor(() => document.querySelector('#handoff-nav')?.getAttribute('href')?.includes('pr=50'));
     await page.click('#handoff-nav');
@@ -129,47 +150,51 @@ async function run(output) {
     assert.deepEqual([stack.children.get('frontend').processHandle.pid, stack.children.get('ai').processHandle.pid], [frontend, ai]);
     return { stopped, backend, port: stack.ports.backend, database: dbId, unchangedPids: { frontend, ai } };
   });
-  await step('product', 'b-new-head-held', async () => revisit([], [cases.a], 'on_hold'));
-  await step('product', 'b-first-required-check', async () => {
-    const receipt = await publish(stack, cases.bFirst);
-    partial = await revisit([cases.bFirst], [cases.a, cases.bFirst], 'on_hold', cases.bFirst.event.observedAt);
-    return { receipt, report: partial };
-  });
-  await step('product', 'later-a-event-only-in-history', async () => {
-    assert.ok(Date.parse(cases.lateA.event.observedAt) > Date.parse(cases.bSecond.event.observedAt));
-    const receipt = await publish(stack, cases.lateA);
-    const report = await revisit([cases.bFirst], [cases.a, cases.bFirst, cases.lateA], 'on_hold', cases.bFirst.event.observedAt);
-    for (const field of ['sha', 'review', 'reviewedAt', 'scope', 'unverified', 'citations', 'checks', 'summary']) {
-      assert.deepEqual(report[field], partial[field], field);
-    }
-    await page.click('#history-nav');
-    const historyRow = await page.waitFor(id => {
-      const row = document.querySelector('li a[data-evidence-id="' + id + '"]')?.closest('li');
-      return row?.getClientRects().length && row.innerText;
-    }, cases.lateA.source.id);
-    assert.ok(historyRow.includes('이전 SHA') && historyRow.includes(cases.lateA.event.eventId));
-    const lateOriginal = await openSource(page, api, sourceLink(cases.lateA.source.id), cases.lateA.source);
-    await closeSource(page);
-    const firstOriginal = await openSource(page, api, sourceLink(cases.a.source.id), cases.a.source);
-    await closeSource(page);
-    return { receipt, report, historyRow, lateOriginal, firstOriginal };
-  });
-  await step('product', 'b-reviewable-at-saved-report-address', async () => {
-    const receipt = await publish(stack, cases.bSecond);
-    const report = await revisit([cases.bFirst, cases.bSecond], [cases.a, cases.bFirst, cases.lateA, cases.bSecond],
-      'reviewable', cases.bSecond.event.observedAt);
-    await page.capture(join(output, 'windows-pr50-b-report.png'));
-    const originals = [];
-    for (const { source } of [cases.bFirst, cases.bSecond]) {
-      originals.push(await openSource(page, api, citation(source.id), source));
+  if (values.guard) {
+    await verifyRerunGuard({ step, page: oldTab, stack, prA, prB, cases, output, record, legacy: Boolean(values['legacy-backend']) });
+  } else {
+    await step('product', 'b-new-head-held', async () => revisit([], [cases.a], 'on_hold'));
+    await step('product', 'b-first-required-check', async () => {
+      const receipt = await publish(stack, cases.bFirst);
+      partial = await revisit([cases.bFirst], [cases.a, cases.bFirst], 'on_hold', cases.bFirst.event.observedAt);
+      return { receipt, report: partial };
+    });
+    await step('product', 'later-a-event-only-in-history', async () => {
+      assert.ok(Date.parse(cases.lateA.event.observedAt) > Date.parse(cases.bSecond.event.observedAt));
+      const receipt = await publish(stack, cases.lateA);
+      const report = await revisit([cases.bFirst], [cases.a, cases.bFirst, cases.lateA], 'on_hold', cases.bFirst.event.observedAt);
+      for (const field of ['sha', 'review', 'reviewedAt', 'scope', 'unverified', 'citations', 'checks', 'summary']) {
+        assert.deepEqual(report[field], partial[field], field);
+      }
+      await page.click('#history-nav');
+      const historyRow = await page.waitFor(id => {
+        const row = document.querySelector('li a[data-evidence-id="' + id + '"]')?.closest('li');
+        return row?.getClientRects().length && row.innerText;
+      }, cases.lateA.source.id);
+      assert.ok(historyRow.includes('이전 SHA') && historyRow.includes(cases.lateA.event.eventId));
+      const lateOriginal = await openSource(page, api, sourceLink(cases.lateA.source.id), cases.lateA.source);
       await closeSource(page);
-    }
-    const visible = await page.evaluate(() => document.querySelector('#view').innerText);
-    return { receipt, report, originals, savedAddress: savedUrl, sameAddress: savedUrl === report.url,
-      addressParameters: [...new URL(savedUrl).searchParams.keys()], priorShaInReport: visible.includes(prA.headSha),
-      priorSourceInReport: visible.includes(cases.a.source.id), previousShaInLinks: report.controls.some(c => c.target?.includes(prA.headSha)) };
-  });
-  await step('observation', 'rerun-from-unrefreshed-a-tab', async () => measureStaleRerun(oldTab, stack, prA.headSha, cases.bRerun));
+      const firstOriginal = await openSource(page, api, sourceLink(cases.a.source.id), cases.a.source);
+      await closeSource(page);
+      return { receipt, report, historyRow, lateOriginal, firstOriginal };
+    });
+    await step('product', 'b-reviewable-at-saved-report-address', async () => {
+      const receipt = await publish(stack, cases.bSecond);
+      const report = await revisit([cases.bFirst, cases.bSecond], [cases.a, cases.bFirst, cases.lateA, cases.bSecond],
+        'reviewable', cases.bSecond.event.observedAt);
+      await page.capture(join(output, 'windows-pr50-b-report.png'));
+      const originals = [];
+      for (const { source } of [cases.bFirst, cases.bSecond]) {
+        originals.push(await openSource(page, api, citation(source.id), source));
+        await closeSource(page);
+      }
+      const visible = await page.evaluate(() => document.querySelector('#view').innerText);
+      return { receipt, report, originals, savedAddress: savedUrl, sameAddress: savedUrl === report.url,
+        addressParameters: [...new URL(savedUrl).searchParams.keys()], priorShaInReport: visible.includes(prA.headSha),
+        priorSourceInReport: visible.includes(cases.a.source.id), previousShaInLinks: report.controls.some(c => c.target?.includes(prA.headSha)) };
+    });
+    await step('observation', 'rerun-from-unrefreshed-a-tab', async () => measureStaleRerun(oldTab, stack, prA.headSha, cases.bRerun));
+  }
   await step('cleanup', 'close-owned-resources', async () => {
     const errors = [], child = browser?.child;
     try { await browser?.close(); } catch (error) {

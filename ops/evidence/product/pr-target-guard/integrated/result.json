@@ -1,0 +1,839 @@
+{
+  "origin": "로컬 합성 (synthetic local)",
+  "startedAt": "2026-12-01T21:44:55.807Z",
+  "samples": 1,
+  "steps": [
+    {
+      "phase": "preparation",
+      "name": "isolated-windows-product",
+      "status": "passed",
+      "durationMs": 2282.8,
+      "observed": {
+        "windows": "10.0.26200",
+        "node": "v26.13.1",
+        "python": "Python 3.12.10",
+        "browser": "Chrome/158.0.8127.107",
+        "platform": "Win32",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "viewport": [
+          1440,
+          1000
+        ],
+        "ports": {
+          "frontend": 59838,
+          "backend": 59839,
+          "ai": 59840
+        },
+        "pids": {
+          "frontend": 46316,
+          "backend": 56848,
+          "ai": 27852
+        },
+        "database": {
+          "file": "events.sqlite3",
+          "device": "2325641309",
+          "inode": "9570149208805958"
+        },
+        "initialHistory": 0
+      }
+    },
+    {
+      "phase": "preparation",
+      "name": "open-a-board",
+      "status": "passed",
+      "durationMs": 181.9,
+      "observed": {
+        "receipt": {
+          "schemaVersion": 1,
+          "eventId": "event-pr50-a-contracts",
+          "result": "accepted"
+        },
+        "url": "http://127.0.0.1:59838/?pr=50",
+        "displayedSha": "45b3748d9e5e5204dbefb1a3dad8d2cc80e3135d"
+      }
+    },
+    {
+      "phase": "preparation",
+      "name": "restart-only-owned-backend",
+      "status": "passed",
+      "durationMs": 862.8,
+      "observed": {
+        "stopped": {
+          "pid": 56848,
+          "exit": 0,
+          "port": 59839
+        },
+        "backend": 51436,
+        "port": 59839,
+        "database": {
+          "file": "events.sqlite3",
+          "device": "2325641309",
+          "inode": "9570149208805958"
+        },
+        "unchangedPids": {
+          "frontend": 46316,
+          "ai": 27852
+        }
+      }
+    },
+    {
+      "phase": "preparation",
+      "name": "b-ready-with-four-events",
+      "status": "passed",
+      "durationMs": 105,
+      "observed": {
+        "receipts": [
+          {
+            "schemaVersion": 1,
+            "eventId": "event-pr50-b-contracts",
+            "result": "accepted"
+          },
+          {
+            "schemaVersion": 1,
+            "eventId": "event-pr50-a-late-contracts",
+            "result": "accepted"
+          },
+          {
+            "schemaVersion": 1,
+            "eventId": "event-pr50-b-unit",
+            "result": "accepted"
+          }
+        ],
+        "board": {
+          "schemaVersion": 1,
+          "pr": {
+            "number": 50,
+            "title": "대상 커밋 전환 · 로컬 합성 (synthetic local)",
+            "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+            "requiredChecks": [
+              "contracts",
+              "unit-tests"
+            ]
+          },
+          "reviewedAt": "2026-01-12T10:20:00Z",
+          "reviewState": "reviewable",
+          "checks": [
+            {
+              "checkId": "contracts",
+              "required": true,
+              "status": "passed",
+              "reason": "observed",
+              "attempt": 1,
+              "evidenceId": "ev-pr50-b-contracts",
+              "sourceUrl": "/api/evidence/ev-pr50-b-contracts"
+            },
+            {
+              "checkId": "unit-tests",
+              "required": true,
+              "status": "passed",
+              "reason": "observed",
+              "attempt": 1,
+              "evidenceId": "ev-pr50-b-unit",
+              "sourceUrl": "/api/evidence/ev-pr50-b-unit"
+            }
+          ],
+          "history": [
+            {
+              "eventId": "event-pr50-a-contracts",
+              "prNumber": 50,
+              "headSha": "45b3748d9e5e5204dbefb1a3dad8d2cc80e3135d",
+              "checkId": "contracts",
+              "attempt": 1,
+              "sequence": 1,
+              "status": "passed",
+              "observedAt": "2026-01-12T10:00:00Z",
+              "evidenceId": "ev-pr50-a-contracts",
+              "schemaVersion": 1
+            },
+            {
+              "eventId": "event-pr50-b-contracts",
+              "prNumber": 50,
+              "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+              "checkId": "contracts",
+              "attempt": 1,
+              "sequence": 1,
+              "status": "passed",
+              "observedAt": "2026-01-12T10:10:00Z",
+              "evidenceId": "ev-pr50-b-contracts",
+              "schemaVersion": 1
+            },
+            {
+              "eventId": "event-pr50-a-late-contracts",
+              "prNumber": 50,
+              "headSha": "45b3748d9e5e5204dbefb1a3dad8d2cc80e3135d",
+              "checkId": "contracts",
+              "attempt": 2,
+              "sequence": 1,
+              "status": "passed",
+              "observedAt": "2026-01-12T11:00:00Z",
+              "evidenceId": "ev-pr50-a-late-contracts",
+              "schemaVersion": 1
+            },
+            {
+              "eventId": "event-pr50-b-unit",
+              "prNumber": 50,
+              "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+              "checkId": "unit-tests",
+              "attempt": 1,
+              "sequence": 1,
+              "status": "passed",
+              "observedAt": "2026-01-12T10:20:00Z",
+              "evidenceId": "ev-pr50-b-unit",
+              "schemaVersion": 1
+            }
+          ]
+        },
+        "originals": [
+          {
+            "url": "/api/evidence/ev-pr50-b-contracts",
+            "sha256": "8d9f01b4f005645ad4ae601a642f386557b5dfff80edec77b295ce2bff9bfa50",
+            "response": {
+              "schemaVersion": 1,
+              "prNumber": 50,
+              "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+              "checkId": "contracts",
+              "attempt": 1,
+              "sequence": 1,
+              "observedAt": "2026-01-12T10:10:00Z",
+              "status": "passed",
+              "id": "ev-pr50-b-contracts",
+              "kind": "check_result",
+              "executed": true,
+              "message": "로컬 합성 (synthetic local) · b-contracts"
+            }
+          },
+          {
+            "url": "/api/evidence/ev-pr50-b-unit",
+            "sha256": "33d2f5c3de0cfa7a715722b88b6124b8e0212f79c6dc06ea6c435dd85537a2f7",
+            "response": {
+              "schemaVersion": 1,
+              "prNumber": 50,
+              "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+              "checkId": "unit-tests",
+              "attempt": 1,
+              "sequence": 1,
+              "observedAt": "2026-01-12T10:20:00Z",
+              "status": "passed",
+              "id": "ev-pr50-b-unit",
+              "kind": "check_result",
+              "executed": true,
+              "message": "로컬 합성 (synthetic local) · b-unit"
+            }
+          },
+          {
+            "url": "/api/evidence/ev-pr50-b-rerun-unit",
+            "sha256": "99bc0db3199e36b3af2d6d35c82a28ab9b858e972ac10c60bb39bc5788b027dd",
+            "response": {
+              "schemaVersion": 1,
+              "prNumber": 50,
+              "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+              "checkId": "unit-tests",
+              "attempt": 2,
+              "sequence": 1,
+              "observedAt": "2026-01-12T10:30:00Z",
+              "status": "failed",
+              "id": "ev-pr50-b-rerun-unit",
+              "kind": "check_result",
+              "executed": true,
+              "message": "로컬 합성 (synthetic local) · b-rerun-unit"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "phase": "product",
+      "name": "stale-a-412-without-rerun",
+      "status": "passed",
+      "durationMs": 1249.9,
+      "observed": {
+        "oldTab": {
+          "sha": "45b3748d9e5e5204dbefb1a3dad8d2cc80e3135d",
+          "review": "검토 가능",
+          "feedback": "",
+          "retry": null
+        },
+        "afterTab": {
+          "sha": "45b3748d9e5e5204dbefb1a3dad8d2cc80e3135d",
+          "review": "검토 가능",
+          "feedback": "대상 커밋이 변경되어 이번 재실행이 적용되지 않았습니다. 현재 보드 다시 조회",
+          "retry": "http://127.0.0.1:59838/?pr=50"
+        },
+        "feedback": {
+          "message": "대상 커밋이 변경되어 이번 재실행이 적용되지 않았습니다. 현재 보드 다시 조회",
+          "role": "status",
+          "focused": "",
+          "retry": true
+        },
+        "status": 412,
+        "after": {
+          "board": {
+            "schemaVersion": 1,
+            "pr": {
+              "number": 50,
+              "title": "대상 커밋 전환 · 로컬 합성 (synthetic local)",
+              "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+              "requiredChecks": [
+                "contracts",
+                "unit-tests"
+              ]
+            },
+            "reviewedAt": "2026-01-12T10:20:00Z",
+            "reviewState": "reviewable",
+            "checks": [
+              {
+                "checkId": "contracts",
+                "required": true,
+                "status": "passed",
+                "reason": "observed",
+                "attempt": 1,
+                "evidenceId": "ev-pr50-b-contracts",
+                "sourceUrl": "/api/evidence/ev-pr50-b-contracts"
+              },
+              {
+                "checkId": "unit-tests",
+                "required": true,
+                "status": "passed",
+                "reason": "observed",
+                "attempt": 1,
+                "evidenceId": "ev-pr50-b-unit",
+                "sourceUrl": "/api/evidence/ev-pr50-b-unit"
+              }
+            ],
+            "history": [
+              {
+                "eventId": "event-pr50-a-contracts",
+                "prNumber": 50,
+                "headSha": "45b3748d9e5e5204dbefb1a3dad8d2cc80e3135d",
+                "checkId": "contracts",
+                "attempt": 1,
+                "sequence": 1,
+                "status": "passed",
+                "observedAt": "2026-01-12T10:00:00Z",
+                "evidenceId": "ev-pr50-a-contracts",
+                "schemaVersion": 1
+              },
+              {
+                "eventId": "event-pr50-b-contracts",
+                "prNumber": 50,
+                "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+                "checkId": "contracts",
+                "attempt": 1,
+                "sequence": 1,
+                "status": "passed",
+                "observedAt": "2026-01-12T10:10:00Z",
+                "evidenceId": "ev-pr50-b-contracts",
+                "schemaVersion": 1
+              },
+              {
+                "eventId": "event-pr50-a-late-contracts",
+                "prNumber": 50,
+                "headSha": "45b3748d9e5e5204dbefb1a3dad8d2cc80e3135d",
+                "checkId": "contracts",
+                "attempt": 2,
+                "sequence": 1,
+                "status": "passed",
+                "observedAt": "2026-01-12T11:00:00Z",
+                "evidenceId": "ev-pr50-a-late-contracts",
+                "schemaVersion": 1
+              },
+              {
+                "eventId": "event-pr50-b-unit",
+                "prNumber": 50,
+                "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+                "checkId": "unit-tests",
+                "attempt": 1,
+                "sequence": 1,
+                "status": "passed",
+                "observedAt": "2026-01-12T10:20:00Z",
+                "evidenceId": "ev-pr50-b-unit",
+                "schemaVersion": 1
+              }
+            ]
+          },
+          "originals": [
+            {
+              "url": "/api/evidence/ev-pr50-b-contracts",
+              "sha256": "8d9f01b4f005645ad4ae601a642f386557b5dfff80edec77b295ce2bff9bfa50",
+              "response": {
+                "schemaVersion": 1,
+                "prNumber": 50,
+                "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+                "checkId": "contracts",
+                "attempt": 1,
+                "sequence": 1,
+                "observedAt": "2026-01-12T10:10:00Z",
+                "status": "passed",
+                "id": "ev-pr50-b-contracts",
+                "kind": "check_result",
+                "executed": true,
+                "message": "로컬 합성 (synthetic local) · b-contracts"
+              }
+            },
+            {
+              "url": "/api/evidence/ev-pr50-b-unit",
+              "sha256": "33d2f5c3de0cfa7a715722b88b6124b8e0212f79c6dc06ea6c435dd85537a2f7",
+              "response": {
+                "schemaVersion": 1,
+                "prNumber": 50,
+                "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+                "checkId": "unit-tests",
+                "attempt": 1,
+                "sequence": 1,
+                "observedAt": "2026-01-12T10:20:00Z",
+                "status": "passed",
+                "id": "ev-pr50-b-unit",
+                "kind": "check_result",
+                "executed": true,
+                "message": "로컬 합성 (synthetic local) · b-unit"
+              }
+            },
+            {
+              "url": "/api/evidence/ev-pr50-b-rerun-unit",
+              "sha256": "99bc0db3199e36b3af2d6d35c82a28ab9b858e972ac10c60bb39bc5788b027dd",
+              "response": {
+                "schemaVersion": 1,
+                "prNumber": 50,
+                "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+                "checkId": "unit-tests",
+                "attempt": 2,
+                "sequence": 1,
+                "observedAt": "2026-01-12T10:30:00Z",
+                "status": "failed",
+                "id": "ev-pr50-b-rerun-unit",
+                "kind": "check_result",
+                "executed": true,
+                "message": "로컬 합성 (synthetic local) · b-rerun-unit"
+              }
+            }
+          ]
+        },
+        "automaticAdditionalPosts": 0
+      }
+    },
+    {
+      "phase": "product",
+      "name": "follow-current-board-link",
+      "status": "passed",
+      "durationMs": 173.2,
+      "observed": {
+        "url": "http://127.0.0.1:59838/?pr=50",
+        "pr": "PR #50",
+        "sha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+        "review": "검토 가능",
+        "reviewedAt": "2026-01-12T10:20:00Z",
+        "sources": [
+          "ev-pr50-b-contracts",
+          "ev-pr50-b-unit"
+        ]
+      }
+    },
+    {
+      "phase": "product",
+      "name": "explicit-b-rerun-and-failure-original",
+      "status": "passed",
+      "durationMs": 1436.6,
+      "observed": {
+        "feedback": {
+          "message": "이전 화면 이후 검사 이벤트 1건이 새로 보입니다. 현재 이력 5건입니다.",
+          "role": "status",
+          "focused": "rerun",
+          "retry": false
+        },
+        "screen": {
+          "url": "http://127.0.0.1:59838/?pr=50",
+          "pr": "PR #50",
+          "sha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+          "review": "검토 보류",
+          "reviewedAt": "2026-01-12T10:30:00Z",
+          "sources": [
+            "ev-pr50-b-contracts",
+            "ev-pr50-b-rerun-unit"
+          ]
+        },
+        "status": 200,
+        "after": {
+          "board": {
+            "schemaVersion": 1,
+            "pr": {
+              "number": 50,
+              "title": "대상 커밋 전환 · 로컬 합성 (synthetic local)",
+              "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+              "requiredChecks": [
+                "contracts",
+                "unit-tests"
+              ]
+            },
+            "reviewedAt": "2026-01-12T10:30:00Z",
+            "reviewState": "on_hold",
+            "checks": [
+              {
+                "checkId": "contracts",
+                "required": true,
+                "status": "passed",
+                "reason": "observed",
+                "attempt": 1,
+                "evidenceId": "ev-pr50-b-contracts",
+                "sourceUrl": "/api/evidence/ev-pr50-b-contracts"
+              },
+              {
+                "checkId": "unit-tests",
+                "required": true,
+                "status": "failed",
+                "reason": "observed",
+                "attempt": 2,
+                "evidenceId": "ev-pr50-b-rerun-unit",
+                "sourceUrl": "/api/evidence/ev-pr50-b-rerun-unit"
+              }
+            ],
+            "history": [
+              {
+                "eventId": "event-pr50-a-contracts",
+                "prNumber": 50,
+                "headSha": "45b3748d9e5e5204dbefb1a3dad8d2cc80e3135d",
+                "checkId": "contracts",
+                "attempt": 1,
+                "sequence": 1,
+                "status": "passed",
+                "observedAt": "2026-01-12T10:00:00Z",
+                "evidenceId": "ev-pr50-a-contracts",
+                "schemaVersion": 1
+              },
+              {
+                "eventId": "event-pr50-b-contracts",
+                "prNumber": 50,
+                "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+                "checkId": "contracts",
+                "attempt": 1,
+                "sequence": 1,
+                "status": "passed",
+                "observedAt": "2026-01-12T10:10:00Z",
+                "evidenceId": "ev-pr50-b-contracts",
+                "schemaVersion": 1
+              },
+              {
+                "eventId": "event-pr50-a-late-contracts",
+                "prNumber": 50,
+                "headSha": "45b3748d9e5e5204dbefb1a3dad8d2cc80e3135d",
+                "checkId": "contracts",
+                "attempt": 2,
+                "sequence": 1,
+                "status": "passed",
+                "observedAt": "2026-01-12T11:00:00Z",
+                "evidenceId": "ev-pr50-a-late-contracts",
+                "schemaVersion": 1
+              },
+              {
+                "eventId": "event-pr50-b-unit",
+                "prNumber": 50,
+                "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+                "checkId": "unit-tests",
+                "attempt": 1,
+                "sequence": 1,
+                "status": "passed",
+                "observedAt": "2026-01-12T10:20:00Z",
+                "evidenceId": "ev-pr50-b-unit",
+                "schemaVersion": 1
+              },
+              {
+                "eventId": "event-pr50-b-rerun-unit",
+                "prNumber": 50,
+                "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+                "checkId": "unit-tests",
+                "attempt": 2,
+                "sequence": 1,
+                "status": "failed",
+                "observedAt": "2026-01-12T10:30:00Z",
+                "evidenceId": "ev-pr50-b-rerun-unit",
+                "schemaVersion": 1
+              }
+            ]
+          },
+          "originals": [
+            {
+              "url": "/api/evidence/ev-pr50-b-contracts",
+              "sha256": "8d9f01b4f005645ad4ae601a642f386557b5dfff80edec77b295ce2bff9bfa50",
+              "response": {
+                "schemaVersion": 1,
+                "prNumber": 50,
+                "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+                "checkId": "contracts",
+                "attempt": 1,
+                "sequence": 1,
+                "observedAt": "2026-01-12T10:10:00Z",
+                "status": "passed",
+                "id": "ev-pr50-b-contracts",
+                "kind": "check_result",
+                "executed": true,
+                "message": "로컬 합성 (synthetic local) · b-contracts"
+              }
+            },
+            {
+              "url": "/api/evidence/ev-pr50-b-unit",
+              "sha256": "33d2f5c3de0cfa7a715722b88b6124b8e0212f79c6dc06ea6c435dd85537a2f7",
+              "response": {
+                "schemaVersion": 1,
+                "prNumber": 50,
+                "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+                "checkId": "unit-tests",
+                "attempt": 1,
+                "sequence": 1,
+                "observedAt": "2026-01-12T10:20:00Z",
+                "status": "passed",
+                "id": "ev-pr50-b-unit",
+                "kind": "check_result",
+                "executed": true,
+                "message": "로컬 합성 (synthetic local) · b-unit"
+              }
+            },
+            {
+              "url": "/api/evidence/ev-pr50-b-rerun-unit",
+              "sha256": "99bc0db3199e36b3af2d6d35c82a28ab9b858e972ac10c60bb39bc5788b027dd",
+              "response": {
+                "schemaVersion": 1,
+                "prNumber": 50,
+                "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+                "checkId": "unit-tests",
+                "attempt": 2,
+                "sequence": 1,
+                "observedAt": "2026-01-12T10:30:00Z",
+                "status": "failed",
+                "id": "ev-pr50-b-rerun-unit",
+                "kind": "check_result",
+                "executed": true,
+                "message": "로컬 합성 (synthetic local) · b-rerun-unit"
+              }
+            }
+          ]
+        },
+        "original": {
+          "href": "/api/evidence/ev-pr50-b-rerun-unit",
+          "original": {
+            "schemaVersion": 1,
+            "prNumber": 50,
+            "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+            "checkId": "unit-tests",
+            "attempt": 2,
+            "sequence": 1,
+            "observedAt": "2026-01-12T10:30:00Z",
+            "status": "failed",
+            "id": "ev-pr50-b-rerun-unit",
+            "kind": "check_result",
+            "executed": true,
+            "message": "로컬 합성 (synthetic local) · b-rerun-unit"
+          }
+        },
+        "jsonPath": "/api/evidence/ev-pr50-b-rerun-unit"
+      }
+    },
+    {
+      "phase": "cleanup",
+      "name": "save-browser-posts",
+      "status": "passed",
+      "durationMs": 2.1,
+      "observed": {
+        "file": "rerun-http.json",
+        "posts": 2
+      }
+    },
+    {
+      "phase": "cleanup",
+      "name": "close-owned-resources",
+      "status": "passed",
+      "durationMs": 1183.8,
+      "observed": {
+        "chromeExit": 0,
+        "backend": {
+          "pid": 51436,
+          "exit": 0,
+          "port": 59839
+        },
+        "releasedPorts": {
+          "frontend": 59838,
+          "backend": 59839,
+          "ai": 59840
+        },
+        "tempRemoved": true
+      }
+    }
+  ],
+  "productSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+  "configured": {
+    "A": {
+      "schemaVersion": 1,
+      "pr": {
+        "number": 50,
+        "title": "대상 커밋 전환 · 로컬 합성 (synthetic local)",
+        "headSha": "45b3748d9e5e5204dbefb1a3dad8d2cc80e3135d",
+        "requiredChecks": [
+          "contracts"
+        ]
+      },
+      "initialEvents": [],
+      "rerunEvents": []
+    },
+    "B": {
+      "schemaVersion": 1,
+      "pr": {
+        "number": 50,
+        "title": "대상 커밋 전환 · 로컬 합성 (synthetic local)",
+        "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+        "requiredChecks": [
+          "contracts",
+          "unit-tests"
+        ]
+      },
+      "initialEvents": [],
+      "rerunEvents": [
+        {
+          "schemaVersion": 1,
+          "prNumber": 50,
+          "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+          "checkId": "unit-tests",
+          "attempt": 2,
+          "sequence": 1,
+          "observedAt": "2026-01-12T10:30:00Z",
+          "status": "failed",
+          "eventId": "event-pr50-b-rerun-unit",
+          "evidenceId": "ev-pr50-b-rerun-unit"
+        }
+      ]
+    }
+  },
+  "mode": "conditional-rerun",
+  "backendSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+  "finishedAt": "2026-12-01T21:45:03.286Z",
+  "elapsedMs": 7478.5,
+  "counts": {
+    "preparation": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "product": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "observation": {
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "cleanup": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "manualSubmissions": [
+    {
+      "group": "pr50",
+      "service": "backend",
+      "method": "POST",
+      "path": "/api/events",
+      "status": 201,
+      "ms": 19.4,
+      "shape": "EventReceipt",
+      "request": {
+        "schemaVersion": 1,
+        "prNumber": 50,
+        "headSha": "45b3748d9e5e5204dbefb1a3dad8d2cc80e3135d",
+        "checkId": "contracts",
+        "attempt": 1,
+        "sequence": 1,
+        "observedAt": "2026-01-12T10:00:00Z",
+        "status": "passed",
+        "eventId": "event-pr50-a-contracts",
+        "evidenceId": "ev-pr50-a-contracts"
+      },
+      "body": {
+        "schemaVersion": 1,
+        "eventId": "event-pr50-a-contracts",
+        "result": "accepted"
+      }
+    },
+    {
+      "group": "pr50",
+      "service": "backend",
+      "method": "POST",
+      "path": "/api/events",
+      "status": 201,
+      "ms": 15.1,
+      "shape": "EventReceipt",
+      "request": {
+        "schemaVersion": 1,
+        "prNumber": 50,
+        "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+        "checkId": "contracts",
+        "attempt": 1,
+        "sequence": 1,
+        "observedAt": "2026-01-12T10:10:00Z",
+        "status": "passed",
+        "eventId": "event-pr50-b-contracts",
+        "evidenceId": "ev-pr50-b-contracts"
+      },
+      "body": {
+        "schemaVersion": 1,
+        "eventId": "event-pr50-b-contracts",
+        "result": "accepted"
+      }
+    },
+    {
+      "group": "pr50",
+      "service": "backend",
+      "method": "POST",
+      "path": "/api/events",
+      "status": 201,
+      "ms": 13.4,
+      "shape": "EventReceipt",
+      "request": {
+        "schemaVersion": 1,
+        "prNumber": 50,
+        "headSha": "45b3748d9e5e5204dbefb1a3dad8d2cc80e3135d",
+        "checkId": "contracts",
+        "attempt": 2,
+        "sequence": 1,
+        "observedAt": "2026-01-12T11:00:00Z",
+        "status": "passed",
+        "eventId": "event-pr50-a-late-contracts",
+        "evidenceId": "ev-pr50-a-late-contracts"
+      },
+      "body": {
+        "schemaVersion": 1,
+        "eventId": "event-pr50-a-late-contracts",
+        "result": "accepted"
+      }
+    },
+    {
+      "group": "pr50",
+      "service": "backend",
+      "method": "POST",
+      "path": "/api/events",
+      "status": 201,
+      "ms": 11.4,
+      "shape": "EventReceipt",
+      "request": {
+        "schemaVersion": 1,
+        "prNumber": 50,
+        "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+        "checkId": "unit-tests",
+        "attempt": 1,
+        "sequence": 1,
+        "observedAt": "2026-01-12T10:20:00Z",
+        "status": "passed",
+        "eventId": "event-pr50-b-unit",
+        "evidenceId": "ev-pr50-b-unit"
+      },
+      "body": {
+        "schemaVersion": 1,
+        "eventId": "event-pr50-b-unit",
+        "result": "accepted"
+      }
+    }
+  ]
+}
