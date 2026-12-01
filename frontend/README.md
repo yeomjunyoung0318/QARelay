@@ -29,6 +29,27 @@ node frontend/server.mjs
 4. 로컬 데모 재실행은 `POST /api/demo/prs/{number}/rerun`의 Board로 화면을 갱신한다. [rerun-feedback.mjs](src/features/pr-checks/rerun-feedback.mjs)가 직전 화면과 응답의 PR·대상 SHA를 확인한 뒤 두 이력의 `eventId`를 비교한다. [run-history.mjs](src/features/pr-checks/run-history.mjs)가 이전 SHA를 포함한 모든 회차를 검사별로 보여준다.
 5. 보고서 화면은 Board를 그린 뒤 `GET /api/prs/{number}/handoff?include=checks`를 한 번 호출한다. [read-handoff.mjs](src/features/handoff/read-handoff.mjs)가 응답의 대상과 근거를 대조하고, [report.mjs](src/features/handoff/report.mjs)가 같은 평가의 판정·시각과 검사별 결과를 표시한다. 원본은 사용자가 링크를 열 때 조회한다.
 
+### 원본을 닫고 다른 원본 열기
+
+검사 결과·이력·보고서의 원본 링크는 같은 대화상자를 사용한다. 새 링크를 열 때는 진행 중인 이전 조회를 취소하고, 선택한 ID의 응답이나 조회 오류를 표시한다. 창을 닫은 상태에서는 진행 중인 조회를 정리한다. 브라우저가 앞 창의 `close` 이벤트를 늦게 보내더라도 다시 연 창의 요청은 계속된다. 원본 JSON 이동과 키보드 초점 복귀는 기본 링크와 네이티브 `dialog`가 처리한다. 대화상자는 기존 Bootstrap 5.3.8 MIT의 카드·닫기 버튼을 사용한다. [원본 조회 계약](../contracts/README.md#이벤트와-판정) · [디자인 출처](../docs/frontend-design.md) · [MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
+
+변경 전 Chrome 측정에서 `ev-unit`을 닫고 같은 브라우저 작업에서 `ev-checkout-blocked`를 열면 두 번째 원본이 HTTP 200이어도 1.2초 뒤까지 로딩 문구가 남았다. 변경 후 같은 조작은 두 원본을 각 1회 GET하고 두 번째 원본의 메시지와 JSON 링크를 표시했다. [변경 전 측정](../ops/evidence/product/source-switch-before.json)
+
+| Windows Chrome 조작 | 확인한 결과 |
+| --- | --- |
+| 첫 원본의 응답을 기다리다 Escape로 닫거나 다음 원본을 열기 | 합성 백엔드에서 첫 HTTP 연결이 응답 전 종료됐다. 닫힌 창의 본문은 늦은 완료에도 그대로였고, 다시 연 경우에는 새 원본이 표시됐다. |
+| 새 조회 중에 이전 요청 완료, 또는 새 조회가 끝난 뒤 이전 요청 완료 | 앞 요청이 먼저 끝나도 다음 원본의 ID 불일치 오류가 표시됐다. 새 404 뒤에 첫 성공이 도착하면 404 안내를, 새 200 뒤에 첫 JSON 오류가 도착하면 두 번째 원본을 계속 표시했다. |
+| Tab과 Enter로 원본 열기, Escape로 닫고 다음 링크 클릭 | 닫기 버튼에서 첫 링크로 초점이 돌아왔다. 다음 원본의 ‘원본 JSON 열기’와 보드 링크의 Ctrl+클릭 모두 선택한 ID의 같은 출처 JSON을 열었다. |
+
+저장소 루트에서 다음 명령을 실행한다. 테스트는 독립 프론트 서버, 루프백 합성 원본, 설치된 Windows 브라우저를 사용한다. 응답 대기 중인 경우는 HTTP 연결의 종료를 관찰한다. 본문을 이미 읽은 경우에는 테스트에서 JSON 처리 결과를 돌려주는 순서를 제어한다. [집중 회귀](test/evidence-switch.test.mjs)
+
+```powershell
+node --test frontend/test/evidence-switch.test.mjs
+node --test frontend/test/*.test.mjs
+```
+
+계약 `fb0f7c0`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.37에서 원본 전환 시나리오 9개가 통과했다. Node 집계는 상위 테스트를 포함해 집중 회귀 10개, 프론트 전체 75개 통과였고 두 실행 모두 실패 0개·스킵 0개였다. Orca 브라우저 회귀는 Demo 9개와 RequiredSkip 10개가 통과했다. 실제 제품 백엔드와의 전환 검증은 총괄이 통합 후 실행한다. [제품 통합 진입점](../tests/e2e/evidence-switch.mjs)
+
 ### 인수인계 보고서의 검사별 결과
 
 담당자는 보고서에서 실패한 검사의 이름과 필수·선택 구분을 읽고 그 행의 원본으로 이동한다. 보고서 응답의 PR·SHA, 전체 검사 범위, 증빙 ID와 원본 경로를 대조한 뒤 상단과 본문에 보고서 판정과 단일 UTC `QA-Reviewed-At`을 표시한다. 보고서 생성 시각은 별도 항목이다. 요약이 꺼져 있어도 같은 검사 표를 읽을 수 있고, 원본이 없는 행에도 검사 결과와 사유가 남는다. 상세 응답의 기준 시각이나 대응 관계를 확인할 수 없으면 보고서와 보드를 다시 조회하는 경로를 제공한다. [보고서 계약](../contracts/README.md#보고서와-ai-입력)
