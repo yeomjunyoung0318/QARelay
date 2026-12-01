@@ -2,6 +2,7 @@
 
 import argparse
 from contextlib import closing
+from datetime import UTC, datetime
 from http.client import HTTPConnection
 import importlib
 import json
@@ -19,6 +20,7 @@ from time import perf_counter
 from unittest.mock import patch
 from zipfile import ZipFile
 
+from report_attempt_memory import EARLIER_ATTEMPTS, measure_current_attempts, prepare_current_attempts
 from report_history_fixture import HEAD, OLD_CHECKS, OLD_COMMITS, prepare_reports, save
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -100,11 +102,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", required=True)
     parser.add_argument("--baseline", action="store_true")
+    parser.add_argument("--current-attempts", action="store_true", help="PR 54·55의 같은 SHA 관찰과 보고서 최대 할당을 비교한다.")
     args = parser.parse_args()
     assert platform.system() == "Windows" and re.fullmatch("[a-f0-9]{7,40}", args.target)
     sha = subprocess.check_output(["git", "rev-parse", "--verify", args.target + "^{commit}"], cwd=ROOT, text=True).strip()
     output = ROOT / ".qa-relay" / "measurements"
     output.mkdir(parents=True, exist_ok=True)
+    started_at = datetime.now(UTC).isoformat()
     with tempfile.TemporaryDirectory(prefix="qa-relay-report-history-") as name:
         work = Path(name)
         archive = work / "snapshot.zip"
@@ -118,19 +122,33 @@ def main():
         store = importlib.import_module("backend.src.ingest.event_store")
         originals, configs = work / "originals", work / "prs"
         shutil.copytree(work / "contracts/examples/evidence", originals)
-        prepare_reports(originals, configs)
+        if args.current_attempts:
+            prepare_current_attempts(originals, configs)
+        else:
+            prepare_reports(originals, configs)
         config = settings(port=0, db_path=work / "history.sqlite3", evidence_dir=originals, ai_host="127.0.0.1",
                           ai_port=4311, ai_timeout=1, ai_enabled=False, additional_demos_dir=configs)
-        with server(relay(config)) as http:
+        service = relay(config)
+        with server(service) as http:
             thread = Thread(target=http.serve_forever, daemon=True)
             thread.start()
             try:
-                stats = measure(http.server_port, store, args.baseline)
+                if args.current_attempts:
+                    baseline_path = ROOT / "ops/evidence/observability/report-current-attempts-before.json"
+                    baseline_peak = json.loads(baseline_path.read_bytes())["prs"]["54"]["reportPythonPeakBytes"]
+                    limit = None if args.baseline else baseline_peak // 4
+                    stats = measure_current_attempts(http, service, store, get, SAMPLES, limit)
+                else:
+                    stats = measure(http.server_port, store, args.baseline)
             finally:
                 http.shutdown()
                 thread.join()
     result = dict(productSha=sha, platform=platform.platform(), python=platform.python_version(), aiEnabled=False,
-                  olderCommits=OLD_COMMITS, checksPerOlderCommit=OLD_CHECKS, samplesPerPr=SAMPLES, prs=stats)
+                  startedAt=started_at, finishedAt=datetime.now(UTC).isoformat(), samplesPerPr=SAMPLES, prs=stats)
+    if args.current_attempts:
+        result.update(olderAttemptsPerCheck=EARLIER_ATTEMPTS, baselinePeakBytes=baseline_peak, maximumPeakBytes=limit)
+    else:
+        result.update(olderCommits=OLD_COMMITS, checksPerOlderCommit=OLD_CHECKS)
     destination = Path(tempfile.mkdtemp(prefix="report-history-", dir=output)) / "result.json"
     save(destination, result)
     print(json.dumps(dict(output=str(destination), prs=stats), ensure_ascii=True))

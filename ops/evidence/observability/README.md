@@ -77,3 +77,9 @@ $product = 'bc7cec1175db4123f8d721134f786ae66db286ca'
 node tests/e2e/report-open-cost.mjs --target $product --transfer measured
 node tests/e2e/report-open-cost.mjs --target $product --transfer screen
 ```
+
+## 같은 SHA의 검사 시도와 보고서 메모리
+
+PR 54는 같은 SHA와 네 검사에 과거 512회씩 총 2,048건, 최신 4건을 저장한다. PR 55는 최신 4건만 저장한다. 양쪽 모두 최신 행은 513차의 통과·통과·실패·스킵이다. PR 54의 1차 관찰 하나가 시간상 가장 늦어 두 보고서의 기준 시각은 서로 다르다.
+
+`py -3 tests/e2e/report-history-cost.py --target 0a16cff --current-attempts --baseline`은 해당 커밋을 격리 폴더로 내보내 SQLite와 로컬 HTTP를 사용한다. 기본·상세 보고서와 전체 보드를 대조하고, Python 메모리 측정과 별도로 상세 HTTP 지연을 PR마다 7회 수집한다. 변경 전 PR 54의 최대 할당은 1,240,047바이트, PR 55는 23,504바이트였다. SQLite 내부 메모리는 계측 대상 밖이다. 수정본을 확인할 때 `--baseline`을 생략하면 310,049바이트 이하인지 검사한다. [동일 실행기로 고정한 기준](report-current-attempts-comparison-before.json) · [문제를 처음 관측한 값과 측정 범위](report-current-attempts-before.json)
