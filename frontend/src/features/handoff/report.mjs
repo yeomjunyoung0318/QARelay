@@ -61,6 +61,11 @@ function displayableSummary(report, sources) {
   if (![summary.unresolved, summary.nextSteps, summary.evidenceIds].every(items =>
     Array.isArray(items) && items.every(item => typeof item === 'string'))) return null;
   if (!summary.evidenceIds.every(id => verifiedEvidencePath(id, sources.get(id)))) return null;
+  const declaredIds = new Set(summary.evidenceIds);
+  const sections = [summary.summary, ...summary.unresolved, ...summary.nextSteps].join('\n');
+  for (const [, id] of sections.matchAll(/\[([^\[\]]+)\]/g)) {
+    if (!declaredIds.has(id)) return null;
+  }
   return summary;
 }
 
