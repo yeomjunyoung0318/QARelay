@@ -1,0 +1,198 @@
+{
+  "origin": "synthetic local",
+  "startedAt": "2026-12-01T23:28:13.721Z",
+  "productSha": "3b23f9b584d298ad7131ece60e7a3a1e35bdd8c7",
+  "environment": {
+    "windows": "10.0.26200",
+    "node": "v26.13.1",
+    "python": "Python 3.12.10"
+  },
+  "cases": [
+    {
+      "id": "flag-off",
+      "args": [
+        "--without-ai"
+      ],
+      "settings": {
+        "QA_AI_ENABLED": "1",
+        "QA_AI_TIMEOUT_MS": "250ms"
+      },
+      "status": "passed",
+      "ports": {
+        "frontend": 53848,
+        "backend": 53849,
+        "ai": 53850
+      },
+      "launcherPid": 53648,
+      "children": [
+        {
+          "entry": "backend/server.py",
+          "pid": 39160
+        },
+        {
+          "entry": "conhost.exe",
+          "pid": 20040
+        },
+        {
+          "entry": "frontend/server.mjs",
+          "pid": 43468
+        }
+      ],
+      "browser": {
+        "browser": "Chrome/158.0.8127.107",
+        "platform": "Win32",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "viewport": [
+          1440,
+          1000
+        ]
+      },
+      "screen": {
+        "display": {
+          "pr": "PR #42",
+          "sha": "2222222222222222222222222222222222222222",
+          "review": "검토 보류",
+          "reviewedAt": "2026-01-12T10:06:00Z",
+          "mode": "요약 미제공",
+          "sources": [
+            "ev-browser",
+            "ev-checkout-blocked",
+            "ev-coverage",
+            "ev-keyboard",
+            "ev-report",
+            "ev-unit",
+            "ev-visual"
+          ]
+        },
+        "dialog": {
+          "id": "ev-checkout-blocked",
+          "message": "로컬 결제 픽스처가 준비되지 않아 실제 결제 검사를 실행하지 못했다.",
+          "facts": {
+            "검사": "checkout-flow",
+            "원본 종류": "개별 검사",
+            "PR": "#42",
+            "SHA": "2222222222222222222222222222222222222222",
+            "시도 · 순번": "1차 · 순번 1",
+            "관찰 결과": "환경 차단",
+            "실제 실행": "실행하지 않음",
+            "관찰 시각": "2026-01-12 10:01:00 UTC"
+          },
+          "action": "원본 JSON 열기",
+          "href": "/api/evidence/ev-checkout-blocked"
+        }
+      },
+      "product": {
+        "source": "chrome",
+        "sha": "2222222222222222222222222222222222222222",
+        "review": "on_hold",
+        "historyRows": 8,
+        "originals": 7,
+        "verifiedOriginal": "ev-checkout-blocked"
+      },
+      "serviceLogs": [
+        "backend.log",
+        "frontend.log"
+      ],
+      "launcherBoardLine": "http://127.0.0.1:53848/  PR 42 · on_hold · 요약 미제공",
+      "trace": {
+        "file": "flag-off-otlp.jsonl",
+        "requests": 8,
+        "reportBuilds": 2,
+        "summaryClients": 0,
+        "summaryEnabled": false,
+        "summaryMode": "unavailable"
+      },
+      "testStoppedLauncher": true,
+      "exitCode": 1,
+      "launcherOutput": "로컬 프로세스 로그 <임시 폴더>\\source\\.qa-relay\\demo-logs\\a4652b25d9544eb7b0b8af1aa1a84422\r\nhttp://127.0.0.1:53848/  PR 42 · on_hold · 요약 미제공\r\n종료는 Ctrl+C",
+      "cleanup": {
+        "portsReleased": {
+          "frontend": 53848,
+          "backend": 53849,
+          "ai": 53850
+        },
+        "childPidsExited": [
+          39160,
+          20040,
+          43468
+        ]
+      },
+      "elapsedMs": 4660.8
+    },
+    {
+      "id": "env-off",
+      "args": [],
+      "settings": {
+        "QA_AI_ENABLED": "0",
+        "QA_AI_PORT": "unset",
+        "QA_AI_URL": "http://127.0.0.1:invalid/v1/summaries"
+      },
+      "status": "passed",
+      "ports": {
+        "frontend": 65374,
+        "backend": 65375,
+        "ai": 65376
+      },
+      "launcherPid": 27740,
+      "children": [
+        {
+          "entry": "backend/server.py",
+          "pid": 56860
+        },
+        {
+          "entry": "conhost.exe",
+          "pid": 53868
+        },
+        {
+          "entry": "frontend/server.mjs",
+          "pid": 50604
+        }
+      ],
+      "product": {
+        "source": "http",
+        "sha": "2222222222222222222222222222222222222222",
+        "review": "on_hold",
+        "historyRows": 8,
+        "originals": 7,
+        "verifiedOriginal": "ev-checkout-blocked"
+      },
+      "serviceLogs": [
+        "backend.log",
+        "frontend.log"
+      ],
+      "launcherBoardLine": "http://127.0.0.1:65374/  PR 42 · on_hold · 요약 미제공",
+      "trace": {
+        "file": "env-off-otlp.jsonl",
+        "requests": 6,
+        "reportBuilds": 2,
+        "summaryClients": 0,
+        "summaryEnabled": false,
+        "summaryMode": "unavailable"
+      },
+      "testStoppedLauncher": true,
+      "exitCode": 1,
+      "launcherOutput": "로컬 프로세스 로그 <임시 폴더>\\source\\.qa-relay\\demo-logs\\80759cc3d76f4a5ca0a05bd4b1c95e4d\r\nhttp://127.0.0.1:65374/  PR 42 · on_hold · 요약 미제공\r\n종료는 Ctrl+C",
+      "cleanup": {
+        "portsReleased": {
+          "frontend": 65374,
+          "backend": 65375,
+          "ai": 65376
+        },
+        "childPidsExited": [
+          56860,
+          53868,
+          50604
+        ]
+      },
+      "elapsedMs": 3273.7
+    }
+  ],
+  "scratchRemoved": true,
+  "finishedAt": "2026-12-01T23:28:22.447Z",
+  "counts": {
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "not_run": 0
+  }
+}
