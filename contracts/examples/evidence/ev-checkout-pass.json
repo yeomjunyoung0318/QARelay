@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-checkout-pass",
+  "kind": "check_result",
+  "prNumber": 42,
+  "headSha": "2222222222222222222222222222222222222222",
+  "checkId": "checkout-flow",
+  "attempt": 2,
+  "sequence": 1,
+  "status": "passed",
+  "observedAt": "2026-01-12T10:10:00Z",
+  "executed": true,
+  "message": "로컬 픽스처를 복구한 뒤 결제 검사를 실행해 통과했다."
+}

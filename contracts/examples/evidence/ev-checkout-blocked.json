@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-checkout-blocked",
+  "kind": "check_result",
+  "prNumber": 42,
+  "headSha": "2222222222222222222222222222222222222222",
+  "checkId": "checkout-flow",
+  "attempt": 1,
+  "sequence": 1,
+  "status": "environment_blocked",
+  "observedAt": "2026-01-12T10:01:00Z",
+  "executed": false,
+  "message": "로컬 결제 픽스처가 준비되지 않아 실제 결제 검사를 실행하지 못했다."
+}

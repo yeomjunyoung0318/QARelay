@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-visual",
+  "kind": "check_result",
+  "prNumber": 42,
+  "headSha": "2222222222222222222222222222222222222222",
+  "checkId": "visual",
+  "attempt": 1,
+  "sequence": 1,
+  "status": "pending",
+  "observedAt": "2026-01-12T10:05:00Z",
+  "executed": null,
+  "message": "시각 회귀 검사 결과를 기다린다."
+}

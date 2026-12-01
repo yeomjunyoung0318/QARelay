@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-previous-checkout",
+  "kind": "check_result",
+  "prNumber": 42,
+  "headSha": "1111111111111111111111111111111111111111",
+  "checkId": "checkout-flow",
+  "attempt": 1,
+  "sequence": 1,
+  "status": "passed",
+  "observedAt": "2026-01-12T09:00:00Z",
+  "executed": true,
+  "message": "이전 커밋의 결제 검사를 실행해 통과했다."
+}

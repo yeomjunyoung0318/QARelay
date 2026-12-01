@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QA Relay v1",
+  "oneOf": [
+    {"$ref": "#/$defs/PullRequest"},
+    {"$ref": "#/$defs/CheckEvent"},
+    {"$ref": "#/$defs/Evidence"},
+    {"$ref": "#/$defs/PrList"},
+    {"$ref": "#/$defs/Board"},
+    {"$ref": "#/$defs/SummaryInput"},
+    {"$ref": "#/$defs/SummaryOutput"},
+    {"$ref": "#/$defs/Handoff"},
+    {"$ref": "#/$defs/EventReceipt"},
+    {"$ref": "#/$defs/Error"}
+  ],
+  "$defs": {
+    "Identifier": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"},
+    "Sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "UtcTime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+    },
+    "Status": {
+      "enum": ["passed", "failed", "skipped", "not_run", "environment_blocked", "pending", "unknown"]
+    },
+    "ReviewState": {"enum": ["on_hold", "reviewable"]},
+    "SourceUrl": {"type": "string", "pattern": "^/api/evidence/[a-z0-9][a-z0-9_-]{0,63}$"},
+    "PullRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["number", "title", "headSha", "requiredChecks"],
+      "properties": {
+        "number": {"type": "integer", "minimum": 1},
+        "title": {"type": "string", "minLength": 1},
+        "headSha": {"$ref": "#/$defs/Sha"},
+        "requiredChecks": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/Identifier"},
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "CheckEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "eventId",
+        "prNumber",
+        "headSha",
+        "checkId",
+        "attempt",
+        "sequence",
+        "status",
+        "observedAt",
+        "evidenceId"
+      ],
+      "properties": {
+        "schemaVersion": {"type": "integer", "const": 1},
+        "eventId": {"$ref": "#/$defs/Identifier"},
+        "prNumber": {"type": "integer", "minimum": 1},
+        "headSha": {"$ref": "#/$defs/Sha"},
+        "checkId": {"$ref": "#/$defs/Identifier"},
+        "attempt": {"type": "integer", "minimum": 1},
+        "sequence": {"type": "integer", "minimum": 1},
+        "status": {"$ref": "#/$defs/Status"},
+        "observedAt": {"$ref": "#/$defs/UtcTime"},
+        "evidenceId": {"anyOf": [{"$ref": "#/$defs/Identifier"},{"type": "null"}]}
+      }
+    },
+    "Evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "id",
+        "kind",
+        "prNumber",
+        "headSha",
+        "checkId",
+        "attempt",
+        "sequence",
+        "status",
+        "observedAt",
+        "executed",
+        "message"
+      ],
+      "properties": {
+        "schemaVersion": {"type": "integer", "const": 1},
+        "id": {"$ref": "#/$defs/Identifier"},
+        "kind": {"enum": ["check_result", "workflow_result"]},
+        "prNumber": {"type": "integer", "minimum": 1},
+        "headSha": {"$ref": "#/$defs/Sha"},
+        "checkId": {"$ref": "#/$defs/Identifier"},
+        "attempt": {"type": "integer", "minimum": 1},
+        "sequence": {"type": "integer", "minimum": 1},
+        "status": {"$ref": "#/$defs/Status"},
+        "observedAt": {"$ref": "#/$defs/UtcTime"},
+        "executed": {"type": ["boolean", "null"]},
+        "message": {"type": "string", "maxLength": 2048}
+      }
+    },
+    "CheckRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checkId", "required", "status", "reason", "attempt", "evidenceId", "sourceUrl"],
+      "properties": {
+        "checkId": {"$ref": "#/$defs/Identifier"},
+        "required": {"type": "boolean"},
+        "status": {"$ref": "#/$defs/Status"},
+        "reason": {
+          "enum": [
+            "observed",
+            "missing_event",
+            "evidence_missing",
+            "evidence_mismatch",
+            "not_check_result",
+            "not_executed"
+          ]
+        },
+        "attempt": {"anyOf": [{"type": "integer", "minimum": 1},{"type": "null"}]},
+        "evidenceId": {"anyOf": [{"$ref": "#/$defs/Identifier"},{"type": "null"}]},
+        "sourceUrl": {"anyOf": [{"$ref": "#/$defs/SourceUrl"},{"type": "null"}]}
+      }
+    },
+    "PrList": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "prs"],
+      "properties": {
+        "schemaVersion": {"type": "integer", "const": 1},
+        "prs": {"type": "array", "items": {"$ref": "#/$defs/PullRequest"}}
+      }
+    },
+    "Board": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "pr", "reviewedAt", "reviewState", "checks", "history"],
+      "properties": {
+        "schemaVersion": {"type": "integer", "const": 1},
+        "pr": {"$ref": "#/$defs/PullRequest"},
+        "reviewedAt": {"$ref": "#/$defs/UtcTime"},
+        "reviewState": {"$ref": "#/$defs/ReviewState"},
+        "checks": {"type": "array", "items": {"$ref": "#/$defs/CheckRow"}},
+        "history": {"type": "array", "items": {"$ref": "#/$defs/CheckEvent"}}
+      }
+    },
+    "SummaryInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "prNumber", "headSha", "reviewedAt", "reviewState", "checks"],
+      "properties": {
+        "schemaVersion": {"type": "integer", "const": 1},
+        "prNumber": {"type": "integer", "minimum": 1},
+        "headSha": {"$ref": "#/$defs/Sha"},
+        "reviewedAt": {"$ref": "#/$defs/UtcTime"},
+        "reviewState": {"$ref": "#/$defs/ReviewState"},
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["checkId", "required", "status", "evidenceId"],
+            "properties": {
+              "checkId": {"$ref": "#/$defs/Identifier"},
+              "required": {"type": "boolean"},
+              "status": {"$ref": "#/$defs/Status"},
+              "evidenceId": {"anyOf": [{"$ref": "#/$defs/Identifier"},{"type": "null"}]}
+            }
+          }
+        }
+      }
+    },
+    "SummaryOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "mode", "summary", "unresolved", "nextSteps", "evidenceIds"],
+      "properties": {
+        "schemaVersion": {"type": "integer", "const": 1},
+        "mode": {"const": "demo"},
+        "summary": {"type": "string", "minLength": 1},
+        "unresolved": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "nextSteps": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "evidenceIds": {"type": "array", "items": {"$ref": "#/$defs/Identifier"}, "uniqueItems": true}
+      }
+    },
+    "Handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "prNumber",
+        "headSha",
+        "generatedAt",
+        "reviewState",
+        "scope",
+        "unverified",
+        "evidence",
+        "summaryMode",
+        "summary"
+      ],
+      "properties": {
+        "schemaVersion": {"type": "integer", "const": 1},
+        "prNumber": {"type": "integer", "minimum": 1},
+        "headSha": {"$ref": "#/$defs/Sha"},
+        "generatedAt": {"$ref": "#/$defs/UtcTime"},
+        "reviewState": {"$ref": "#/$defs/ReviewState"},
+        "scope": {"type": "array", "items": {"$ref": "#/$defs/Identifier"}, "uniqueItems": true},
+        "unverified": {"type": "array", "items": {"$ref": "#/$defs/Identifier"}, "uniqueItems": true},
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "sourceUrl"],
+            "properties": {"id": {"$ref": "#/$defs/Identifier"}, "sourceUrl": {"$ref": "#/$defs/SourceUrl"}}
+          }
+        },
+        "summaryMode": {"enum": ["demo", "unavailable"]},
+        "summary": {"anyOf": [{"$ref": "#/$defs/SummaryOutput"},{"type": "null"}]}
+      }
+    },
+    "EventReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "eventId", "result"],
+      "properties": {
+        "schemaVersion": {"type": "integer", "const": 1},
+        "eventId": {"$ref": "#/$defs/Identifier"},
+        "result": {"enum": ["accepted", "duplicate"]}
+      }
+    },
+    "Error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "error"],
+      "properties": {
+        "schemaVersion": {"type": "integer", "const": 1},
+        "error": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

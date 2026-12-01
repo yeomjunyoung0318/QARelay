@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-browser",
+  "kind": "check_result",
+  "prNumber": 42,
+  "headSha": "2222222222222222222222222222222222222222",
+  "checkId": "browser-compat",
+  "attempt": 1,
+  "sequence": 1,
+  "status": "not_run",
+  "observedAt": "2026-01-12T10:04:00Z",
+  "executed": false,
+  "message": "브라우저 호환성 검사 명령은 실행되지 않았다."
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-keyboard",
+  "kind": "check_result",
+  "prNumber": 42,
+  "headSha": "2222222222222222222222222222222222222222",
+  "checkId": "accessibility",
+  "attempt": 1,
+  "sequence": 1,
+  "status": "skipped",
+  "observedAt": "2026-01-12T10:03:00Z",
+  "executed": false,
+  "message": "이번 회차 설정에서 키보드 검사를 건너뛰었다."
+}

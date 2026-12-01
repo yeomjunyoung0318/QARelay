@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-coverage",
+  "kind": "check_result",
+  "prNumber": 42,
+  "headSha": "2222222222222222222222222222222222222222",
+  "checkId": "coverage",
+  "attempt": 1,
+  "sequence": 1,
+  "status": "unknown",
+  "observedAt": "2026-01-12T10:06:00Z",
+  "executed": null,
+  "message": "커버리지 검사 결과를 확인할 수 없다."
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "ev-report",
+  "kind": "check_result",
+  "prNumber": 42,
+  "headSha": "2222222222222222222222222222222222222222",
+  "checkId": "report-format",
+  "attempt": 1,
+  "sequence": 1,
+  "status": "failed",
+  "observedAt": "2026-01-12T10:02:00Z",
+  "executed": true,
+  "message": "선택 검사인 보고서 날짜 형식 검사가 실패했다."
+}
