@@ -54,7 +54,7 @@ def local_http(handler):
             worker.join(timeout=3)
 
 
-class ImportTests(unittest.TestCase):
+class ImportBoardCase(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix="qa-relay-ci-")
         self.addCleanup(temp.cleanup)
@@ -70,13 +70,13 @@ class ImportTests(unittest.TestCase):
             self.port = probe.getsockname()[1]
         self.observations = {}
 
-    def start_backend(self, head=PR_SHA):
+    def start_backend(self, head=PR_SHA, *, trace_dir=None):
         write(self.demos / "pr44.json", {"schemaVersion": 1, "pr": {
             "number": 44, "title": "로컬 CI 계약 검사", "headSha": head, "requiredChecks": ["contracts"]},
             "initialEvents": [], "rerunEvents": []})
         env = {**os.environ, "QA_BACKEND_PORT": str(self.port), "QA_DB_PATH": str(self.folder / "db.sqlite3"),
                "QA_EVIDENCE_DIR": str(self.sources), "QA_ADDITIONAL_DEMOS_DIR": str(self.demos),
-               "QA_AI_ENABLED": "0", "QA_AI_URL": "http://127.0.0.1:4311", "QA_OTLP_DIR": "",
+               "QA_AI_ENABLED": "0", "QA_AI_URL": "http://127.0.0.1:4311", "QA_OTLP_DIR": str(trace_dir or ""),
                "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}
         self.backend = subprocess.Popen([sys.executable, str(ROOT / "backend/server.py")], env=env,
                                         stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
@@ -136,6 +136,8 @@ class ImportTests(unittest.TestCase):
     def copy_bundle(self, name):
         return Path(shutil.copytree(BEFORE, self.folder / name))
 
+
+class ImportTests(ImportBoardCase):
     def test_board_install_and_replay(self):
         self.start_backend()
         before = self.board("not_run", "on_hold", 0)
@@ -375,14 +377,14 @@ class Measurements(unittest.TextTestResult):
         self.records = []
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+def run_import_tests(test_case):
+    parser = argparse.ArgumentParser(description=test_case.__doc__ or __doc__)
     parser.add_argument("--record", type=Path, help="새 결과 폴더. 기존 기록은 보존한다.")
     args = parser.parse_args()
     if args.record:
         args.record.mkdir(parents=True, exist_ok=False)
     started = now()
-    suite = unittest.defaultTestLoader.loadTestsFromTestCase(ImportTests)
+    suite = unittest.defaultTestLoader.loadTestsFromTestCase(test_case)
     planned = suite.countTestCases()
     result = unittest.TextTestRunner(verbosity=2, resultclass=Measurements).run(suite)
     if args.record:
@@ -398,4 +400,8 @@ if __name__ == "__main__":
             "cases": result.records,
             "failures": [name.id() for name, _ in [*result.failures, *result.errors]],
         })
-    sys.exit(0 if result.wasSuccessful() else 1)
+    return 0 if result.wasSuccessful() else 1
+
+
+if __name__ == "__main__":
+    sys.exit(run_import_tests(ImportTests))
