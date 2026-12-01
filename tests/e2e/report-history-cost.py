@@ -1,4 +1,4 @@
-"""Windows의 실제 상세 보고서 GET에서 이전 SHA의 이벤트를 읽는 비용을 측정한다."""
+"""Windows에서 두 보고서 형태의 SQLite 행 수와 상세 보고서의 지연을 측정한다."""
 
 import argparse
 from contextlib import closing
@@ -73,7 +73,23 @@ def get(port, path):
                 raise TimeoutError(f"{path}: received {len(content)}/{size} bytes") from error
             assert len(content) == size, (path, len(content), size)
             value = json.loads(content)
-            return value, round((perf_counter() - started) * 1000, 3)
+            return value, round((perf_counter() - started) * 1000, 3), response.getheader("QA-Reviewed-At")
+
+
+def counted_report(port, store, path):
+    original = store.event_from_row
+    observed = []
+
+    def count_event(row):
+        event = original(row)
+        observed.append(event["headSha"])
+        return event
+
+    # 행 계측과 지연 표본을 분리해 래퍼의 비용을 지연에 포함하지 않는다.
+    with patch.object(store, "event_from_row", count_event):
+        body, _, reviewed_at = get(port, path)
+    current = observed.count(HEAD)
+    return body, reviewed_at, {"currentRowsRead": current, "oldRowsRead": len(observed) - current}
 
 
 def measure(port, store, baseline):
@@ -81,34 +97,28 @@ def measure(port, store, baseline):
     numbers = (48, 49)
     result = {}
     for number in numbers:
-        board, _ = get(port, f"/api/prs/{number}")
+        board, _, _ = get(port, f"/api/prs/{number}")
         expected = OLD_COMMITS * OLD_CHECKS * 2 if number == 48 else 0
         assert len(board["history"]) == expected + 4
-        original = store.event_from_row
-        observed = []
-
-        def count_event(row):
-            event = original(row)
-            observed.append(event["headSha"])
-            return event
-
-        # 행 계측과 지연 표본을 분리해 래퍼의 비용을 지연에 포함하지 않는다.
-        with patch.object(store, "event_from_row", count_event):
-            detail, _ = get(port, route(number))
+        detail, detail_at, detail_rows = counted_report(port, store, route(number))
+        plain, plain_at, plain_rows = counted_report(port, store, f"/api/prs/{number}/handoff")
+        assert detail_at == plain_at == board["reviewedAt"]
+        assert set(plain) == set(detail["report"])
+        assert all(plain[key] == detail["report"][key] for key in plain if key != "generatedAt")
         assert detail["checks"] == board["checks"]
         assert [row["status"] for row in detail["checks"]] == ["passed", "passed", "failed", "skipped"]
         assert detail["report"]["summaryMode"] == "unavailable" and detail["report"]["reviewState"] == "reviewable"
         assert set(detail["report"]["scope"]) == {r["checkId"] for r in detail["checks"]}
         assert [e["id"] for e in detail["report"]["evidence"]] == [row["evidenceId"] for row in board["checks"]]
-        old = sum(sha != HEAD for sha in observed)
-        assert len(observed) - old == 4
-        assert old == (expected if baseline else 0), (number, old)
-        result[str(number)] = dict(boardHistory=len(board["history"]), currentRowsRead=4, oldRowsRead=old, samplesMs=[])
-    old_source, _ = get(port, "/api/evidence/ev-48-1-0-2")
+        assert detail_rows == plain_rows == {"currentRowsRead": 4, "oldRowsRead": expected if baseline else 0}, (
+            number, detail_rows, plain_rows)
+        result[str(number)] = dict(boardHistory=len(board["history"]), **detail_rows, plainReport=plain_rows,
+                                   reviewedAt=detail_at, samplesMs=[])
+    old_source, _, _ = get(port, "/api/evidence/ev-48-1-0-2")
     assert old_source["headSha"] == f"{1:040x}" and old_source["status"] == "passed"
     for index in range(SAMPLES):
         for number in numbers if index % 2 == 0 else reversed(numbers):
-            _, elapsed = get(port, route(number))
+            _, elapsed, _ = get(port, route(number))
             result[str(number)]["samplesMs"].append(elapsed)
     for stats in result.values():
         samples = sorted(stats["samplesMs"])
