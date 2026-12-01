@@ -15,7 +15,7 @@ py -3 ops/ci/collect_contract_evidence.py --pr-number 42 --attempt 1
 py -3 -m unittest discover -s ops/ci -p 'test_*.py' -v
 ```
 
-- 대상 `e38f25abcc6113893c5b6ca3ebd18230c2352798`, 수집 ID `91f6c6095df2488ba86ea556820ac28f`, 940 ms. 개별 확인 132개 통과, 실패 0, 스킵 0. [로컬 실행 집계](../.qa-relay/ci/91f6c6095df2488ba86ea556820ac28f/run.json).
+- 대상 `e38f25abcc6113893c5b6ca3ebd18230c2352798`, 수집 ID `91f6c6095df2488ba86ea556820ac28f`, 940 ms. 개별 확인 132개 통과, 실패 0, 스킵 0. [로컬 실행 집계](evidence/ci-contracts/run.json) · [이벤트](evidence/ci-contracts/event.json) · [개별 검사 원본](evidence/ci-contracts/evidence/ev-91f6c6095df2488ba86ea556820ac28f.json).
 - 이벤트와 원본을 v1 JSON 스키마로 각각 검증했고 증빙 ID 일치를 확인했다. 수집기 회귀 3개 통과. 개별 집계가 없던 이전 SHA `0c59df3`는 `unknown`으로 보존했다.
 
 ### 승인 후 실행과 확인

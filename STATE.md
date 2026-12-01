@@ -17,3 +17,4 @@
 | 2026-12-02 03:10 KST | task_6023af7846fc · ctx_1d63c767605b (AI) | 0c59df3 | 같은 launch 설정 및 워커 turn_context·Win32NT·HEAD 일치. qa-relay-ai 배정 승인 | 데모·근거 평가 검토 |
 | 2026-12-02 03:14 KST | run_3da2740439dd · 기존 세 Dispatch | 0c59df3 | 연결 복구 후 run-current, task-list, worker-list, worktree 및 상태 기록 대조. RE-01 완료, 세 워커 모두 live/in_progress. 런북 작업본 5257a80 보존 | 기존 배정의 결과를 받아 검토. 총괄은 독립적인 RE-05 로컬 산출물 경로 진행 |
 | 2026-12-02 03:17 KST | run_3da2740439dd · task_510e85d97367 · 총괄 직접 수행 | e38f25a | RE-05 로컬 수집 ID 91f6c6095df2488ba86ea556820ac28f, 940 ms. 132개 통과, 실패·스킵 0. 수집기 회귀 3개 통과, 이벤트·원본 스키마 및 ID 대조 통과. 이전 SHA에서 집계 부재는 unknown. 실 CI 승인 대기·미실행 | [재현 명령·승인 인계](ops/HANDOFF.md). RE-02 기존 워커 결과 취합 |
+| 2026-12-02 03:23 KST | run_3da2740439dd · 총괄 계약 회귀 점검 | 215a1e0 | 스키마가 AI 미제공+남은 요약, 원본 ID 없는 링크 두 사례를 허용하는 것을 재현했다. 수정 후 두 사례 모두 거부. `pwsh -NoProfile -File contracts/Test-Contracts.ps1 -AsJson` 139개 통과, 실패·스킵 0. 수집기 회귀 3개 통과 | 통합 시 실제 보드와 보고서 응답에도 적용 |
