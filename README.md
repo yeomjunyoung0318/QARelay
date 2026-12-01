@@ -56,6 +56,8 @@ Windows에서 실행한 계약 검사 묶음을 보드에 넣을 때는 원본 �
 
 인수인계 보고서에서는 필수·선택 검사별 결과와 원본을 한 행에서 확인한다. AI를 끈 상태에서도 실패한 검사 옆의 원본을 열 수 있다. 다른 PR을 선택하면 그 PR의 보고서로 이동한다. **보고서 저장**을 누르면 지금 표시된 커밋의 판정·시각·원본 ID를 UTF-8 파일로 보관할 수 있다. [320px 화면](frontend/evidence/handoff/checks-320.png) · [Windows에서 저장한 보고서](ops/evidence/product/saved-handoff/verified/qa-relay-pr-50-b80f06cd6c76b96ed8ec8650eacb9d43983ff96a-20260112T100000Z.txt)
 
+데모 요약을 읽다가 대괄호 안의 증빙 ID를 선택하면 해당 문장의 원본이 열린다. 키보드로는 Enter로 열고 Escape로 읽던 인용에 돌아온다. [미해결 항목에서 원본 열기](frontend/evidence/handoff/inline-citations/unresolved-citation-320.png)
+
 검사에 제출한 원본이 판정에서 제외된 경우 **제출 이력 보기**로 그 커밋의 검사 회차를 확인한다. 예를 들어 개별 이벤트와 원본 시각이 다르거나 상위 작업 결과만 제출된 경우, QA 담당자는 보류된 이유와 제출 원본을 함께 확인할 수 있다. [320px 제출 이력](frontend/evidence/history/submitted-attempt-320.png)
 
 합성 검사 이벤트를 보내고 같은 프론트 주소에서 최신 보드와 인수인계 보고서가 준비될 때까지 걸린 시간을 측정할 수 있다. [로컬 측정 명령과 지표](ops/observability/README.md)

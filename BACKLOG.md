@@ -59,7 +59,7 @@
 
 - [x] RE-37 평가기가 통과한 검사를 미해결 목록에 넣은 경우와 같은 미해결 행을 두 번 넣은 경우를 각각 초과 한 행으로 검출했다. 정상 데모는 5/5, 두 추가 오류와 원래 항목 누락은 각각 4/5·종료 1, 미측정 0건이었다. [이전 오판](ops/evidence/ai-evaluation-sections-before.json) · [네 가지 Windows HTTP 평가](ops/evidence/ai-evaluation-sections-after.json)
 
-- [ ] RE-38 PR 42의 데모 요약에서 미해결 항목 6개에 원본 ID가 표시되지만, 해당 줄에서 열 수 있는 원본은 0개였다. QA 담당자가 읽고 있는 인용에서 현재 PR·SHA의 원본을 열고 같은 위치로 돌아올 수 있게 한다. 표시와 파일의 문구, 요약 미제공 처리, 클릭 전 원본 요청 0건을 유지한다. [390px Windows 측정](ops/evidence/product/inline-citations-before.json)
+- [x] RE-38 PR 42의 미해결 항목 6개 모두 해당 문장에서 원본을 열 수 있다. Windows에서 결제 검사 인용을 Enter로 열면 같은 PR·SHA의 환경 차단 원본을 한 번 조회하고 Escape로 해당 인용에 돌아왔다. 이전 서버의 잘못된 인용은 화면·파일 모두 0개였다. [변경 전](ops/evidence/product/inline-citations-before.json) · [세 서비스 인수](ops/evidence/product/inline-citations-after.json) · [이전 서버](ops/evidence/product/inline-citations-previous-server.json)
 
 - [ ] RE-39 검사 결과 탭에서 PR 48의 현재 검사 네 개를 보는 데 이력 2,052건 전체와 보드 488,853바이트를 내려받았다. 현재 검사와 이벤트 ID로 첫 응답을 48,885바이트 이하로 줄인다. 같은 화면에서 재실행할 때 동시 수집한 1건을 정확히 알리고 이력 탭에서 이전 SHA 원본을 열 수 있어야 한다. 이전 서버와 기존 전체 Board 호출도 확인한다. [변경 전 실측](ops/evidence/observability/checks-first-before.json) · [공통 계약](contracts/README.md#검사-결과-탭의-첫-조회)
 
