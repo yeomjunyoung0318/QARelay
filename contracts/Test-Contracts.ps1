@@ -1,12 +1,13 @@
 #requires -Version 7.5
 [CmdletBinding()]
-param()
+param([switch]$AsJson)
 
 $ErrorActionPreference = 'Stop'
 $examplesPath = Join-Path $PSScriptRoot 'examples'
 $spec = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'v1.schema.json') -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
 $spec.Remove('oneOf')
 $checks = [System.Collections.Generic.List[string]]::new()
+$failedChecks = [System.Collections.Generic.List[string]]::new()
 
 function Read-Example([string]$Name) {
     Get-Content -LiteralPath (Join-Path $examplesPath $Name) -Raw -Encoding utf8 |
@@ -14,7 +15,10 @@ function Read-Example([string]$Name) {
 }
 
 function Confirm-Check([string]$Name, [bool]$Condition) {
-    if (-not $Condition) { throw "계약 검사 실패 — $Name" }
+    if (-not $Condition) {
+        $failedChecks.Add($Name)
+        throw "계약 검사 실패 — $Name"
+    }
     $checks.Add($Name)
 }
 
@@ -25,64 +29,91 @@ function Test-Shape([string]$Definition, $Value) {
     Test-Json -Json $jsonText -Schema $schemaText -ErrorAction SilentlyContinue
 }
 
-$demo = Read-Example 'demo.json'
-$board = Read-Example 'board.json'
-$handoff = Read-Example 'handoff.json'
-$summaryIn = Read-Example 'summary-input.json'
-$summaryOut = Read-Example 'summary-output.json'
-Confirm-Check 'PR object' (Test-Shape 'PullRequest' $demo.pr)
-Confirm-Check 'board' (Test-Shape 'Board' $board)
-Confirm-Check 'handoff' (Test-Shape 'Handoff' $handoff)
-Confirm-Check 'summary input' (Test-Shape 'SummaryInput' $summaryIn)
-Confirm-Check 'summary output' (Test-Shape 'SummaryOutput' $summaryOut)
+function Invoke-ExampleChecks {
+    $demo = Read-Example 'demo.json'
+    $board = Read-Example 'board.json'
+    $handoff = Read-Example 'handoff.json'
+    $summaryIn = Read-Example 'summary-input.json'
+    $summaryOut = Read-Example 'summary-output.json'
+    Confirm-Check 'PR object' (Test-Shape 'PullRequest' $demo.pr)
+    Confirm-Check 'board' (Test-Shape 'Board' $board)
+    Confirm-Check 'handoff' (Test-Shape 'Handoff' $handoff)
+    Confirm-Check 'summary input' (Test-Shape 'SummaryInput' $summaryIn)
+    Confirm-Check 'summary output' (Test-Shape 'SummaryOutput' $summaryOut)
 
-$ids = [System.Collections.Generic.HashSet[string]]::new()
-$allEvents = @($demo.initialEvents) + @($demo.rerunEvents)
-foreach ($event in $allEvents) {
-    Confirm-Check "event $($event.eventId)" (Test-Shape 'CheckEvent' $event)
-    Confirm-Check "unique $($event.eventId)" ($ids.Add($event.eventId))
-    $artifact = Read-Example "evidence/$($event.evidenceId).json"
-    Confirm-Check "evidence $($artifact.id)" (Test-Shape 'Evidence' $artifact)
-    Confirm-Check "linked $($artifact.id)" ($artifact.id -ceq $event.evidenceId)
-    foreach ($field in 'prNumber','headSha','checkId','attempt','sequence','status','observedAt') {
-        Confirm-Check "$($artifact.id) $field" ($artifact[$field] -ceq $event[$field])
+    $ids = [System.Collections.Generic.HashSet[string]]::new()
+    $allEvents = @($demo.initialEvents) + @($demo.rerunEvents)
+    foreach ($event in $allEvents) {
+        Confirm-Check "event $($event.eventId)" (Test-Shape 'CheckEvent' $event)
+        Confirm-Check "unique $($event.eventId)" ($ids.Add($event.eventId))
+        $artifact = Read-Example "evidence/$($event.evidenceId).json"
+        Confirm-Check "evidence $($artifact.id)" (Test-Shape 'Evidence' $artifact)
+        Confirm-Check "linked $($artifact.id)" ($artifact.id -ceq $event.evidenceId)
+        foreach ($field in 'prNumber','headSha','checkId','attempt','sequence','status','observedAt') {
+            Confirm-Check "$($artifact.id) $field" ($artifact[$field] -ceq $event[$field])
+        }
+        if ($event.status -in 'passed','failed') {
+            Confirm-Check "individual execution $($artifact.id)" ($artifact.executed -is [bool] -and $artifact.executed -and $artifact.kind -ceq 'check_result')
+        }
     }
-    if ($event.status -in 'passed','failed') {
-        Confirm-Check "individual execution $($artifact.id)" ($artifact.executed -is [bool] -and $artifact.executed -and $artifact.kind -ceq 'check_result')
+
+    $current = @($demo.initialEvents | Where-Object headSha -CEQ $demo.pr.headSha)
+    $old = @($demo.initialEvents | Where-Object headSha -CNE $demo.pr.headSha)
+    $states = @($current.status | Sort-Object -Unique)
+    Confirm-Check 'seven statuses in target commit' (($states -join ',') -ceq 'environment_blocked,failed,not_run,passed,pending,skipped,unknown')
+    Confirm-Check 'prior SHA shows a passed checkout attempt' (@($old | Where-Object { $_.status -ceq 'passed' -and $_.checkId -ceq 'checkout-flow' }).Count -gt 0)
+    Confirm-Check 'initial review held' ($board.reviewState -ceq 'on_hold' -and $handoff.reviewState -ceq $board.reviewState)
+    Confirm-Check 'complete event history' (($board.history.eventId | Sort-Object) -join ',' -ceq (($demo.initialEvents.eventId | Sort-Object) -join ','))
+    Confirm-Check 'board rows cover current checks' ((($board.checks.checkId | Sort-Object) -join ',') -ceq (($current.checkId | Sort-Object) -join ','))
+    Confirm-Check 'prior SHA excluded from current evidence' (@($board.checks | Where-Object evidenceId -In $old.evidenceId).Count -eq 0)
+    Confirm-Check 'same SHA recovery' ($demo.rerunEvents[0].headSha -ceq $demo.pr.headSha -and $demo.rerunEvents[0].checkId -ceq 'checkout-flow' -and $demo.rerunEvents[0].attempt -eq 2 -and $demo.rerunEvents[0].status -ceq 'passed')
+    Confirm-Check 'scope covers board' ((($handoff.scope | Sort-Object) -join ',') -ceq (($board.checks.checkId | Sort-Object) -join ','))
+    $unverified = @($board.checks | Where-Object status -NotIn 'passed','failed' | ForEach-Object checkId | Sort-Object)
+    Confirm-Check 'unverified covers unresolved execution' ((($handoff.unverified | Sort-Object) -join ',') -ceq ($unverified -join ','))
+    Confirm-Check 'demo label' ($handoff.summaryMode -ceq 'demo' -and $handoff.summary.mode -ceq 'demo')
+    foreach ($id in $summaryOut.evidenceIds) {
+        Confirm-Check "summary cites input $id" ($id -cin $summaryIn.checks.evidenceId)
     }
+    foreach ($item in $handoff.evidence) {
+        Confirm-Check "local source $($item.id)" ($item.id -cin $current.evidenceId -and $item.sourceUrl -ceq "/api/evidence/$($item.id)")
+    }
+
+    $invalid = $current[0].Clone()
+    $invalid.status = 'success'
+    Confirm-Check 'reject non-contract status' (-not (Test-Shape 'CheckEvent' $invalid))
+    $invalid.status = 'passed'
+    $invalid.headSha = 'abc'
+    Confirm-Check 'reject shortened SHA' (-not (Test-Shape 'CheckEvent' $invalid))
+    $invalid = $current[0].Clone()
+    $invalid.Remove('attempt')
+    Confirm-Check 'reject event missing attempt' (-not (Test-Shape 'CheckEvent' $invalid))
+    $extraInput = $summaryIn.Clone()
+    $extraInput.rawLog = 'synthetic raw text'
+    Confirm-Check 'reject unfiltered AI field' (-not (Test-Shape 'SummaryInput' $extraInput))
+    return [ordered]@{ events = $allEvents.Count; initial = $demo.initialEvents.Count; rerun = $demo.rerunEvents.Count; statuses = $states.Count; priorShaEvents = $old.Count }
 }
 
-$current = @($demo.initialEvents | Where-Object headSha -CEQ $demo.pr.headSha)
-$old = @($demo.initialEvents | Where-Object headSha -CNE $demo.pr.headSha)
-$states = @($current.status | Sort-Object -Unique)
-Confirm-Check 'seven statuses in target commit' (($states -join ',') -ceq 'environment_blocked,failed,not_run,passed,pending,skipped,unknown')
-Confirm-Check 'prior SHA shows a passed checkout attempt' (@($old | Where-Object { $_.status -ceq 'passed' -and $_.checkId -ceq 'checkout-flow' }).Count -gt 0)
-Confirm-Check 'initial review held' ($board.reviewState -ceq 'on_hold' -and $handoff.reviewState -ceq $board.reviewState)
-Confirm-Check 'complete event history' (($board.history.eventId | Sort-Object) -join ',' -ceq (($demo.initialEvents.eventId | Sort-Object) -join ','))
-Confirm-Check 'board rows cover current checks' ((($board.checks.checkId | Sort-Object) -join ',') -ceq (($current.checkId | Sort-Object) -join ','))
-Confirm-Check 'prior SHA excluded from current evidence' (@($board.checks | Where-Object evidenceId -In $old.evidenceId).Count -eq 0)
-Confirm-Check 'same SHA recovery' ($demo.rerunEvents[0].headSha -ceq $demo.pr.headSha -and $demo.rerunEvents[0].checkId -ceq 'checkout-flow' -and $demo.rerunEvents[0].attempt -eq 2 -and $demo.rerunEvents[0].status -ceq 'passed')
-Confirm-Check 'scope covers board' ((($handoff.scope | Sort-Object) -join ',') -ceq (($board.checks.checkId | Sort-Object) -join ','))
-$unverified = @($board.checks | Where-Object status -NotIn 'passed','failed' | ForEach-Object checkId | Sort-Object)
-Confirm-Check 'unverified covers unresolved execution' ((($handoff.unverified | Sort-Object) -join ',') -ceq ($unverified -join ','))
-Confirm-Check 'demo label' ($handoff.summaryMode -ceq 'demo' -and $handoff.summary.mode -ceq 'demo')
-foreach ($id in $summaryOut.evidenceIds) {
-    Confirm-Check "summary cites input $id" ($id -cin $summaryIn.checks.evidenceId)
+$status = 'unknown'
+$coverage = $null
+try {
+    $coverage = Invoke-ExampleChecks
+    if ($checks.Count -gt 0) { $status = 'passed' }
+} catch {
+    if ($failedChecks.Count -gt 0) { $status = 'failed' }
+    if (-not $AsJson) { [Console]::Error.WriteLine($_.Exception.Message) }
 }
-foreach ($item in $handoff.evidence) {
-    Confirm-Check "local source $($item.id)" ($item.id -cin $current.evidenceId -and $item.sourceUrl -ceq "/api/evidence/$($item.id)")
+$result = [ordered]@{
+    checkId = 'contracts'
+    status = $status
+    passed = $checks.Count
+    failed = $failedChecks.Count
+    skipped = 0
+    failedChecks = $failedChecks.ToArray()
+    coverage = $coverage
 }
-
-$invalid = $current[0].Clone()
-$invalid.status = 'success'
-Confirm-Check 'reject non-contract status' (-not (Test-Shape 'CheckEvent' $invalid))
-$invalid.status = 'passed'
-$invalid.headSha = 'abc'
-Confirm-Check 'reject shortened SHA' (-not (Test-Shape 'CheckEvent' $invalid))
-$invalid = $current[0].Clone()
-$invalid.Remove('attempt')
-Confirm-Check 'reject event missing attempt' (-not (Test-Shape 'CheckEvent' $invalid))
-$extraInput = $summaryIn.Clone()
-$extraInput.rawLog = 'synthetic raw text'
-Confirm-Check 'reject unfiltered AI field' (-not (Test-Shape 'SummaryInput' $extraInput))
-Write-Output ("PASS {0} checks; events={1} initial={2} rerun={3} statuses={4} prior_sha_events={5}; failed=0 skipped=0" -f $checks.Count, $allEvents.Count, $demo.initialEvents.Count, $demo.rerunEvents.Count, $states.Count, $old.Count)
+if ($AsJson) {
+    $result | ConvertTo-Json -Depth 4 -Compress
+} else {
+    Write-Output ("{0} {1} checks; events={2} initial={3} rerun={4} statuses={5} prior_sha_events={6}; failed={7} skipped=0" -f $status.ToUpperInvariant(), $checks.Count, $coverage.events, $coverage.initial, $coverage.rerun, $coverage.statuses, $coverage.priorShaEvents, $failedChecks.Count)
+}
+if ($status -ne 'passed') { exit 1 }

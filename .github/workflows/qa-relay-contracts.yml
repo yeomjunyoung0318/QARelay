@@ -1,0 +1,39 @@
+name: QA Relay contract evidence
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'QA Relay에 표시할 승인된 샘플 PR 번호'
+        required: true
+        type: number
+      attempt:
+        description: '해당 PR·SHA에서 계약 검사의 시도 번호'
+        required: true
+        default: 1
+        type: number
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run the contract suite and collect individual evidence
+        shell: pwsh
+        env:
+          QA_PR_NUMBER: ${{ inputs.pr_number }}
+          QA_ATTEMPT: ${{ inputs.attempt }}
+        run: python ops/ci/collect_contract_evidence.py --pr-number $env:QA_PR_NUMBER --attempt $env:QA_ATTEMPT --output-root ci-artifacts
+      - name: Retain the individual result
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qa-relay-contracts-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-artifacts/
+          if-no-files-found: error
+          retention-days: 7
