@@ -93,12 +93,15 @@ class Relay:
 
     def handoff(self, number):
         with self.traces.span("qa.handoff.build") as report_span:
+            report_span.attributes["qa.summary.enabled"] = self.settings.ai_enabled
             board = self.board(number)
-            prepared = summary_input(board)
-            with self.traces.span("qa.summary.request") as ai_span:
-                summary = request_summary(self.settings, prepared, traceparent=ai_span.traceparent)
-                ai_span.failed = summary is None
-                ai_span.attributes["qa.summary.mode"] = "unavailable" if ai_span.failed else "demo"
+            summary = None
+            if self.settings.ai_enabled:
+                prepared = summary_input(board)
+                with self.traces.span("qa.summary.request") as ai_span:
+                    summary = request_summary(self.settings, prepared, traceparent=ai_span.traceparent)
+                    ai_span.failed = summary is None
+                    ai_span.attributes["qa.summary.mode"] = "unavailable" if ai_span.failed else "demo"
             report = build_handoff(board, summary, utc_now())
             report_span.attributes["qa.summary.mode"] = report["summaryMode"]
             return report

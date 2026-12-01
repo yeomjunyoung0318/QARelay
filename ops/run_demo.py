@@ -26,7 +26,7 @@ def read_json(port, path, timeout=1):
 
 def validate_ports(ports):
     if len(set(ports)) != len(ports) or not all(1 <= port <= 65535 for port in ports):
-        raise ValueError("서로 다른 1~65535 포트 세 개를 지정하세요.")
+        raise ValueError("실행하는 서비스마다 서로 다른 1~65535 포트를 지정하세요.")
     for port in ports:
         with socket.socket() as probe:
             if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
@@ -67,9 +67,9 @@ def running_demo(frontend_port, backend_port, ai_port, db_path, without_ai=False
         "backend": (backend_port, [sys.executable, "backend/server.py"]),
         "frontend": (frontend_port, [node, "frontend/server.mjs"]),
     }
-    validate_ports([port for port, _ in services.values()])
     if without_ai:
         del services["ai"]
+    validate_ports([port for port, _ in services.values()])
     for _, command in services.values():
         if not (ROOT / command[1]).is_file():
             raise RuntimeError(f"진입점이 없습니다: {command[1]}")
@@ -80,6 +80,8 @@ def running_demo(frontend_port, backend_port, ai_port, db_path, without_ai=False
         "QA_BACKEND_URL": f"http://127.0.0.1:{backend_port}",
         "QA_DB_PATH": str(db_path.resolve()), "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1",
     }
+    if without_ai:
+        env["QA_AI_ENABLED"] = "0"
     db_path.resolve().parent.mkdir(parents=True, exist_ok=True)
     logs = ROOT / ".qa-relay" / "demo-logs" / uuid.uuid4().hex
     logs.mkdir(parents=True)
@@ -145,7 +147,8 @@ if __name__ == "__main__":
     parser.add_argument("--ai-port", type=int, default=os.environ.get("QA_AI_PORT", "4311"))
     parser.add_argument("--db-path", type=Path, default=os.environ.get("QA_DB_PATH", str(ROOT / ".qa-relay" / "demo.sqlite3")))
     parser.add_argument("--smoke", action="store_true", help="세 서버와 데이터 경로를 확인한 뒤 종료")
-    parser.add_argument("--without-ai", action="store_true", help="AI를 끈 상태로 판정·근거·보고서를 확인")
+    parser.add_argument("--without-ai", action="store_true", default=os.environ.get("QA_AI_ENABLED") == "0",
+                        help="AI를 기동하지 않고 백엔드의 요약 호출도 끔")
     try:
         run(parser.parse_args())
     except KeyboardInterrupt:

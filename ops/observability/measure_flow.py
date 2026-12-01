@@ -108,7 +108,10 @@ def main():
     trace_dir = folder / "traces"
     if args.traces:
         trace_dir.mkdir()
-    options = {"QA_EVIDENCE_DIR": str(evidence), "QA_OTLP_DIR": str(trace_dir) if args.traces else ""}
+    options = {
+        "QA_EVIDENCE_DIR": str(evidence), "QA_OTLP_DIR": str(trace_dir) if args.traces else "",
+        "QA_AI_ENABLED": "0" if args.without_ai else "1",
+    }
     ports = available_ports()
     with running_demo(*ports, folder / "events.sqlite3", without_ai=args.without_ai, extra_env=options):
         rows = [measure_attempt(ports[0], evidence, pr, i, args.without_ai) for i in range(args.samples)]

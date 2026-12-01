@@ -24,3 +24,15 @@ class SettingsTests(unittest.TestCase):
             with self.subTest(key=key), patch.dict(os.environ, {key: value}, clear=True):
                 with self.assertRaises(ValueError):
                     Settings.from_env()
+
+    def test_ai_setting_only_accepts_explicit_zero_or_one(self):
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertIs(Settings.from_env().ai_enabled, True)
+            for value, expected in (("0", False), ("1", True)):
+                os.environ["QA_AI_ENABLED"] = value
+                self.assertIs(Settings.from_env().ai_enabled, expected)
+            for invalid in ("", "true", "false", "2", "01", " 0", "１"):
+                with self.subTest(invalid=invalid):
+                    os.environ["QA_AI_ENABLED"] = invalid
+                    with self.assertRaisesRegex(ValueError, "QA_AI_ENABLED"):
+                        Settings.from_env()

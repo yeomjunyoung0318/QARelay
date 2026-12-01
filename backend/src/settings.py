@@ -20,10 +20,14 @@ class Settings:
     ai_port: int
     ai_timeout: float
     otlp_dir: Path | None = None
+    ai_enabled: bool = True
 
     @classmethod
     def from_env(cls):
         port = positive_integer("QA_BACKEND_PORT", 4310, maximum=65535)
+        ai_enabled = os.getenv("QA_AI_ENABLED", "1")
+        if ai_enabled not in ("0", "1"):
+            raise ValueError("QA_AI_ENABLED 값은 0 또는 1이어야 합니다.")
         url = os.environ.get("QA_AI_URL")
         if url is None:
             ai_port = positive_integer("QA_AI_PORT", 4311, maximum=65535)
@@ -38,6 +42,7 @@ class Settings:
             ai_port=ai_port,
             ai_timeout=positive_integer("QA_AI_TIMEOUT_MS", 1000, maximum=60000) / 1000,
             otlp_dir=Path(trace_directory) if trace_directory else None,
+            ai_enabled=ai_enabled == "1",
         )
 
 

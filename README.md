@@ -35,7 +35,7 @@ py -3 ops/run_demo.py --smoke
 py -3 ops/run_demo.py --without-ai --smoke
 ```
 
-`--smoke`는 각 프로세스의 상태와 프론트 주소를 통한 보드·보고서 조회를 확인한 뒤 종료한다. `--without-ai`는 요약 미제공 상태를 재현한다. 서버를 따로 실행할 때는 세 PowerShell 창에서 다음 명령을 하나씩 사용한다.
+`--smoke`는 각 프로세스의 상태와 프론트 주소를 통한 보드·보고서 조회를 확인한 뒤 종료한다. `--without-ai` 또는 `QA_AI_ENABLED=0`으로 실행하면 프론트와 백엔드만 기동하고 요약 연결 대기 없이 현재 판정·원본을 표시한다. 서버를 따로 실행할 때는 세 PowerShell 창에서 다음 명령을 하나씩 사용한다.
 
 ```powershell
 py -3 ai-server/server.py

@@ -153,6 +153,8 @@ def otlp_attributes(values):
     for key, value in values.items():
         if key in INTEGER_ATTRIBUTES and type(value) is int and value >= 0:
             encoded = {"intValue": str(value)}
+        elif key == "qa.summary.enabled" and type(value) is bool:
+            encoded = {"boolValue": value}
         elif type(value) is str and value in TEXT_ATTRIBUTES.get(key, ()):
             encoded = {"stringValue": value}
         else:
