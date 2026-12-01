@@ -124,9 +124,12 @@ Windows Chrome이 보드를 읽은 뒤 보고서를 요청하면 로컬 중계�
 
 ```powershell
 node tests/e2e/handoff-change.mjs --target 898df46 --legacy
+node tests/e2e/handoff-change.mjs --target 1c6c121
 ```
 
 기존 프론트에서는 보드의 10:06과 다른 시도의 11:45 원본이 함께 표시됐다. 수정한 프론트와 이전 백엔드에서는 3/3개가 최신 시각으로 표시됐고, 보드를 한 번 더 조회해 보고서와 일치하는지 확인했다. [수정 전](evidence/product/handoff-freshness-before.json) · [이전 서버와의 검증](evidence/product/handoff-freshness-legacy.json)
+
+통합 제품 `1c6c121`에서는 Windows Chrome이 11:42 UTC 스킵·검토 보류, 11:43 통과·검토 가능, AI 종료 중 11:44 실패·검토 보류를 표시했다. 3/3개 모두 원본, 검토 상태와 표시 시각이 일치했고 보드·보고서를 각 한 번만 조회했다. 실패·스킵·미실행은 각각 0개다. [사례별 관측](evidence/product/handoff-freshness-after.json)
 
 ## RE-14 로컬 재실행 뒤 보이는 이벤트 수
 

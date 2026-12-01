@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~11의 로컬 인수 완료. RE-12의 프론트와 구버전 서버를 통합 검증했고, 백엔드의 보고서 기준 시각을 구현 중이다. RE-13은 로컬 CI 묶음을 보드에 넣는 데 필요한 수동 원본 복사를 줄인다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~12의 로컬 인수 완료. RE-13은 운영 워커가 로컬 CI 원본 가져오기와 검사명 대조를 검증하고 있다. RE-14는 프론트 워커가 재실행 후 새로 표시되는 검사 이벤트 수를 구분한다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -51,3 +51,4 @@
 | 2026-12-02 04:34 KST | run_3da2740439dd · 총괄 RE-11 인수, task_628330d55701 · ctx_884591213d2b | b44ae6e | 실제 프론트 경유 AI 중단 7건 성공·미측정 0, p50 269.3 ms·p95 279.6 ms, 장애 중 판정 전환·원본 7건과 복구 첫 요약 확인. 기존 백엔드의 실제 Win32NT / Astra Max와 e3fc03d 확인 후 RE-12 배정 | 헤더 구현 인수 뒤 `node tests/e2e/handoff-change.mjs` 세 가지 정상 사용자 경로 확인 |
 | 2026-12-02 04:40 KST | run_3da2740439dd · 총괄 RE-14 기준 측정 | ab6605e | Chrome의 Space 키로 실제 재실행 3회. 이력 8→9, 9→9, 0→0에 같은 문구 1종이 표시됐다. 각 POST 1회, 버튼 초점 유지. 예비 검증기의 raw Enter는 응답을 관측하지 못했고 최종 측정은 Space로 완료했다. [관찰값](ops/evidence/product/rerun-feedback-before.json) | 기존 프론트 워커 실제 설정 확인 뒤 재실행 결과 표시 배정. 총괄은 `node tests/e2e/rerun-feedback.mjs`로 검증 |
 | 2026-12-02 04:42 KST | task_133bf0d71e90 · ctx_0ecdde45e0b4, task_e5a5173e46d2 · ctx_0802938813ee | RE-14 0fe099c · RE-13 c0e81e1 | 기존 프론트의 Win32NT·Astra Max·깨끗한 869a006과 fast-forward를 확인해 RE-14 수정 승인. RE-13 검토 중 계약 검사 묶음의 이벤트와 원본을 둘 다 `unit-tests`로 잘못 표시하면 입력 검증이 받아들이는 것을 로컬 파일에서 확인. HTTP 전송 0건 | 같은 운영 워커가 실제 수집기 검사명도 대조한 뒤 정상 가져오기·오표기 거절 증빙 제출 |
+| 2026-12-02 04:46 KST | task_628330d55701 · ctx_884591213d2b 및 총괄 | 1373970 → 1c6c121 | 보고서 조립과 기준 시각이 같은 보드를 쓰는 경로와 v1 호환 검토. 백엔드 50개·계약 170개 통과. Windows Chrome 통합 3/3 통과, 각 보드/보고서 1회, 11:42/11:43/11:44 UTC 원본·판정 일치. [원시 결과](ops/evidence/product/handoff-freshness-after.json) | RE-13 제출 후 로컬 CI 묶음을 새 DB에 두 번 가져와 프론트 보고서의 인용 확인. RE-14는 기존 프론트 제출 뒤 `node tests/e2e/rerun-feedback.mjs` |
