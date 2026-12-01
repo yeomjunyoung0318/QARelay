@@ -28,3 +28,9 @@ Windows Orca에서 이 프로젝트 폴더를 열고, **Windows 호스트 Codex*
 이 프로젝트에서 QA Relay 오르카 총괄로 시작해. AGENTS.md, ORCA_RUNBOOK.md, BACKLOG.md, STATE.md를 읽고 Windows 호스트와 총괄·워커 전원의 GPT-6.2 Astra / Max가 확인될 때만 워커를 시작해. 처음에는 공통 계약과 합성 데모를 잡고, 프론트·백엔드·AI 서버를 각자 worktree에 배정한 뒤 별도 검증·운영 워커가 통합 흐름을 확인하게 해. 회차마다 증빙과 다음 작업을 STATE.md에 남기고, MVP 뒤에도 다음 과제로 이어가. Pro 한도 차단 또는 중지 신호에는 새 작업을 배정하지 말고 이미 남긴 재개 지점을 보존해.
 
 참고: https://orca.dev/docs/cli/orchestration
+
+## Overnight continuation
+- While the owner leaves Orca and Windows running, keep one coordinator active. Finishing a worker, milestone, or MVP is not a reason to end the coordinator turn or wait for approval on an already authorized backlog item.
+- Before each round, choose the highest-value unblocked item and write the next action to STATE.md. Implement, verify, and record evidence, then start the next item. If blocked, record why and switch to other authorized work. After the initial backlog, use actual verification findings to queue meaningful follow-up work: reliability, evidence quality, regression coverage, accessibility, reproducibility, and performance measurement.
+- Never launch a duplicate coordinator. Do not use scheduled jobs as a liveness mechanism unless their guards are verified separately. If the coordinator or host exits, restart recovery is not guaranteed by this document.
+- Stop new model calls on an explicit ChatGPT usage-limit block or user stop; do not switch account, model, or billing method. Do not assume a measured 0% is available or retry an exhausted quota. Otherwise keep going while there is useful work that can be done inside the project scope.
