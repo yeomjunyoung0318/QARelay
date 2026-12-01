@@ -1,0 +1,65 @@
+{
+  "startedAt": "2026-12-01T23:00:45.281415+00:00",
+  "productSha": "0a16cfffe97cfee3ccc63609d4b40c51c801543f",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.10",
+  "aiEnabled": false,
+  "samplesPerPr": 7,
+  "prs": {
+    "54": {
+      "committedHistory": 2052,
+      "reviewedAt": "2026-01-12T12:01:00.123400Z",
+      "status": [
+        "passed",
+        "passed",
+        "failed",
+        "skipped"
+      ],
+      "samplesMs": [
+        30.552,
+        25.714,
+        28.498,
+        49.199,
+        31.843,
+        46.406,
+        30.356
+      ],
+      "plainEventObjects": 2052,
+      "detailEventObjects": 2052,
+      "reportPythonPeakBytes": 1240199,
+      "reportCheckCount": 4,
+      "p50Ms": 30.552
+    },
+    "55": {
+      "committedHistory": 4,
+      "reviewedAt": "2026-01-12T12:00:00Z",
+      "status": [
+        "passed",
+        "passed",
+        "failed",
+        "skipped"
+      ],
+      "samplesMs": [
+        14.91,
+        11.374,
+        17.803,
+        25.346,
+        19.979,
+        14.436,
+        11.559
+      ],
+      "plainEventObjects": 4,
+      "detailEventObjects": 4,
+      "reportPythonPeakBytes": 23421,
+      "reportCheckCount": 4,
+      "p50Ms": 14.91
+    }
+  },
+  "finishedAt": "2026-12-01T23:00:46.185636+00:00",
+  "method": {
+    "fixture": "PR 54 같은 SHA의 이전 시도 512회 × 검사 4개 및 최신 관찰 4건. PR 55는 같은 최종 상태 4건.",
+    "peak": "Python tracemalloc으로 시드 이후 Relay.handoff_with_reviewed_at(include_checks=True) 한 번의 최대 할당을 측정했다. SQLite 네이티브 메모리와 브라우저는 포함하지 않는다.",
+    "eventObjects": "SQLite에서 Python event_from_row로 변환된 개별 이벤트 수. 동시에 보유한 수와는 별도다.",
+    "latency": "로컬 HTTP로 두 PR의 상세 보고서를 교대로 7회씩 조회했다. 메모리와 행 계측은 이 표본에서 껐다."
+  }
+}
