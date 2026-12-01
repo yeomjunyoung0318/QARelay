@@ -1,33 +1,14 @@
 import os
-import subprocess
-import sys
 import time
 import unittest
-from contextlib import contextmanager
 from dataclasses import replace
 from http.client import HTTPConnection
 from unittest.mock import patch
 
 from backend.src.settings import Settings
 from backend.src.summary_client import request_summary
-from local_ai import start_demo_ai
-from local_service import BACKEND, BackendProcessTest, example
-
-
-@contextmanager
-def running_ai_process(test):
-    entry = BACKEND.parent / "ai-server/server.py"
-    env = dict(os.environ, QA_AI_PORT=str(test.ai_port), PYTHONDONTWRITEBYTECODE="1")
-    with subprocess.Popen([sys.executable, str(entry)], env=env, cwd=test.temp,
-                          stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as process:
-        try:
-            test.wait_for_health(process, test.ai_port)
-            yield
-        finally:
-            if process.poll() is None:
-                process.terminate()
-            process.wait(timeout=5)
+from local_ai import running_ai_process, start_demo_ai
+from local_service import BackendProcessTest, example
 
 
 class ConnectTimeoutSettingsTests(unittest.TestCase):
