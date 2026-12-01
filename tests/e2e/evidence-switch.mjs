@@ -7,7 +7,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 import { command, exportProduct, LocalProduct } from './local-product.mjs';
-import { inspectBusySource } from './evidence-read-recovery.mjs';
+import { inspectBusySource, inspectLargeSequence } from './evidence-read-recovery.mjs';
 import { WindowsBrowser } from './windows-browser.mjs';
 
 const initialId = 'ev-unit';
@@ -15,10 +15,14 @@ const nextId = 'ev-checkout-blocked';
 const link = id => '#view a[data-evidence-id="' + id + '"]';
 const { values } = parseArgs({ options: {
   target: { type: 'string' }, baseline: { type: 'boolean' }, 'busy-file': { type: 'string' },
+  'large-sequence': { type: 'string' },
 } });
 assert.equal(process.platform, 'win32');
 if (values.target) assert.match(values.target, /^[a-f0-9]{7,40}$/);
 if (values['busy-file']) assert.ok(['before', 'after'].includes(values['busy-file']) && !values.baseline);
+if (values['large-sequence']) {
+  assert.ok(['before', 'candidate', 'after'].includes(values['large-sequence']) && !values.baseline && !values['busy-file']);
+}
 
 async function delaySecondSource(stack, requests) {
   // 두 번째 원본의 정상 200 응답이 앞 창의 close 이벤트 뒤 도착하는 상황을 고정한다.
@@ -93,7 +97,7 @@ try {
   await stack.prepare();
   stack.env.QA_AI_ENABLED = '0';
   await stack.start('backend');
-  if (!values['busy-file']) {
+  if (!values['busy-file'] && !values['large-sequence']) {
     Object.assign(result, { secondResponseDelayMs: 100, observationWindowMs: 1200, cases: [], upstream: [] });
     proxy = await delaySecondSource(stack, result.upstream);
     stack.env.QA_BACKEND_URL = 'http://127.0.0.1:' + proxy.address().port;
@@ -103,6 +107,8 @@ try {
   result.browser = (await browser.open()).browser;
   if (values['busy-file']) {
     result.observation = await inspectBusySource(stack, browser.page, values['busy-file']);
+  } else if (values['large-sequence']) {
+    result.observation = await inspectLargeSequence(stack, browser.page, values['large-sequence']);
   } else {
     for (const [caseNumber, sameTask] of [false, true].entries()) {
       result.cases.push(await switchSource(browser.page, { caseNumber, sameTask, url: stack.origin.frontend }));
