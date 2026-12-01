@@ -1,7 +1,9 @@
 import json
 import logging
 import re
+import socket
 import sqlite3
+import sys
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs
@@ -12,6 +14,7 @@ from .settings import LOOPBACK
 from .wire_format import InvalidDocument, decode_json, expected_rerun_sha
 
 
+LARGE_BODY_BYTES = 64 * 1024
 ERROR_STATUS = {
     InvalidDocument: 400,
     NotFound: 404,
@@ -133,6 +136,9 @@ class RelayHandler(BaseHTTPRequestHandler):
                 self.send_header("QA-Reviewed-At", response.reviewed_at)
             self.end_headers()
             if self.command != "HEAD":
+                # Windows 루프백에서 기본 송신 버퍼로 큰 본문의 끝이 도착하지 않은 경우가 있었다.
+                if sys.platform == "win32" and len(raw) > LARGE_BODY_BYTES:
+                    self.connection.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 0)
                 self.wfile.write(raw)
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             return False
