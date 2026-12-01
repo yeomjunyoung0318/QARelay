@@ -6,9 +6,9 @@ export function saveReportFile({ report, reviewedAt, metadata, checks, sources, 
   const lines = ['QA Relay 인수인계 보고서', '', ...metadata, '', '검사별 결과'];
   if (Array.isArray(checks)) {
     for (const row of checks) {
-      const { scope, reason, attempt } = checkRowLabels(row);
+      const { scope, reason, attempt, sourceNotice } = checkRowLabels(row);
       const [status] = checkStates.get(row.status) ?? checkStates.get('unknown');
-      const source = sourceText(row.evidenceId, row.sourceUrl);
+      const source = sourceNotice || sourceText(row.evidenceId, row.sourceUrl);
       lines.push('- ' + [row.checkId, scope, status, reason, attempt, source].filter(Boolean).join(' · '));
     }
     if (!checks.length) lines.push('보고서에 포함된 검사가 없습니다.');

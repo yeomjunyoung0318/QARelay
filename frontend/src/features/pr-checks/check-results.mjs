@@ -1,6 +1,7 @@
+import { submittedHistoryUrl } from '../../api.mjs';
 import { checkBadge, checkReasons, checkStates, element, evidenceLink, viewTitle } from '../../presentation.mjs';
 
-export function renderChecks(container, checks, filters) {
+export function renderChecks(container, checks, filters, pr) {
   const requiredCount = checks.filter(row => row.required === true).length;
   const heading = element('div', '', viewTitle('대상 커밋의 검사'),
     element('p', 'text-body-secondary small mt-1 mb-0',
@@ -20,7 +21,7 @@ export function renderChecks(container, checks, filters) {
     const visible = checks.filter(row =>
       (scope.value === 'all' || row.required === (scope.value === 'required')) &&
       (status.value === 'all' || status.value === row.status));
-    table.tBodies[0].replaceChildren(...visible.map(checkRow));
+    table.tBodies[0].replaceChildren(...visible.map(row => checkRow(row, pr)));
     empty.hidden = visible.length > 0;
     table.hidden = visible.length === 0;
     count.textContent = `검사 ${visible.length}개 표시`;
@@ -41,7 +42,7 @@ function filterSelect(label, options, initial) {
   return select;
 }
 
-export function createCheckTable(label, checks = []) {
+export function createCheckTable(label, checks = [], pr) {
   const table = element('table', 'checks-table table table-hover align-middle mb-0');
   table.setAttribute('aria-label', label);
   const header = element('tr', '');
@@ -50,24 +51,38 @@ export function createCheckTable(label, checks = []) {
     th.scope = 'col';
     header.append(th);
   }
-  table.append(element('thead', 'table-light', header), element('tbody', '', ...checks.map(checkRow)));
+  table.append(element('thead', 'table-light', header), element('tbody', '', ...checks.map(row => checkRow(row, pr))));
   return table;
 }
 
 export function checkRowLabels(row) {
+  const recordedWithoutSource = row.evidenceId === null && row.sourceUrl === null && row.reason !== 'missing_event' &&
+    Number.isSafeInteger(row.attempt) && row.attempt > 0;
   return {
     scope: row.required ? '필수' : '선택',
     reason: row.reason === 'observed' ? '' : (checkReasons.get(row.reason) ?? '사유 미확인'),
     attempt: row.attempt === null ? '시도 없음' : `${row.attempt}차`,
+    sourceNotice: recordedWithoutSource ? '유효한 원본 없음' : '',
   };
 }
 
-function checkRow(row) {
-  const { scope, reason, attempt } = checkRowLabels(row);
+function checkRow(row, pr) {
+  const { scope, reason, attempt, sourceNotice } = checkRowLabels(row);
   const name = element('td', '', element('span', 'fw-semibold', row.checkId),
     element('span', 'd-block small text-body-secondary', scope));
   const state = element('td', '', checkBadge(row.status));
   if (reason) state.append(element('span', 'd-block small mt-1 text-body-secondary', reason));
-  return element('tr', '', name, state, element('td', 'small', attempt),
-    element('td', '', evidenceLink(row.evidenceId, row.sourceUrl)));
+  return element('tr', '', name, state, element('td', 'small', attempt), sourceCell(row, pr, sourceNotice));
+}
+
+function sourceCell(row, pr, sourceNotice) {
+  if (!sourceNotice) return element('td', '', evidenceLink(row.evidenceId, row.sourceUrl));
+  const cell = element('td', '', element('span', 'd-block text-body-secondary', sourceNotice));
+  const url = submittedHistoryUrl(pr, row.checkId, row.attempt);
+  if (!url) return cell;
+  const link = element('a', 'small link-offset-2', '제출 이력 보기');
+  link.href = url;
+  link.setAttribute('aria-label', `${row.checkId} ${row.attempt}차 제출 이력 보기`);
+  cell.append(link);
+  return cell;
 }

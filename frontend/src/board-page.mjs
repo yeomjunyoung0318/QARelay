@@ -109,8 +109,8 @@ function showBoard(board, number) {
   } else {
     showReview(board.reviewState, board.reviewedAt);
     const panel = byId('view');
-    if (view === 'history') renderHistory(panel, board);
-    else renderChecks(panel, board.checks, filters);
+    if (view === 'history') renderHistory(panel, board, params);
+    else renderChecks(panel, board.checks, filters, board.pr);
   }
   currentBoard = board;
 }

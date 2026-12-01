@@ -76,6 +76,8 @@ test('Windows Chrome에서 화면에 표시한 인수인계 보고서 저장', a
       }
       if (fixture.header) res.setHeader('QA-Reviewed-At', fixture.header);
       value = fixture.plain ? fixture.report : { schemaVersion: 1, report: fixture.report, checks: fixture.board.checks };
+    } else if (req.method === 'GET' && fixture.submission && req.url === '/api/evidence/' + fixture.submission.id) {
+      value = fixture.submission;
     } else if (req.method === 'POST' && req.url === '/api/demo/prs/42/rerun') value = fixture.board;
     else { status = 404; value = { schemaVersion: 1, error: '합성 경로 없음' }; }
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -234,6 +236,41 @@ test('Windows Chrome에서 화면에 표시한 인수인계 보고서 저장', a
     assert.ok(file.text.includes('요약 미제공') && file.text.includes('- 원본 없음'));
     assert.doesNotMatch(file.text, /example\.invalid|ev-unlisted|데모 요약|\/api\/evidence\/ev-unit/);
     assert.deepEqual(requests, initialRequests);
+  });
+
+  await t.test('제출 당시 통과 원본을 읽고 돌아와도 보류 보고서와 저장 파일의 인용은 동일', async () => {
+    const state = firstReport();
+    const row = state.board.checks.find(check => check.checkId === 'checkout-flow');
+    const { evidenceId, eventId, ...observation } = state.board.history.find(event => event.evidenceId === row.evidenceId);
+    state.submission = { ...observation, id: evidenceId, kind: 'workflow_result', executed: true, message: '상위 작업의 통과 기록' };
+    Object.assign(row, { status: 'unknown', reason: 'not_check_result', evidenceId: null, sourceUrl: null });
+    state.report.reviewState = state.board.reviewState = 'on_hold';
+    state.report.evidence = state.report.evidence.filter(source => source.id !== evidenceId);
+    state.report.unverified.push(row.checkId);
+    Object.assign(state.report.summary, { summary: '단위 검사가 통과했다 [ev-unit].', unresolved: ['결제 결과 미확인'],
+      nextSteps: ['결제 검사의 제출 시도 확인'], evidenceIds: ['ev-unit'] });
+    await visit(state);
+    await page.click('#view tbody a[href*="view=history"]');
+    await page.waitFor(() => document.activeElement.matches('#view details[open] summary'));
+    const onHistory = [...initialRequests, 'GET /api/prs', 'GET ' + boardPath];
+    assert.deepEqual(requests, onHistory);
+    await page.key('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.evidenceId), evidenceId);
+    await page.key('Enter');
+    await page.waitFor(() => document.querySelector('dialog[open] .evidence-message')?.textContent === '상위 작업의 통과 기록');
+    await page.key('Escape');
+    await page.evaluate(() => history.back());
+    await page.waitFor(() => !!document.querySelector('#save-report'));
+    assert.deepEqual(await page.evaluate(() => {
+      const [, summary] = document.querySelectorAll('#view section');
+      return [...summary.querySelectorAll('a[data-evidence-id]')].map(a => a.dataset.evidenceId);
+    }), ['ev-unit']);
+    assert.equal(await page.evaluate(() => document.querySelector('#review-state').textContent), '검토 보류');
+    const file = await save(await downloadDirectory(), 'Space');
+    assert.ok(file.text.includes('checkout-flow · 필수 · 미확인 · 상위 작업의 결과만 확인됨 · 2차 · 유효한 원본 없음'));
+    assert.ok(file.text.includes('검토 상태 검토 보류') && file.text.includes('인용 근거\r\n- ev-unit (/api/evidence/ev-unit)'));
+    assert.ok(!file.text.includes(evidenceId) && !file.text.includes(eventId) && !file.text.includes('view=history'));
+    assert.deepEqual(requests, [...onHistory, 'GET /api/evidence/' + evidenceId, ...initialRequests]);
   });
 
   await t.test('보고서를 다시 읽는 중과 검증 실패에서 저장 해제, 복구 후에는 새 보고서만 저장', async () => {

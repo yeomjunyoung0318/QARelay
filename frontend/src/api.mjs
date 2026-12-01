@@ -36,6 +36,26 @@ export function boardUrl(number, view = 'checks') {
   return '/?' + params;
 }
 
+function validSubmittedAttempt(headSha, checkId, attempt) {
+  return isCommitSha(headSha) && isIdentifier(checkId) && Number.isSafeInteger(attempt) && attempt > 0;
+}
+
+export function submittedHistoryUrl(pr, checkId, attempt) {
+  if (!Number.isSafeInteger(pr?.number) || pr.number < 1 || !validSubmittedAttempt(pr.headSha, checkId, attempt)) return null;
+  return boardUrl(pr.number, 'history') + '&' + new URLSearchParams({ headSha: pr.headSha, checkId, attempt });
+}
+
+export function readSubmittedAttempt(params, prNumber) {
+  const keys = ['headSha', 'checkId', 'attempt'];
+  // 불완전한 주소에서 다른 시도를 보여 주지 않도록 전체 이력(undefined)과 잘못된 대상(null)을 구분한다.
+  if (!keys.some(key => params.has(key))) return undefined;
+  const headSha = params.get('headSha'), checkId = params.get('checkId');
+  const attempt = Number(params.get('attempt'));
+  if (['pr', ...keys].some(key => params.getAll(key).length !== 1) || params.get('pr') !== String(prNumber) ||
+      params.get('attempt') !== String(attempt) || !validSubmittedAttempt(headSha, checkId, attempt)) return null;
+  return { headSha, checkId, attempt };
+}
+
 export function evidencePath(id) {
   return isIdentifier(id) ? '/api/evidence/' + id : null;
 }

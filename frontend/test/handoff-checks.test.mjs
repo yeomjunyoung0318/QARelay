@@ -15,6 +15,8 @@ const prPath = '/api/prs/' + sample.report.prNumber;
 const handoffPath = prPath + '/handoff?include=checks';
 const reviewedAt = '2026-01-12T09:02:00Z';
 const original = sample.checks[1];
+const submittedLink = '#view tbody a[href*="view=history"]';
+const historyRequests = ['GET /api/prs', 'GET ' + prPath];
 
 test('Windows Chrome 인수인계 보고서의 검사별 원본', async t => {
   const requests = [];
@@ -65,11 +67,33 @@ test('Windows Chrome 인수인계 보고서의 검사별 원본', async t => {
     assert.deepEqual(requests, normalRequests);
   }
 
+  async function openSubmittedReport(reason) {
+    const details = structuredClone(sample);
+    const [, checkout, missing] = details.checks;
+    Object.assign(checkout, { status: 'unknown', reason, attempt: 2, evidenceId: null, sourceUrl: null });
+    Object.assign(missing, { status: 'not_run', reason: 'missing_event', attempt: null, evidenceId: null, sourceUrl: null });
+    details.report.unverified = [checkout.checkId, missing.checkId];
+    details.report.evidence = details.report.evidence.slice(0, 1);
+    await openReport(details, { boardChecks: details.checks });
+    const board = resources.get(prPath);
+    const submissions = ['clock', 'workflow'].map((label, index) => {
+      const id = 'ev-46-submitted-' + label;
+      const observation = { schemaVersion: 1, prNumber: board.pr.number, headSha: board.pr.headSha, checkId: checkout.checkId,
+        attempt: 2, sequence: index + 1, status: 'passed', observedAt: '2026-01-12T11:00:00Z' };
+      resources.set('/api/evidence/' + id, { ...observation, id, kind: index ? 'workflow_result' : 'check_result',
+        executed: true, message: '제출된 합성 결과' });
+      return { ...observation, evidenceId: id, eventId: 'event-46-submitted-' + label,
+        observedAt: `2026-01-12T11:00:00.00000${index + 1}Z` };
+    });
+    board.history.push(...submissions);
+    return board;
+  }
+
   function visibleRows() {
     return [...document.querySelectorAll('#view tbody tr')].map(row => ({
       name: row.cells[0].firstElementChild.textContent, required: row.cells[0].lastElementChild.textContent,
       state: row.querySelector('.badge').textContent, reason: row.cells[1].querySelector('.text-body-secondary')?.textContent,
-      source: row.querySelector('a')?.getAttribute('href') ?? null,
+      source: row.querySelector('a[data-evidence-id]')?.getAttribute('href') ?? null,
     }));
   }
 
@@ -126,6 +150,8 @@ test('Windows Chrome 인수인계 보고서의 검사별 원본', async t => {
       { name: 'unit-tests', required: '필수', state: '미실행', reason: '대상 SHA의 검사 이벤트 없음', source: null },
       { name: 'checkout-flow', required: '필수', state: '미확인', reason: '원본 소실', source: null },
     ]);
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#view tbody tr')].map(row =>
+      row.cells[3].querySelector('a')?.getAttribute('aria-label') ?? null)), [null, 'checkout-flow 1차 제출 이력 보기']);
     details.checks = [];
     details.report.scope = details.report.unverified = [];
     await openReport(details, { boardChecks: [] });
@@ -152,6 +178,7 @@ test('Windows Chrome 인수인계 보고서의 검사별 원본', async t => {
   await t.test('이전 서버의 원본 목록과 같은 PR의 검사 보드로 이동', async () => {
     await openReport(sample.report);
     assert.deepEqual(await page.evaluate(visibleRows), []);
+    assert.equal(await page.evaluate(() => document.querySelectorAll('#view a[href*="view=history"]').length), 0);
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#view a[data-evidence-id]')].map(a => a.href.slice(location.origin.length))),
       sample.report.evidence.map(source => source.sourceUrl));
     await page.tabTo('#view a[href="/?pr=46"]');
@@ -159,6 +186,131 @@ test('Windows Chrome 인수인계 보고서의 검사별 원본', async t => {
     await page.waitFor(() => document.querySelector('#view-title')?.textContent === '대상 커밋의 검사');
     assert.equal(await page.evaluate(() => document.querySelector('#pr-number').textContent), 'PR #46');
     assert.deepEqual(requests, [...normalRequests, 'GET /api/prs', 'GET ' + prPath]);
+  });
+
+  for (const [view, reason, sequence, kind] of [
+    ['보고서', 'not_check_result', 2, '상위 작업'], ['검사 보드', 'evidence_mismatch', 1, '개별 검사'],
+  ]) {
+    await t.test(view + '에서 5행 밖의 2차 제출을 찾아 한 원본만 열고 뒤로 이동', async () => {
+      await page.viewport(320, 800);
+      const board = await openSubmittedReport(reason);
+      const [clock, workflow] = board.history;
+      if (view === '검사 보드') {
+        await page.click('#checks-nav');
+        await page.waitFor(() => document.querySelector('#view-title')?.textContent === '대상 커밋의 검사');
+      }
+      const from = await page.evaluate(() => location.href);
+      const prefix = view === '검사 보드' ? [...normalRequests, ...historyRequests] : normalRequests;
+      assert.deepEqual(requests, prefix);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);
+      const url = '/?pr=46&view=history&headSha=' + board.pr.headSha + '&checkId=checkout-flow&attempt=2';
+      assert.deepEqual(await page.evaluate(s => {
+        const link = document.querySelector(s);
+        return [link.getAttribute('href'), link.getAttribute('aria-label'), link.textContent, link.closest('td').innerText,
+          ...[...document.querySelectorAll('#view tbody tr')].map(row => row.querySelectorAll('a[data-evidence-id]').length),
+          document.querySelectorAll('#view tbody a[href*="view=history"]').length];
+      }, submittedLink), [url, 'checkout-flow 2차 제출 이력 보기', '제출 이력 보기', '유효한 원본 없음\n제출 이력 보기', 1, 0, 0, 1]);
+      // 이동 중 더 최근 회차가 수집되고 같은 시도 번호는 다른 PR·SHA·검사에도 존재한다.
+      board.history.push(...Array.from({ length: 6 }, (_, i) => ({ ...clock, attempt: i + 3, eventId: 'event-new-' + i, evidenceId: 'ev-new-' + i })),
+        { ...clock, prNumber: 47, eventId: 'event-other-pr', evidenceId: 'ev-other-pr' },
+        { ...clock, headSha: '7'.repeat(40), eventId: 'event-other-sha', evidenceId: 'ev-other-sha' },
+        { ...clock, checkId: 'unit-tests', eventId: 'event-other-check', evidenceId: 'ev-other-check' });
+      await page.tabTo(submittedLink);
+      assert.ok(await page.evaluate(s => document.activeElement.matches(s + ':focus-visible'), submittedLink));
+      const capture = process.env.QA_SUBMITTED_HISTORY_CAPTURE_DIR;
+      if (capture) {
+        await mkdir(capture, { recursive: true });
+        if (view === '검사 보드') await page.capture(join(capture, 'submitted-board-320.png'), true);
+        else {
+          await page.evaluate(s => document.querySelector(s).closest('table').previousElementSibling.scrollIntoView({ behavior: 'instant' }), submittedLink);
+          await page.capture(join(capture, 'submitted-report-320.png'));
+        }
+      }
+      await page.key('Enter');
+      await page.waitFor(() => document.activeElement.matches('#view details[open] summary'));
+      assert.deepEqual(await page.evaluate(() => [location.pathname + location.search,
+        document.querySelector('#review-state').textContent, document.querySelectorAll('#view details').length,
+        [...document.querySelectorAll('#view li strong')].map(el => el.textContent),
+        [...document.querySelectorAll('#view [data-evidence-id]')].map(el => el.dataset.evidenceId),
+        innerWidth, document.documentElement.scrollWidth - document.documentElement.clientWidth]),
+      [url, '검토 보류', 1, ['2차 · 순번 2', '2차 · 순번 1'], [workflow.evidenceId, clock.evidenceId], 320, 0]);
+      assert.deepEqual(requests, [...prefix, ...historyRequests]);
+      const selected = sequence === 2 ? workflow : clock;
+      const source = '[data-evidence-id="' + selected.evidenceId + '"]';
+      assert.equal(await page.tabTo(source), sequence === 2 ? 1 : 2);
+      if (capture && view === '보고서') {
+        await page.evaluate(() => document.querySelector('#view').scrollIntoView({ behavior: 'instant' }));
+        await page.capture(join(capture, 'submitted-attempt-320.png'));
+      }
+      await page.key('Enter');
+      const facts = await page.waitFor(() => document.querySelector('dialog[open] .evidence-message') &&
+        Object.fromEntries([...document.querySelectorAll('dialog dt')].map(dt => [dt.textContent, dt.nextElementSibling.textContent])));
+      assert.deepEqual([facts.PR, facts.SHA, facts['검사'], facts['시도 · 순번'], facts['원본 종류'], facts['관찰 결과']],
+        ['#46', board.pr.headSha, 'checkout-flow', '2차 · 순번 ' + sequence, kind, '통과']);
+      assert.deepEqual(requests, [...prefix, ...historyRequests, 'GET /api/evidence/' + selected.evidenceId]);
+      await page.key('Escape');
+      await page.waitFor(s => !document.querySelector('dialog').open && document.activeElement.matches(s), source);
+      await page.evaluate(() => history.back());
+      await page.waitFor((href, s) => location.href === href && !!document.querySelector(s), from, submittedLink);
+      assert.equal(await page.evaluate(() => document.querySelector('#review-state').textContent), '검토 보류');
+    });
+  }
+
+  await t.test('한 시도에 제출된 순번 일곱 건을 한 번에 표시', async () => {
+    const board = await openSubmittedReport('not_check_result');
+    for (let sequence = 3; sequence <= 7; sequence++) {
+      board.history.push({ ...board.history[1], sequence, eventId: 'event-seq-' + sequence, evidenceId: 'ev-seq-' + sequence });
+    }
+    await page.click(submittedLink);
+    await page.waitFor(() => document.activeElement.matches('#view details[open] summary'));
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#view li strong')].map(el => el.textContent)),
+      [7, 6, 5, 4, 3, 2, 1].map(n => '2차 · 순번 ' + n));
+    assert.deepEqual(requests, [...normalRequests, ...historyRequests]);
+  });
+
+  await t.test('대상이 바뀌면 이전 SHA의 정확한 시도만 표시', async () => {
+    const board = await openSubmittedReport('not_check_result');
+    const retained = board.history[1];
+    board.pr.headSha = '7'.repeat(40);
+    board.history = [retained, { ...retained, headSha: board.pr.headSha, evidenceId: 'ev-new-head' }];
+    await page.click(submittedLink);
+    await page.waitFor(() => document.activeElement.matches('#view details[open] summary'));
+    assert.equal(await page.evaluate(() => document.querySelector('#head-sha').textContent), board.pr.headSha);
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#view li')].map(li =>
+      [li.querySelector('a').dataset.evidenceId, li.innerText.includes('이전 SHA')])), [[retained.evidenceId, true]]);
+    assert.deepEqual(requests, [...normalRequests, ...historyRequests]);
+  });
+
+  for (const change of ['새 SHA', '다른 시도']) {
+    await t.test(change + '만 남으면 부재 안내에서 같은 PR의 전체 이력으로 이동', async () => {
+      const board = await openSubmittedReport('evidence_missing');
+      if (change === '새 SHA') board.pr.headSha = '7'.repeat(40);
+      board.history = [{ ...board.history[0], headSha: board.pr.headSha,
+        attempt: change === '다른 시도' ? 3 : 2, evidenceId: 'ev-other-target' }];
+      await page.click(submittedLink);
+      await page.waitFor(() => document.activeElement.textContent === 'checkout-flow 2차에 일치하는 제출이 없습니다.');
+      assert.equal(await page.evaluate(() => document.querySelectorAll('#view [data-evidence-id], #view li').length), 0);
+      assert.deepEqual(requests, [...normalRequests, ...historyRequests]);
+      await page.key('Tab');
+      assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), '/?pr=46&view=history');
+      await page.key('Enter');
+      await page.waitFor(() => document.querySelector('#view-title')?.textContent === '재실행 이력');
+      assert.equal(await page.evaluate(() => document.querySelector('#view details').open), false);
+      assert.equal(await page.evaluate(() => document.querySelector('#view li a').dataset.evidenceId), 'ev-other-target');
+      assert.deepEqual(requests, [...normalRequests, ...historyRequests, ...historyRequests]);
+    });
+  }
+
+  await t.test('일부만 지정하거나 중복 지정한 주소가 전체 이력을 자동 선택하지 않음', async () => {
+    const board = await openSubmittedReport('evidence_mismatch');
+    const partial = '/?pr=46&view=history&headSha=' + board.pr.headSha + '&checkId=checkout-flow';
+    for (const url of [partial, partial + '&attempt=2&attempt=3']) {
+      await page.send('Page.navigate', { url: stack.origin.frontend + url });
+      await page.waitFor(href => location.search === href.slice(1) &&
+        document.activeElement.textContent === '제출 이력의 대상을 확인할 수 없습니다.', url);
+      assert.equal(await page.evaluate(() => document.querySelectorAll('#view li, #view [data-evidence-id]').length), 0);
+    }
+    assert.deepEqual(requests, [...normalRequests, ...historyRequests, ...historyRequests]);
   });
 
   for (const [label, change, time] of [
