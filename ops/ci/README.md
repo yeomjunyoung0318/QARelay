@@ -56,6 +56,8 @@ py -3 ops/ci/import_ci_bundle.py --bundle $bundle --evidence-dir $sourceDir --po
 
 ## 입력, 설치와 응답 확인
 
+계약 검사가 첫 실패에서 멈추면 개별 원본의 `message`에 재개 위치를 표시한다. 수집기는 실패 종료와 개별 실패 집계를 확인하고, 검사에 사용한 Git 스냅샷의 `contracts/Test-Contracts.ps1`에서 보고된 행에 `Confirm-Check` 호출이 하나인지 대조한다. 행 정보가 없거나 모호하면 실패 상태를 보존하고 위치를 미확인으로 표시한다. 첫 실패 이후의 검사 결과도 미확인이다.
+
 1. `ci_bundle.py`는 `run.json`과 `event.json`, 실행 ID에 대응하는 `evidence/ev-<runId>.json`만 UTF-8 JSON으로 읽는다. 수집기 실행 ID, 로컬 출처, 플랫폼, 상태, 시간, 개별 검사 집계와 SHA·이벤트 ID·원본 ID를 확인한다. `Test-BundleShapes.ps1`은 저장소의 v1 `CheckEvent`·`Evidence` 정의를 사용한다.
 2. 이 수집기가 실행한 `contracts`의 개별 원본인지 확인한다. PR 번호·SHA·검사명·시도·순번·상태와 원본 ID를 대조한다. 두 `observedAt`은 v1 UTC 형식(`Z`, 소수 초 생략 또는 1–6자리)과 달력에서 유효해야 한다. 같은 날의 `19:27:49.544Z`와 `19:27:49.544000Z`는 같은 순간이다. 1µs라도 다르면 원본 설치와 HTTP 전송 전에 종료 코드 2를 반환한다. 수락한 이벤트와 원본은 각각 입력의 시각 표기를 유지한다. `passed`와 `failed`에는 실행 근거가 필요하다. 입력의 텍스트·URL은 JSON 값으로만 처리한다.
 3. `import_ci_bundle.py`는 검증한 원본 바이트를 `$sourceDir`의 임시 파일에 끝까지 기록하고 동기화한 뒤 `<evidenceId>.json` 이름으로 설치한다. Windows의 이름 변경은 기존 이름을 교체하지 않는다. 먼저 설치된 원본이 같은 JSON이면 기존 바이트를 재사용한다. 내용이 다르면 충돌을 보고한다.
@@ -106,3 +108,9 @@ py -3 ops/ci/test_import_ci_bundle.py
 | 같은 묶음 재전송 | 2024년 2월 29일의 `08:15:20Z`와 `08:15:20.000000Z`를 같은 순간으로 받아들였다. 기존 원본은 재사용했고 첫 POST는 201, 재전송은 200 `duplicate`, 이력은 1건이었다. 이후 같은 원본 ID에 시각 표기를 바꾼 파일을 넣으려 하자 종료 3이었고, 기존 파일의 BOM·공백까지 보존됐다. |
 
 측정 명령은 `py -3 ops/ci/test_import_observed_at.py --record ops/evidence/ci-to-board/time-after`였다. 다음 실행은 `py -3 ops/ci/test_import_observed_at.py`로 같은 네 가지 검사를 임시 환경에서 재현한다. 기존 가져오기 회귀 `py -3 ops/ci/test_import_ci_bundle.py`도 39.347초에 11개가 모두 통과했다. 여기에는 ID와 문서 불일치, 원본 충돌, 중단 뒤 재개가 포함된다.
+
+### RE-21 첫 계약 실패의 재개 위치
+
+PR 47의 필수 검사 `contracts`가 실패하면 보드나 인수인계 보고서에서 해당 원본을 연다. 원본의 `headSha`에서 `message`가 가리키는 행을 열면 실패 조건과 관련 예제를 확인할 수 있다. 이번 합성 실행의 위치는 `contracts/Test-Contracts.ps1:99`다. 이 행은 초기 보드가 검토 보류인지 확인한다. 구버전 집계, 주석·문자열, 한 행의 복수 호출 등으로 재개 위치가 불명확할 때에도 실행된 개별 실패는 보드에 남는다. [수정 전 원본](../evidence/ci-to-board/failure-location-before.json) · [수정 후 원본](../evidence/ci-to-board/failure-location-after/bundle/evidence/ev-5608ee6b647a4dc1b0c59a9e1491fb17.json)
+
+Windows 11에서 제품 `6be546f`의 계약을 그대로 실행하면 181개가 통과했다. 독립 Git 예제에서 `board.json`의 초기 `reviewState` 한 값만 바꾼 PR 47은 152개 통과·1개 실패·0개 스킵으로 중단됐다. 이후 검사 결과는 미확인이다. 수집기 종료 코드 1의 묶음을 가져오자 `accepted` 영수증과 같은 SHA의 `failed / on_hold`, 이력 1건을 확인했다. 집중 검증은 수집기 8개·PR 47 인수 1개·기존 PR 44 가져오기 1개가 통과했고 실패·스킵·미실행은 각각 0개였다. [측정값과 HTTP 영수증](../evidence/ci-to-board/failure-location-after/result.json) · [Windows 재현 명령](../evidence/ci-to-board/failure-location-after/README.md)

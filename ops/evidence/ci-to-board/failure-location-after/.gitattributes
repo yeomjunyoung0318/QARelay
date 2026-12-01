@@ -1,0 +1,2 @@
+# Windows 수집기 원본의 줄바꿈과 해시를 보존한다.
+bundle/** -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol

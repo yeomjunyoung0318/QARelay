@@ -1,0 +1,104 @@
+{
+  "origin": "로컬 합성 (synthetic local)",
+  "productCommit": "6be546f0cb17f1aadf8fbf333cfddb6f5a0606cc",
+  "fixtureBaseCommit": "695c339ffaff4167fd7aa7bb92ea5f54a3cca6b1",
+  "fixtureCommit": "783619937bd3668289205bfbb95ae26fbc9cb188",
+  "fixtureChange": {
+    "file": "contracts/examples/board.json",
+    "field": "reviewState",
+    "from": "on_hold",
+    "to": "reviewable",
+    "addedLines": 1,
+    "removedLines": 1
+  },
+  "scriptBlob": "74e1c4507178bef30491e0973aa26246025f44c4",
+  "startedAt": "2026-12-01T20:45:20.575+00:00",
+  "finishedAt": "2026-12-01T20:45:26.719+00:00",
+  "elapsedMs": 6143.8,
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.10",
+  "powershell": "7.7.0",
+  "healthy": {
+    "exitCode": 0,
+    "counts": {
+      "passed": 181,
+      "failed": 0,
+      "skipped": 0
+    },
+    "message": "개별 계약 검사 181개를 실행해 통과했다."
+  },
+  "suite": {
+    "exitCode": 1,
+    "firstFailureLine": 99,
+    "counts": {
+      "passed": 152,
+      "failed": 1,
+      "skipped": 0
+    }
+  },
+  "collectorExit": 1,
+  "initialBoard": {
+    "headSha": "783619937bd3668289205bfbb95ae26fbc9cb188",
+    "review": "on_hold",
+    "history": 0,
+    "checkId": "contracts",
+    "required": true,
+    "status": "not_run",
+    "reason": "missing_event",
+    "attempt": null,
+    "evidenceId": null,
+    "sourceUrl": null
+  },
+  "import": {
+    "publication": "accepted",
+    "eventId": "event-5608ee6b647a4dc1b0c59a9e1491fb17",
+    "evidenceId": "ev-5608ee6b647a4dc1b0c59a9e1491fb17",
+    "source": "installed",
+    "receipt": {
+      "schemaVersion": 1,
+      "eventId": "event-5608ee6b647a4dc1b0c59a9e1491fb17",
+      "result": "accepted"
+    },
+    "exitCode": 0,
+    "elapsedMs": 870.9
+  },
+  "currentBoard": {
+    "headSha": "783619937bd3668289205bfbb95ae26fbc9cb188",
+    "review": "on_hold",
+    "history": 1,
+    "checkId": "contracts",
+    "required": true,
+    "status": "failed",
+    "reason": "observed",
+    "attempt": 1,
+    "evidenceId": "ev-5608ee6b647a4dc1b0c59a9e1491fb17",
+    "sourceUrl": "/api/evidence/ev-5608ee6b647a4dc1b0c59a9e1491fb17"
+  },
+  "handoffEvidence": [
+    {
+      "id": "ev-5608ee6b647a4dc1b0c59a9e1491fb17",
+      "sourceUrl": "/api/evidence/ev-5608ee6b647a4dc1b0c59a9e1491fb17"
+    }
+  ],
+  "sourceResponse": {
+    "schemaVersion": 1,
+    "prNumber": 47,
+    "headSha": "783619937bd3668289205bfbb95ae26fbc9cb188",
+    "checkId": "contracts",
+    "attempt": 1,
+    "sequence": 1,
+    "status": "failed",
+    "observedAt": "2026-12-01T20:45:25.745Z",
+    "id": "ev-5608ee6b647a4dc1b0c59a9e1491fb17",
+    "kind": "check_result",
+    "executed": true,
+    "message": "개별 계약 검사가 첫 실패에서 중단됐다. contracts/Test-Contracts.ps1:99에서 실패 조건과 관련 예제를 확인한다. 이후 검사 결과는 미확인이다."
+  },
+  "sourceSha256": "f248849e5ab332ff59d5f1aeea34b0d71844100eaee5c1738970d81b0de51c90",
+  "checks": {
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "notRun": 0
+  }
+}

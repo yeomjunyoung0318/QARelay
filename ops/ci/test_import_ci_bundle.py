@@ -70,9 +70,10 @@ class ImportBoardCase(unittest.TestCase):
             self.port = probe.getsockname()[1]
         self.observations = {}
 
-    def start_backend(self, head=PR_SHA, *, trace_dir=None):
-        write(self.demos / "pr44.json", {"schemaVersion": 1, "pr": {
-            "number": 44, "title": "로컬 CI 계약 검사", "headSha": head, "requiredChecks": ["contracts"]},
+    def start_backend(self, head=PR_SHA, *, trace_dir=None, pr_number=44):
+        self.board_path = f"/api/prs/{pr_number}"
+        write(self.demos / f"pr{pr_number}.json", {"schemaVersion": 1, "pr": {
+            "number": pr_number, "title": "로컬 CI 계약 검사", "headSha": head, "requiredChecks": ["contracts"]},
             "initialEvents": [], "rerunEvents": []})
         env = {**os.environ, "QA_BACKEND_PORT": str(self.port), "QA_DB_PATH": str(self.folder / "db.sqlite3"),
                "QA_EVIDENCE_DIR": str(self.sources), "QA_ADDITIONAL_DEMOS_DIR": str(self.demos),
@@ -85,7 +86,7 @@ class ImportBoardCase(unittest.TestCase):
             if self.backend.poll() is not None:
                 self.fail("백엔드 기동 실패 " + self.backend.stderr.read().decode("utf-8", "replace"))
             try:
-                if self.get("/api/prs/44")["pr"]["headSha"] == head:
+                if self.get(self.board_path)["pr"]["headSha"] == head:
                     return
             except OSError:
                 pass
@@ -115,7 +116,7 @@ class ImportBoardCase(unittest.TestCase):
             connection.close()
 
     def board(self, status, review, history):
-        board = self.get("/api/prs/44")
+        board = self.get(self.board_path)
         self.assertEqual(board["pr"]["requiredChecks"], ["contracts"])
         self.assertEqual(len(board["checks"]), 1)
         row = board["checks"][0]
