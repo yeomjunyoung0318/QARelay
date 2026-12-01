@@ -104,6 +104,13 @@ test('요약 미제공일 때도 Handoff에 비 AI 메타데이터와 원본이 
   assert.equal(handoff.reviewState, 'on_hold');
   assert.equal(handoff.scope.length, 7);
   assert.equal(handoff.evidence.length, 7);
+  const response = await fetch(origin + '/api/prs/42/handoff?include=checks');
+  const board = await (await fetch(origin + '/api/prs/42')).json();
+  assert.equal(response.headers.get('QA-Reviewed-At'), board.reviewedAt);
+  assert.deepEqual(await response.json(), { schemaVersion: 1, report: handoff, checks: board.checks });
+  for (const query of ['?include=other', '?include=checks&include=checks']) {
+    assert.deepEqual(await (await fetch(origin + '/api/prs/42/handoff' + query)).json(), handoff);
+  }
 });
 
 test('로컬 POST 결과와 새 조회가 일치하고 반복 요청이 이력을 늘리지 않는다', async () => {

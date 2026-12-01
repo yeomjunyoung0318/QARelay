@@ -50,7 +50,7 @@ export async function createFixtureBackend({ noSummary = false, missingEvidence,
       response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
       response.end(JSON.stringify(body));
     };
-    const path = new URL(request.url, 'http://127.0.0.1').pathname;
+    const { pathname: path, searchParams } = new URL(request.url, 'http://127.0.0.1');
     if (request.method === 'POST' && path === `/api/demo/prs/${initial.pr.number}/rerun`) {
       rerunApplied = true;
       return send(200, after);
@@ -59,9 +59,13 @@ export async function createFixtureBackend({ noSummary = false, missingEvidence,
       if (path === '/api/prs') return send(200, { schemaVersion: 1, prs: [initial.pr] });
       if (path === prPath) return send(200, rerunApplied ? after : initial);
       if (path === prPath + '/handoff') {
-        const report = rerunApplied ? afterReport : initialReport;
-        response.setHeader('QA-Reviewed-At', rerunApplied ? after.reviewedAt : initial.reviewedAt);
-        return send(200, noSummary ? { ...report, summaryMode: 'unavailable', summary: null } : report);
+        const board = rerunApplied ? after : initial;
+        const currentReport = rerunApplied ? afterReport : initialReport;
+        const report = noSummary ? { ...currentReport, summaryMode: 'unavailable', summary: null } : currentReport;
+        const include = searchParams.getAll('include');
+        response.setHeader('QA-Reviewed-At', board.reviewedAt);
+        return send(200, include.length === 1 && include[0] === 'checks' ?
+          { schemaVersion: 1, report, checks: board.checks } : report);
       }
       const match = /^\/api\/evidence\/([a-z0-9][a-z0-9_-]{0,63})$/.exec(path);
       if (match && match[1] !== missingEvidence) {
