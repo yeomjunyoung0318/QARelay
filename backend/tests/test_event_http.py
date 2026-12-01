@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from http.client import HTTPConnection
 
-from local_service import BackendProcessTest, check_row, example, http_json
+from local_service import BACKEND, BackendProcessTest, check_row, example, http_json
 
 
 class EventHTTPTests(BackendProcessTest):
@@ -102,13 +102,15 @@ class EventHTTPTests(BackendProcessTest):
 
     def test_conflict_rolls_back_entire_rerun_batch(self):
         initial = self.demo["initialEvents"]
-        conflict = dict(initial[0], eventId="other-id-for-existing-slot")
-        self.use_demo_events(initial, [*self.demo["rerunEvents"], conflict])
+        last = dict(initial[0], eventId="scheduled-check", attempt=2)
+        self.use_demo_events(initial, [*self.demo["rerunEvents"], last])
         self.start_backend()
+        self.request("POST", "/api/events", dict(last, eventId="other-id-for-existing-slot"), status=201)
         before = self.board()
         self.request("POST", self.rerun_url, status=409)
         self.assertEqual(self.board(), before)
         self.stop_backend()
+        self.entry = BACKEND / "server.py"
         self.start_backend()
         self.assertEqual(self.board(), before)
 

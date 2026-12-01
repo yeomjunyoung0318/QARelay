@@ -21,6 +21,7 @@ class Settings:
     ai_timeout: float
     otlp_dir: Path | None = None
     ai_enabled: bool = True
+    additional_demos_dir: Path | None = None
 
     @classmethod
     def from_env(cls):
@@ -34,6 +35,7 @@ class Settings:
             url = f"http://{LOOPBACK}:{ai_port}"
         host, ai_port = local_ai_address(url)
         trace_directory = os.environ.get("QA_OTLP_DIR")
+        additional_directory = os.environ.get("QA_ADDITIONAL_DEMOS_DIR")
         return cls(
             port=port,
             db_path=Path(os.getenv("QA_DB_PATH", BACKEND / ".qa-relay/events.sqlite3")),
@@ -43,6 +45,7 @@ class Settings:
             ai_timeout=positive_integer("QA_AI_TIMEOUT_MS", 1000, maximum=60000) / 1000,
             otlp_dir=Path(trace_directory) if trace_directory else None,
             ai_enabled=ai_enabled == "1",
+            additional_demos_dir=Path(additional_directory) if additional_directory else None,
         )
 
 

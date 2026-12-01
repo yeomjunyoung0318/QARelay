@@ -60,12 +60,15 @@ class BackendProcessTest(unittest.TestCase):
         self.process = None
         self.addCleanup(self.stop_backend)
 
-    def start_backend(self, timeout_ms=250, otlp_dir=None, ai_enabled=None):
+    def start_backend(self, timeout_ms=250, otlp_dir=None, ai_enabled=None, additional_demos_dir=None):
         env = dict(os.environ, QA_BACKEND_PORT=str(self.port), QA_DB_PATH=str(self.db_path),
                    QA_EVIDENCE_DIR=str(self.evidence_dir), QA_AI_TIMEOUT_MS=str(timeout_ms),
                    QA_AI_URL=f"http://127.0.0.1:{self.ai_port}")
         env.pop("QA_OTLP_DIR", None)
         env.pop("QA_AI_ENABLED", None)
+        env.pop("QA_ADDITIONAL_DEMOS_DIR", None)
+        if additional_demos_dir is not None:
+            env["QA_ADDITIONAL_DEMOS_DIR"] = str(additional_demos_dir)
         if ai_enabled is not None:
             env["QA_AI_ENABLED"] = ai_enabled
         if otlp_dir is not None:
