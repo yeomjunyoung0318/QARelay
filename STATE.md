@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~17의 로컬 인수 완료. RE-18은 제품 커밋 `29da027`의 실제 로컬 계약 실행부터 Windows 인수인계 화면의 원본 조회까지 확인한다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~18의 로컬 인수를 완료했다. RE-19는 AI가 꺼져 있어도 인수인계 탭에서 실패한 필수 검사와 그 원본을 한 줄에서 확인하도록 기존 프론트·백엔드 워커가 구현 중이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -67,3 +67,5 @@
 | 2026-12-02 05:17 KST | task_c16a6b5cbaee · ctx_75de4d1dce2f 및 총괄 | 1eaec53 → 29da027 | 최초 행을 덮어쓰지 않는 SQLite 중복 판별 검토. 백엔드 56개·계약 172개 통과. 통합 Windows 가져오기 두 번에서 수락·중복, 이력 1개와 같은 원본 해시, 1µs 차이는 409. [영수증](ops/evidence/ci-to-board/replay-time-after.json) | 기존 운영 워커 실제 설정을 확인해 RE-18 배정. `29da027`의 새 계약 실행을 PR 44에 넣고 브라우저에서 원본까지 확인 |
 | 2026-12-02 05:18 KST | task_1bee7e016d80 · ctx_0716043f7258 | bdec3b5 → 29da027 | 기존 독립 운영 워커의 Win32NT·현재 gpt-6.2-astra / max·깨끗한 HEAD와 fast-forward를 확인해 RE-18 검증을 승인했다. 별도 로컬 데모 4174에서 PR 42·43·44 조회, 새 PR 44 보류·이력 0건을 확인했다. | 검증 워커가 생성한 29da027의 새 묶음을 검토한 뒤 로컬 데모에 한 번 가져오고 실제 보고서 원본을 확인 |
 | 2026-12-02 05:25 KST | run_3da2740439dd · 총괄 RE-19 기준 측정 | 29da027 | Windows Chrome 390px, AI 비활성 PR 46의 원본 세 개와 검사 세 개는 표시됐지만 필수·선택·통과·실패가 보이는 행은 0개였다. 화면 순서로 두 원본을 열어 결제 검사 실패를 확인했다. [실측](ops/evidence/product/handoff-checks-before.json) | 같은 보고서 평가에서 검사 행도 반환하는 선택적 계약을 검증하고 기존 프론트·백엔드 워커의 실제 설정 확인 |
+| 2026-12-02 05:27 KST | task_7b3ad6e99278 · ctx_2927c2cccd04, task_9484663a3b10 · ctx_90d7c7603a69 | 02b5750·1eaec53 → 8652b02 | 계약 181개 통과·실패 0·스킵 0. 두 기존 워커의 원래 실행 설정과 이번 최신 turn_context의 Win32NT·gpt-6.2-astra / max, 각각의 깨끗한 HEAD를 확인해 프론트·백엔드 구현을 승인했다. | 결과 통합 뒤 node tests/e2e/handoff-checks.mjs로 필수 실패와 원본을, node tests/e2e/handoff-change.mjs로 동시 수집을 실측 |
+| 2026-12-02 05:29 KST | task_1bee7e016d80 · ctx_0716043f7258 및 총괄 | 29da027 · d1bc45c → b98db55 | 새 Windows 계약 검사 172 통과, 준비 1·제품 8·정리 1 통과, 실패·스킵·미실행 0. 시작부터 Chrome 원본 JSON까지 7,296.4 ms(N=1). 원본 파일 SHA-256·실행 영수증·화면 두 장을 검토한 뒤 통합했다. 같은 묶음을 별도 4174 데모에 한 번 반영해 PR 44 검토 가능·이력 1건·데모 인용 일치와 PR 42 이력 8건 보존을 확인했다. [독립 증빙](ops/evidence/product/ci-handoff/README.md) | 진행 중인 RE-19 두 워커의 제출을 검토. 기존 데모: http://127.0.0.1:4174/?pr=44&view=handoff |

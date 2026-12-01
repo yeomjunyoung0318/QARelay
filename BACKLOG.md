@@ -20,7 +20,7 @@
 
 - [x] RE-16 긴 이력의 첫 화면을 288→60행, 390px 문서 높이를 54,019→12,808px로 줄였다. 키보드로 한 검사만 24행까지 펼쳐 이전 SHA의 실패 원본을 열었고 다른 검사는 5행씩 유지됐다. 펼침·줄이기 API 요청 0건, 원본 열기 1건. [화면](frontend/evidence/history/preview-390.png) · [통합 측정](ops/evidence/product/long-history-after.json)
 - [x] RE-17 같은 이벤트의 UTC 소수 자릿수만 달라진 재전송을 200 중복으로 처리했다. PR 44의 최초 시각 표기와 이력 1건·원본 바이트가 보존됐고 실제 1µs 차이는 409였다. Windows 백엔드 집중 4개, 전체 56개 통과. [수정 전](ops/evidence/ci-to-board/replay-time-before.json) · [통합 CLI 결과](ops/evidence/ci-to-board/replay-time-after.json)
-- [ ] RE-18 독립 Windows 검증에서 새 로컬 계약 실행부터 인수인계 화면의 원본 열기까지 한 흐름으로 측정한다. 기존 통합은 보관한 170개 검사 묶음을 사용했다. 목표 커밋을 미리 지정한 새 PR에서 실제 수집기 실행, 최초 수락·중복, 브라우저의 보류→검토 가능, 시각·인용·원본 일치와 첫 원본까지의 시간을 원시 기록으로 남긴다. [기존 검증 범위](ops/evidence/ci-to-board/integrated.json)
+- [x] RE-18 Windows에서 제품 `29da027`의 새 계약 검사 172개가 통과했다. PR 44의 보류 화면에서 시작해 보고서 인용을 거쳐 원본 JSON까지 확인했다. 준비 포함 7.30초(N=1), 제품 단계 8/8개 통과, 재전송 후 이력은 PR 44가 1건, PR 42가 8건이었다. [화면·수집 원본·재현 명령](ops/evidence/product/ci-handoff/README.md)
 
 - [ ] RE-19 AI를 끈 PR 46의 인수인계 탭에서 필수 통과·필수 실패·선택 실패 세 검사의 결과와 원본을 같은 줄에서 확인한다. 기존 Chrome 화면에는 검사명과 원본 ID가 따로 표시돼 실패한 필수 검사를 찾으려면 목록 순서상 원본 두 개를 열었다. 목표는 원본을 열기 전에 실패한 필수 검사를 찾고 그 원본을 한 번에 여는 것이다. 이전 보고서 API·동시 수집·원본 누락 시 동작도 확인한다. [기존 화면 실측](ops/evidence/product/handoff-checks-before.json)
 
