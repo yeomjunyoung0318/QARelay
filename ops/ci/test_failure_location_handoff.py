@@ -43,7 +43,7 @@ class FailureLocationHandoff(ImportBoardCase):
         bundle = Path(output_record["artifact"])
         self.assertEqual(bundle.parent, output)
         run = read(bundle / "run.json")
-        self.assertEqual(output_record, dict(run, artifact=str(bundle)))
+        self.assertEqual(output_record, dict(run, artifact=str(bundle), attempt=1))
         return bundle, run
 
     def test_failed_contract_receipt_and_http_original(self):

@@ -48,11 +48,29 @@ Invoke-RestMethod "http://127.0.0.1:$port/api/prs/44" | Select-Object reviewStat
 
 ```powershell
 $outputRoot = Join-Path (Split-Path $sourceDir) 'bundles'
-$run = py -3 ops/ci/collect_contract_evidence.py --pr-number 44 --attempt 1 --output-root $outputRoot | ConvertFrom-Json
-$run | Select-Object status, headSha, counts, artifact
+$run = py -3 ops/ci/collect_contract_evidence.py --pr-number 44 --output-root $outputRoot | ConvertFrom-Json
+$run | Select-Object attempt, status, headSha, counts, artifact
 $bundle = $run.artifact
 py -3 ops/ci/import_ci_bundle.py --bundle $bundle --evidence-dir $sourceDir --port $port
 ```
+
+### 새 검사와 재전송
+
+같은 `$outputRoot`에서 수집 명령을 다시 실행하면 해당 PR·전체 SHA·검사명의 새 회차를 검사한다. 첫 자동 번호는 1이다. 수집기는 검사 전에 출력 폴더의 `.qa-relay-attempts.sqlite3`에 번호를 예약한다. 자동 번호는 이전 버전이 발행한 묶음의 `event.json`과 지금까지 예약한 가장 큰 번호를 모두 넘는다. 먼저 시작한 검사가 나중에 끝나도 처음 받은 번호를 사용한다. 중단된 회차는 비어 있을 수 있고, 완성된 묶음이 있어야 가져올 수 있다.
+
+이미 실행한 결과를 다시 보내려면 처음 출력된 `$run.artifact`로 `import_ci_bundle.py`만 실행한다. 같은 묶음의 이벤트 ID는 그대로여서 수락 후 재전송은 `duplicate`다. 다른 폴더의 새 실행을 같은 보드로 합칠 때는 소스가 정한 양수 `--attempt N`을 명시한다. 이미 사용한 번호를 다른 실행에 명시하면 기존의 HTTP 409 충돌 검사가 적용된다. 호스팅 워크플로는 입력받은 회차를 그대로 전달한다.
+
+아래 예는 위의 첫 실행을 보낸 뒤 같은 PR·SHA에서 두 번째 검사를 시작하고, 이후 첫 결과의 전송을 재시도한다. 회차와 실행 ID는 수집기 표준 출력에, 장기 보관할 세 문서는 각 `artifact` 폴더에 있다.
+
+```powershell
+$first = $run
+$fresh = py -3 ops/ci/collect_contract_evidence.py --pr-number 44 --output-root $outputRoot | ConvertFrom-Json
+$first, $fresh | Select-Object attempt, runId, status, artifact
+py -3 ops/ci/import_ci_bundle.py --bundle $fresh.artifact --evidence-dir $sourceDir --port $port
+py -3 ops/ci/import_ci_bundle.py --bundle $first.artifact --evidence-dir $sourceDir --port $port
+```
+
+출력 폴더를 이전하거나 백업할 때는 실행 중인 수집기를 종료한 뒤 예약 DB와 발행한 묶음을 함께 보존한다. 예약 DB 또는 기존 묶음의 회차를 읽지 못하면 자동 수집은 검사 전에 오류로 종료한다. 그 경우 출력 경로와 원래 파일을 확인하고 복구한 뒤 같은 수집 명령을 실행한다.
 
 ## 입력, 설치와 응답 확인
 
