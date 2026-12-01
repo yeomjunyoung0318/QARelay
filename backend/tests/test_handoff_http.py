@@ -2,7 +2,7 @@ import json
 import time
 from datetime import UTC, datetime
 
-from local_ai import start_demo_ai
+from local_ai import running_ai_process, start_demo_ai
 from local_service import BackendProcessTest, example
 
 
@@ -72,6 +72,65 @@ class HandoffHTTPTests(BackendProcessTest):
         stub.missing_bytes = 0
         stub.status = 503
         self.assert_unavailable(self.handoff())
+
+    def test_summary_citations_in_each_section_and_next_request_recovery(self):
+        stub = start_demo_ai(self)
+        self.start_backend()
+        board = self.board()
+        current_ids = [row["evidenceId"] for row in board["checks"]]
+        self.assertIn("ev-visual", current_ids)
+        previous = self.request("GET", "/api/evidence/ev-previous-checkout")
+        self.assertEqual(previous["prNumber"], self.pr["number"])
+        self.assertNotEqual(previous["headSha"], self.pr["headSha"])
+        self.assertNotIn(previous["id"], current_ids)
+        legacy = example("summary-output.json")
+        repeated = dict(legacy, summary="단위 검사 통과 [ev-unit]. 원본 [ev-unit].",
+                        unresolved=["보고서 검사 실패 [ev-report]."],
+                        nextSteps=["단위 검사 원본 확인 [ev-unit]."], evidenceIds=["ev-unit", "ev-report"])
+
+        def fetch(query, output):
+            stub.body = json.dumps(output).encode("utf-8")
+            before = len(stub.received)
+            document, reviewed_at = self.response(self.board_url + "/handoff" + query)
+            self.assertEqual(len(stub.received), before + 1)
+            path, summary_input = stub.received[-1]
+            self.assertEqual(path, "/v1/summaries")
+            self.assertCountEqual([row["evidenceId"] for row in summary_input["checks"]], current_ids)
+            self.assertEqual(reviewed_at, [board["reviewedAt"]])
+            if query:
+                self.assertEqual(document["checks"], board["checks"])
+                return document["report"]
+            return document
+
+        for query in ("", "?include=checks"):
+            for field in ("summary", "unresolved", "nextSteps"):
+                for citation in (previous["id"], "ev-visual", " ev-unit "):
+                    with self.subTest(query=query, field=field, citation=citation):
+                        declared = [item for item in current_ids if item != citation]
+                        lines = ["단위 검사 통과 [ev-unit].", f"원본 확인 [{citation}]."]
+                        value = " ".join(lines) if field == "summary" else lines
+                        output = dict(legacy, evidenceIds=declared, **{field: value})
+                        self.assert_unavailable(fetch(query, output))
+            for output in (repeated, legacy):
+                with self.subTest(query=query, summary=output["summary"]):
+                    report = fetch(query, output)
+                    self.assertEqual((report["summaryMode"], report["summary"]), ("demo", output))
+
+        for item in example("handoff.json")["evidence"]:
+            source = self.request("GET", item["sourceUrl"])
+            self.assertEqual((source["id"], source["prNumber"], source["headSha"]),
+                             (item["id"], self.pr["number"], self.pr["headSha"]))
+
+    def test_summary_citations_from_the_local_demo_in_both_report_formats(self):
+        self.refused_socket.close()
+        with running_ai_process(self):
+            self.start_backend(timeout_ms=1000)
+            plain = self.handoff()
+            detailed = self.request("GET", self.board_url + "/handoff?include=checks")
+        self.assertEqual(plain["summaryMode"], "demo")
+        self.assertEqual(detailed["report"], dict(plain, generatedAt=detailed["report"]["generatedAt"]))
+        self.assertCountEqual(plain["summary"]["evidenceIds"], [item["id"] for item in plain["evidence"]])
+        self.assertIn("[ev-unit]", plain["summary"]["summary"])
 
     def test_timeout_covers_initial_silence_and_slow_stream(self):
         stub = start_demo_ai(self)

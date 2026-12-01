@@ -96,8 +96,13 @@ def validate_summary(result, allowed_ids):
     ids = result["evidenceIds"]
     if not isinstance(ids, list) or not all(is_identifier(item) and item in allowed_ids for item in ids):
         raise InvalidDocument("요약의 증빙 ID를 확인할 수 없습니다.")
-    if len(ids) != len(set(ids)):
+    declared_ids = set(ids)
+    if len(ids) != len(declared_ids):
         raise InvalidDocument("요약의 증빙 ID가 중복됩니다.")
+    sections = [result["summary"], *result["unresolved"], *result["nextSteps"]]
+    citations = re.findall(r"\[([^\[\]]+)\]", "\n".join(sections))
+    if not declared_ids.issuperset(citations):
+        raise InvalidDocument("요약 문장이 evidenceIds에 없는 증빙을 인용합니다.")
     return result
 
 

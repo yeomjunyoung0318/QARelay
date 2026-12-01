@@ -433,3 +433,23 @@ py -3 backend/tests/board_transfer_probe.py --node --source "$probeDir/base"
 ```
 
 집중 회귀 4개, 이를 포함한 전체 백엔드 회귀 67개, 공통 계약 188개가 통과했다. 각 실행의 실패·스킵은 0개였다. 백엔드 직접 연결과 프론트 프록시의 전후 측정은 별도이며, 이 백엔드 검증에서 브라우저 통합·실 CI·외부 모델 호출은 미실행이다.
+
+## RE-31 보고서의 요약 인용
+
+`GET /api/prs/42/handoff`와 `GET /api/prs/42/handoff?include=checks`는 같은 보드의 현재 증빙 ID를 로컬 `POST /v1/summaries` 입력으로 보낸다. 백엔드의 `backend/src/wire_format.py`에서 응답의 `evidenceIds`가 이 입력에 속하는지 확인하고, `summary`, `unresolved`, `nextSteps`의 각 `[증빙ID]`가 응답에서 선언한 목록에 있는지도 확인한다. 같은 ID를 여러 번 인용하거나 대괄호 인용을 생략할 수 있다.
+
+현재 원본이라도 목록에서 빠졌거나 이전 SHA의 원본을 인용하면 해당 보고서는 HTTP 200으로 `summaryMode: "unavailable"`, `summary: null`을 반환한다. PR·대상 SHA·판정·기준 시각과 원본 링크는 그 보드에서 가져온다. 자동 재요청은 0회이며 다음 보고서 요청에서 새 요약을 다시 검증한다.
+
+저장소 루트에서 아래 명령으로 재현한다. HTTP 회귀는 임시 SQLite와 루프백 포트를 쓰며, 합성 요약 대역과 기본 결정론적 AI 서버를 각각 기동한다.
+
+```powershell
+py -3 -m unittest discover -s backend/tests -k citation -v
+py -3 -m unittest discover -s backend/tests -v
+pwsh -NoProfile -File contracts/Test-Contracts.ps1
+```
+
+Windows 10.0.26200과 Python 3.12.10에서 이전 SHA의 `[ev-previous-checkout]`, 현재 입력에는 있지만 선언에서 뺀 `[ev-visual]`, ID에 공백이 붙은 `[ ev-unit ]`을 세 구역에 한 번씩 넣어 두 보고서 형식으로 요청했다. 기준 커밋 `bc7cec1`에서 그대로 노출됐던 18건 모두 수정 후 요약 미제공이 됐다. 각 보고서에서 PR 42의 SHA·검토 보류 판정·기준 시각(`2026-01-12T10:06:00Z`)이 유지됐고 현재 원본 7개는 모두 조회됐다.
+
+각 형식에서 바로 이어진 정상 요청은 반복 인용을 포함한 데모 요약을 반환했고, 대괄호가 없는 기존 응답도 통과했다. 대역이 받은 요약 요청은 보고서 22건에 22회였다. 기본 결정론적 AI 서버에서도 일반·상세 2건 모두 현재 증빙을 인용했다.
+
+인용 집중 회귀 5개, 이를 포함한 전체 백엔드 회귀 69개, 공통 계약 188개가 통과했다. 각 실행의 실패·스킵은 0개였다. 프론트엔드와 제품 E2E는 별도 배정이며 이 검증에서 실 CI와 실제 모델 호출은 미실행이다.
