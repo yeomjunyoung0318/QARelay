@@ -1,5 +1,6 @@
 import http from 'node:http';
 import https from 'node:https';
+import { isReviewedAt } from '../src/reviewed-at.mjs';
 
 const traceparentV00 = /^00-([0-9a-f]{32})-([0-9a-f]{16})-[0-9a-f]{2}$/;
 
@@ -19,7 +20,12 @@ export function proxyApi(request, response, backendOrigin, path) {
       received.resume();
       return sendJson(response, 502, { schemaVersion: 1, error: '백엔드가 다른 주소로 응답했습니다.' });
     }
-    response.writeHead(received.statusCode, { 'Content-Type': 'application/json; charset=utf-8' });
+    const responseHeaders = { 'Content-Type': 'application/json; charset=utf-8' };
+    if (request.method === 'GET' && received.statusCode === 200 && /^\/api\/prs\/[1-9]\d*\/handoff(?:\?|$)/.test(path)) {
+      const timestamps = received.headersDistinct['qa-reviewed-at'];
+      if (timestamps?.length === 1 && isReviewedAt(timestamps[0])) responseHeaders['QA-Reviewed-At'] = timestamps[0];
+    }
+    response.writeHead(received.statusCode, responseHeaders);
     received.on('error', () => response.destroy());
     received.pipe(response);
   });

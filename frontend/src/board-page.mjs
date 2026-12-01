@@ -4,6 +4,7 @@ import { renderChecks } from './features/pr-checks/check-results.mjs';
 import { renderHistory } from './features/pr-checks/run-history.mjs';
 import { enableEvidenceDialog } from './features/pr-checks/evidence-dialog.mjs';
 import { renderHandoff } from './features/handoff/report.mjs';
+import { readHandoff } from './features/handoff/read-handoff.mjs';
 
 const byId = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -11,9 +12,16 @@ const view = ['history', 'handoff'].includes(params.get('view')) ? params.get('v
 const filters = { scope: 'all', status: 'all' };
 let currentBoard;
 let reportRequest;
-let rerunning = false;
+let rerunRequest;
 
 enableEvidenceDialog(byId('evidence-dialog'));
+window.addEventListener('pagehide', () => {
+  reportRequest?.abort();
+  rerunRequest?.abort();
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted && view === 'handoff') location.reload();
+});
 byId('rerun').addEventListener('click', rerunDemo);
 byId('pr-select').addEventListener('change', event => { location.href = boardUrl(event.target.value); });
 openBoard().catch(error => {
@@ -72,9 +80,7 @@ function showBoard(board, number) {
   byId('pr-number').textContent = `PR #${number}`;
   document.title = `PR #${number} · ${board.pr.title} · QA Relay`;
   byId('head-sha').replaceChildren(commitSha(board.pr.headSha));
-  byId('review-state').replaceChildren(reviewBadge(board.reviewState));
-  byId('reviewed-at').dateTime = board.reviewedAt;
-  byId('reviewed-at').textContent = formatUtc(board.reviewedAt);
+  showReview(board.reviewState, board.reviewedAt);
   for (const name of ['checks', 'history', 'handoff']) {
     const link = byId(name + '-nav');
     link.href = boardUrl(number, name);
@@ -89,6 +95,12 @@ function showBoard(board, number) {
   byId('board').hidden = false;
 }
 
+function showReview(state, reviewedAt) {
+  byId('review-state').replaceChildren(reviewBadge(state));
+  byId('reviewed-at').dateTime = reviewedAt;
+  byId('reviewed-at').textContent = formatUtc(reviewedAt);
+}
+
 async function loadReport(board) {
   reportRequest?.abort();
   const request = new AbortController();
@@ -96,8 +108,10 @@ async function loadReport(board) {
   const panel = byId('view');
   panel.replaceChildren(viewTitle('인수인계 보고서'), element('p', 'mt-3', '보고서를 불러오는 중입니다.'));
   try {
-    const report = await requestJson(`/api/prs/${board.pr.number}/handoff`, { signal: request.signal });
-    if (!request.signal.aborted) renderHandoff(panel, report, board);
+    const { report, reviewedAt } = await readHandoff(board.pr, request.signal);
+    if (request.signal.aborted) return;
+    renderHandoff(panel, report, reviewedAt);
+    showReview(report.reviewState, reviewedAt);
   } catch (error) {
     if (request.signal.aborted) return;
     const retry = element('button', 'btn btn-sm btn-outline-primary', '보고서 다시 조회');
@@ -106,27 +120,35 @@ async function loadReport(board) {
     refresh.href = boardUrl(board.pr.number, 'handoff');
     panel.replaceChildren(viewTitle('인수인계 보고서'),
       element('p', 'my-3', '보고서 조회 실패 · ' + error.message), retry, refresh);
+  } finally {
+    if (reportRequest === request) reportRequest = undefined;
   }
 }
 
 async function rerunDemo() {
-  if (rerunning || !currentBoard) return;
-  rerunning = true;
+  if (rerunRequest || !currentBoard) return;
+  const interrupted = reportRequest;
+  interrupted?.abort();
+  const request = new AbortController();
+  rerunRequest = request;
   const button = byId('rerun');
   button.setAttribute('aria-disabled', 'true');
   const status = byId('rerun-feedback');
   status.textContent = '로컬 데모 재실행을 요청하는 중입니다.';
   const number = currentBoard.pr.number;
   try {
-    const next = await requestJson(`/api/demo/prs/${number}/rerun`, { method: 'POST' });
+    const next = await requestJson(`/api/demo/prs/${number}/rerun`, { method: 'POST', signal: request.signal });
+    if (request.signal.aborted) return;
     showBoard(next, number);
     status.textContent = '로컬 데모 재실행 응답을 반영했습니다.';
   } catch (error) {
+    if (request.signal.aborted) return;
     const refresh = element('a', 'ms-2', '현재 보드 다시 조회');
     refresh.href = boardUrl(number, view);
     status.replaceChildren('재실행 결과 미확인 · ', error.message, refresh);
+    if (interrupted) loadReport(currentBoard);
   } finally {
     button.removeAttribute('aria-disabled');
-    rerunning = false;
+    rerunRequest = undefined;
   }
 }

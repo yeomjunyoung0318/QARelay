@@ -1,11 +1,7 @@
 import { evidencePath } from '../../api.mjs';
 import { commitSha, element, evidenceLink, facts, formatUtc, reviewBadge, viewTitle } from '../../presentation.mjs';
 
-export function renderHandoff(container, report, board) {
-  if (report.prNumber !== board.pr.number || report.headSha !== board.pr.headSha ||
-      report.reviewState !== board.reviewState) {
-    throw new Error('보드와 보고서의 PR, 대상 SHA 또는 판정이 다릅니다. 보드를 다시 조회하세요.');
-  }
+export function renderHandoff(container, report, reviewedAt) {
   const sources = new Map(report.evidence.map(source => [source.id, source.sourceUrl]));
   const summary = displayableSummary(report, sources);
   const summaryCard = element('section', 'card card-body');
@@ -26,6 +22,7 @@ export function renderHandoff(container, report, board) {
         element('h3', 'h6 fw-semibold mb-3', '보고서 기준'),
         facts([['대상 PR', `#${report.prNumber}`],
           ['결과 기준 SHA', commitSha(report.headSha)],
+          ['판정 기준 시각', formatUtc(reviewedAt)],
           ['생성 시각', formatUtc(report.generatedAt)], ['검토 상태', reviewBadge(report.reviewState)],
           ['검사 범위', report.scope.join(', ') || '없음'], ['미확인 검사', report.unverified.join(', ') || '없음']]),
         element('h4', 'h6 border-top pt-3 mt-3', '원본 근거'), sourceList([...sources.keys()], sources))),
