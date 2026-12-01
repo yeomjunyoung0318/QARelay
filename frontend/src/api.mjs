@@ -1,8 +1,8 @@
-export async function requestJson(path, options) {
-  return (await requestJsonResponse(path, options)).value;
+export async function requestJson(path, options, reviver) {
+  return (await requestJsonResponse(path, options, reviver)).value;
 }
 
-export async function requestJsonResponse(path, options) {
+export async function requestJsonResponse(path, options, reviver) {
   let response;
   try {
     response = await fetch(path, { cache: 'no-store', ...options });
@@ -22,7 +22,7 @@ export async function requestJsonResponse(path, options) {
   }
   let value;
   try {
-    value = await response.json();
+    value = reviver ? JSON.parse(await response.text(), reviver) : await response.json();
   } catch {
     throw new Error('서버의 JSON 응답을 읽을 수 없습니다.');
   }

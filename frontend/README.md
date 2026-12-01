@@ -67,7 +67,7 @@ node --test --test-concurrency=1 frontend/test/*.test.mjs
 | 새 조회 중에 이전 요청 완료, 또는 새 조회가 끝난 뒤 이전 요청 완료 | 앞 요청이 먼저 끝나도 다음 원본의 ID 불일치 오류가 표시됐다. 새 404 뒤에 첫 성공이 도착하면 404 안내를, 새 200 뒤에 첫 JSON 오류가 도착하면 두 번째 원본을 계속 표시했다. |
 | Tab과 Enter로 원본 열기, Escape로 닫고 다음 링크 클릭 | 닫기 버튼에서 첫 링크로 초점이 돌아왔다. 다음 원본의 ‘원본 JSON 열기’와 보드 링크의 Ctrl+클릭 모두 선택한 ID의 같은 출처 JSON을 열었다. |
 
-저장소 루트에서 다음 명령을 실행한다. 테스트는 독립 프론트 서버, 루프백 합성 원본, 설치된 Windows 브라우저를 사용한다. 응답 대기 중인 경우는 HTTP 연결의 종료를 관찰한다. 본문을 이미 읽은 경우에는 테스트에서 JSON 처리 결과를 돌려주는 순서를 제어한다. [집중 회귀](test/evidence-switch.test.mjs)
+저장소 루트에서 다음 명령을 실행한다. 테스트는 독립 프론트 서버, 루프백 합성 원본, 설치된 Windows 브라우저를 사용한다. 응답 대기 중인 경우는 HTTP 연결의 종료를 관찰한다. 본문을 모두 받은 경우에는 테스트에서 그 본문을 JSON 해석에 넘기는 시점을 제어한다. [집중 회귀](test/evidence-switch.test.mjs)
 
 ```powershell
 node --test frontend/test/evidence-switch.test.mjs
@@ -96,6 +96,19 @@ node --test --test-concurrency=1 frontend/test/*.test.mjs
 ```
 
 계약 `03d1f6c`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.107에서 집중 회귀 73개와 이를 포함한 프론트 전체 151개가 통과했다. 실패·스킵·취소는 모두 0개다. 재조회 대기 중 연타, 다시 받은 503, 404·500·502, 잘못된 JSON과 응답 필드, 닫은 요청의 취소, 이전 요청의 늦은 완료를 확인했다. 실제 제품의 Windows 파일 잠금은 통합 후 총괄이 검증한다. [대화상자 회귀](test/evidence-switch.test.mjs) · [보드·보고서·실제 파일 회귀](test/report-file.test.mjs)
+
+#### 원본 JSON의 PR 번호·시도·순번
+
+원본 대화상자는 선택한 ID의 GET 응답 본문을 한 번 읽는다. 세 정수는 브라우저의 `JSON.parse`가 제공하는 숫자 원문(`context.source`)으로 확인한다. 이렇게 하면 `9007199254740992` 다음의 `9007199254740993`도 원본에 적힌 숫자 그대로 읽을 수 있다. 메시지와 **원본 JSON 열기**는 같은 응답의 검증된 ID에 연결된다. 대화상자의 버튼과 링크는 기존 Bootstrap 5.3.8 MIT 구성을 사용한다. [v1 원본 형식](../contracts/v1.schema.json) · [공식 버튼 소스](https://github.com/twbs/bootstrap/blob/v5.3.8/scss/_buttons.scss) · [MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
+
+수정 전 `1a1b84c`에서 PR 42의 두 원본은 모두 HTTP 200이었고 대화상자에 표시된 순번과 원본 링크는 0개였다. Windows Chrome 158.0.8127.107에서는 이제 각 링크를 한 번 열어 `2차 · 순번 9007199254740992`와 `3차 · 순번 9007199254740993`을 구별했다. 원본 메시지와 JSON 링크가 두 건 모두 표시됐고, 각 GET은 1회, POST는 0회였다. 같은 검사에서 PR 번호 `9007199254740993`, 시도 `9007199254740992`, 310자리 순번도 원문과 대조했다. [원본 대화상자](src/features/pr-checks/evidence-dialog.mjs) · [Chrome 회귀](test/evidence-switch.test.mjs)
+
+아래 명령으로 통합 후보의 관찰값과 보완 후의 화면을 재현한다. Windows 10.0.26200, Node 26.13.1에서 503 뒤 동일 ID 수동 GET 1회, 연타와 닫기·전환, 잘못된 정수 거부, 목록·보드·보고서·조건부 재실행과 실제 파일 다운로드를 확인했다. 세 파일의 Node 집계는 68개 통과, 실패·스킵·취소 0개였다.
+
+```powershell
+git show a20d507:ops/evidence/product/large-sequence-candidate.json
+node --test --test-concurrency=1 frontend/test/evidence-switch.test.mjs frontend/test/report-open.test.mjs frontend/test/report-file.test.mjs
+```
 
 ### 화면에 표시된 보고서 저장
 

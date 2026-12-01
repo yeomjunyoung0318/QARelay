@@ -3,6 +3,23 @@ import { checkBadge, checkStates, commitSha, element, facts, formatUtc } from '.
 import { isReviewedAt } from '../../reviewed-at.mjs';
 
 const evidenceKinds = new Map([['check_result', '개별 검사'], ['workflow_result', '상위 작업']]);
+const evidenceIntegerFields = ['prNumber', 'attempt', 'sequence'];
+
+function reviveEvidenceInteger(key, value, context) {
+  if (!evidenceIntegerFields.includes(key)) return value;
+  if (typeof value !== 'number') return null;
+  const source = context?.source;
+  if (!source) return Number.isSafeInteger(value) && value > 0 ? String(value) : null;
+  if (/^[1-9]\d*$/.test(source)) return source;
+
+  // 소수·지수 표기에서는 마지막 유효 숫자가 소수점 오른쪽에 남는지 원문에서 확인한다.
+  const [coefficient, exponent = '0'] = source.toLowerCase().split('e');
+  const [whole, fraction = ''] = coefficient.split('.');
+  const digits = whole + fraction;
+  const decimalPoint = Math.max(0, whole.length + Number(exponent));
+  if (whole.startsWith('-') || !/[1-9]/.test(digits) || /[1-9]/.test(digits.slice(decimalPoint))) return null;
+  return Number.isSafeInteger(value) ? String(value) : source;
+}
 
 export function enableEvidenceDialog(dialog) {
   const body = dialog.querySelector('#evidence-body');
@@ -45,7 +62,7 @@ export function enableEvidenceDialog(dialog) {
       retry.setAttribute('aria-disabled', 'true');
       retry.classList.add('disabled');
       try {
-        const item = await requestJson(path, { signal: request.signal });
+        const item = await requestJson(path, { signal: request.signal }, reviveEvidenceInteger);
         if (!dialog.open || activeRequest !== request) return;
         showResult(...evidenceDetails(item, id, path));
       } catch (error) {
@@ -74,7 +91,7 @@ export function enableEvidenceDialog(dialog) {
 function evidenceDetails(item, id, path) {
   if (item.id !== id) throw new Error('요청한 증빙 ID와 원본이 다릅니다.');
   if (!isCommitSha(item.headSha) || !isIdentifier(item.checkId) || !isReviewedAt(item.observedAt) ||
-      ![item.prNumber, item.attempt, item.sequence].every(n => Number.isSafeInteger(n) && n > 0) ||
+      !evidenceIntegerFields.every(key => typeof item[key] === 'string') ||
       !evidenceKinds.has(item.kind) || !checkStates.has(item.status) ||
       ![true, false, null].includes(item.executed) || typeof item.message !== 'string') {
     throw new Error('원본 응답의 형식을 확인할 수 없습니다.');
