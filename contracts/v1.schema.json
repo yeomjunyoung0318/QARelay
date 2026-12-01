@@ -11,12 +11,20 @@
     {"$ref": "#/$defs/SummaryOutput"},
     {"$ref": "#/$defs/Handoff"},
     {"$ref": "#/$defs/HandoffWithChecks"},
+    {"$ref": "#/$defs/DemoRerunRequest"},
     {"$ref": "#/$defs/EventReceipt"},
     {"$ref": "#/$defs/Error"}
   ],
   "$defs": {
     "Identifier": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"},
     "Sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "DemoRerunRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedHeadSha": {"$ref": "#/$defs/Sha", "maxLength": 40}
+      }
+    },
     "UtcTime": {
       "type": "string",
       "format": "date-time",

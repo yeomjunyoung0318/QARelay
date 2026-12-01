@@ -141,6 +141,14 @@ function Invoke-ExampleChecks {
     Confirm-Check 'unavailable source has no link' (Test-Shape 'CheckRow' $row)
     $row.evidenceId = $board.checks[0].evidenceId
     Confirm-Check 'available source must have a link' (-not (Test-Shape 'CheckRow' $row))
+    $rerun = Read-Example 'demo-rerun-request.json'
+    Confirm-Check 'rerun carries displayed PR head' ((Test-Shape 'DemoRerunRequest' $rerun) -and $rerun.expectedHeadSha -ceq $demo.pr.headSha)
+    Confirm-Check 'legacy empty rerun body' (Test-Shape 'DemoRerunRequest' @{})
+    Confirm-Check 'rerun rejects shortened head' (-not (Test-Shape 'DemoRerunRequest' @{expectedHeadSha = 'abcd'}))
+    Confirm-Check 'rerun rejects uppercase head' (-not (Test-Shape 'DemoRerunRequest' @{expectedHeadSha = 'A' * 40}))
+    Confirm-Check 'rerun rejects extra newline' (-not (Test-Shape 'DemoRerunRequest' @{expectedHeadSha = $rerun.expectedHeadSha + [char]10}))
+    Confirm-Check 'rerun rejects null head' (-not (Test-Shape 'DemoRerunRequest' @{expectedHeadSha = $null}))
+    Confirm-Check 'rerun rejects alternate PR' (-not (Test-Shape 'DemoRerunRequest' @{expectedHeadSha = $rerun.expectedHeadSha; prNumber = 43}))
     return [ordered]@{ events = $allEvents.Count; initial = $demo.initialEvents.Count; rerun = $demo.rerunEvents.Count; statuses = $states.Count; priorShaEvents = $old.Count; additionalPrEvents = $additionalEvents.Count }
 }
 
