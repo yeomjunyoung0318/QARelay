@@ -63,7 +63,7 @@ Windows에서 실제 보드 사용과 장애 복구를 재현하거나 저장된
 저장소 루트의 Windows PowerShell에서 담당 경로에 해당하는 명령을 실행한다. 프론트 보고서 검증은 설치된 Windows 브라우저를 사용한다.
 
 ```powershell
-node --test frontend/test/frontend.test.mjs frontend/test/handoff-freshness.test.mjs frontend/test/rerun-feedback.test.mjs
+node --test (Get-ChildItem frontend/test -File -Filter '*.test.mjs').FullName
 py -3 -m unittest discover -s backend/tests -v
 py -3 -m unittest discover -s ai-server/tests -v
 ```

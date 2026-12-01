@@ -18,8 +18,8 @@
 - [x] RE-14 Windows Chrome에서 재실행 후 새로 보이는 이벤트와 현재 이력을 첫 클릭 1/9건, 반복 0/9건, 빈 PR 0/0건으로 구분했다. 각 POST 1회, 추가 GET 0회, 키보드 초점 유지. [수정 전](ops/evidence/product/rerun-feedback-before.json) · [수정 후](ops/evidence/product/rerun-feedback-after.json)
 - [x] RE-15 필수 이벤트와 원본의 UTC 관찰 시각을 대조한다. 65분 및 1µs 차이의 잘못된 검토 가능·인용은 각 2→0건이었고 같은 시점의 다른 표기와 다음 유효 시도는 통과했다. 로컬 CI 가져오기에서도 같은 시점은 설치·이력 각 1건, 1µs 차이는 각 0건이었다. [제품 전후](ops/VERIFY.md#re-15-필수-검사와-개별-원본의-관찰-시각) · [가져오기 실측](ops/evidence/ci-to-board/time-integrated.json)
 
-- [ ] RE-16 긴 검사 이력에서 해당 검사만 펼쳐 이전 시도를 찾는다. 390px Windows Chrome에서 12개 검사 × 24회의 288행이 전부 열려 문서가 54,019px였다. 첫 화면은 검사당 5행, 총 60행으로 줄이고 한 검사만 펼치면 해당 24회와 이전 SHA 원본까지 접근할 수 있어야 한다. 나머지 검사·총건수 보존과 추가 조회 0건을 확인한다. [측정값](ops/evidence/product/long-history-before.json)
-- [ ] RE-17 같은 이벤트의 UTC 소수 자릿수만 달라진 재전송을 중복으로 인정한다. PR 44에서 원본 바이트가 같고 .544000Z와 .544Z가 같은 순간인데 두 번째 가져오기가 HTTP 409·CLI 종료 4였다. 재전송은 200·이력 1건, 실제 1µs 차이와 내용 충돌은 409, 최초 시각 표기·원본 바이트는 보존한다. [기준 실행](ops/evidence/ci-to-board/replay-time-before.json)
+- [x] RE-16 긴 이력의 첫 화면을 288→60행, 390px 문서 높이를 54,019→12,808px로 줄였다. 키보드로 한 검사만 24행까지 펼쳐 이전 SHA의 실패 원본을 열었고 다른 검사는 5행씩 유지됐다. 펼침·줄이기 API 요청 0건, 원본 열기 1건. [화면](frontend/evidence/history/preview-390.png) · [통합 측정](ops/evidence/product/long-history-after.json)
+- [x] RE-17 같은 이벤트의 UTC 소수 자릿수만 달라진 재전송을 200 중복으로 처리했다. PR 44의 최초 시각 표기와 이력 1건·원본 바이트가 보존됐고 실제 1µs 차이는 409였다. Windows 백엔드 집중 4개, 전체 56개 통과. [수정 전](ops/evidence/ci-to-board/replay-time-before.json) · [통합 CLI 결과](ops/evidence/ci-to-board/replay-time-after.json)
 - [ ] RE-18 독립 Windows 검증에서 새 로컬 계약 실행부터 인수인계 화면의 원본 열기까지 한 흐름으로 측정한다. 기존 통합은 보관한 170개 검사 묶음을 사용했다. 목표 커밋을 미리 지정한 새 PR에서 실제 수집기 실행, 최초 수락·중복, 브라우저의 보류→검토 가능, 시각·인용·원본 일치와 첫 원본까지의 시간을 원시 기록으로 남긴다. [기존 검증 범위](ops/evidence/ci-to-board/integrated.json)
 
 후속 과제는 실제 관측에 따라 판정 회귀, 장애 복구, 보고서 정확성, 지연, 접근성·사용성 순으로 등록한다.

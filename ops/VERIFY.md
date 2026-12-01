@@ -161,4 +161,15 @@ Windows Chrome에서 새 합성 PR 45의 12개 검사에 각각 24개의 이벤�
 
 ```powershell
 node tests/e2e/long-history.mjs --target b26ab88 --baseline
+node tests/e2e/long-history.mjs --target 7791843
+```
+
+통합 제품 `7791843`에서 첫 화면은 검사당 5행·전체 60행, 문서 높이는 12,808px로 줄었다. Tab과 Space로 첫 검사만 24행까지 열었고, 다시 줄이면 초점이 버튼에 남고 총 60행으로 돌아왔다. 세 번의 펼침·줄이기에서 API 요청은 0건이었다. 이전 SHA의 1차 실패를 선택했을 때만 원본을 한 번 가져왔다. [통합 원시 결과](evidence/product/long-history-after.json) · [390px 화면](../frontend/evidence/history/preview-390.png) · [이전 SHA 실패 원본](../frontend/evidence/history/evidence-390.png)
+
+## RE-17 같은 검사 이벤트 재전송
+
+로컬 수집기 원본 파일을 그대로 두고 이벤트 시각만 .544000Z와 .544Z로 바꿔 두 번 가져왔다. `29da027`에서 첫 요청은 수락, 두 번째는 중복이었다. 이력 1건·최초 시각 문자열·원본 파일 해시는 보존됐다. 같은 ID에서 실제 시각이 1µs 다른 요청은 409였다. [기존 충돌](evidence/ci-to-board/replay-time-before.json) · [수정 후 영수증](evidence/ci-to-board/replay-time-after.json)
+
+```powershell
+py -3 -m unittest discover -s backend/tests -p test_event_replay_time.py -v
 ```
