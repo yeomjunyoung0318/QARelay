@@ -154,3 +154,11 @@ py -3 ops/ci/test_import_observed_at.py
 ```
 
 로컬 CI 가져오기 CLI의 기존 11개 회귀와 시각 집중 4개가 통과했다. 통합 제품 `64e5e10`에서도 1µs 차이는 처음부터 거절돼 원본·이력 0건이었고, 같은 순간을 .544000Z와 .544Z로 적은 경우에는 원본 1건과 이력 1건이 생겨 검토 가능으로 표시됐다. [가져오기 수정 전](evidence/ci-to-board/time-before.json) · [통합 CLI 결과](evidence/ci-to-board/time-integrated.json)
+
+## RE-16 여러 회차가 쌓인 검사 이력
+
+Windows Chrome에서 새 합성 PR 45의 12개 검사에 각각 24개의 이벤트를 넣고, 390px 화면에서 검사별 행 수와 문서 높이를 읽는다. 각 검사의 앞선 6회는 이전 SHA다. 수정 전 보드의 288건이 모두 첫 화면의 DOM에 만들어졌고 문서 높이는 54,019px였다. [측정 조건과 행 수](evidence/product/long-history-before.json)
+
+```powershell
+node tests/e2e/long-history.mjs --target b26ab88 --baseline
+```

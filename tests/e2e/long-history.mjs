@@ -77,25 +77,34 @@ try {
     assert.deepEqual(result.initial.perGroup, Array(checks).fill(5));
     assert.equal(result.initial.width, result.initial.scrollWidth);
     const startRequests = network.length;
-    const group = '#view details:first-of-type';
-    await page.click(group + ' button');
+    const toggle = '#view details:first-of-type button';
+    await page.tabTo(toggle);
+    await page.key('Space');
     await page.waitFor(() => document.querySelector('#view details a[data-evidence-id="ev-case-01-01"]')?.getClientRects().length);
     const visible = await page.evaluate(() => [...document.querySelectorAll('#view details')].map(d => d.querySelectorAll('ol li').length));
     assert.deepEqual(visible, [attempts, ...Array(checks - 1).fill(5)]);
     result.expandedRowsByGroup = visible;
-    result.requestsToExpand = network.length - startRequests;
-    assert.equal(result.requestsToExpand, 0);
+    assert.equal(await page.evaluate(s => document.activeElement.matches(s)
+      && document.activeElement.getAttribute('aria-expanded') === 'true', toggle), true);
+    await page.key('Space');
+    await page.waitFor(() => document.querySelector('#view details').querySelectorAll('ol li').length === 5);
+    result.rowsAfterCollapse = await page.evaluate(() => document.querySelectorAll('#view details ol li').length);
+    assert.equal(result.rowsAfterCollapse, checks * 5);
+    assert.equal(await page.evaluate(s => document.activeElement.matches(s)
+      && document.activeElement.getAttribute('aria-expanded') === 'false', toggle), true);
+    result.keyboardFocusPreserved = true;
+    await page.key('Space');
+    await page.waitFor(() => document.querySelector('#view details a[data-evidence-id="ev-case-01-01"]')?.getClientRects().length);
+    result.requestsToToggle = network.length - startRequests;
+    assert.equal(result.requestsToToggle, 0);
     await page.click('a[data-evidence-id="ev-case-01-01"]');
-    const detail = await page.waitFor(() => document.querySelector('dialog[open] .evidence-message') && document.querySelector('dialog').innerText);
-    assert.ok(detail.includes('실패') && detail.includes('case-01') && detail.includes('#45') && detail.includes('3'.repeat(40)));
+    const detail = await page.waitFor(() => document.querySelector('dialog[open] .evidence-message')
+      && Object.fromEntries([...document.querySelectorAll('dialog dt')].map(dt => [dt.textContent, dt.nextElementSibling.textContent])));
+    assert.deepEqual([detail['관찰 결과'], detail['검사'], detail.PR, detail.SHA], ['실패', 'case-01', '#45', '3'.repeat(40)]);
     result.oldestSource = 'ev-case-01-01';
     result.oldestSourceRequests = network.filter(path => path === '/api/evidence/' + result.oldestSource).length;
     assert.equal(result.oldestSourceRequests, 1);
     await page.key('Escape');
-    await page.click(group + ' button');
-    await page.waitFor(() => document.querySelector('#view details').querySelectorAll('ol li').length === 5);
-    result.rowsAfterCollapse = await page.evaluate(() => document.querySelectorAll('#view details ol li').length);
-    assert.equal(result.rowsAfterCollapse, checks * 5);
   }
   result.verified = true;
 } finally {

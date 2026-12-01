@@ -72,9 +72,11 @@ class Page {
   }
 
   async key(key) {
-    const keyCode = { Tab: 9, Enter: 13, Escape: 27 }[key];
-    for (const type of ['rawKeyDown', 'keyUp']) {
-      await this.send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: keyCode });
+    const keyCode = { Tab: 9, Enter: 13, Escape: 27, Space: 32 }[key];
+    const value = key === 'Space' ? ' ' : key;
+    const down = key === 'Space' ? 'keyDown' : 'rawKeyDown';
+    for (const type of [down, 'keyUp']) {
+      await this.send('Input.dispatchKeyEvent', { type, key: value, code: key, windowsVirtualKeyCode: keyCode });
     }
   }
 

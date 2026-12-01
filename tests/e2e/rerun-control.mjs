@@ -15,9 +15,7 @@ export async function submitDemoRerun(page, { keyboard = false } = {}) {
     observer.observe(button, { attributes: true, attributeFilter: ['aria-disabled'], attributeOldValue: true });
   });
   if (keyboard) {
-    for (const type of ['keyDown', 'keyUp']) {
-      await page.send('Input.dispatchKeyEvent', { type, key: ' ', code: 'Space', windowsVirtualKeyCode: 32 });
-    }
+    await page.key('Space');
   } else {
     await page.click('#rerun');
   }
