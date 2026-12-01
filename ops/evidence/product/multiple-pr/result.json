@@ -1,0 +1,290 @@
+{
+  "startedAt": "2026-12-01T19:25:13.279Z",
+  "platform": "Win32NT",
+  "windows": "10.0.26200",
+  "node": "v26.13.1",
+  "cases": [
+    {
+      "id": "multi-start",
+      "status": "passed",
+      "observed": {
+        "ports": {
+          "frontend": 51236,
+          "backend": 51237,
+          "ai": 51238
+        },
+        "pids": {
+          "ai": 27372,
+          "backend": 33736,
+          "frontend": 41996
+        }
+      },
+      "ms": 2006.9
+    },
+    {
+      "id": "initial-42",
+      "status": "passed",
+      "observed": {
+        "number": 42,
+        "headSha": "2222222222222222222222222222222222222222",
+        "requiredChecks": [
+          "unit-tests",
+          "checkout-flow"
+        ],
+        "review": "on_hold",
+        "checkout": "environment_blocked",
+        "checks": 7,
+        "events": 8,
+        "checkedCitationOwners": [
+          [
+            "ev-unit",
+            42
+          ],
+          [
+            "ev-checkout-blocked",
+            42
+          ],
+          [
+            "ev-report",
+            42
+          ],
+          [
+            "ev-keyboard",
+            42
+          ],
+          [
+            "ev-browser",
+            42
+          ],
+          [
+            "ev-visual",
+            42
+          ],
+          [
+            "ev-coverage",
+            42
+          ]
+        ]
+      },
+      "ms": 602.8
+    },
+    {
+      "id": "desktop-42-to-43",
+      "status": "passed",
+      "observed": {
+        "number": 43,
+        "headSha": "2222222222222222222222222222222222222222",
+        "requiredChecks": [
+          "checkout-flow"
+        ],
+        "review": "reviewable",
+        "checkout": "passed",
+        "checks": 1,
+        "events": 1,
+        "checkedCitationOwners": [
+          [
+            "ev-pr43-checkout-passed",
+            43
+          ]
+        ]
+      },
+      "ms": 450
+    },
+    {
+      "id": "rerun-43",
+      "status": "passed",
+      "observed": {
+        "number": 43,
+        "headSha": "2222222222222222222222222222222222222222",
+        "requiredChecks": [
+          "checkout-flow"
+        ],
+        "review": "on_hold",
+        "checkout": "failed",
+        "checks": 1,
+        "events": 2,
+        "checkedCitationOwners": [
+          [
+            "ev-pr43-checkout-failed",
+            43
+          ]
+        ]
+      },
+      "ms": 610.4
+    },
+    {
+      "id": "narrow-43-to-42",
+      "status": "passed",
+      "observed": {
+        "number": 42,
+        "headSha": "2222222222222222222222222222222222222222",
+        "requiredChecks": [
+          "unit-tests",
+          "checkout-flow"
+        ],
+        "review": "on_hold",
+        "checkout": "environment_blocked",
+        "checks": 7,
+        "events": 8,
+        "checkedCitationOwners": [
+          [
+            "ev-unit",
+            42
+          ],
+          [
+            "ev-checkout-blocked",
+            42
+          ],
+          [
+            "ev-report",
+            42
+          ],
+          [
+            "ev-keyboard",
+            42
+          ],
+          [
+            "ev-browser",
+            42
+          ],
+          [
+            "ev-visual",
+            42
+          ],
+          [
+            "ev-coverage",
+            42
+          ]
+        ]
+      },
+      "ms": 572.6
+    },
+    {
+      "id": "rerun-42",
+      "status": "passed",
+      "observed": {
+        "number": 42,
+        "headSha": "2222222222222222222222222222222222222222",
+        "requiredChecks": [
+          "unit-tests",
+          "checkout-flow"
+        ],
+        "review": "reviewable",
+        "checkout": "passed",
+        "checks": 7,
+        "events": 9,
+        "checkedCitationOwners": [
+          [
+            "ev-unit",
+            42
+          ],
+          [
+            "ev-checkout-pass",
+            42
+          ],
+          [
+            "ev-report",
+            42
+          ],
+          [
+            "ev-keyboard",
+            42
+          ],
+          [
+            "ev-browser",
+            42
+          ],
+          [
+            "ev-visual",
+            42
+          ],
+          [
+            "ev-coverage",
+            42
+          ]
+        ]
+      },
+      "ms": 556.2
+    },
+    {
+      "id": "repeat-42-and-revisit-43",
+      "status": "passed",
+      "observed": {
+        "pr42History": 9,
+        "browserPosts": [
+          "/api/demo/prs/43/rerun",
+          "/api/demo/prs/42/rerun",
+          "/api/demo/prs/42/rerun"
+        ],
+        "pr43": {
+          "number": 43,
+          "headSha": "2222222222222222222222222222222222222222",
+          "requiredChecks": [
+            "checkout-flow"
+          ],
+          "review": "on_hold",
+          "checkout": "failed",
+          "checks": 1,
+          "events": 2,
+          "checkedCitationOwners": [
+            [
+              "ev-pr43-checkout-failed",
+              43
+            ]
+          ]
+        }
+      },
+      "ms": 665.1
+    },
+    {
+      "id": "default-config-separate-db",
+      "status": "passed",
+      "observed": {
+        "services": {
+          "ports": {
+            "frontend": 52651,
+            "backend": 52652,
+            "ai": 52653
+          },
+          "pids": {
+            "ai": 21560,
+            "backend": 24592,
+            "frontend": 2820
+          }
+        },
+        "listed": [
+          42
+        ],
+        "unregistered43": 404,
+        "single42": 8,
+        "multi42": 9,
+        "multi43": 2
+      },
+      "ms": 997.6
+    },
+    {
+      "id": "cleanup",
+      "status": "passed",
+      "errors": [],
+      "browserExit": 0
+    }
+  ],
+  "targetCommit": "cdd5aae2474b6343a81edfae98b95d6998248036",
+  "python": "Python 3.12.10",
+  "browser": {
+    "browser": "Chrome/158.0.8127.37",
+    "platform": "Win32",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "viewport": [
+      1440,
+      1000
+    ]
+  },
+  "counts": {
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0,
+    "not_run": 0
+  },
+  "finishedAt": "2026-12-01T19:25:21.509Z"
+}
