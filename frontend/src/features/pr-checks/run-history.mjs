@@ -1,9 +1,11 @@
-import { evidencePath } from '../../api.mjs';
+import { boardUrl, evidencePath, readSubmittedAttempt } from '../../api.mjs';
 import { checkBadge, commitSha, element, evidenceLink, formatUtc, viewTitle } from '../../presentation.mjs';
 
 const initialEventLimit = 5;
 
-export function renderHistory(container, board) {
+export function renderHistory(container, board, params = new URLSearchParams()) {
+  const target = readSubmittedAttempt(params, board.pr.number);
+  if (target !== undefined) return renderSubmittedHistory(container, board, target);
   const groups = new Map();
   for (const event of board.history) {
     if (!groups.has(event.checkId)) groups.set(event.checkId, []);
@@ -17,10 +19,7 @@ export function renderHistory(container, board) {
   }
   const list = element('div', 'list-group');
   for (const [checkId, events] of groups) {
-    const group = element('details', 'list-group-item p-0');
-    group.open = events.length > 1;
-    group.append(element('summary', 'p-3 fw-semibold', checkId,
-      element('span', 'ms-2 fw-normal small text-body-secondary', `이벤트 ${events.length}건`)));
+    const group = historyGroup(checkId, events.length, events.length > 1);
     const ordered = events.toSorted((a, b) => {
       const currentFirst = Number(b.headSha === board.pr.headSha) - Number(a.headSha === board.pr.headSha);
       return currentFirst || a.headSha.localeCompare(b.headSha) || b.attempt - a.attempt || b.sequence - a.sequence;
@@ -36,6 +35,45 @@ export function renderHistory(container, board) {
     list.append(group);
   }
   container.append(list);
+}
+
+function historyGroup(label, count, open) {
+  const group = element('details', 'list-group-item p-0',
+    element('summary', 'p-3 fw-semibold', label,
+      element('span', 'ms-2 fw-normal small text-body-secondary', `이벤트 ${count}건`)));
+  group.open = open;
+  return group;
+}
+
+function renderSubmittedHistory(container, board, target) {
+  const firstOpen = !container.childElementCount;
+  const all = element('a', 'small link-offset-2', '전체 이력 보기');
+  all.href = boardUrl(board.pr.number, 'history');
+  container.replaceChildren(viewTitle('제출 이력'));
+  let events = [];
+  if (target) {
+    container.append(element('p', 'small text-body-secondary my-2', `PR #${board.pr.number} · `,
+      target.headSha === board.pr.headSha ? '대상 SHA ' : '이전 SHA ', commitSha(target.headSha)));
+    events = board.history.filter(event => event.prNumber === board.pr.number && event.headSha === target.headSha &&
+      event.checkId === target.checkId && event.attempt === target.attempt);
+  }
+  if (!events.length) {
+    const status = element('p', 'my-3', target ? `${target.checkId} ${target.attempt}차에 일치하는 제출이 없습니다.` :
+      '제출 이력의 대상을 확인할 수 없습니다.');
+    status.tabIndex = -1;
+    container.append(status, all);
+    if (firstOpen) status.focus();
+    return;
+  }
+  const group = historyGroup(`${target.checkId} · ${target.attempt}차`, events.length, true);
+  const summary = group.querySelector('summary');
+  summary.classList.add('focus-ring');
+  const rows = element('ol', 'list-unstyled mb-0');
+  for (const event of events.toSorted((a, b) => b.sequence - a.sequence)) rows.append(historyRow(event, board.pr.headSha));
+  group.append(rows);
+  container.append(element('p', 'small mb-2', '각 순번은 제출 당시의 관찰 결과를 표시합니다.'),
+    element('div', 'list-group mb-3', group), all);
+  if (firstOpen) summary.focus();
 }
 
 function historyToggle(checkId, attempts, remaining, headSha) {

@@ -45,7 +45,7 @@ summary:focus-visible, a:focus-visible, button:focus-visible, select:focus-visib
   .checks-table, .checks-table tbody { display: block; }
   .checks-table tr {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     align-items: center;
     padding: .75rem 1rem;
     gap: .35rem .75rem;

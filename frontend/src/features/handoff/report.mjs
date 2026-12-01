@@ -38,19 +38,20 @@ export function renderHandoff(container, report, reviewedAt, checks) {
       element('div', 'col-xl-6', element('section', 'card card-body',
         element('h3', 'h6 fw-semibold mb-3', '보고서 기준'),
         facts(fields),
-        ...reportEvidence(report.prNumber, sources, checks))),
+        ...reportEvidence(report, sources, checks))),
       element('div', 'col-xl-6', summaryCard)));
 }
 
-function reportEvidence(prNumber, sources, checks) {
+function reportEvidence(report, sources, checks) {
   const detailed = Array.isArray(checks);
   const heading = element('h4', 'h6 border-top pt-3 mt-3', detailed ? '검사별 결과' : '원본 근거');
   if (detailed) {
-    return [heading, checks.length ? createCheckTable('보고서 검사별 결과', checks) :
+    const pr = { number: report.prNumber, headSha: report.headSha };
+    return [heading, checks.length ? createCheckTable('보고서 검사별 결과', checks, pr) :
       element('p', 'small text-body-secondary mb-0', '보고서에 포함된 검사가 없습니다.')];
   }
   const board = element('a', 'small align-self-start mt-3', '검사 보드 열기');
-  board.href = boardUrl(prNumber);
+  board.href = boardUrl(report.prNumber);
   return [heading, sourceList([...sources.keys()], sources), board];
 }
 
