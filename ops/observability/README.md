@@ -30,3 +30,11 @@ py -3 -m ops.observability.flow_snapshot ops/evidence/observability/ai-off-befor
 ```
 
 Prometheus 출력은 해당 합성 실행에 대한 gauge다. 기록한 원본, 대상 SHA, Windows 지연 결과는 [전후 비교](../evidence/observability/README.md), 추가 운영 도구를 기동할 때 필요한 승인은 [운영 인계](../HANDOFF.md)에 있다.
+
+## 실행 중인 로컬 AI가 종료되는 경우
+
+```powershell
+node tests/e2e/measure-ai-outage.mjs --target 5e7ea74 --samples 7
+```
+
+실제 데모 요약을 확인한 뒤 그 측정이 시작한 AI 프로세스를 종료한다. 프론트에서 보고서를 반복 조회하고, 중간에 PR을 재실행해 판정·원본이 최신 시도로 바뀌는지도 대조한다. AI를 복구한 뒤 첫 보고서에서 데모 요약과 같은 원본이 나와야 통과한다. 시간은 각 보고서 GET의 본문 수신까지의 왕복 ms다. 이벤트 POST부터 잰 누적 시간은 위의 `measure_flow`가 기록한다. [초기 Windows 7개 표본](../evidence/observability/unexpected-ai-outage-before.json)
