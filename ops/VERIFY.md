@@ -150,4 +150,7 @@ Windows에서 PR 42의 필수 결제 검사에 새 시도 4건을 차례대로 �
 
 ```powershell
 py -3 -m unittest discover -s backend/tests -k observation_time -v
+py -3 ops/ci/test_import_observed_at.py
 ```
+
+로컬 CI 가져오기 CLI의 기존 11개 회귀와 시각 집중 4개가 통과했다. 통합 제품 `64e5e10`에서도 1µs 차이는 처음부터 거절돼 원본·이력 0건이었고, 같은 순간을 .544000Z와 .544Z로 적은 경우에는 원본 1건과 이력 1건이 생겨 검토 가능으로 표시됐다. [가져오기 수정 전](evidence/ci-to-board/time-before.json) · [통합 CLI 결과](evidence/ci-to-board/time-integrated.json)

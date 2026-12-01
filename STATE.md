@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~14의 로컬 인수 완료. RE-15는 필수 검사 원본과 이벤트의 UTC 관찰 시각을 대조한다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~15의 로컬 인수 완료. RE-16은 288행의 이력에서 해당 검사만 펼치는 프론트 변경을 진행 중이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -60,3 +60,4 @@
 | 2026-12-02 05:01 KST | run_3da2740439dd · 총괄 RE-16 기준 측정 | b26ab88 | 새 합성 PR의 12개 검사 × 24회, 이전 SHA 6회씩을 Windows Chrome 390px에서 열었다. 12개 묶음이 모두 열린 채 288행, 문서 높이 54,019px였다. [측정](ops/evidence/product/long-history-before.json) | 기존 프론트 실제 설정 확인 후 검사별 최초 5행 표시 배정. `node tests/e2e/long-history.mjs`로 이전 SHA 원본과 펼침·접기를 검증 |
 | 2026-12-02 05:03 KST | task_2741b724e2b6 · ctx_98d60c5d1016 | 1d8599a → 69c00b3 | 기존 프론트의 Win32NT·Astra Max·깨끗한 HEAD 및 fast-forward 확인 후 RE-16 이력 표시 수정 승인 | 전체 이력·키보드 펼침·원본 이동 결과 검토 |
 | 2026-12-02 05:04 KST | task_73c95a11ec44 · ctx_f88695ba7370 및 총괄 | 9c5e005 → f39c3ab | UTC를 문자열 또는 초 단위 반올림 없이 같은 순간으로 비교하는 순수 판정 검토. 백엔드 52개·계약 172개 통과, 통합 세 서비스 4/4개 측정. 불일치 2건의 잘못된 검토 가능 2→0, 잘못된 보고서·요약 인용 2→0, 이후 정상 시도 복구. [결과](ops/evidence/product/evidence-time-after.json) | 운영 워커의 시각 검증 제출 뒤 실제 가져오기 2건 확인. RE-16 프론트는 기존 배정 계속 |
+| 2026-12-02 05:06 KST | task_8990fa2712b7 · ctx_4a56b15085ed 및 총괄 | bdec3b5 → 64e5e10 | 가져오기 집중 4개·기존 11개 통과. 원본 바이트와 재전송 이력 1건 보존을 검토했다. 합친 백엔드·프론트·CLI에서 시각이 1µs 다른 묶음은 종료 2·설치/이력 0, 같은 시점의 서로 다른 표기는 종료 0·설치/이력 1로 확인했다. [통합 측정](ops/evidence/ci-to-board/time-integrated.json) | RE-16 프론트 제출 뒤 `node tests/e2e/long-history.mjs`. 통합본에서는 독립 운영 워커가 새로 실행한 로컬 계약 검사를 Windows 인수인계 화면에서 확인 |

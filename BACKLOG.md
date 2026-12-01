@@ -16,9 +16,7 @@
 - [x] RE-12 보고서를 여는 사이 새 이벤트가 들어와도 판정·원본·기준 시각이 같은 평가를 가리킨다. Windows Chrome에서 스킵, 통과, AI 중단 중 실패 3/3개 일치. 새 서버는 보드·보고서를 각 한 번 조회했고 이전 서버 호환도 3/3개 통과했다. [통합 결과](ops/evidence/product/handoff-freshness-after.json) · [기존 동작](ops/evidence/product/handoff-freshness-before.json)
 - [x] RE-13 로컬 계약 검사 묶음을 한 명령으로 반영한다. 정상·중복·충돌·중단 복구 등 Windows 집중 11/11개 통과. 통합 제품에서 PR 44의 이력은 첫 수집·재전송 후 각 1건이었고 데모 요약이 원본을 인용했다. [재현 명령](ops/ci/README.md) · [통합 증빙](ops/evidence/ci-to-board/integrated.json)
 - [x] RE-14 Windows Chrome에서 재실행 후 새로 보이는 이벤트와 현재 이력을 첫 클릭 1/9건, 반복 0/9건, 빈 PR 0/0건으로 구분했다. 각 POST 1회, 추가 GET 0회, 키보드 초점 유지. [수정 전](ops/evidence/product/rerun-feedback-before.json) · [수정 후](ops/evidence/product/rerun-feedback-after.json)
-- [ ] RE-15 필수 검사 이벤트와 개별 원본의 관찰 시각을 대조한다. 세 서비스를 통해 65분 차이와 1마이크로초 차이 모두 검토 가능으로 처리되고 보고서가 불일치 원본을 인용하는 것을 확인했다. 시각이 다른 2건은 보류, 동일 시점의 표기 차이와 다음 유효 시도 2건은 통과해야 한다. [기준 결과](ops/evidence/product/evidence-time-before.json)
-
-RE-15의 로컬 CI 가져오기에서는 같은 시점을 `.544Z`와 `.544000Z`로 표현한 정상 묶음도 거절됐다. 동일 시점은 설치·이력 각 1건, 1µs 차이는 설치·이력 각 0건으로 확인한다. [가져오기 기준 측정](ops/evidence/ci-to-board/time-before.json)
+- [x] RE-15 필수 이벤트와 원본의 UTC 관찰 시각을 대조한다. 65분 및 1µs 차이의 잘못된 검토 가능·인용은 각 2→0건이었고 같은 시점의 다른 표기와 다음 유효 시도는 통과했다. 로컬 CI 가져오기에서도 같은 시점은 설치·이력 각 1건, 1µs 차이는 각 0건이었다. [제품 전후](ops/VERIFY.md#re-15-필수-검사와-개별-원본의-관찰-시각) · [가져오기 실측](ops/evidence/ci-to-board/time-integrated.json)
 
 - [ ] RE-16 긴 검사 이력에서 해당 검사만 펼쳐 이전 시도를 찾는다. 390px Windows Chrome에서 12개 검사 × 24회의 288행이 전부 열려 문서가 54,019px였다. 첫 화면은 검사당 5행, 총 60행으로 줄이고 한 검사만 펼치면 해당 24회와 이전 SHA 원본까지 접근할 수 있어야 한다. 나머지 검사·총건수 보존과 추가 조회 0건을 확인한다. [측정값](ops/evidence/product/long-history-before.json)
 
