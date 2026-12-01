@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~36의 로컬 인수를 완료했다. RE-37은 미해결 항목의 평가, RE-38은 보고서 인용에서 원본을 직접 여는 작업이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~37의 로컬 인수를 완료했다. RE-38은 보고서 인용에서 원본을 직접 여는 작업이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -145,3 +145,5 @@
 | 2026-12-02 08:29 KST | run_3da2740439dd · 총괄 RE-38 | 3b23f9b | 실제 세 프로세스의 390px 보고서에서 미해결 6행 모두 ID는 있었지만 행 안 링크는 0개였다. 별도 인용 목록에서 결제 원본을 열어 GET 1건·같은 SHA·미실행을 확인했다. 첫 시도의 네트워크 관찰 누락을 보완해 제품 요청을 다시 측정했다. [관찰](ops/evidence/product/inline-citations-before.json) | RE-34 인수 후 기존 프론트에 인용 링크 배정. `node tests/e2e/report-inline-sources.mjs --target <SHA>`로 각 행의 원본·초점·요청 수를 확인 |
 | 2026-12-02 08:32 KST | task_424376d20001 · ctx_8be73f60838b 및 총괄 | 44e6d84 → 930cbbc | RE-34의 Windows 파일 잠금 중 필수 검토 보류, 해제 후 같은 창에서 재조회 1회·200·검토 가능과 이력 9건을 확인했다. 큰 순번 2건은 정확한 문자열과 원본 링크를 표시했고, 기존 원본 전환 2경로도 통과했다. [잠금](ops/evidence/product/busy-original-after.json) · [순번](ops/evidence/product/large-sequence-after.json) · [전환](ops/evidence/product/busy-original-switch-regression.json) | 같은 프론트 워커에 RE-38 인용 링크 배정. `node tests/e2e/report-inline-sources.mjs --target <SHA>` |
 | 2026-12-02 08:32 KST | task_3f99894f4074 · ctx_b7751a80e654 | 3b23f9b / e27ca23 | RE-36 독립 인수의 고유 조건 7개 통과, 잔여 실패·스킵·미실행 0. 최초 검증기에서 콘솔 호스트를 분류하지 못한 2건을 보존했고 해당 두 조건만 다시 확인했다. 두 비활성 진입점 모두 현재 원본 7건·이력 8건, 보고서 4건에 요약 호출 0건이었다. [최초 기록과 재검증](ops/evidence/product/disabled-ai-settings/README.md) | RE-37 요약 평가기 제출을 검토하고 `py -3 tests/e2e/summary-evaluation.py --target <통합 SHA>` |
+| 2026-12-02 08:34 KST | task_06d2188c408f · ctx_4cad89d1d6f5 및 총괄 | be198db → bdcfdde | RE-37의 구역별 문장 개수 비교와 AI 서버 21개 회귀를 검토했다. 독립 CLI/HTTP에서 정상 5/5·33행, 잘못된 위치·중복·누락은 각각 4/5·종료 1·미측정 0건. [네 결과](ops/evidence/ai-evaluation-sections-after.json) | 기존 RE-38 프론트 제출과 원본 선택 경로 검토 |
+| 2026-12-02 08:34 KST | task_7bba690bbed8 · ctx_343bc5651d4a | 44e6d84 → 60ef196 | Windows 네이티브·이번 스레드 실제 Astra Max·깨끗한 워커 HEAD를 확인하고 RE-38을 승인했다. | `node tests/e2e/report-inline-sources.mjs --target <통합 SHA>` |

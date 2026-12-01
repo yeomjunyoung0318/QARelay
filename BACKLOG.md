@@ -57,7 +57,7 @@
 
 - [x] RE-36 잘못된 AI 기한 또는 포트·주소가 남아 있어도 `--without-ai`와 `QA_AI_ENABLED=0`으로 데모가 시작됐다. Windows에서 두 경우 모두 이력 8건, 현재 원본 7개, 검토 보류를 확인했다. 보고서 네 건의 요약 호출은 0건이고 활성 대조군은 1건이었다. [변경 전 두 시작 실패](ops/evidence/product/disabled-ai-settings-before.json) · [7개 조건의 독립 인수](ops/evidence/product/disabled-ai-settings/README.md)
 
-- [ ] RE-37 합성 요약에서 통과한 검사를 미해결 목록에 넣거나 실제 미해결 한 줄을 두 번 넣어도 평가기는 5개 모두 통과로 집계했다. 요약과 미해결 목록 각각에 기대한 행과 출현 횟수를 대조한다. 정상 보고서와 한 항목이 실제로 누락된 대조군도 같은 로컬 HTTP 평가에서 확인한다. [수정 전 네 가지 평가 결과](ops/evidence/ai-evaluation-sections-before.json)
+- [x] RE-37 평가기가 통과한 검사를 미해결 목록에 넣은 경우와 같은 미해결 행을 두 번 넣은 경우를 각각 초과 한 행으로 검출했다. 정상 데모는 5/5, 두 추가 오류와 원래 항목 누락은 각각 4/5·종료 1, 미측정 0건이었다. [이전 오판](ops/evidence/ai-evaluation-sections-before.json) · [네 가지 Windows HTTP 평가](ops/evidence/ai-evaluation-sections-after.json)
 
 - [ ] RE-38 PR 42의 데모 요약에서 미해결 항목 6개에 원본 ID가 표시되지만, 해당 줄에서 열 수 있는 원본은 0개였다. QA 담당자가 읽고 있는 인용에서 현재 PR·SHA의 원본을 열고 같은 위치로 돌아올 수 있게 한다. 표시와 파일의 문구, 요약 미제공 처리, 클릭 전 원본 요청 0건을 유지한다. [390px Windows 측정](ops/evidence/product/inline-citations-before.json)
 

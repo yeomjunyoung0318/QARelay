@@ -1,0 +1,143 @@
+{
+  "productSha": "bdcfdde729c64d4357e74c30fb26a5f567a82d4a",
+  "windows": "10.0.26200",
+  "python": "3.12.10",
+  "startedAt": "2026-12-01T23:33:45.741125+00:00",
+  "scenarios": [
+    {
+      "scenario": "control",
+      "modifiedLines": [],
+      "exitCode": 0,
+      "cases": [
+        "initial-seven-statuses PASS",
+        "reviewable-with-optional-failure PASS",
+        "outcomes-without-execution-evidence PASS",
+        "empty-scope PASS",
+        "preserve-backend-hold PASS"
+      ],
+      "result": {
+        "mode": "demo",
+        "cases": 5,
+        "scored": 5,
+        "passed": 5,
+        "failed": 0,
+        "unmeasured": 0,
+        "factLines": 33,
+        "expectedEvidenceIds": 11,
+        "expectedNextSteps": 12,
+        "errors": {
+          "unsupportedFactLines": 0,
+          "missingFactLines": 0,
+          "wrongReview": 0,
+          "wrongNextSteps": 0,
+          "missingNextSteps": 0,
+          "extraEvidenceIds": 0,
+          "missingEvidenceIds": 0
+        }
+      }
+    },
+    {
+      "scenario": "passed-listed-as-unresolved",
+      "modifiedLines": [
+        "필수 검사 unit-tests · 통과 [ev-unit]"
+      ],
+      "exitCode": 1,
+      "cases": [
+        "initial-seven-statuses PASS",
+        "reviewable-with-optional-failure FAIL {\"unsupportedFactLines\": 1, \"missingFactLines\": 0, \"wrongReview\": 0, \"wrongNextSteps\": 0, \"missingNextSteps\": 0, \"extraEvidenceIds\": 0, \"missingEvidenceIds\": 0}",
+        "outcomes-without-execution-evidence PASS",
+        "empty-scope PASS",
+        "preserve-backend-hold PASS"
+      ],
+      "result": {
+        "mode": "demo",
+        "cases": 5,
+        "scored": 5,
+        "passed": 4,
+        "failed": 1,
+        "unmeasured": 0,
+        "factLines": 34,
+        "expectedEvidenceIds": 11,
+        "expectedNextSteps": 12,
+        "errors": {
+          "unsupportedFactLines": 1,
+          "missingFactLines": 0,
+          "wrongReview": 0,
+          "wrongNextSteps": 0,
+          "missingNextSteps": 0,
+          "extraEvidenceIds": 0,
+          "missingEvidenceIds": 0
+        }
+      }
+    },
+    {
+      "scenario": "duplicate-unresolved",
+      "modifiedLines": [
+        "선택 검사 report-format · 실패 [ev-report]"
+      ],
+      "exitCode": 1,
+      "cases": [
+        "initial-seven-statuses PASS",
+        "reviewable-with-optional-failure FAIL {\"unsupportedFactLines\": 1, \"missingFactLines\": 0, \"wrongReview\": 0, \"wrongNextSteps\": 0, \"missingNextSteps\": 0, \"extraEvidenceIds\": 0, \"missingEvidenceIds\": 0}",
+        "outcomes-without-execution-evidence PASS",
+        "empty-scope PASS",
+        "preserve-backend-hold PASS"
+      ],
+      "result": {
+        "mode": "demo",
+        "cases": 5,
+        "scored": 5,
+        "passed": 4,
+        "failed": 1,
+        "unmeasured": 0,
+        "factLines": 34,
+        "expectedEvidenceIds": 11,
+        "expectedNextSteps": 12,
+        "errors": {
+          "unsupportedFactLines": 1,
+          "missingFactLines": 0,
+          "wrongReview": 0,
+          "wrongNextSteps": 0,
+          "missingNextSteps": 0,
+          "extraEvidenceIds": 0,
+          "missingEvidenceIds": 0
+        }
+      }
+    },
+    {
+      "scenario": "omitted-unresolved",
+      "modifiedLines": [
+        "선택 검사 report-format · 실패 [ev-report]"
+      ],
+      "exitCode": 1,
+      "cases": [
+        "initial-seven-statuses PASS",
+        "reviewable-with-optional-failure FAIL {\"unsupportedFactLines\": 0, \"missingFactLines\": 1, \"wrongReview\": 0, \"wrongNextSteps\": 0, \"missingNextSteps\": 0, \"extraEvidenceIds\": 0, \"missingEvidenceIds\": 0}",
+        "outcomes-without-execution-evidence PASS",
+        "empty-scope PASS",
+        "preserve-backend-hold PASS"
+      ],
+      "result": {
+        "mode": "demo",
+        "cases": 5,
+        "scored": 5,
+        "passed": 4,
+        "failed": 1,
+        "unmeasured": 0,
+        "factLines": 32,
+        "expectedEvidenceIds": 11,
+        "expectedNextSteps": 12,
+        "errors": {
+          "unsupportedFactLines": 0,
+          "missingFactLines": 1,
+          "wrongReview": 0,
+          "wrongNextSteps": 0,
+          "missingNextSteps": 0,
+          "extraEvidenceIds": 0,
+          "missingEvidenceIds": 0
+        }
+      }
+    }
+  ],
+  "finishedAt": "2026-12-01T23:33:47.132908+00:00"
+}
