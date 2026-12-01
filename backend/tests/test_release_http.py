@@ -1,10 +1,78 @@
 import json
 from datetime import UTC, datetime
 
+from local_ai import running_ai_process, start_demo_ai
 from local_service import BackendProcessTest, check_row, example
 
 
 class ReleaseHTTPTests(BackendProcessTest):
+    def test_required_observation_time_controls_review_sources_and_demo_citations(self):
+        cases = (
+            ("copied-time", "2026-01-12T11:15:00Z", "2026-01-12T10:10:00Z", False),
+            ("fraction", "2026-01-12T11:16:00.125Z", "2026-01-12T11:16:00.125000Z", True),
+            ("microsecond", "2026-01-12T11:17:00.123401Z", "2026-01-12T11:17:00.123400Z", False),
+            ("recovered", "2026-01-12T11:18:00Z", "2026-01-12T11:18:00Z", True),
+            ("whole-second", "2026-01-12T11:19:00.000000Z", "2026-01-12T11:19:00Z", True),
+        )
+        self.refused_socket.close()
+        with running_ai_process(self):
+            self.start_backend(timeout_ms=1000)
+            initial = self.rerun()
+            self.assertEqual(initial["reviewState"], "reviewable")
+            history = list(initial["history"])
+            original_times = {}
+            for attempt, (name, event_time, source_time, matches) in enumerate(cases, 3):
+                with self.subTest(case=name):
+                    event = self.observation(name, attempt=attempt, observedAt=source_time)
+                    event["observedAt"] = event_time
+                    self.request("POST", "/api/events", event, status=201)
+                    history.append(event)
+                    board = self.board()
+                    row = check_row(board)
+                    report = self.handoff()
+                    source_id = event["evidenceId"]
+                    path = f"/api/evidence/{source_id}"
+                    original_times[path] = source_time
+                    expected_state = "reviewable" if matches else "on_hold"
+                    self.assertEqual((board["reviewedAt"], row["attempt"]), (event_time, attempt))
+                    self.assertCountEqual(board["history"], history)
+                    self.assertEqual(self.request("GET", path)["observedAt"], source_time)
+                    self.assertEqual((board["reviewState"], report["reviewState"]), (expected_state, expected_state))
+                    self.assertEqual(report["headSha"], event["headSha"])
+                    self.assertEqual(report["summaryMode"], "demo")
+                    self.assertEqual(source_id in report["summary"]["evidenceIds"], matches)
+                    report_links = {item["id"]: item["sourceUrl"] for item in report["evidence"]}
+                    self.assertEqual(source_id in report_links, matches)
+                    self.assertEqual(report_links.get(source_id), row["sourceUrl"])
+                    self.assertEqual(event["checkId"] in report["unverified"], not matches)
+                    expected = (("passed", "observed", source_id, path) if matches
+                                else ("unknown", "evidence_mismatch", None, None))
+                    self.assertEqual((row["status"], row["reason"], row["evidenceId"], row["sourceUrl"]), expected)
+
+            self.stop_backend()
+            self.start_backend(timeout_ms=1000)
+            self.assertCountEqual(self.board()["history"], history)
+            for path, source_time in original_times.items():
+                self.assertEqual(self.request("GET", path)["observedAt"], source_time)
+
+    def test_optional_observation_time_mismatch_is_omitted_from_summary_input(self):
+        stub = start_demo_ai(self)
+        self.start_backend()
+        self.rerun()
+        # 계약상 먼 미래에도 인접한 두 마이크로초를 구별해야 한다.
+        event = self.observation("optional-time", checkId="report-format", attempt=3, status="failed",
+                                 observedAt="9999-12-31T23:59:59.999999Z")
+        event["observedAt"] = "9999-12-31T23:59:59.999998Z"
+        self.request("POST", "/api/events", event, status=201)
+        stub.body = json.dumps(dict(example("summary-output.json"), evidenceIds=[event["evidenceId"]])).encode()
+        report = self.handoff()
+        prepared = stub.received[-1][1]
+        row = check_row(prepared, event["checkId"])
+        self.assertEqual((row["required"], row["status"], row["evidenceId"]), (False, "unknown", None))
+        self.assertEqual((prepared["reviewedAt"], report["reviewState"]), (event["observedAt"], "reviewable"))
+        self.assertEqual((report["summaryMode"], report["summary"]), ("unavailable", None))
+        self.assertNotIn(event["evidenceId"], {item["id"] for item in report["evidence"]})
+
     def test_prior_sha_alone_yields_missing_required_rows_and_query_time(self):
         old = self.demo["initialEvents"][0]
         self.use_demo_events([old], self.demo["rerunEvents"])

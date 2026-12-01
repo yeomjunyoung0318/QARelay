@@ -57,6 +57,7 @@ def evaluate_check(pr, event, source):
         or source["prNumber"] != pr["number"]
         or source["headSha"] != pr["headSha"]
         or any(source[field] != event[field] for field in fields)
+        or datetime.fromisoformat(source["observedAt"]) != datetime.fromisoformat(event["observedAt"])
     ):
         return "unknown", "evidence_mismatch", None
     if source["kind"] != "check_result":

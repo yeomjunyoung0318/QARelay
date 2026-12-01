@@ -1,9 +1,29 @@
 import json
+import os
+import subprocess
+import sys
 import time
+from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 
-from local_service import example
+from local_service import BACKEND, example
+
+
+@contextmanager
+def running_ai_process(test):
+    entry = BACKEND.parent / "ai-server/server.py"
+    env = dict(os.environ, QA_AI_PORT=str(test.ai_port), PYTHONDONTWRITEBYTECODE="1")
+    with subprocess.Popen([sys.executable, str(entry)], env=env, cwd=test.temp,
+                          stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as process:
+        try:
+            test.wait_for_health(process, test.ai_port)
+            yield
+        finally:
+            if process.poll() is None:
+                process.terminate()
+            process.wait(timeout=5)
 
 
 class DemoAIHandler(BaseHTTPRequestHandler):
