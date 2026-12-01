@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, realpath, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, before, test } from 'node:test';
 import { launch, stopTree, within } from '../../tests/e2e/local-product.mjs';
@@ -45,12 +45,14 @@ async function serve(req, res) {
   let body, status = 200;
   if (req.url === '/api/prs') body = { schemaVersion: 1, prs: [initial.pr] };
   else if (req.url === prPath) {
-    body = ++counts.board === 1 ? initial : scenario.board;
-    if (counts.board === 2 && scenario.pauseBoard) {
+    counts.board++;
+    body = scenario.board;
+    if (scenario.pauseBoard) {
       const paused = scenario.pauseBoard;
       res.once('close', () => paused.closed.resolve(res.writableEnded));
       paused.started.resolve();
       await paused.release.promise;
+      if (res.destroyed) return;
     }
   } else if ([prPath + '/handoff', prPath + '/handoff?include=checks'].includes(req.url)) {
     counts.report++;
@@ -94,12 +96,23 @@ before(async () => {
 });
 
 after(async () => {
-  if (browser) await browser.close();
-  if (dir) await rm(dir, { recursive: true, force: true, maxRetries: 4, retryDelay: 100 });
-  if (frontend) await stopTree(frontend);
-  if (upstream) {
-    upstream.closeAllConnections();
-    await new Promise(resolve => upstream.close(resolve));
+  try {
+    if (browser) await browser.close();
+  } finally {
+    try {
+      if (frontend) await stopTree(frontend);
+    } finally {
+      if (upstream?.listening) {
+        const stopped = once(upstream, 'close');
+        upstream.close();
+        upstream.closeAllConnections();
+        await stopped;
+      }
+      if (dir) {
+        assert.equal(dirname(await realpath(dir)).toLowerCase(), (await realpath(tmpdir())).toLowerCase());
+        await rm(dir, { recursive: true, maxRetries: 4, retryDelay: 100 });
+      }
+    }
   }
 });
 
@@ -164,10 +177,10 @@ test('Windows 브라우저의 보고서 근거·판정 기준 시각과 요청 �
   t.diagnostic(environment.browser + ' / ' + environment.platform);
   page = browser.page;
   for (const [name, settings, boardReads] of [
-    ['보류 유지', {}, 1], ['검토 가능으로 변경', { pass: true }, 1],
-    ['AI 미제공', { noSummary: true }, 1], ['구버전·유효 헤더', { legacy: true }, 1],
-    ['구버전·증빙 순서 변경', { legacy: true, header: null, pass: true }, 2],
-    ['UTC 오류', { legacy: true, header: 'not-a-time' }, 2], ['헤더 중복', { legacy: true, header: [latestTime, latestTime] }, 2],
+    ['보류 유지', {}, 0], ['검토 가능으로 변경', { pass: true }, 0],
+    ['AI 미제공', { noSummary: true }, 0], ['구버전·유효 헤더', { legacy: true }, 0],
+    ['구버전·증빙 순서 변경', { legacy: true, header: null, pass: true }, 1],
+    ['UTC 오류', { legacy: true, header: 'not-a-time' }, 1], ['헤더 중복', { legacy: true, header: [latestTime, latestTime] }, 1],
   ]) {
     await t.test(name, async () => {
       reset(settings);
@@ -177,22 +190,24 @@ test('Windows 브라우저의 보고서 근거·판정 기준 시각과 요청 �
   }
   const legacy = { legacy: true, header: null };
   for (const [name, settings, change, reads] of [
-    ['보고서 PR 불일치', {}, () => { scenario.report.prNumber++; }, 1],
-    ['보고서 SHA 불일치', {}, () => { scenario.report.headSha = 'f'.repeat(40); }, 1],
-    ['구버전 보드 PR 불일치', legacy, () => { scenario.board.pr.number++; }, 2],
-    ['구버전 보드 SHA 불일치', legacy, () => { scenario.board.pr.headSha = 'f'.repeat(40); }, 2],
-    ['구버전 판정 불일치', legacy, () => { scenario.board.reviewState = 'reviewable'; }, 2],
-    ['구버전 범위 불일치', legacy, () => { scenario.board.checks.pop(); }, 2],
-    ['구버전 원본 ID 불일치', legacy, () => { scenario.board.checks[0].evidenceId = 'ev-new'; }, 2],
-    ['구버전 원본 링크 불일치', legacy, () => { scenario.board.checks[0].sourceUrl = '/api/evidence/ev-new'; }, 2],
-    ['보고서 HTTP 오류', {}, () => { scenario.status = 503; }, 1],
+    ['보고서 PR 불일치', {}, () => { scenario.report.prNumber++; }, 0],
+    ['보고서 SHA 불일치', {}, () => { scenario.report.headSha = 'f'.repeat(40); }, 0],
+    ['구버전 보드 PR 불일치', legacy, () => { scenario.board.pr.number++; }, 1],
+    ['구버전 보드 SHA 불일치', legacy, () => { scenario.board.pr.headSha = 'f'.repeat(40); }, 1],
+    ['구버전 판정 불일치', legacy, () => { scenario.board.reviewState = 'reviewable'; }, 1],
+    ['구버전 범위 불일치', legacy, () => { scenario.board.checks.pop(); }, 1],
+    ['구버전 원본 ID 불일치', legacy, () => { scenario.board.checks[0].evidenceId = 'ev-new'; }, 1],
+    ['구버전 원본 링크 불일치', legacy, () => { scenario.board.checks[0].sourceUrl = '/api/evidence/ev-new'; }, 1],
+    ['보고서 HTTP 오류', {}, () => { scenario.status = 503; }, 0],
   ]) {
     await t.test(name, async () => {
       reset(settings); change();
       await openReport();
       await page.waitFor(() => document.querySelector('#view')?.innerText.includes('보고서 조회 실패'));
       assert.ok(await page.evaluate(() => !!document.querySelector('#view a[href]') && !document.querySelector('#view dl')));
-      assert.equal(await page.evaluate(() => document.querySelector('#reviewed-at').dateTime), initial.reviewedAt);
+      assert.deepEqual(await page.evaluate(() => [document.querySelector('#review-state').innerText,
+        document.querySelector('#reviewed-at').innerText, document.querySelector('#reviewed-at').dateTime]),
+      ['판정 미확인', '미확인', '']);
       assert.deepEqual(counts, { board: reads, report: 1, rerun: 0 });
     });
   }
@@ -204,6 +219,8 @@ test('Windows 브라우저의 보고서 근거·판정 기준 시각과 요청 �
       try {
         await openReport();
         await within(paused.started.promise, 5000, '호환 조회 대기 시간 초과');
+        assert.deepEqual(await page.evaluate(() => [document.querySelector('#review-state').innerText,
+          document.querySelector('#reviewed-at').dateTime]), ['판정 미확인', '']);
         scenario = createScenario({ pass: true });
         if (action === '대상 변경 후 재실행') scenario.rerunStatus = 412;
         await page.click(action === '검사 화면 이동' ? '#checks-nav' : '#rerun');
@@ -218,7 +235,7 @@ test('Windows 브라우저의 보고서 근거·판정 기준 시각과 요청 �
         assert.deepEqual(counts, { board: 2, report: 1, rerun: 1 });
       } else {
         await page.waitFor(() => !!document.querySelector('#view tbody tr'));
-        assert.deepEqual(counts, { board: 3, report: 1, rerun: 0 });
+        assert.deepEqual(counts, { board: 2, report: 1, rerun: 0 });
         assert.equal(await page.evaluate(() => document.querySelector('#view-title').textContent), '대상 커밋의 검사');
       }
     });

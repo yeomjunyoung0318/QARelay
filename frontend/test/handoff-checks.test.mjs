@@ -48,7 +48,7 @@ test('Windows Chrome 인수인계 보고서의 검사별 원본', async t => {
   const environment = await browser.open();
   t.diagnostic(environment.browser + ' / ' + environment.platform);
   const page = browser.page;
-  const normalRequests = ['GET /api/prs', 'GET ' + prPath, 'GET ' + handoffPath];
+  const normalRequests = ['GET /api/prs', 'GET ' + handoffPath];
 
   async function openReport(body, { boardChecks = sample.checks, time = reviewedAt } = {}) {
     const pr = { number: sample.report.prNumber, headSha: sample.report.headSha, title: '인수인계 시점의 검사 결과',

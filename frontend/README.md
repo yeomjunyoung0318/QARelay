@@ -23,11 +23,11 @@ node frontend/server.mjs
 
 ## 요청과 수정 위치
 
-1. [server.mjs](server.mjs)가 `GET /`에 [index.html](src/index.html)을 제공한다. [board-page.mjs](src/board-page.mjs)가 같은 출처의 `GET /api/prs`, 이어서 선택한 번호의 `GET /api/prs/{number}`를 호출한다. [backend-proxy.mjs](transport/backend-proxy.mjs)가 설정한 백엔드에 메서드·경로·쿼리·본문을 전달한다.
+1. 프론트 서버가 `GET /`에 보드를 제공한다. 화면은 같은 출처의 `GET /api/prs`에서 PR을 선택한다. 검사·이력 탭은 그 PR의 전체 보드를, 인수인계 탭은 상세 보고서를 요청한다. 프록시가 설정한 백엔드에 메서드·경로·쿼리·본문을 전달한다. [서버](server.mjs) · [화면 진입점](src/board-page.mjs) · [프록시](transport/backend-proxy.mjs)
 2. [check-results.mjs](src/features/pr-checks/check-results.mjs)가 Board의 현재 행을 표시하고 필터링한다. 검토 라벨은 [presentation.mjs](src/presentation.mjs)의 `reviewBadge`가 Board.reviewState에 대응시킨다. 검토 정책은 백엔드에서 관리한다.
 3. 원본 링크를 열면 [evidence-dialog.mjs](src/features/pr-checks/evidence-dialog.mjs)가 `GET /api/evidence/{id}`를 호출한다. 원본 종류·실제 실행 여부·결과·메시지를 확인하고 같은 출처의 JSON으로 이동할 수 있다.
-4. 로컬 데모 재실행은 화면에 표시한 Board의 PR 번호로 `POST /api/demo/prs/{number}/rerun`을 한 번 호출하고 `application/json` 본문에 `expectedHeadSha`로 같은 Board의 전체 SHA를 보낸다. [rerun-feedback.mjs](src/features/pr-checks/rerun-feedback.mjs)가 직전 화면과 성공 응답의 PR·대상 SHA를 대조한 뒤 두 이력의 `eventId`를 비교한다. [run-history.mjs](src/features/pr-checks/run-history.mjs)가 이전 SHA를 포함한 모든 회차를 검사별로 보여준다.
-5. 보고서 화면은 Board를 그린 뒤 `GET /api/prs/{number}/handoff?include=checks`를 한 번 호출한다. [read-handoff.mjs](src/features/handoff/read-handoff.mjs)가 응답의 대상과 근거를 대조하고, [report.mjs](src/features/handoff/report.mjs)가 같은 평가의 판정·시각과 검사별 결과를 표시한다. 원본은 사용자가 링크를 열 때 조회한다.
+4. 로컬 데모 재실행은 화면에 표시한 PR의 번호와 전체 SHA로 조건부 POST를 한 번 보낸다. 검사·이력 탭에서는 직전 보드와 응답 이력을 비교한다. 보고서에 이력이 없으면 버튼을 누른 시점에 보드를 한 번 조회한다. 대상이 같을 때만 POST하고 ‘재실행 직전 조회 이후’ 새로 보이는 검사 이벤트를 알린다. 대상이 바뀌었으면 현재 보드를 열 수 있는 링크를 제공한다. [재실행 알림](src/features/pr-checks/rerun-feedback.mjs) · [재실행 대상 계약](../contracts/README.md#화면에서-재실행할-대상-확인)
+5. 보고서 탭은 선택한 PR의 `GET /api/prs/{number}/handoff?include=checks`를 요청한다. PR과 SHA, 판정·근거·기준 시각을 확인하면 상단과 보고서 본문을 함께 표시한다. 이전 일반 보고서에 유효한 시각 헤더가 없을 때만 전체 보드를 한 번 읽어 대조한다. 이때 확인한 보드는 다음 재실행의 비교에도 사용한다. [보고서 조회](src/features/handoff/read-handoff.mjs) · [보고서 표시](src/features/handoff/report.mjs)
 
 ### 원본을 닫고 다른 원본 열기
 
@@ -54,21 +54,28 @@ node --test frontend/test/*.test.mjs
 
 담당자는 보고서에서 실패한 검사의 이름과 필수·선택 구분을 읽고 그 행의 원본으로 이동한다. 보고서 응답의 PR·SHA, 전체 검사 범위, 증빙 ID와 원본 경로를 대조한 뒤 상단과 본문에 보고서 판정과 단일 UTC `QA-Reviewed-At`을 표시한다. 보고서 생성 시각은 별도 항목이다. 요약이 꺼져 있어도 같은 검사 표를 읽을 수 있고, 원본이 없는 행에도 검사 결과와 사유가 남는다. 상세 응답의 기준 시각이나 대응 관계를 확인할 수 없으면 보고서와 보드를 다시 조회하는 경로를 제공한다. [보고서 계약](../contracts/README.md#보고서와-ai-입력)
 
-이전 서버가 기본 Handoff를 반환하면 보고서 자체의 원본과 해당 PR의 검사 보드 링크를 표시한다. 유효한 기준 시각이 없을 때만 Board를 한 번 더 읽어 PR·SHA·판정·범위·근거를 대조한다. 호환 조회는 시각 확인에만 쓰므로 다른 평가의 검사 행이 보고서에 섞이지 않는다.
+이전 서버가 기본 Handoff를 반환하면 보고서 자체의 원본과 해당 PR의 검사 보드 링크를 표시한다. 유효한 기준 시각이 없을 때만 보드를 한 번 읽어 PR·SHA·판정·범위·근거를 대조한다. 이때 받은 이력은 재실행을 누를 때 다시 사용할 수 있다.
 
 보고서 기준 카드 안의 표는 기존 검사 화면의 Bootstrap `table`, 상태 `badge`, 원본 링크와 한국어 사유 표시를 재사용한다. 좁은 화면에서는 각 행에 검사명, 상태, 시도와 링크가 함께 배치된다. The Bootstrap Authors의 Dashboard 5.3.8 및 CSS를 로컬에서 사용하고 MIT 저작권·허가 고지를 보존한다. [공식 Dashboard 소스](https://github.com/twbs/bootstrap/blob/v5.3.8/site/src/assets/examples/dashboard/index.astro) · [공식 표 스타일](https://github.com/twbs/bootstrap/blob/v5.3.8/scss/_tables.scss) · [화면별 출처](../docs/frontend-design.md) · [MIT 라이선스 사본](../docs/frontend-evidence/bootstrap-LICENSE.txt)
 
 AI를 끈 합성 PR 46의 보고서에서 `unit-tests`는 필수 통과, `checkout-flow`는 필수 실패, `report-format`은 선택 실패로 표시됐다. 변경 전에는 필수 결제 실패를 찾으려고 원본 2건을 열었다. 변경 후에는 해당 행에서 `ev-1bd52` 하나를 열었다. 320px 화면에서 가로 넘침은 0px였고 Tab과 Enter로 연 뒤 Esc로 닫으면 같은 링크에 초점이 돌아왔다. [변경 전 측정](../ops/evidence/product/handoff-checks-before.json) · [Windows Chrome에서 본 보고서](evidence/handoff/checks-320.png)
 
-실제 호출 순서는 `openBoard`의 PR 목록 GET → 선택한 PR의 Board GET → `loadReport`와 `readHandoff`의 상세 보고서 GET이다. 세 요청은 각각 한 번이었다. `renderHandoff`는 `createCheckTable`로 받은 행을 표시하고, `showReview`는 같은 응답의 판정과 기준 시각을 상단에 반영한다. 담당자가 원본 링크를 열 때 `enableEvidenceDialog`가 그 ID로 GET을 한 번 보낸다. [보고서 진입점](src/board-page.mjs) · [검사 표](src/features/pr-checks/check-results.mjs) · [원본 대화상자](src/features/pr-checks/evidence-dialog.mjs)
+변경 전 Windows Chrome에서 PR 48의 보고서를 열 때 전체 보드 응답으로 이력 2,052건과 488,853바이트를 받았다. 현재 직접 열기 경로는 PR 목록 → 선택한 PR의 상세 보고서 순서다. 판정 확인 전과 응답 불일치 시에는 상단에 ‘판정 미확인’을 표시한다. `renderHandoff`는 받은 검사 행을 표에 보여 주고 `showReview`는 같은 응답의 판정과 기준 시각을 상단에 반영한다. 원본 링크를 열면 해당 ID로 GET을 한 번 보낸다. [변경 전 측정](../ops/evidence/observability/report-open-before.json)
 
-저장소 루트에서 아래 명령을 실행하면 독립 프론트 HTTP 서버, 루프백 합성 백엔드와 Windows 브라우저로 재현한다. `QA_HANDOFF_CAPTURE_DIR`를 지정한 경우 첫 시나리오의 보고서 전체를 320px 폭의 PNG 한 장으로 저장한다.
+PR 42의 합성 이력을 8건과 2,052건으로 설정해 각각 보고서를 직접 열었다. Windows Chrome이 받은 API 응답 본문은 두 경우 모두 목록 193바이트와 상세 보고서 2,408바이트였다. 이력 탭을 직접 열자 보드 GET 한 번으로 2,052건을 받았고, 이전 SHA의 결제 검사 원본 `ev-previous-checkout`을 키보드로 열어 PR·SHA·검사를 대조했다. [직접 연 보고서 화면](evidence/handoff/report-open.png) · [전송량·재실행 회귀](test/report-open.test.mjs)
+
+재실행 직전 보드 GET에서 다른 SHA가 확인되면 POST는 0회다. 조회 직후 대상이 바뀌면 표시 중인 SHA로 보낸 POST 1회가 412를 받고 같은 탭의 복구 링크에 초점이 놓인다. 두 경우 모두 링크로 새 대상을 확인한 뒤 다시 눌러야 그 대상으로 재실행된다. 같은 SHA의 합성 사례에서는 클릭 전에 도착한 관찰 1건을 기준 이력에 포함했고, 클릭 후의 신규 1건과 현재 이력 10건을 표시했다.
+
+저장소 루트에서 아래 명령을 실행하면 독립 프론트 HTTP 서버, 루프백 합성 백엔드와 Windows 브라우저로 재현한다. 브라우저 파일을 한 번에 하나씩 실행하며 캡처 경로를 지정하면 직접 연 보고서와 320px 검사 표를 각각 PNG로 저장한다.
 
 ```powershell
 $env:QA_HANDOFF_CAPTURE_DIR = Join-Path $env:TEMP 'qa-relay-handoff-capture'
-node --test frontend/test/handoff-checks.test.mjs frontend/test/handoff-freshness.test.mjs
-node --test frontend/test/*.test.mjs
+$env:QA_REPORT_OPEN_CAPTURE_DIR = $env:QA_HANDOFF_CAPTURE_DIR
+node --test --test-concurrency=1 frontend/test/report-open.test.mjs frontend/test/handoff-checks.test.mjs frontend/test/handoff-freshness.test.mjs frontend/test/rerun-feedback.test.mjs
+node --test --test-concurrency=1 frontend/test/*.test.mjs
 ```
+
+계약 `f3453ed`, Win32NT 10.0.26200, Node 26.13.1, Chrome 158.0.8127.107에서 직접 열기 회귀 14개(브라우저 사례 13개와 상위 테스트), 보고서·재실행 집중 회귀 70개, 프론트 전체 96개가 통과했다. 각 집계는 앞의 회귀를 포함하며 최종 실패·스킵·취소는 0개다. 별도 Orca 브라우저에서 Demo 9개, RequiredSkip 10개가 통과했다. 처음 브라우저 파일을 동시에 실행한 시도에서는 탐색 시간 초과와 Chrome 종료 오류가 있었다. 시차 회귀의 종료 처리에서 프론트와 합성 서버를 항상 정리하도록 고친 후 위 순차 명령으로 검증했다. 실제 제품 백엔드의 측정은 총괄이 수행한다. [제품 전송량 측정](../tests/e2e/report-open-cost.mjs)
 
 계약 `8652b02`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.37에서 보고서 집중 회귀 36개가 통과했다. 빈 범위, 원본 없는 미실행·미확인, 요약 인용, 지연 수집에 따른 판정 변경, 구버전의 보드 이동, 잘못된 행·근거·기준 시각과 재조회 복구를 확인했다. 이 회귀를 포함한 프론트 Node 테스트는 65개 통과, 실패 0개, 스킵 0개였다. 아래 Orca 브라우저 회귀는 Demo 9개와 RequiredSkip 10개가 통과했다. 제품 백엔드와의 전체 서비스 통합은 총괄 검증 범위다.
 
@@ -97,7 +104,7 @@ node --test frontend/test/run-history.test.mjs
 
 ### 재실행 결과 알림
 
-재실행 버튼 바로 아래에서 직전 화면 이후 새로 보이는 검사 이벤트 수와 현재 이력 건수를 읽을 수 있다. 두 조회 사이 다른 경로로 수집된 이벤트도 포함한다. 신규 이벤트가 없으면 그 사실과 현재 이력 건수를 함께 알린다. 판정은 응답의 `Board.reviewState`를 사용한다.
+재실행 버튼 아래에서 새로 보이는 검사 이벤트 수와 현재 이력 건수를 읽을 수 있다. 이미 보드를 받았으면 직전 화면의 이력과 비교한다. 이력을 받지 않은 보고서에서는 재실행 직전 조회를 기준으로 표시한다. 두 조회 사이 다른 경로로 수집된 이벤트도 포함하며, 신규가 0건이면 그 사실을 알린다. 판정은 서버 응답에서 읽는다.
 
 대상 커밋이 바뀌어 서버가 412를 반환하면 이번 재실행이 적용되지 않았음을 알린다. 오래된 화면의 버튼을 비활성화하고, 버튼에 있던 초점을 같은 PR·같은 탭의 ‘현재 보드 다시 조회’ 링크로 옮긴다. 다른 곳으로 옮긴 초점은 유지한다. 보고서를 읽던 중이면 이 링크로 새 대상의 보고서를 열 수 있다. 새 보드를 읽은 뒤 사용자가 다시 눌러야 새 SHA로 POST한다. 이전 서버의 400, 연결 실패·중단 또는 응답 불일치는 ‘재실행 결과 미확인’으로 표시한다. 이 경우에도 빈 본문으로 재전송하지 않는다. [재실행 대상 계약](../contracts/README.md#화면에서-재실행할-대상-확인)
 
@@ -142,7 +149,7 @@ node --test frontend/test/rerun-feedback.test.mjs
 
 RE-14 당시 브라우저 시나리오 12개에서 PR·SHA 불일치, 누락·중복 식별자와 HTTP 오류가 기존 성공 건수를 지우는지 확인했다. 오류 뒤 Tab과 Enter로 보드를 다시 조회했다. 응답을 기다리는 동안 버튼을 두 번 눌러도 POST는 한 번이었으며 이력 화면으로 이동하면 이전 요청이 중단됐다. 당시 Win32NT에서 프론트의 세 Node 테스트 파일은 42개 통과, 실패 0개, 스킵 0개였다.
 
-보고서 시차 회귀는 Windows의 설치된 Chrome 또는 Edge를 격리된 임시 프로필로 열어 실제 프론트 HTTP 경로를 실행한다. 합성 백엔드는 첫 Board에서 10:06을 반환하고 뒤이어 조회한 보고서에 11:45의 근거를 제공한다. 아래 명령은 상단·보고서의 시각과 판정, 프록시 헤더, 중단된 요청 및 백엔드 호출 횟수를 확인한다.
+보고서 시차 회귀는 Windows에 설치된 Chrome 또는 Edge를 격리된 임시 프로필로 연다. 합성 백엔드가 11:45 UTC에 관찰된 새 근거를 제공하면 상단과 보고서에 표시한 시각·판정, 프록시 헤더, 요청 중단과 백엔드 호출 횟수를 확인한다.
 
 ```powershell
 node --test frontend/test/handoff-freshness.test.mjs
@@ -150,13 +157,13 @@ node --test frontend/test/handoff-freshness.test.mjs
 
 | 시차 조건 | Board GET | Handoff GET | 기대 결과 |
 | --- | ---: | ---: | --- |
-| 유효 헤더, 보류 유지 또는 검토 가능 전환 | 1 | 1 | 상단과 보고서 모두 11:45. 요약 미제공도 동일 |
-| 기본 Handoff의 헤더 누락·중복·잘못된 UTC, 새 Board와 근거 일치 | 2 | 1 | 새 Board의 기준 시각과 보고서 표시 |
-| 상세 응답의 헤더 또는 검사별 원본 대응 불일치 | 1 | 1 | 보고서 조회 오류와 보고서·보드 재조회 경로 |
-| 호환 조회에서 PR·SHA·판정·검사 범위·근거 불일치 | 2 | 1 | 보고서 조회 오류와 보드 재조회 링크 |
-| 처음 선택한 PR·SHA와 다른 보고서 또는 보고서 HTTP 오류 | 1 | 1 | 기존 Board의 기준 시각 유지, 보고서 조회 오류 |
+| 유효 헤더, 보류 유지 또는 검토 가능 전환 | 0 | 1 | 상단과 보고서 모두 11:45. 요약 미제공도 동일 |
+| 기본 Handoff의 헤더 누락·중복·잘못된 UTC, 보드와 근거 일치 | 1 | 1 | 확인한 보드의 기준 시각과 보고서 표시 |
+| 상세 응답의 헤더 또는 검사별 원본 대응 불일치 | 0 | 1 | 판정 미확인, 보고서·보드 재조회 경로 |
+| 호환 조회에서 PR·SHA·판정·검사 범위·근거 불일치 | 1 | 1 | 판정 미확인, 보드 재조회 링크 |
+| 처음 선택한 PR·SHA와 다른 보고서 또는 보고서 HTTP 오류 | 0 | 1 | 판정과 기준 시각 미확인, 보고서 조회 오류 |
 
-Windows Chrome 158에서 HTTP와 보고서 시차 테스트 두 파일을 함께 실행해 29개 통과, 실패 0개, 스킵 0개를 확인했다. 브라우저는 새 원본과 11:45 UTC 판정을 함께 표시했고 보고서 생성 시각은 12:00 UTC였다. 호환 조회 도중 재실행하거나 검사 화면으로 이동한 두 경우 모두 합성 백엔드에서 이전 요청의 연결 종료를 확인했다.
+RE-12 당시 Windows Chrome 158에서 HTTP와 보고서 시차 테스트 두 파일을 함께 실행해 29개 통과, 실패 0개, 스킵 0개를 확인했다. 브라우저는 새 원본과 11:45 UTC 판정을 함께 표시했고 보고서 생성 시각은 12:00 UTC였다. 호환 조회 도중 재실행하거나 검사 화면으로 이동한 두 경우 모두 합성 백엔드에서 이전 요청의 연결 종료를 확인했다.
 
 제품 백엔드 없이 화면을 확인하려면 첫 번째 PowerShell에서 다음 합성 백엔드를 시작하고 두 번째 PowerShell에서 `node frontend/server.mjs`를 실행한다. fixture는 `contracts/examples/`의 두 회차를 제공하며 프로세스를 재시작하면 초기 보드로 돌아간다. fixture의 수신 포트는 `QA_BACKEND_PORT`로 지정할 수 있다.
 
