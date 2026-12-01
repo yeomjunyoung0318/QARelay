@@ -31,9 +31,10 @@ async function schedulingProxy(stack, pending) {
   const server = createServer(async (request, response) => {
     try {
       assert.equal(request.method, 'GET');
-      assert.ok(['/api/prs', '/api/prs/42', '/api/prs/42/handoff'].includes(request.url));
+      const detailed = '/api/prs/42/handoff?include=checks';
+      assert.ok(['/api/prs', '/api/prs/42', '/api/prs/42/handoff', detailed].includes(request.url));
       if (request.url === '/api/prs/42') pending.boardReads++;
-      if (request.url === '/api/prs/42/handoff') {
+      if (request.url === '/api/prs/42/handoff' || request.url === detailed) {
         pending.reportReads++;
         if (pending.event) {
           const event = pending.event;
@@ -41,7 +42,8 @@ async function schedulingProxy(stack, pending) {
           await stack.request('/api/events', 'EventReceipt', { method: 'POST', body: event, status: 201, service: 'backend' });
         }
       }
-      const upstream = await fetch(stack.origin.backend + request.url, { redirect: 'error', signal: AbortSignal.timeout(7000) });
+      const resource = values.legacy && request.url === detailed ? '/api/prs/42/handoff' : request.url;
+      const upstream = await fetch(stack.origin.backend + resource, { redirect: 'error', signal: AbortSignal.timeout(7000) });
       const headers = { 'Content-Type': 'application/json; charset=utf-8' };
       const time = upstream.headers.get('QA-Reviewed-At');
       if (!values.legacy && time !== null) headers['QA-Reviewed-At'] = time;

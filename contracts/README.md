@@ -23,6 +23,7 @@ Windows에서 세 프로세스를 각각 루프백에 바인딩한다. 기본 �
 | 백엔드 | POST /api/events | 201 EventReceipt(accepted), 같은 이벤트 재전송 시 200 EventReceipt(duplicate) |
 | 백엔드 | GET /api/evidence/{id} | 200 Evidence. 합성 원본 파일이 사라지면 404 |
 | 백엔드 | GET /api/prs/{number}/handoff | 200 Handoff. AI 실패 시에도 같은 판정과 원본 조회 가능 |
+| 백엔드 | GET /api/prs/{number}/handoff?include=checks | 200 HandoffWithChecks. 같은 평가에서 만든 보고서와 검사별 원본을 함께 조회 |
 | 백엔드 | POST /api/demo/prs/{number}/rerun | 본문 생략 또는 빈 JSON 객체. 지정된 합성 재실행 이벤트를 적용하고 200 Board 반환 |
 | AI 서버 | POST /v1/summaries | SummaryInput을 받고 200 SummaryOutput 반환 |
 
@@ -62,6 +63,12 @@ PR 번호는 전체 설정에서 유일하고, 시드·재실행 이벤트의 PR
 가져오기는 루프백 서비스와 명시한 로컬 원본 디렉터리에만 적용한다. 검증을 마친 원본을 먼저 완전한 파일로 설치하고 기존 이벤트 API에 제출한다. 같은 ID의 다른 원본은 보존하고 충돌로 처리한다. 동일 묶음을 다시 가져오면 원본과 이력이 중복되지 않는다. 원본 보관 뒤 HTTP가 실패하면 보관 파일을 유지하고 실패를 보고한다. 같은 명령으로 복구할 수 있다. 이전 SHA의 실제 검사도 이력에는 보관하고 현재 검토 상태는 기존 백엔드 정책으로 계산한다.
 
 ## 보고서와 AI 입력
+
+보고서 탭은 `?include=checks`를 요청해 필수·선택, 실제 결과, 해당 원본을 한 검사씩 표시한다. 예를 들어 PR 46에서는 필수 결제 검사와 선택 보고서 검사가 모두 실패했다. AI가 꺼져도 담당자는 필수 결제 검사 옆의 링크로 정확한 원본을 한 번에 연다. 원본이 없는 검사도 상태와 검사명을 남긴다. [AI 비활성 예제](examples/handoff-with-checks.json)
+
+이 응답의 `report`는 Handoff이고 `checks`는 그 보고서를 조립할 때 사용한 Board의 CheckRow 전체다. 검사 ID는 보고서의 전체 범위와 일대일로 대응하고 각 유효한 원본 ID·링크는 보고서 근거에 포함된다. 필수 여부와 상태는 백엔드의 판정값이다. `QA-Reviewed-At`도 동일한 평가의 값이다. 한 보고서 요청에서 보드를 한 번 평가하고, AI가 활성화된 경우에만 요약을 한 번 요청한다.
+
+인자가 없는 요청은 기존 Handoff 본문을 반환한다. `include` 값이 하나이고 `checks`일 때만 상세 형태를 선택한다. 이 인자를 모르는 이전 서버가 기존 본문을 보내면 화면에는 그 보고서와 원본, 같은 PR의 검사 보드로 가는 링크를 제공한다. 과거에 받은 보드 행을 새 보고서의 행으로 표시하지 않는다.
 
 - Board의 `reviewedAt`은 대상 SHA의 최신 관찰 시각이다. 관찰이 전혀 없을 때 조회 시각을 쓴다. Handoff의 `generatedAt`은 보고서 생성 시각이다.
 - 성공한 `GET /api/prs/{number}/handoff`의 `QA-Reviewed-At` 응답 헤더에는 그 보고서를 조립한 **같은 Board**의 `reviewedAt`을 넣는다. 단일 UTC 문자열이며 `UtcTime` 정의를 따른다. 프론트 프록시는 이 메타데이터를 같은 출처로 전달한다. v1 JSON 본문·오류 응답은 기존 소비자가 그대로 읽을 수 있다.

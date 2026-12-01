@@ -10,6 +10,7 @@
     {"$ref": "#/$defs/SummaryInput"},
     {"$ref": "#/$defs/SummaryOutput"},
     {"$ref": "#/$defs/Handoff"},
+    {"$ref": "#/$defs/HandoffWithChecks"},
     {"$ref": "#/$defs/EventReceipt"},
     {"$ref": "#/$defs/Error"}
   ],
@@ -245,6 +246,16 @@
         },
         "summaryMode": {"enum": ["demo", "unavailable"]},
         "summary": {"anyOf": [{"$ref": "#/$defs/SummaryOutput"},{"type": "null"}]}
+      }
+    },
+    "HandoffWithChecks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "report", "checks"],
+      "properties": {
+        "schemaVersion": {"type": "integer", "const": 1},
+        "report": {"$ref": "#/$defs/Handoff"},
+        "checks": {"type": "array", "items": {"$ref": "#/$defs/CheckRow"}}
       }
     },
     "EventReceipt": {

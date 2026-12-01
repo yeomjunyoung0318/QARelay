@@ -49,6 +49,20 @@ function Invoke-ExampleChecks {
     Confirm-Check 'PR object' (Test-Shape 'PullRequest' $demo.pr)
     Confirm-Check 'board' (Test-Shape 'Board' $board)
     Confirm-Check 'handoff' (Test-Shape 'Handoff' $handoff)
+    $detail = Read-Example 'handoff-with-checks.json'
+    Confirm-Check 'handoff with server-evaluated checks' (Test-Shape 'HandoffWithChecks' $detail)
+    Confirm-Check 'nested handoff retains the v1 body' (Test-Shape 'Handoff' $detail.report)
+    Confirm-Check 'unqualified v1 rejects detailed envelope' (-not (Test-Shape 'Handoff' $detail))
+    Confirm-Check 'details require a report and rows' (-not (Test-Shape 'HandoffWithChecks' $detail.report))
+    Confirm-Check 'example scope matches unique report checks' (@(Compare-Object $detail.report.scope $detail.checks.checkId).Count -eq 0 -and @($detail.checks.checkId | Sort-Object -Unique).Count -eq $detail.checks.Count)
+    foreach ($entry in $detail.checks) {
+        $linked = @($detail.report.evidence | Where-Object { $_.id -ceq $entry.evidenceId -and $_.sourceUrl -ceq $entry.sourceUrl })
+        Confirm-Check "handoff row links its original $($entry.checkId)" ($linked.Count -eq 1)
+    }
+    $invalidDetail = $detail.Clone()
+    $invalidDetail.checks = @($detail.checks[0].Clone())
+    $invalidDetail.checks[0].status = 'success'
+    Confirm-Check 'detailed handoff rejects unspecified check status' (-not (Test-Shape 'HandoffWithChecks' $invalidDetail))
     Confirm-Check 'summary input' (Test-Shape 'SummaryInput' $summaryIn)
     Confirm-Check 'summary output' (Test-Shape 'SummaryOutput' $summaryOut)
 
