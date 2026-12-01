@@ -114,6 +114,30 @@ class TraceHTTPTests(BackendProcessTest):
         code, output = http_json(self.ai_port, "POST", "/v1/summaries", example("summary-input.json"))
         self.assertEqual((code, output["mode"]), (200, "demo"))
 
+    def test_disabled_ai_settings_and_enabled_restart(self):
+        stub = start_demo_ai(self)
+        self.start_backend(otlp_dir=self.trace_dir, ai_enabled="0", timeout_ms="250ms", connect_timeout_ms="0",
+                           env_overrides={"QA_AI_URL": "http://127.0.0.1:invalid", "QA_AI_PORT": "unset"})
+        board = self.board()
+        report, measured = self.traced_handoff("1" * 32)
+        self.assertEqual((report["summaryMode"], report["summary"]), ("unavailable", None))
+        self.assertEqual(set(measured), {"qa.http.request", "qa.handoff.build", "qa.release.evaluate"})
+        self.assertIs(attributes(measured["qa.handoff.build"])["qa.summary.enabled"], False)
+        self.assertEqual((stub.connections, len(stub.received)), (0, 0))
+        self.assertEqual(len(report["evidence"]), 7)
+        for link in report["evidence"]:
+            source = self.request("GET", link["sourceUrl"])
+            self.assertEqual((source["id"], source["prNumber"], source["headSha"]),
+                             (link["id"], report["prNumber"], report["headSha"]))
+        self.stop_backend()
+        self.start_backend(otlp_dir=self.trace_dir, ai_enabled="1")
+        restored, measured = self.traced_handoff("2" * 32)
+        self.assertEqual(restored, dict(report, generatedAt=restored["generatedAt"], summaryMode="demo",
+                                        summary=example("summary-output.json")))
+        self.assertEqual(self.board(), board)
+        self.assertEqual((stub.connections, len(stub.received)), (1, 1))
+        self.assertEqual(measured["qa.summary.request"]["status"]["code"], 1)
+
     def test_ai_setting_off_constructs_no_summary_connection_or_timer(self):
         settings = Settings(self.port, self.db_path, self.evidence_dir, "127.0.0.1",
                             self.ai_port, ai_timeout=1, ai_enabled=False)

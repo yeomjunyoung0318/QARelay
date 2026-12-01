@@ -37,6 +37,8 @@ $rerunRequest = @{expectedHeadSha = $board.pr.headSha} | ConvertTo-Json -Compres
 | `QA_AI_TIMEOUT_MS` | `1000` | 1–60000 밀리초 정수. 연결·요청 전송·응답 수신에 쓸 전체 시간이다. 연결 후에는 남은 시간을 사용하고, 기한이 지나면 요약을 미제공으로 표시한다. |
 | `QA_OTLP_DIR` | 미설정 | 지정한 로컬 폴더에 백엔드 프로세스별 UTF-8 JSON Lines 추적 파일을 쓴다. 빈 값은 추적을 끈다. |
 
+독립 백엔드를 `QA_AI_ENABLED=0`으로 시작하면 `QA_AI_URL`, `QA_AI_PORT`, `QA_AI_TIMEOUT_MS`, `QA_AI_CONNECT_TIMEOUT_MS`를 읽지 않는다. 이 네 값의 형식이 잘못돼도 보드·원본을 열 수 있고 보고서는 요약 미제공으로 반환한다. 백엔드 포트·저장소 등 서비스 자체 설정은 계속 적용한다. 스위치를 `1`로 바꾸거나 생략하고 재시작하면 그 프로세스의 AI 설정을 검증한다. 활성 모드에서 URL을 지정하면 해당 주소의 포트를 사용한다.
+
 RE-06은 HTTP 요청의 실제 수집·판정·보고서·로컬 AI 호출 시간을 측정한다. HTTP 경계에서 W3C `traceparent`를 읽고 요청 안의 작업에 부모 span을 연결한다. 파일 기록은 HTTP 응답 전송을 시도한 뒤에 수행한다. SQLite 트랜잭션, 정책 함수 및 응답 본문은 추적 파일에 의존하지 않는다.
 
 기본 파일 경로는 소스 트리를 기준으로 정한다. 환경 변수에 지정한 상대 파일 경로는 프로세스의 작업 디렉터리를 기준으로 해석한다.
@@ -482,3 +484,23 @@ pwsh -NoProfile -File contracts/Test-Contracts.ps1
 ```
 
 집중 회귀 12개, 이를 포함한 전체 백엔드 회귀 72개, 공통 계약 188개가 통과했다. 실패·스킵은 모두 0개였다. 독립 제품 벤치마크는 총괄이 담당한다. 실 CI·외부 모델 호출은 미실행이다.
+
+## RE-36 독립 백엔드의 비활성 AI 설정
+
+Windows 11 빌드 26200과 Python 3.12.10에서 자식 프로세스 전용 환경, 임시 SQLite·원본·추적 폴더로 `py -3 backend/server.py`를 실행했다. 기준 커밋 `6874240`에서는 `QA_AI_ENABLED=0`에서도 잘못된 URL, 포트, 전체 기한, 연결 기한을 각각 주면 네 번 모두 종료 코드 1이었다. [변경 전 Windows 데모 관찰](../ops/evidence/product/disabled-ai-settings-before.json)
+
+| 수정 후 단독 기동 조건 | 실제 결과 |
+| --- | --- |
+| 비활성, URL 포트 `invalid`, `QA_AI_PORT=unset`, 전체 기한 `250ms`, 연결 기한 `0`을 함께 지정 | `/health` 200. PR 42 일반·상세 보고서 모두 요약 미제공. 검토 보류, 기준 시각 `2026-01-12T10:06:00Z`, 이력 8건과 원본 7개를 확인했다. AI 연결·요청·`qa.summary.request` span은 각각 0건이었다. |
+| 같은 DB, 활성으로 재시작하고 유효한 로컬 URL과 기한을 지정 | 상세 보고서 1건이 `demo`를 반환했다. 연결·요약 요청·CLIENT span은 각각 1건이었다. 보드와 원본, 기준 시각은 비활성일 때와 같았다. |
+| 활성 상태의 잘못된 AI 옵션 4종, 잘못된 스위치, 비활성 상태의 잘못된 백엔드 포트 | 6개 경우 모두 해당 설정 이름을 출력하고 종료 코드 1로 끝났다. 각 임시 DB 생성은 0건이었다. AI 포트 오류는 URL을 생략해 포트 설정이 실제 쓰이는 경우에 확인했다. |
+
+저장소 루트에서 설정 파서와 독립 HTTP 서버 회귀를 실행한다.
+
+```powershell
+py -3 -m unittest discover -s backend/tests -k settings -k ai_setting -k connect_timeout -v
+py -3 -m unittest discover -s backend/tests -v
+pwsh -NoProfile -File contracts/Test-Contracts.ps1
+```
+
+집중 회귀 12개, 이를 포함한 전체 백엔드 회귀 74개, 공통 계약 188개가 통과했다. 실패·스킵은 모두 0개였다. 실행기·Windows Chrome 통합은 별도 배정이며 실 CI·외부 모델 호출은 미실행이다.

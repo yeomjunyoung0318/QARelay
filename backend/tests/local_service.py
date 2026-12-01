@@ -66,7 +66,7 @@ class BackendProcessTest(unittest.TestCase):
         self.addCleanup(self.stop_backend)
 
     def start_backend(self, timeout_ms=250, otlp_dir=None, ai_enabled=None, additional_demos_dir=None,
-                      *, connect_timeout_ms=None):
+                      *, connect_timeout_ms=None, env_overrides=None):
         env = dict(os.environ, QA_BACKEND_PORT=str(self.port), QA_DB_PATH=str(self.db_path),
                    QA_EVIDENCE_DIR=str(self.evidence_dir), QA_AI_TIMEOUT_MS=str(timeout_ms),
                    QA_AI_URL=f"http://127.0.0.1:{self.ai_port}")
@@ -82,6 +82,8 @@ class BackendProcessTest(unittest.TestCase):
             env["QA_AI_ENABLED"] = ai_enabled
         if otlp_dir is not None:
             env["QA_OTLP_DIR"] = str(otlp_dir)
+        if env_overrides:
+            env.update(env_overrides)
         self.process = subprocess.Popen(
             [sys.executable, str(self.entry)], cwd=self.temp, env=env,
             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
