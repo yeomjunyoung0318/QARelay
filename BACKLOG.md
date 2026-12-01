@@ -51,7 +51,7 @@
 - [x] RE-32 PR 46의 시각 불일치·상위 작업 결과 두 건에서 ‘제출 이력 보기’가 같은 SHA와 2차 시도의 원본으로 연결됐다. 키보드 초점은 세 검사 중 해당 검사에 놓였고, 원본 요청은 선택 전 0건·선택 후 1건이었다. 두 원본 모두 현재 판정과 보고서 인용에서 제외됐다. [전](ops/evidence/product/submitted-history-before.json) · [후](ops/evidence/product/submitted-history-after.json)
 - [x] RE-33 PowerShell 7.8이 필요한 합성 PR 53을 7.7.0에서 수집하자 Windows 보고서와 원본에 환경 차단·실행하지 않음·두 버전이 표시됐다. 재전송 후 이력은 1건, 필수 검토는 보류였다. 본문이 시작된 뒤 집계를 남기지 않은 대조군은 미확인을 유지했다. [이전 수집](ops/evidence/ci-to-board/powershell-requirement-before.json) · [제품 화면과 원본](ops/VERIFY.md#re-33-powershell-버전이-부족한-검사)
 - [ ] RE-34 Windows에서 371바이트 원본이 잠긴 동안 보고서는 ‘원본 소실’을 표시했고, HTTP 503이 뜬 대화상자를 닫고 다시 열어야 같은 원본을 읽을 수 있었다. 확인 가능한 범위로 안내하고 잠금 해제 후 같은 창에서 원본 한 건을 다시 조회한다. [잠긴 파일·503·복구 후 해시](ops/evidence/product/busy-original-before.json)
-- [ ] RE-35 PR 54의 네 검사에 같은 SHA의 관찰 2,052건이 쌓이자 보고서 평가의 Python 최대 할당이 1,240,199바이트였다. 네 관찰만 있는 비교 PR은 23,421바이트였다. 검사별 최신 결과, 전체 관찰 기준 시각과 보드 이력을 보존하며 긴 이력의 보고서 최대 할당을 1/4 이하로 줄인다. [메모리와 지연, 각 PR 7회](ops/evidence/observability/report-current-attempts-before.json)
+- [x] RE-35 PR 54의 네 검사에 같은 SHA 관찰 2,052건이 쌓인 상태에서 보고서 평가의 Python 최대 할당이 1,240,047→28,892바이트로 줄었다. 일반·상세 보고서에서 513차의 결과와 더 늦게 관찰된 1차의 기준 시각이 일치했고, 전체 이력 2,052건과 이전 SHA 조회 분리도 유지됐다. [동일 입력 전후 측정](ops/evidence/observability/README.md#같은-sha의-검사-시도와-보고서-메모리)
 
 후속 과제는 실제 관측에 따라 판정 회귀, 장애 복구, 보고서 정확성, 지연, 접근성·사용성 순으로 등록한다.
 

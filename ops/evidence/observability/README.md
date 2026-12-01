@@ -83,3 +83,10 @@ node tests/e2e/report-open-cost.mjs --target $product --transfer screen
 PR 54는 같은 SHA와 네 검사에 과거 512회씩 총 2,048건, 최신 4건을 저장한다. PR 55는 최신 4건만 저장한다. 양쪽 모두 최신 행은 513차의 통과·통과·실패·스킵이다. PR 54의 1차 관찰 하나가 시간상 가장 늦어 두 보고서의 기준 시각은 서로 다르다.
 
 `py -3 tests/e2e/report-history-cost.py --target 0a16cff --current-attempts --baseline`은 해당 커밋을 격리 폴더로 내보내 SQLite와 로컬 HTTP를 사용한다. 기본·상세 보고서와 전체 보드를 대조하고, Python 메모리 측정과 별도로 상세 HTTP 지연을 PR마다 7회 수집한다. 변경 전 PR 54의 최대 할당은 1,240,047바이트, PR 55는 23,504바이트였다. SQLite 내부 메모리는 계측 대상 밖이다. 수정본을 확인할 때 `--baseline`을 생략하면 310,049바이트 이하인지 검사한다. [동일 실행기로 고정한 기준](report-current-attempts-comparison-before.json) · [문제를 처음 관측한 값과 측정 범위](report-current-attempts-before.json)
+
+Windows 통합 제품 `a26048d`에서 PR 54의 Python 최대 할당은 28,892바이트로 97.7% 감소했다. PR 55는 23,672바이트였다. 두 보고서가 읽은 이벤트 수는 각각 2,052건과 4건이다. PR 54의 상세 HTTP p50은 17.996→15.498 ms였다(각 7회). 다른 SHA에 과거 시도가 쌓인 PR 48에서도 보고서는 현재 SHA의 4행만 읽었고, 전체 보드의 2,052행과 이전 원본을 확인했다. [같은 SHA 실측](report-current-attempts-after.json) · [이전 SHA 회귀](report-current-attempts-prior-shas.json)
+
+```powershell
+py -3 tests/e2e/report-history-cost.py --target a26048da79ed36089f06cc0fbe281e789be97b31 --current-attempts
+py -3 tests/e2e/report-history-cost.py --target a26048da79ed36089f06cc0fbe281e789be97b31
+```
