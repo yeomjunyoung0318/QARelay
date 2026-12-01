@@ -7,9 +7,12 @@ import { parseArgs } from 'node:util';
 import { command, exportProduct, loadJson, LocalProduct, roundMs } from './local-product.mjs';
 import { WindowsBrowser } from './windows-browser.mjs';
 import { submitDemoRerun } from './rerun-control.mjs';
+import { inspectViewSwitch } from './pr-view-switch.mjs';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
-const { values } = parseArgs({ options: { target: { type: 'string' }, output: { type: 'string' } } });
+const { values } = parseArgs({ options: {
+  target: { type: 'string' }, output: { type: 'string' }, 'switch-view': { type: 'string' },
+} });
 const labels = { passed: '통과', failed: '실패', skipped: '건너뜀', not_run: '미실행',
   environment_blocked: '환경 차단', pending: '진행 중', unknown: '미확인' };
 const reviewLabel = { on_hold: '검토 보류', reviewable: '검토 가능' };
@@ -116,6 +119,8 @@ async function rerun(page, number) {
 async function main() {
   assert.equal(process.platform, 'win32');
   if (values.target) assert.match(values.target, /^[a-f0-9]{7,40}$/);
+  const switchMode = values['switch-view'];
+  if (switchMode) assert.ok(['before', 'after'].includes(switchMode));
   const outputBase = join(repo, 'tests/e2e/.qa-relay');
   await mkdir(outputBase, { recursive: true });
   const output = values.output ? resolve(values.output) : await mkdtemp(join(outputBase, 'multiple-pr-'));
@@ -210,7 +215,12 @@ async function main() {
   ];
   try {
     let blockedBy;
-    for (const [id, verify] of cases) {
+    const selectedCases = switchMode ? [cases[0], ...[
+      ['handoff', 1440, 42, 43], ['handoff', 320, 43, 42],
+      ['history', 1440, 42, 43], ['checks', 320, 43, 42],
+    ].map(([view, width, from, to]) => [view + '-' + width,
+      () => inspectViewSwitch(page, multi.origin.frontend, view, width, from, to, switchMode)])] : cases;
+    for (const [id, verify] of selectedCases) {
       if (blockedBy) { record.cases.push({ id, status: 'not_run', blockedBy }); continue; }
       const started = performance.now();
       try { record.cases.push({ id, status: 'passed', observed: await verify(), ms: roundMs(performance.now() - started) }); }

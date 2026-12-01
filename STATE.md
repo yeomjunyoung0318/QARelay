@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~25와 RE-27의 로컬 인수를 완료했다. RE-26의 보고서 첫 화면은 전체 이력 없이 열리며, 이력 탭의 간헐적 전송 실패는 RE-29에서 추적한다. RE-28은 표시한 보고서의 로컬 저장 기능이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~25와 RE-27의 로컬 인수를 완료했다. RE-26의 이력 탭에서 간헐적으로 누락되는 응답은 RE-29에서 추적한다. RE-28 보고서 저장을 통합해 Windows 인수가 진행 중이다. RE-30은 다른 PR을 선택해도 보고서와 이력 탭을 유지하는 작업이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -106,3 +106,5 @@
 | 2026-12-02 07:09 KST | task_2fcdc71a64c5 · ctx_e7db78972dfd 및 총괄 | 394b559, 2e07776, 74d6564 → dab7b99 | 시작 전 회차 예약, 예전 묶음 읽기, 중단 시 미발행, 명시 회차 보존을 검토했다. 집중 8개·기존 회귀 12개 통과. 원래 문제를 보인 동일 SHA에서 188개씩 실행한 1·2차가 수락됐다. 두 재전송 후 이력 2건, Chrome 원본 두 건과 최신 인용 한 건을 대조했다. 첫 통합 측정은 가져오기를 스키마가 없는 검사 폴더에서 실행해 실패했고, 제품의 정상 진입점으로 고친 뒤 완주했다. [화면·영수증](ops/evidence/ci-to-board/fresh-attempt-after/integrated-screen.json) | 기존 운영 워커는 RE-28 저장 파일을 독립 검증 |
 | 2026-12-02 07:09 KST | task_a72e148db324 · ctx_4cc633f77103 | 74d6564 → dab7b99 | 실제 로컬 실행 설정과 현재 스레드 Win32NT·gpt-6.2-astra/max, 깨끗한 HEAD 및 fast-forward를 확인해 RE-28 독립 인수 준비를 승인했다. | 프론트 제출을 통합한 전체 SHA로 A 파일 저장과 B 주소 재방문 확인 |
 | 2026-12-02 07:12 KST | run_3da2740439dd · 총괄 RE-26·29 전송 구간 대조 | cd536cd | 같은 입력·프로필 조건의 계측에서 완주 시 상류·하류와 Chrome 수신은 각각 488,853바이트였고 이전 원본도 열렸다. 중단 시 세 지점은 모두 456,960바이트로 일치, 프론트의 송신 대기는 0이었다. 백엔드 워커도 sendall·SHUT_WR 반환 뒤 직접 클라이언트가 동일한 꼬리 31,893바이트를 받지 못한 표본을 확인했다. [두 구간의 원시값](ops/evidence/observability/history-transfer-proxy-incomplete.json) | 동일 케이스 반복은 중지하고 백엔드 원인 대조와 수정 후 실제 Windows 프론트의 완전한 전송 확인 |
+| 2026-12-02 07:20 KST | task_01fee2e0c765 및 task_a72e148db324 | 53405a3 → 07436a7 | 표시한 보고서를 UTF-8로 저장하는 경로와 Bootstrap MIT 출처를 검토했다. 워커의 Windows 다운로드 2건은 추가 API 0회, 프론트 104개와 기존 화면 19개 통과였다. 독립 검증 워커에게 통합 SHA를 전달했다. | 기존 배정에서 PR 50의 같은 주소와 오프라인 A 파일을 대조 |
+| 2026-12-02 07:20 KST | run_3da2740439dd · 총괄 RE-30 | b80f06c | Windows에서 보고서의 데스크톱·320px PR 전환 두 건과 이력 전환 한 건 모두 검사 화면으로 이동했다. 원하는 탭까지 추가 클릭 1회와 API 4회가 필요했다. 검사 결과에서 전환한 대조군은 추가 클릭 0회였다. [원시 측정](ops/evidence/product/pr-view-switch-before.json) | 기존 프론트 워커에 현재 탭 보존을 배정한 뒤 `node tests/e2e/multiple-pr.mjs --target <통합 SHA> --switch-view after` |
