@@ -11,7 +11,7 @@ from ops.observability.flow_snapshot import snapshot
 
 
 EVIDENCE = Path(__file__).resolve().parents[2] / "evidence/observability"
-FOLDERS = [EVIDENCE / name for name in ("before-tracing", "with-tracing", "ai-off-before")]
+FOLDERS = [EVIDENCE / name for name in ("before-tracing", "with-tracing", "ai-off-before", "ai-off-after")]
 
 
 class TableRows(HTMLParser):
@@ -41,10 +41,10 @@ class TableRows(HTMLParser):
 
 
 class DashboardTests(unittest.TestCase):
-    def test_visible_cells_match_three_snapshots_in_order(self):
+    def test_visible_cells_match_the_recorded_snapshots_in_order(self):
         rows = TableRows(comparison(FOLDERS)).rows
         self.assertEqual(rows["측정 폴더"], [folder.name for folder in FOLDERS])
-        self.assertEqual(rows["표본 수"], ["14", "14", "7"])
+        self.assertEqual(rows["표본 수"], ["14", "14", "7", "7"])
         runs = [snapshot(folder) for folder in FOLDERS]
         fields = {
             "대상 코드 SHA": "codeSha", "합성 PR SHA": "fixtureSha", "측정 환경": "environment",
@@ -59,7 +59,7 @@ class DashboardTests(unittest.TestCase):
         for label, key in [("수집 응답", "ackMs"), ("보드 조회", "boardMs"), ("보고서 조회", "reportMs")]:
             for point in ("p50", "p95"):
                 self.assertEqual(rows[f"{label} {point}"], [str(run["latencyMs"][key][point]) for run in runs])
-        self.assertEqual(rows["요약 오류"], ["미측정", "0", "7"])
+        self.assertEqual(rows["요약 오류"], ["미측정", "0", "7", "0"])
 
     def test_add_folder_and_preserve_missing_latency_and_literal_text(self):
         with TemporaryDirectory() as temporary:

@@ -53,34 +53,34 @@ THE SOFTWARE.
 <div class="table-responsive" role="region" tabindex="0" aria-label="측정 폴더별 비교" aria-describedby="units">
 <table class="table table-sm table-bordered align-middle small mb-0">
 <caption class="visually-hidden">측정 조건별 HTTP 지연과 추적 결과</caption>
-<thead class="table-dark"><tr><th scope="col">측정 폴더</th><th scope="col"><span tabindex="0">before-tracing</span></th><th scope="col"><span tabindex="0">with-tracing</span></th><th scope="col"><span tabindex="0">ai-off-before</span></th></tr></thead>
-<tbody><tr class="table-light"><th colspan="4" scope="rowgroup"><span class="group-label">측정 조건</span></th></tr>
-<tr><th scope="row">대상 코드 SHA</th><td class="font-monospace text-break">7e9f2b70c4f41b336ebdfb529a338366fcfc5b72</td><td class="font-monospace text-break">e7ff6104d44406dc44cfe949f94a6dc43e9fa7f5</td><td class="font-monospace text-break">e7ff6104d44406dc44cfe949f94a6dc43e9fa7f5</td></tr>
-<tr><th scope="row">합성 PR SHA</th><td class="font-monospace text-break">2222222222222222222222222222222222222222</td><td class="font-monospace text-break">2222222222222222222222222222222222222222</td><td class="font-monospace text-break">2222222222222222222222222222222222222222</td></tr>
-<tr><th scope="row">측정 환경</th><td class="">Windows / Python 3.12.10</td><td class="">Windows / Python 3.12.10</td><td class="">Windows / Python 3.12.10</td></tr>
-<tr><th scope="row">요약 모드</th><td class="">demo</td><td class="">demo</td><td class="">unavailable</td></tr>
-<tr><th scope="row">표본 수</th><td class="">14</td><td class="">14</td><td class="">7</td></tr>
+<thead class="table-dark"><tr><th scope="col">측정 폴더</th><th scope="col"><span tabindex="0">before-tracing</span></th><th scope="col"><span tabindex="0">with-tracing</span></th><th scope="col"><span tabindex="0">ai-off-before</span></th><th scope="col"><span tabindex="0">ai-off-after</span></th></tr></thead>
+<tbody><tr class="table-light"><th colspan="5" scope="rowgroup"><span class="group-label">측정 조건</span></th></tr>
+<tr><th scope="row">대상 코드 SHA</th><td class="font-monospace text-break">7e9f2b70c4f41b336ebdfb529a338366fcfc5b72</td><td class="font-monospace text-break">e7ff6104d44406dc44cfe949f94a6dc43e9fa7f5</td><td class="font-monospace text-break">e7ff6104d44406dc44cfe949f94a6dc43e9fa7f5</td><td class="font-monospace text-break">d9cefdefa53c7c63b4878872f7d3c81fd3b169de</td></tr>
+<tr><th scope="row">합성 PR SHA</th><td class="font-monospace text-break">2222222222222222222222222222222222222222</td><td class="font-monospace text-break">2222222222222222222222222222222222222222</td><td class="font-monospace text-break">2222222222222222222222222222222222222222</td><td class="font-monospace text-break">2222222222222222222222222222222222222222</td></tr>
+<tr><th scope="row">측정 환경</th><td class="">Windows / Python 3.12.10</td><td class="">Windows / Python 3.12.10</td><td class="">Windows / Python 3.12.10</td><td class="">Windows / Python 3.12.10</td></tr>
+<tr><th scope="row">요약 모드</th><td class="">demo</td><td class="">demo</td><td class="">unavailable</td><td class="">unavailable</td></tr>
+<tr><th scope="row">표본 수</th><td class="">14</td><td class="">14</td><td class="">7</td><td class="">7</td></tr>
 </tbody>
-<tbody><tr class="table-light"><th colspan="4" scope="rowgroup"><span class="group-label">누적 지연 (ms)</span></th></tr>
-<tr><th scope="row">수집 응답 p50</th><td class="">18.614</td><td class="">18.654</td><td class="">20.205</td></tr>
-<tr><th scope="row">수집 응답 p95</th><td class="">41.076</td><td class="">22.672</td><td class="">39.236</td></tr>
-<tr><th scope="row">보드 조회 p50</th><td class="">31.913</td><td class="">32.693</td><td class="">34.85</td></tr>
-<tr><th scope="row">보드 조회 p95</th><td class="">54.105</td><td class="">38.23</td><td class="">71.785</td></tr>
-<tr><th scope="row">보고서 조회 p50</th><td class="">53.906</td><td class="">55.503</td><td class="">1063.032</td></tr>
-<tr><th scope="row">보고서 조회 p95</th><td class="">78.663</td><td class="">80.873</td><td class="">1093.285</td></tr>
+<tbody><tr class="table-light"><th colspan="5" scope="rowgroup"><span class="group-label">누적 지연 (ms)</span></th></tr>
+<tr><th scope="row">수집 응답 p50</th><td class="">18.614</td><td class="">18.654</td><td class="">20.205</td><td class="">21.249</td></tr>
+<tr><th scope="row">수집 응답 p95</th><td class="">41.076</td><td class="">22.672</td><td class="">39.236</td><td class="">34.143</td></tr>
+<tr><th scope="row">보드 조회 p50</th><td class="">31.913</td><td class="">32.693</td><td class="">34.85</td><td class="">35.111</td></tr>
+<tr><th scope="row">보드 조회 p95</th><td class="">54.105</td><td class="">38.23</td><td class="">71.785</td><td class="">55.693</td></tr>
+<tr><th scope="row">보고서 조회 p50</th><td class="">53.906</td><td class="">55.503</td><td class="">1063.032</td><td class="">52.264</td></tr>
+<tr><th scope="row">보고서 조회 p95</th><td class="">78.663</td><td class="">80.873</td><td class="">1093.285</td><td class="">69.761</td></tr>
 </tbody>
-<tbody><tr class="table-light"><th colspan="4" scope="rowgroup"><span class="group-label">추적 관측 (건)</span></th></tr>
-<tr><th scope="row">span이 있는 표본</th><td class="">0</td><td class="">14</td><td class="">7</td></tr>
-<tr><th scope="row">연결된 표본</th><td class="">0</td><td class="">14</td><td class="">7</td></tr>
-<tr><th scope="row">요약 호출</th><td class="">미측정</td><td class="">14</td><td class="">7</td></tr>
-<tr><th scope="row">요약 오류</th><td class="">미측정</td><td class="">0</td><td class="">7</td></tr>
-<tr><th scope="row">환경 차단 표본</th><td class="">미측정</td><td class="">2</td><td class="">1</td></tr>
+<tbody><tr class="table-light"><th colspan="5" scope="rowgroup"><span class="group-label">추적 관측 (건)</span></th></tr>
+<tr><th scope="row">span이 있는 표본</th><td class="">0</td><td class="">14</td><td class="">7</td><td class="">7</td></tr>
+<tr><th scope="row">연결된 표본</th><td class="">0</td><td class="">14</td><td class="">7</td><td class="">7</td></tr>
+<tr><th scope="row">요약 호출</th><td class="">미측정</td><td class="">14</td><td class="">7</td><td class="">0</td></tr>
+<tr><th scope="row">요약 오류</th><td class="">미측정</td><td class="">0</td><td class="">7</td><td class="">0</td></tr>
+<tr><th scope="row">환경 차단 표본</th><td class="">미측정</td><td class="">2</td><td class="">1</td><td class="">1</td></tr>
 </tbody>
-<tbody><tr class="table-light"><th colspan="4" scope="rowgroup"><span class="group-label">흐름 검증 (건)</span></th></tr>
-<tr><th scope="row">통과</th><td class="">14</td><td class="">14</td><td class="">7</td></tr>
-<tr><th scope="row">실패</th><td class="">0</td><td class="">0</td><td class="">0</td></tr>
-<tr><th scope="row">스킵</th><td class="">0</td><td class="">0</td><td class="">0</td></tr>
-<tr><th scope="row">지연 미측정</th><td class="">0</td><td class="">0</td><td class="">0</td></tr>
+<tbody><tr class="table-light"><th colspan="5" scope="rowgroup"><span class="group-label">흐름 검증 (건)</span></th></tr>
+<tr><th scope="row">통과</th><td class="">14</td><td class="">14</td><td class="">7</td><td class="">7</td></tr>
+<tr><th scope="row">실패</th><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td></tr>
+<tr><th scope="row">스킵</th><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td></tr>
+<tr><th scope="row">지연 미측정</th><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td></tr>
 </tbody>
 </table>
 </div>

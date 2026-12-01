@@ -11,7 +11,7 @@ QA Relay에서 검토한 **The Bootstrap Authors의 Dashboard v5.3.8**을 적용
 ```powershell
 $root = 'ops/evidence/observability'
 $output = "$root/dashboard/comparison.html"
-py -3 -m ops.observability.dashboard.render "$root/before-tracing" "$root/with-tracing" "$root/ai-off-before" --output $output
+py -3 -m ops.observability.dashboard.render "$root/before-tracing" "$root/with-tracing" "$root/ai-off-before" "$root/ai-off-after" --output $output
 Invoke-Item -LiteralPath $output
 py -3 -m unittest ops.observability.dashboard.test_render
 ```
@@ -20,6 +20,6 @@ py -3 -m unittest ops.observability.dashboard.test_render
 
 ## RE-08 검증
 
-통합 원본 `7201d92019828967582861be361979b48000589b`의 세 측정에서 표본은 순서대로 14·14·7개, 연결된 표본은 0·14·7개, 요약 오류는 미측정·0·7건이다. HTML의 20개 행 × 3열을 원본과 대조했다. 대시보드 회귀 4개와 기존 snapshot 회귀 4개가 통과했고 실패·스킵은 0개다. 네 번째 폴더 입력은 합성 자료로 검증했다. 후속 AI 미기동 개선판 실측은 이번 결과에 포함되지 않는다.
+네 실측의 표본은 순서대로 14·14·7·7개, 연결된 표본은 0·14·7·7개, 요약 오류는 미측정·0·7·0건이다. 마지막 열은 RE-09 반영 후 얻은 데이터다. HTML의 20행 × 4열을 원본과 대조하고 대시보드 및 집계 회귀를 실행한다.
 
-Windows Orca 브라우저가 생성한 HTML을 `file:`로 열었을 때 별도 자원 요청은 0건이었다. 1440×1024에서 세 조건을 동시에 확인했고, 390×844에서 Tab으로 세 열 제목에 차례로 포커스를 옮겼다. 표 내부 가로 위치는 1·209·411px로 바뀌고 문서 폭은 390px를 유지했다. [HTML](../../evidence/observability/dashboard/comparison.html) · [데스크톱 캡처](../../evidence/observability/dashboard/windows-desktop.png) · [좁은 화면 캡처](../../evidence/observability/dashboard/windows-narrow.png)
+Windows Orca 브라우저가 생성한 HTML을 `file:`로 열었을 때 별도 자원 요청은 0건이었다. 1440×1024에서 네 조건과 80개 값이 함께 표시됐다. 390×844 모바일 뷰에서 Tab으로 네 열 제목에 차례로 포커스를 옮겼다. 표 내부 가로 위치가 1·209·417·619px로 바뀌는 동안 문서 폭은 390px였다. [HTML](../../evidence/observability/dashboard/comparison.html) · [데스크톱 캡처](../../evidence/observability/dashboard/windows-desktop.png) · [좁은 화면 캡처](../../evidence/observability/dashboard/windows-narrow.png)

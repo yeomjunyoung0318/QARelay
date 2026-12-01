@@ -17,3 +17,5 @@ Windows 네이티브, PowerShell 7.7.0, Python 3.12.10, Node.js 26.13.1에서 �
 - AI 명시적 비활성 [시도별 HTTP 응답 검증](ai-off-after/measurements.json) · [OTLP 원본](ai-off-after/traces.jsonl). 샘플에 속한 span은 49개다. 7개 보고서 span 모두 `qa.summary.enabled=false`다.
 
 운영 지표는 `py -3 -m ops.observability.flow_snapshot ops/evidence/observability/ai-off-before`로 다시 집계할 수 있다. [측정 도구](../../observability/README.md)
+
+네 조건의 원본 집계를 나란히 비교할 수 있다. [오프라인 비교표](dashboard/comparison.html) · [Windows 화면](dashboard/windows-desktop.png)
