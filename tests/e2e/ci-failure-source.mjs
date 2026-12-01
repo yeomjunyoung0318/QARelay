@@ -10,17 +10,28 @@ import { WindowsBrowser } from './windows-browser.mjs';
 const { values } = parseArgs({ options: {
   target: { type: 'string' }, bundle: { type: 'string' }, 'pr-sha': { type: 'string' }, line: { type: 'string' },
   'legacy-bundle': { type: 'boolean', default: false }, 'absent-suite': { type: 'boolean', default: false },
+  'required-pwsh': { type: 'string' }, 'observed-pwsh': { type: 'string' },
 } });
 assert.equal(process.platform, 'win32');
 assert.match(values.target ?? '', /^[a-f0-9]{7,40}$/, '검증할 제품 커밋이 필요합니다.');
 assert.match(values['pr-sha'] ?? '', /^[a-f0-9]{40}$/, '합성 PR에 미리 지정한 검사 대상 커밋이 필요합니다.');
 const absent = values['absent-suite'];
 const legacy = values['legacy-bundle'];
-assert.ok(!(absent && legacy), '미실행과 구버전 실패 묶음은 서로 다른 관찰입니다.');
-if (!absent && !legacy) assert.match(values.line ?? '', /^[1-9]\d*$/, '합성 검사 커밋에서 확인한 첫 실패 행 번호가 필요합니다.');
+const requiredPowerShell = values['required-pwsh'];
+const observedPowerShell = values['observed-pwsh'];
+assert.ok([absent, legacy, requiredPowerShell !== undefined].filter(Boolean).length <= 1, '묶음에 맞는 검증 조건 하나를 지정하세요.');
+assert.equal(requiredPowerShell !== undefined, observedPowerShell !== undefined, '검사 당시의 요구 버전과 실행 환경 버전을 함께 지정하세요.');
+function expectedObservation() {
+  if (requiredPowerShell !== undefined) {
+    for (const version of [requiredPowerShell, observedPowerShell]) assert.match(version, /^\d+(?:\.\d+){1,3}$/);
+    return { number: 53, status: 'environment_blocked', label: '환경 차단', executed: false };
+  }
+  if (absent) return { number: 51, status: 'not_run', label: '미실행', executed: false };
+  return { number: 47, status: 'failed', label: '실패', executed: true };
+}
+const { number, status, label, executed } = expectedObservation();
+if (executed && !legacy) assert.match(values.line ?? '', /^[1-9]\d*$/, '합성 검사 커밋에서 확인한 첫 실패 행 번호가 필요합니다.');
 assert.ok(values.bundle, '로컬 수집기 묶음이 필요합니다.');
-const number = absent ? 51 : 47;
-const status = absent ? 'not_run' : 'failed';
 const boardPath = '/api/prs/' + number;
 const bundle = await realpath(values.bundle);
 const repo = resolve('.');
@@ -30,9 +41,9 @@ const parent = join(repo, '.qa-relay', 'measurements');
 await mkdir(parent, { recursive: true });
 const output = await mkdtemp(join(parent, 'ci-failure-source-'));
 const result = { startedAt: new Date().toISOString(), windows: release(),
-  trustedPr: { number, title: absent ? '합성 계약 미실행의 인수인계' : '합성 계약 실패의 인수인계',
+  trustedPr: { number, title: `합성 계약 ${label}의 인수인계`,
     headSha: values['pr-sha'], requiredChecks: ['contracts'] },
-  legacyBundle: legacy, expectedStatus: status, expectedLine: absent || legacy ? null : Number(values.line) };
+  legacyBundle: legacy, expectedStatus: status, expectedLine: executed && !legacy ? Number(values.line) : null };
 let stack, browser;
 try {
   const { sha, source } = await exportProduct(repo, scratch, values.target, ['ops/ci']);
@@ -53,8 +64,8 @@ try {
     ['on_hold', 'not_run', 'missing_event', 0]);
   const run = await loadJson(join(bundle, 'run.json'));
   assert.deepEqual([run.origin, run.headSha, run.status], ['local', result.trustedPr.headSha, status]);
-  if (absent) assert.equal(run.counts, null);
-  else assert.equal(run.counts.failed, 1);
+  if (executed) assert.equal(run.counts.failed, 1);
+  else assert.equal(run.counts, null);
   const submit = () => JSON.parse(command(python, ['-X', 'utf8', 'ops/ci/import_ci_bundle.py', '--bundle', bundle,
     '--evidence-dir', stack.evidence, '--port', String(stack.ports.backend)], source));
   const receipt = submit();
@@ -63,7 +74,7 @@ try {
   const jsonFile = run.evidenceId + '.json';
   assert.deepEqual(await readFile(join(stack.evidence, jsonFile)), await readFile(join(bundle, 'evidence', jsonFile)));
   const expected = await loadJson(join(bundle, 'evidence', jsonFile));
-  if (absent) {
+  if (!executed) {
     result.replay = submit();
     assert.deepEqual([result.replay.publication, result.replay.source, result.replay.eventId],
       ['duplicate', 'reused', receipt.eventId]);
@@ -84,14 +95,19 @@ try {
     if (!view?.innerText.includes('요약 미제공') || !row) return false;
     return row.innerText;
   }, run.evidenceId);
-  assert.ok(['contracts', '필수', absent ? '미실행' : '실패'].every(label => result.row.includes(label)));
+  assert.ok(['contracts', '필수', label].every(value => result.row.includes(value)));
   await page.click('#view tr a[data-evidence-id="' + run.evidenceId + '"]');
   const detail = await sourceDialog(page);
   assert.deepEqual([detail.id, detail.facts.PR, detail.facts.SHA, detail.facts['실제 실행'], detail.message],
-    [run.evidenceId, '#' + number, result.trustedPr.headSha, absent ? '실행하지 않음' : '실행함', expected.message]);
-  assert.equal(expected.executed, !absent);
+    [run.evidenceId, '#' + number, result.trustedPr.headSha, executed ? '실행함' : '실행하지 않음', expected.message]);
+  assert.equal(expected.executed, executed);
   const where = detail.message.match(/contracts\/Test-Contracts\.ps1\s*(?:[:(·,]\s*|\s+)(\d+)/);
-  if (absent) assert.match(detail.message, /진입점/);
+  if (requiredPowerShell) {
+    result.requiredPowerShell = requiredPowerShell;
+    result.observedPowerShell = observedPowerShell;
+    assert.ok(detail.message.includes(requiredPowerShell) && detail.message.includes(observedPowerShell));
+    assert.equal(detail.facts['관찰 결과'], label);
+  } else if (absent) assert.match(detail.message, /진입점/);
   else if (result.legacyBundle) assert.doesNotMatch(detail.message, /contracts\/Test-Contracts\.ps1/);
   else assert.equal(Number(where?.[1]), result.expectedLine, detail.message);
   result.originalMessage = detail.message;
