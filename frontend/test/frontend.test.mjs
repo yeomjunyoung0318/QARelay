@@ -142,6 +142,43 @@ test('일반 API 프록시가 경로·쿼리·UTF-8 JSON POST 본문과 상류 �
   });
 });
 
+test('실제 PR 조회에서 유효한 버전 00 traceparent만 백엔드에 전달한다', async () => {
+  const traceId = '1234567890abcdef1234567890abcdef';
+  const parentId = '0123456789abcdef';
+  const prefix = `00-${traceId}-${parentId}`;
+  const sampled = prefix + '-01';
+  const cases = [
+    ['샘플링', sampled, sampled],
+    ['샘플링 안 함', prefix + '-00', prefix + '-00'],
+    ['헤더 없음', undefined, undefined],
+    ['다른 버전', `01-${traceId}-${parentId}-01`, undefined],
+    ['trace ID 모두 0', `00-${'0'.repeat(32)}-${parentId}-01`, undefined],
+    ['parent ID 모두 0', `00-${traceId}-${'0'.repeat(16)}-01`, undefined],
+    ['대문자', sampled.toUpperCase(), undefined],
+    ['짧은 trace ID', `00-${traceId.slice(1)}-${parentId}-01`, undefined],
+    ['잘못된 플래그', prefix + '-0g', undefined],
+    ['추가 필드', sampled + '-00', undefined],
+    ['중복 값', sampled + ', ' + sampled, undefined],
+  ];
+  for (const [label, incoming, expected] of cases) {
+    const headers = {
+      authorization: 'synthetic', cookie: 'fixture=1', baggage: 'fixture=1',
+      tracestate: 'fixture=1', 'x-fixture-only': 'synthetic',
+    };
+    if (incoming !== undefined) headers.traceparent = incoming;
+    let received;
+    fixture.once('request', request => { received = request.headers; });
+    const response = await fetch(origin + '/api/prs', { headers });
+    assert.equal(response.status, 200, label);
+    assert.equal((await response.json()).prs[0].number, 42, label);
+    assert.ok(received, label);
+    assert.equal(received.traceparent, expected, label);
+    for (const name of ['authorization', 'cookie', 'baggage', 'tracestate', 'x-fixture-only']) {
+      assert.equal(received[name], undefined, label + ' · ' + name);
+    }
+  }
+});
+
 test('상류 중단 시 API 오류와 프론트 자체 health 분리', async () => {
   await close(fixture);
   const response = await fetch(origin + '/api/prs');

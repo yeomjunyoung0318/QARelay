@@ -1,12 +1,16 @@
 import http from 'node:http';
 import https from 'node:https';
 
+const traceparentV00 = /^00-([0-9a-f]{32})-([0-9a-f]{16})-[0-9a-f]{2}$/;
+
 export function proxyApi(request, response, backendOrigin, path) {
   const target = new URL(backendOrigin);
   const transport = target.protocol === 'https:' ? https : http;
   const headers = { accept: 'application/json' };
   if (request.headers['content-type']) headers['content-type'] = request.headers['content-type'];
   if (request.headers['content-length'] !== undefined) headers['content-length'] = request.headers['content-length'];
+  const traceparent = request.headers.traceparent;
+  if (isValidTraceparent(traceparent)) headers.traceparent = traceparent;
 
   const upstream = transport.request(target, {
     method: request.method, path, headers, signal: AbortSignal.timeout(15000),
@@ -31,6 +35,14 @@ export function proxyApi(request, response, backendOrigin, path) {
   });
   request.on('error', () => upstream.destroy());
   request.pipe(upstream);
+}
+
+function isValidTraceparent(value) {
+  if (typeof value !== 'string') return false;
+  const match = traceparentV00.exec(value);
+  if (!match) return false;
+  const [, traceId, parentId] = match;
+  return traceId !== '0'.repeat(32) && parentId !== '0'.repeat(16);
 }
 
 export function sendJson(response, statusCode, body) {
