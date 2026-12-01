@@ -1,0 +1,21 @@
+{
+  "origin": "로컬 합성 (synthetic local)",
+  "python": "3.12.10",
+  "command": "python ops/ci/collect_contract_evidence.py --pr-number $env:QA_PR_NUMBER --attempt $env:QA_ATTEMPT --output-root ci-artifacts",
+  "exitCode": 1,
+  "workflowBlob": "0dd57d0c68e8ffb6cc8d0c860ef2c849fe6a0391",
+  "prNumber": 53,
+  "attempt": 9,
+  "run": {
+    "origin": "github_actions",
+    "runId": "f0a8ad5b824e4dacb85ce22319c81a1f",
+    "headSha": "d448bc72f5d06256820d597e68e29b3baf14bc75",
+    "platform": "Windows",
+    "durationMs": 1335,
+    "counts": null,
+    "status": "environment_blocked",
+    "eventId": "event-f0a8ad5b824e4dacb85ce22319c81a1f",
+    "evidenceId": "ev-f0a8ad5b824e4dacb85ce22319c81a1f"
+  },
+  "bodyEntries": 0
+}

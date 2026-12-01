@@ -1,0 +1,2 @@
+# Windows 수집기와 로컬 인수에서 보관한 JSON 바이트를 유지한다.
+*.json -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
