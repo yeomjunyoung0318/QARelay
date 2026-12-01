@@ -1,6 +1,7 @@
 """계약 검사를 지정 커밋에서 실행해 이벤트와 개별 검사 증빙을 함께 보관한다."""
 
 import argparse
+from contextlib import closing
 from datetime import datetime, timezone
 import io
 import json
@@ -8,6 +9,7 @@ import os
 from pathlib import Path
 import platform
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -18,6 +20,64 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTRACT_ENTRY = "contracts/Test-Contracts.ps1"
+CHECK_ID = "contracts"
+ATTEMPT_DB = ".qa-relay-attempts.sqlite3"
+
+
+class AttemptReservationError(Exception):
+    pass
+
+
+def published_maximum(output_root, pr_number, sha, check_id):
+    highest = 0
+    for folder in output_root.iterdir():
+        if folder.name.startswith(".building-") or folder.is_symlink() or folder.is_junction() or not folder.is_dir():
+            continue
+        if not (folder / "run.json").is_file():
+            continue
+        path = folder / "event.json"
+        try:
+            if path.is_symlink():
+                raise ValueError("일반 이벤트 파일이 필요합니다.")
+            event = json.loads(path.read_bytes())
+            if not isinstance(event, dict) or type(event.get("prNumber")) is not int:
+                raise ValueError("PR 번호가 없습니다.")
+            if (event["prNumber"], event["headSha"], event["checkId"]) != (pr_number, sha, check_id):
+                continue
+            attempt = event["attempt"]
+            if type(attempt) is not int or attempt < 1:
+                raise ValueError("양의 검사 회차가 필요합니다.")
+            highest = max(highest, attempt)
+        except (OSError, ValueError, KeyError) as error:
+            raise AttemptReservationError(f"기존 묶음의 회차를 확인할 수 없습니다 ({path}, {error}).") from error
+    return highest
+
+
+def reserve_local_attempt(output_root, pr_number, sha, check_id, requested):
+    if requested is not None and (type(requested) is not int or requested < 1):
+        raise AttemptReservationError("지정한 검사 회차는 양의 정수여야 합니다.")
+    scope = (str(pr_number), sha, check_id)
+    try:
+        output_root.mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(output_root / ATTEMPT_DB, timeout=30)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            # v1 정수에는 64비트 상한이 없어 정확한 십진 문자열로 보관한다.
+            db.execute("""CREATE TABLE IF NOT EXISTS attempts (
+                pr TEXT, sha TEXT, check_id TEXT, highest TEXT NOT NULL, PRIMARY KEY (pr, sha, check_id)
+            ) WITHOUT ROWID""")
+            row = db.execute("SELECT highest FROM attempts WHERE pr=? AND sha=? AND check_id=?", scope).fetchone()
+            highest = int(row[0]) if row else 0
+            if row and highest < 1:
+                raise ValueError("기존 예약 번호가 양수가 아닙니다.")
+            selected = requested
+            if selected is None:
+                selected = max(highest, published_maximum(output_root, pr_number, sha, check_id)) + 1
+            if selected > highest:
+                db.execute("""INSERT INTO attempts (pr, sha, check_id, highest) VALUES (?, ?, ?, ?)
+                    ON CONFLICT (pr, sha, check_id) DO UPDATE SET highest=excluded.highest""", (*scope, str(selected)))
+            return selected
+    except (OSError, sqlite3.Error, ValueError) as error:
+        raise AttemptReservationError(f"로컬 검사 회차를 예약하지 못했습니다 ({error}).") from error
 
 
 def summary_fields(pairs):
@@ -70,7 +130,7 @@ def failure_message(result, checkout):
 
 def classify_result(result, exit_code, checkout=None):
     counts = ("passed", "failed", "skipped")
-    if not isinstance(result, dict) or result.get("checkId") != "contracts":
+    if not isinstance(result, dict) or result.get("checkId") != CHECK_ID:
         return "unknown", None, "계약 검사 집계를 확인할 수 없다.", None
     if not all(type(result.get(k)) is int and result[k] >= 0 for k in counts):
         return "unknown", None, "검사 수를 확인할 수 없다.", None
@@ -89,9 +149,13 @@ def collect(pr_number, attempt, output_root):
     if hosted and os.environ.get("GITHUB_SHA") != sha:
         raise ValueError("호스팅 실행의 대상 커밋과 체크아웃이 다르다.")
     start = perf_counter()
+    # ls-tree는 경로 부재를 빈 결과로, 커밋 조회 실패를 종료 오류로 구분한다.
+    entry = subprocess.check_output(["git", "ls-tree", "-z", "--name-only", sha, "--", CONTRACT_ENTRY], cwd=ROOT)
+    if hosted:
+        attempt = 1 if attempt is None else attempt
+    else:
+        attempt = reserve_local_attempt(output_root, pr_number, sha, CHECK_ID, attempt)
     with tempfile.TemporaryDirectory(prefix="qa-relay-contracts-") as folder:
-        # ls-tree는 경로 부재를 빈 결과로, 커밋 조회 실패를 종료 오류로 구분한다.
-        entry = subprocess.check_output(["git", "ls-tree", "-z", "--name-only", sha, "--", CONTRACT_ENTRY], cwd=ROOT)
         if entry:
             archive = subprocess.check_output(["git", "archive", "--format=zip", sha, "contracts"], cwd=ROOT)
             with zipfile.ZipFile(io.BytesIO(archive)) as snapshot:
@@ -102,7 +166,7 @@ def collect(pr_number, attempt, output_root):
     event_id = f"event-{run_id}"
     evidence_id = f"ev-{run_id}"
     observed = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
-    observation = dict(schemaVersion=1, prNumber=pr_number, headSha=sha, checkId="contracts",
+    observation = dict(schemaVersion=1, prNumber=pr_number, headSha=sha, checkId=CHECK_ID,
                        attempt=attempt, sequence=1, status=status, observedAt=observed)
     event = dict(observation, eventId=event_id, evidenceId=evidence_id)
     evidence = dict(observation, id=evidence_id, kind="check_result", executed=executed, message=message)
@@ -119,16 +183,19 @@ def collect(pr_number, attempt, output_root):
                            (bundle / "run.json", record)):
             path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         bundle.rename(destination)
-    print(json.dumps(dict(artifact=str(destination), **record), ensure_ascii=True))
+    print(json.dumps(dict(artifact=str(destination), attempt=attempt, **record), ensure_ascii=True))
     return 0 if status == "passed" else 1
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pr-number", type=int, required=True)
-    parser.add_argument("--attempt", type=int, default=1)
+    parser.add_argument("--attempt", type=int, help="소스가 정한 양의 회차. 생략하면 로컬 출력 폴더에서 다음 회차를 예약합니다.")
     parser.add_argument("--output-root", type=Path, default=ROOT / ".qa-relay" / "ci")
     args = parser.parse_args()
-    if min(args.pr_number, args.attempt) < 1:
+    if args.pr_number < 1 or (args.attempt is not None and args.attempt < 1):
         parser.error("PR 번호와 시도 번호는 양수여야 한다.")
-    sys.exit(collect(args.pr_number, args.attempt, args.output_root))
+    try:
+        sys.exit(collect(args.pr_number, args.attempt, args.output_root))
+    except AttemptReservationError as error:
+        sys.exit(str(error))

@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from collect_contract_evidence import CONTRACT_ENTRY, ROOT, classify_result, collect, execute_suite
+from collect_contract_evidence import ATTEMPT_DB, CONTRACT_ENTRY, ROOT, classify_result, collect, execute_suite
 
 
 class EvidenceTests(unittest.TestCase):
@@ -123,7 +123,7 @@ class EvidenceTests(unittest.TestCase):
                     record = json.loads(result.stdout)
                     self.assertEqual((record["status"], record["headSha"], record["counts"]), ("not_run", sha, None))
                     bundle = Path(record["artifact"])
-                    self.assertEqual(list(output.iterdir()), [bundle])
+                    self.assertCountEqual(output.iterdir(), [bundle, output / ATTEMPT_DB])
                     event = json.loads((bundle / "event.json").read_bytes())
                     source = json.loads((bundle / "evidence" / (event["evidenceId"] + ".json")).read_bytes())
                     self.assertEqual((event["status"], event["headSha"], source["headSha"]), ("not_run", sha, sha))

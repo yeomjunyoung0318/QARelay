@@ -48,11 +48,29 @@ Invoke-RestMethod "http://127.0.0.1:$port/api/prs/44" | Select-Object reviewStat
 
 ```powershell
 $outputRoot = Join-Path (Split-Path $sourceDir) 'bundles'
-$run = py -3 ops/ci/collect_contract_evidence.py --pr-number 44 --attempt 1 --output-root $outputRoot | ConvertFrom-Json
-$run | Select-Object status, headSha, counts, artifact
+$run = py -3 ops/ci/collect_contract_evidence.py --pr-number 44 --output-root $outputRoot | ConvertFrom-Json
+$run | Select-Object attempt, status, headSha, counts, artifact
 $bundle = $run.artifact
 py -3 ops/ci/import_ci_bundle.py --bundle $bundle --evidence-dir $sourceDir --port $port
 ```
+
+### 새 검사와 재전송
+
+같은 `$outputRoot`에서 수집 명령을 다시 실행하면 해당 PR·전체 SHA·검사명의 새 회차를 검사한다. 첫 자동 번호는 1이다. 수집기는 검사 전에 출력 폴더의 `.qa-relay-attempts.sqlite3`에 번호를 예약한다. 자동 번호는 이전 버전이 발행한 묶음의 `event.json`과 지금까지 예약한 가장 큰 번호를 모두 넘는다. 먼저 시작한 검사가 나중에 끝나도 처음 받은 번호를 사용한다. 중단된 회차는 비어 있을 수 있고, 완성된 묶음이 있어야 가져올 수 있다.
+
+이미 실행한 결과를 다시 보내려면 처음 출력된 `$run.artifact`로 `import_ci_bundle.py`만 실행한다. 같은 묶음의 이벤트 ID는 그대로여서 수락 후 재전송은 `duplicate`다. 다른 폴더의 새 실행을 같은 보드로 합칠 때는 소스가 정한 양수 `--attempt N`을 명시한다. 이미 사용한 번호를 다른 실행에 명시하면 기존의 HTTP 409 충돌 검사가 적용된다. 호스팅 워크플로는 입력받은 회차를 그대로 전달한다.
+
+아래 예는 위의 첫 실행을 보낸 뒤 같은 PR·SHA에서 두 번째 검사를 시작하고, 이후 첫 결과의 전송을 재시도한다. 회차와 실행 ID는 수집기 표준 출력에, 장기 보관할 세 문서는 각 `artifact` 폴더에 있다.
+
+```powershell
+$first = $run
+$fresh = py -3 ops/ci/collect_contract_evidence.py --pr-number 44 --output-root $outputRoot | ConvertFrom-Json
+$first, $fresh | Select-Object attempt, runId, status, artifact
+py -3 ops/ci/import_ci_bundle.py --bundle $fresh.artifact --evidence-dir $sourceDir --port $port
+py -3 ops/ci/import_ci_bundle.py --bundle $first.artifact --evidence-dir $sourceDir --port $port
+```
+
+출력 폴더를 이전하거나 백업할 때는 실행 중인 수집기를 종료한 뒤 예약 DB와 발행한 묶음을 함께 보존한다. 예약 DB 또는 기존 묶음의 회차를 읽지 못하면 자동 수집은 검사 전에 오류로 종료한다. 그 경우 출력 경로와 원래 파일을 확인하고 복구한 뒤 같은 수집 명령을 실행한다.
 
 ## 입력, 설치와 응답 확인
 
@@ -116,3 +134,27 @@ py -3 ops/ci/test_import_ci_bundle.py
 PR 47의 필수 검사 `contracts`가 실패하면 보드나 인수인계 보고서에서 해당 원본을 연다. 원본의 `headSha`에서 `message`가 가리키는 행을 열면 실패 조건과 관련 예제를 확인할 수 있다. 이번 합성 실행의 위치는 `contracts/Test-Contracts.ps1:99`다. 이 행은 초기 보드가 검토 보류인지 확인한다. 구버전 집계, 주석·문자열, 한 행의 복수 호출 등으로 재개 위치가 불명확할 때에도 실행된 개별 실패는 보드에 남는다. [수정 전 원본](../evidence/ci-to-board/failure-location-before.json) · [수정 후 원본](../evidence/ci-to-board/failure-location-after/bundle/evidence/ev-5608ee6b647a4dc1b0c59a9e1491fb17.json)
 
 Windows 11에서 제품 `6be546f`의 계약을 그대로 실행하면 181개가 통과했다. 독립 Git 예제에서 `board.json`의 초기 `reviewState` 한 값만 바꾼 PR 47은 152개 통과·1개 실패·0개 스킵으로 중단됐다. 이후 검사 결과는 미확인이다. 수집기 종료 코드 1의 묶음을 가져오자 `accepted` 영수증과 같은 SHA의 `failed / on_hold`, 이력 1건을 확인했다. 집중 검증은 수집기 8개·PR 47 인수 1개·기존 PR 44 가져오기 1개가 통과했고 실패·스킵·미실행은 각각 0개였다. [측정값과 HTTP 영수증](../evidence/ci-to-board/failure-location-after/result.json) · [Windows 재현 명령](../evidence/ci-to-board/failure-location-after/README.md)
+
+### RE-27 새 검사 회차와 재전송
+
+2026-12-02 07:04:23.755–07:04:58.086 KST에 Windows NT 10.0.26200, PowerShell 7.7.0, Python 3.12.10에서 집중 검사 **8개 통과, 실패 0, 스킵 0, 미실행 0**을 기록했다. 수집기 변경은 `394b559`, 실제 인수 대상은 `2e077764b658ae72a7883e0f54663072321bfdb7`이다. 합성 로컬 PR 52에 이 SHA와 필수 `contracts`를 미리 지정하고 새 DB·원본 폴더·루프백 백엔드를 사용했다. 앞선 버전에서는 새 실행도 1회차여서 두 번째 제출이 HTTP 409였다. [수정 전 기록](../evidence/ci-to-board/fresh-attempt-before.json) · [수정 후 HTTP 이력·영수증·원본·회귀 결과](../evidence/ci-to-board/fresh-attempt-after/result.json)
+
+| PR 52에서 수행한 작업 | 수집 시간 | 이벤트 응답 | 보드에서 확인한 결과 |
+| --- | ---: | --- | --- |
+| 첫 계약 검사 후 가져오기 | 1,177 ms | 201 `accepted` | 1회차, 188개 통과, 검토 가능, 이력 1건 |
+| 첫 묶음 재전송 | — | 200 `duplicate` | 같은 원본과 이력 1건 |
+| 같은 명령으로 새 계약 검사 후 가져오기 | 1,541 ms | 201 `accepted` | 2회차, 188개 통과, 검토 가능, 이력 2건 |
+| 두 번째 묶음과 첫 묶음을 차례로 재전송 | — | 200 `duplicate` 두 번 | 2회차 원본과 이력 2건 유지 |
+
+두 실행 모두 실패·스킵 0개였고, 수집 시간은 회차별 1회 측정값이다. 각 원본의 HTTP 응답과 설치 파일을 수집기 원본에 대조했고 두 묶음의 세 문서 모두 재전송 전후 바이트가 같았다. [1회차 수집기 출력](../evidence/ci-to-board/fresh-attempt-after/collector-first.json) · [2회차 수집기 출력](../evidence/ci-to-board/fresh-attempt-after/collector-fresh.json) · [실제 두 묶음](../evidence/ci-to-board/fresh-attempt-after/bundles)
+
+임시 Git의 한 항목짜리 PowerShell 검사에서는 1회차 통과가 2회차 실패보다 늦게 도착해도 보드가 2회차 실패·검토 보류를 유지했다. 검사 중 프로세스를 종료했을 때는 원본·이력이 모두 0건이었고, 같은 수집 명령을 다시 실행하자 2회차 한 건이 수락됐다. 세 프로세스의 동시 자동 예약은 1·2·3을 한 번씩 받았다. 명시한 12회차가 실행 중일 때 다음 자동 번호는 13이었고, 다른 실행에 12를 다시 지정하면 HTTP 409였다. 구버전 묶음과 나중에 복사한 묶음, 다른 PR·SHA·검사·출력 폴더, 모의 호스팅 입력도 확인했다. 실제 호스팅 CI는 미실행이다.
+
+기존 회귀도 수집기 분류·산출물 10개, 구버전 PR 44 묶음의 가져오기·재전송 1개, UTC 표기 보존 1개가 통과했다. 각각 `test_contract_evidence.py`, `test_import_ci_bundle.py`의 `test_board_install_and_replay`, `test_import_observed_at.py`의 `test_same_instant_keeps_both_spellings`에서 재현할 수 있다.
+
+저장소 루트의 Windows PowerShell에서 다음 명령으로 재현한다. 첫 줄은 위 SHA의 깨끗한 체크아웃에서 실행한 기록 명령이다. `--record`에는 새 폴더가 필요하다. 둘째 줄은 현재 체크아웃을 임시 폴더에서 검사하고 정리한다.
+
+```powershell
+py -3 ops/ci/test_fresh_attempt_handoff.py --target 2e077764b658ae72a7883e0f54663072321bfdb7 --record ops/evidence/ci-to-board/fresh-attempt-after
+py -3 ops/ci/test_fresh_attempt_handoff.py
+```

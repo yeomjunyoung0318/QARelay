@@ -29,20 +29,6 @@ class ObservedAtTests(ImportBoardCase):
             if document["observedAt"] != stamp:
                 write(path, dict(document, observedAt=stamp))
 
-    def post_statuses(self):
-        requests = []
-        for path in self.trace_dir.glob("*.jsonl"):
-            for line in path.read_bytes().splitlines(keepends=True):
-                if not line.endswith(b"\n"):
-                    continue
-                for span in json.loads(line)["resourceSpans"][0]["scopeSpans"][0]["spans"]:
-                    if span["name"] == "qa.http.request":
-                        attrs = {item["key"]: item["value"] for item in span["attributes"]}
-                        requests.append((attrs["http.request.method"]["stringValue"],
-                                         int(attrs["http.response.status_code"]["intValue"])))
-        self.assertIn(("GET", 200), requests)
-        return [code for method, code in requests if method == "POST"]
-
     def assert_receipt(self, result, source, outcome):
         event = read(self.event_file)
         self.assertEqual((result["source"], result["publication"], result["evidenceId"]),
