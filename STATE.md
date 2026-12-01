@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~21의 로컬 인수를 완료했다. RE-22는 이력이 쌓인 PR의 보고서 조회를 다룬다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~21의 로컬 인수를 완료했다. RE-22는 이력이 쌓인 PR의 보고서 조회를, RE-23은 같은 PR·SQLite에서 대상 커밋과 필수 검사 목록의 실제 전환을 다룬다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -79,3 +79,4 @@
 | 2026-12-02 05:52 KST | run_3da2740439dd · 총괄 RE-22 실제 보고서 GET | 7f0863a | 합성 PR 48의 현재 4행·이전 2,048행이 모두 보고서 조회에서 변환됐다. 현재 4행만 있는 PR 49와 교대 측정한 7쌍의 p50은 15.174·8.542 ms. 첫 예비 전체 보드 읽기가 시간 초과하여 본문을 분할해 Content-Length와 전체 길이를 대조했고 이후 2,052건과 과거 통과 원본을 확인했다. [원시값](ops/evidence/observability/report-history-before.json) | 기존 백엔드에 두 보고서 형태 모두 PR·대상 SHA로 조회하도록 배정하고 같은 Windows HTTP 표본으로 확인 |
 | 2026-12-02 05:53 KST | task_c2e912e3bd41 · ctx_9134d81c1dc3 | a1db979 → 13df9b5 | 기존 백엔드의 원래 실행 설정과 이번 Win32NT·gpt-6.2-astra / max, 깨끗한 HEAD·fast-forward를 확인해 보고서의 대상 SHA 조회를 승인했다. | py -3 tests/e2e/report-history-cost.py --target <통합 SHA>로 이전 행 0·전체 이력과 현재 판정 보존을 확인 |
 | 2026-12-02 05:55 KST | task_9ea72a7e13f5 · ctx_8163bacceec4 및 총괄 | ab056f5 → bb933af | 닫힌 요청이 새 대화상자의 성공·실패를 덮지 않도록 현재 요청과 열림 상태를 확인하는 경로를 검토했다. 프론트 집중 10·전체 75 및 Orca 19 통과. 실제 제품 Chrome 두 전환 모두 두 번째 원본과 JSON 링크 표시, 로딩 잔류 1→0. [실측](ops/evidence/product/source-switch-after.json) | RE-22 결과 인수. 같은 SQLite에서 실제 PR 커밋이 바뀔 때의 Windows 전환 검증을 준비 |
+| 2026-12-02 05:56 KST | run_3da2740439dd · 총괄 RE-23 인수 기준 | bb933af | 기존 두 PR·이전 SHA 시나리오는 실행 내내 PR의 신뢰 대상이 고정돼 있었다. 같은 SQLite를 유지하며 실제 대상과 필수 목록을 바꾸는 경우의 오승인·인용·과거 원본 기준을 공통 계약에 추가했다. | 기존 독립 운영 워커가 측정한 제품 SHA에서 현재 보고서와 이력·원본을 Windows로 검증 |
