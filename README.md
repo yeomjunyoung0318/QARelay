@@ -20,4 +20,27 @@ PR의 대상 커밋에서 어떤 검사를 실행했는지, 어떤 증빙이 있
 pwsh -NoProfile -File contracts/Test-Contracts.ps1
 ```
 
-서비스 진입점은 프론트 `frontend/server.mjs`, 백엔드 `backend/server.py`, AI `ai-server/server.py`로 합의했다. 구현·실행 증빙은 [프로젝트 상태](STATE.md)에 기록한다. 기본 포트와 요청 예제는 [서비스 계약](contracts/README.md)에서 확인할 수 있다.
+## 로컬 데모 실행
+
+Python 3.12와 Node.js가 있는 Windows에서 저장소 루트를 열고 실행한다.
+
+```powershell
+py -3 ops/run_demo.py
+```
+
+콘솔에 표시되는 로컬 주소를 연다. 기본 주소는 `http://127.0.0.1:4173/`이다. 화면에서 PR 42의 필수 검사, 원본과 이전 SHA의 이력을 확인하고 로컬 재실행을 선택한다. Ctrl+C로 실행기가 시작한 프로세스를 함께 종료한다. 재시작하면 같은 DB의 이력을 이어서 본다. 새 데모는 `--db-path`에 다른 파일을 지정한다.
+
+```powershell
+py -3 ops/run_demo.py --smoke
+py -3 ops/run_demo.py --without-ai --smoke
+```
+
+`--smoke`는 각 프로세스의 상태와 프론트 주소를 통한 보드·보고서 조회를 확인한 뒤 종료한다. `--without-ai`는 요약 미제공 상태를 재현한다. 서버를 따로 실행할 때는 세 PowerShell 창에서 다음 명령을 하나씩 사용한다.
+
+```powershell
+py -3 ai-server/server.py
+py -3 backend/server.py
+node frontend/server.mjs
+```
+
+검증 SHA와 측정값은 [프로젝트 상태](STATE.md), 포트와 요청 예제는 [서비스 계약](contracts/README.md), 호스팅 CI 승인 항목은 [운영 인계](ops/HANDOFF.md)에 있다.
