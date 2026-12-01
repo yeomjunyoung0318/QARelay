@@ -2,6 +2,7 @@ import json
 import logging
 import re
 import sqlite3
+from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .ingest.event_store import EventConflict
@@ -17,6 +18,13 @@ ERROR_STATUS = {
     InvalidEvidence: 500,
     EvidenceUnavailable: 503,
 }
+
+
+@dataclass(frozen=True)
+class JsonResponse:
+    status: int
+    document: dict
+    reviewed_at: str | None = None
 
 
 class RelayHTTPServer(ThreadingHTTPServer):
@@ -37,29 +45,32 @@ class RelayHandler(BaseHTTPRequestHandler):
     def get_resource(self, path):
         relay = self.server.relay
         if path == "/health":
-            return 200, {"status": "ok"}
+            return JsonResponse(200, {"status": "ok"})
         if path == "/api/prs":
-            return 200, relay.pr_list()
+            return JsonResponse(200, relay.pr_list())
         match = re.fullmatch(r"/api/prs/([^/]+)(/handoff)?", path)
         if match:
             number = pr_number(match[1])
-            return 200, relay.handoff(number) if match[2] else relay.board(number)
+            if match[2]:
+                report, reviewed_at = relay.handoff_with_reviewed_at(number)
+                return JsonResponse(200, report, reviewed_at=reviewed_at)
+            return JsonResponse(200, relay.board(number))
         match = re.fullmatch(r"/api/evidence/([^/]+)", path)
         if match:
-            return 200, relay.evidence(match[1])
+            return JsonResponse(200, relay.evidence(match[1]))
         raise NotFound("경로를 찾을 수 없습니다.")
 
     def post_resource(self, path):
         relay = self.server.relay
         if path == "/api/events":
             receipt = relay.collect(self.read_json())
-            return (201 if receipt["result"] == "accepted" else 200), receipt
+            return JsonResponse(201 if receipt["result"] == "accepted" else 200, receipt)
         match = re.fullmatch(r"/api/demo/prs/([^/]+)/rerun", path)
         if match:
             number = pr_number(match[1])
             if self.read_json(optional=True) != {}:
                 raise InvalidDocument("재실행 본문은 생략하거나 빈 객체를 보내세요.")
-            return 200, relay.rerun(number)
+            return JsonResponse(200, relay.rerun(number))
         raise NotFound("경로를 찾을 수 없습니다.")
 
     def read_json(self, optional=False):
@@ -83,37 +94,39 @@ class RelayHandler(BaseHTTPRequestHandler):
     def respond(self, route):
         with self.server.relay.traces.request(self.headers.get_all("traceparent", [])) as span:
             span.attributes["http.request.method"] = self.command
-            status, document = self.route_response(route)
-            span.attributes["http.response.status_code"] = status
-            sent = self.write_json(status, document)
-            span.failed = status >= 400 or not sent
+            response = self.route_response(route)
+            span.attributes["http.response.status_code"] = response.status
+            sent = self.write_json(response)
+            span.failed = response.status >= 400 or not sent
 
     def route_response(self, route):
         try:
             return route(self.path.partition("?")[0])
         except tuple(ERROR_STATUS) as error:
-            return ERROR_STATUS[type(error)], error_document(str(error))
+            return JsonResponse(ERROR_STATUS[type(error)], error_document(str(error)))
         except sqlite3.OperationalError as error:
             unavailable = (error.sqlite_errorcode & 0xff) in {
                 sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED, sqlite3.SQLITE_CANTOPEN,
                 sqlite3.SQLITE_IOERR, sqlite3.SQLITE_FULL, sqlite3.SQLITE_READONLY,
             }
-            return (503 if unavailable else 500), error_document("검사 저장소를 사용할 수 없습니다.")
+            return JsonResponse(503 if unavailable else 500, error_document("검사 저장소를 사용할 수 없습니다."))
         except Exception as error:
             logging.getLogger(__name__).error("요청 처리 실패 (%s)", type(error).__name__)
-            return 500, error_document("요청을 처리할 수 없습니다.")
+            return JsonResponse(500, error_document("요청을 처리할 수 없습니다."))
 
     def send_error(self, code, message=None, explain=None):
         # 기본 HTTP 파서 오류에는 요청 문자열이 섞일 수 있다.
-        self.write_json(code, error_document("지원하지 않는 HTTP 요청입니다."))
+        self.write_json(JsonResponse(code, error_document("지원하지 않는 HTTP 요청입니다.")))
 
-    def write_json(self, status, document):
-        raw = json.dumps(document, separators=(",", ":")).encode("utf-8")
+    def write_json(self, response):
+        raw = json.dumps(response.document, separators=(",", ":")).encode("utf-8")
         try:
-            self.send_response(status)
+            self.send_response(response.status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(raw)))
+            if response.reviewed_at is not None:
+                self.send_header("QA-Reviewed-At", response.reviewed_at)
             self.end_headers()
             if self.command != "HEAD":
                 self.wfile.write(raw)

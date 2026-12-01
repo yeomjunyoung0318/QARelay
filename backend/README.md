@@ -226,3 +226,31 @@ $sorted[3], $sorted[6]
 ```
 
 집중 회귀 7개, 이를 포함한 전체 백엔드 회귀 45개, 계약 검사 170개가 통과했다. 각 실행의 실패·스킵은 0개다. 변경 후 프론트 경유 p95 500 ms 인수 측정은 총괄이 독립 실행한다. 실 CI, 클라우드, 실제 모델 호출은 미실행이다.
+
+## RE-12 인수인계 보고서의 판정 기준 시각
+
+성공한 `GET /api/prs/{number}/handoff`는 `QA-Reviewed-At` 응답 헤더 한 개에 해당 보고서를 만든 보드의 `reviewedAt`을 담는다. 대상 SHA에 관찰이 있으면 가장 최근 관찰의 UTC 문자열이고, 없으면 그 보드를 평가한 시각이다. JSON의 `generatedAt`은 보고서 조립 시각이다. 요약이 미제공이어도 기준 시각·판정·근거는 같은 평가에서 나온다. 이전에는 PR 42에서 새 근거가 표시됐는데도 화면 기준 시각이 11:45 UTC 대신 10:06 UTC에 머물렀다. [변경 전 관측](../ops/evidence/product/handoff-freshness-before.json)
+
+`src/relay.py`의 `handoff_with_reviewed_at`이 보드를 한 번 읽어 요약 입력과 보고서를 만들고 그 보드의 기준 시각을 함께 반환한다. 기존 `Relay.handoff(number)` 호출자는 v1 본문을 받는다. `src/http_api.py`가 성공한 보고서 응답에만 기준 시각을 싣는다.
+
+```powershell
+# 백엔드 기동 후 다른 PowerShell에서 확인한다.
+$reply = Invoke-WebRequest 'http://127.0.0.1:4310/api/prs/42/handoff'
+$reply.Headers['QA-Reviewed-At']
+($reply.Content | ConvertFrom-Json).reviewState
+
+py -3 -m unittest discover -s backend/tests -p test_handoff_metadata.py -v
+py -3 -m unittest discover -s backend/tests -v
+pwsh -NoProfile -File contracts/Test-Contracts.ps1
+```
+
+Win32NT 빌드 26200 · Python 3.12.10 · 기준 커밋 `b44ae6e`. PR 42와 43의 대상 SHA는 `2222222222222222222222222222222222222222`였다.
+
+| 검증 | 관측 |
+| --- | --- |
+| 독립 백엔드와 로컬 결정론적 AI | 정상·스킵·통과·AI 종료·명시적 비활성을 포함한 보고서 6건에 헤더가 각각 한 개였다. 스킵 후에도 보류 판정을 유지하면서 기준 시각이 10:06:00Z에서 11:45:00.125000Z로 이동했다. 6개 보고서의 원본 링크 36건에서 PR·SHA·ID를 확인했다. |
+| 평가 도중 수집과 겹친 요청 | PR 42의 초기 보고서를 평가하는 동안 재실행 이벤트를 HTTP로 수집했다. 초기 응답 전에 PR 43과 갱신된 PR 42의 보고서도 완료했다. 세 보고서의 UTC 시각은 초기 42가 10:06Z, 43이 10:11Z, 갱신된 42가 10:10Z였고 판정·요약 입력·인용이 각각 일치했다. |
+| 조회 수와 빈 PR | 관찰이 있는 PR과 빈 PR 각각에서 SQLite SELECT 1회, 정책 평가 1회, 원본 읽기 7회·0회를 확인했다. 대상 SHA에 관찰이 없는 경우 헤더는 그 요청의 보드 평가 시각과 일치했다. |
+| HTTP 계약 | 보드·원본·재실행 등 일반 응답과 400·404·500·501 오류의 메타데이터 헤더는 0개였다. 보고서 v1 필드, Content-Type·Content-Length·Cache-Control을 확인했다. |
+
+집중 회귀 5개, 이를 포함한 백엔드 전체 50개, 계약 검사 170개가 통과했다. 각 실행의 실패·스킵은 0개다. 프론트 경유 3개 사례는 총괄의 별도 검증 범위다. 실 CI·외부 모델 호출은 미실행이다.
