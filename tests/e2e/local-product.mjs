@@ -103,10 +103,12 @@ export class LocalProduct {
       QA_BACKEND_URL: this.origin.backend };
   }
 
-  async start(name) {
-    const entry = { ai: 'ai-server/server.py', backend: 'backend/server.py', frontend: 'frontend/server.mjs' }[name];
-    const child = launch(name === 'frontend' ? process.execPath : this.run.python, [entry],
-      { cwd: name === 'backend' && this.backendSource ? this.backendSource : this.run.source, env: this.env });
+  async start(name, { entry, stdin = 'ignore' } = {}) {
+    entry ??= { ai: 'ai-server/server.py', backend: 'backend/server.py', frontend: 'frontend/server.mjs' }[name];
+    const child = launch(name === 'frontend' ? process.execPath : this.run.python, [entry], {
+      cwd: name === 'backend' && this.backendSource ? this.backendSource : this.run.source,
+      env: this.env, stdio: [stdin, 'pipe', 'pipe'],
+    });
     this.children.set(name, child);
     for (const end = performance.now() + 10000; performance.now() < end;) {
       if (child.processHandle.exitCode !== null || !child.processHandle.pid) break;
