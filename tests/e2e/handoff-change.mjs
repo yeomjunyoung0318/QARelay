@@ -12,6 +12,7 @@ import { WindowsBrowser } from './windows-browser.mjs';
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 const { values } = parseArgs({ options: {
   target: { type: 'string' }, output: { type: 'string' }, legacy: { type: 'boolean', default: false },
+  'report-first': { type: 'boolean', default: false },
 } });
 assert.equal(process.platform, 'win32');
 if (values.target) assert.match(values.target, /^[0-9a-f]{7,40}$/);
@@ -108,7 +109,8 @@ async function main() {
         boardReads: pending.boardReads, reportReads: pending.reportReads });
       assert.equal(display.reviewedAt, event.observedAt);
       assert.equal(display.review, status === 'passed' ? '검토 가능' : '검토 보류');
-      assert.deepEqual([pending.boardReads, pending.reportReads], [values.legacy ? 2 : 1, 1]);
+      const initialBoardReads = values['report-first'] ? 0 : 1;
+      assert.deepEqual([pending.boardReads, pending.reportReads], [initialBoardReads + Number(values.legacy), 1]);
       row.outcome = 'passed';
     }
     result.passed = true;

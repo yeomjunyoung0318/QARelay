@@ -9,6 +9,7 @@ import { WindowsBrowser } from './windows-browser.mjs';
 const repo = resolve('.');
 const { values } = parseArgs({ options: {
   target: { type: 'string' }, 'backend-target': { type: 'string' }, baseline: { type: 'boolean', default: false },
+  'report-first': { type: 'boolean', default: false },
 } });
 assert.equal(process.platform, 'win32');
 for (const ref of [values.target, values['backend-target']]) if (ref) assert.match(ref, /^[a-f0-9]{7,40}$/);
@@ -106,7 +107,9 @@ try {
     }
     assert.ok(result.originalsOpened.some(row => row.checkId === 'checkout-flow' && row.status === '실패'));
   } else {
-    assert.deepEqual(apiRequests, ['/api/prs', '/api/prs/46', '/api/prs/46/handoff?include=checks']);
+    const expectedRequests = values['report-first'] ? ['/api/prs', '/api/prs/46/handoff?include=checks'] :
+      ['/api/prs', '/api/prs/46', '/api/prs/46/handoff?include=checks'];
+    assert.deepEqual(apiRequests, expectedRequests);
     if (values['backend-target']) {
       const boardHref = await page.evaluate(() => {
         const anchors = [...document.querySelectorAll('#view a')];
@@ -136,7 +139,7 @@ try {
     const original = await openOriginal(page, 'ev-1bd52');
     assert.deepEqual([original.checkId, original.status], ['checkout-flow', '실패']);
     result.originalsOpened.push(original);
-    assert.deepEqual(apiRequests.slice(3), ['/api/evidence/ev-1bd52']);
+    assert.deepEqual(apiRequests.slice(expectedRequests.length), ['/api/evidence/ev-1bd52']);
     if (result.fallbackBoard) {
       await page.key('Escape');
       await page.click('#view a[href="' + result.fallbackBoard + '"]');
