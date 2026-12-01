@@ -71,6 +71,7 @@ class ImportBoardCase(unittest.TestCase):
         self.observations = {}
 
     def start_backend(self, head=PR_SHA, *, trace_dir=None, pr_number=44):
+        self.trace_dir = trace_dir
         self.board_path = f"/api/prs/{pr_number}"
         write(self.demos / f"pr{pr_number}.json", {"schemaVersion": 1, "pr": {
             "number": pr_number, "title": "로컬 CI 계약 검사", "headSha": head, "requiredChecks": ["contracts"]},
@@ -136,6 +137,20 @@ class ImportBoardCase(unittest.TestCase):
 
     def copy_bundle(self, name):
         return Path(shutil.copytree(BEFORE, self.folder / name))
+
+    def post_statuses(self):
+        requests = []
+        for path in self.trace_dir.glob("*.jsonl"):
+            for line in path.read_bytes().splitlines(keepends=True):
+                if not line.endswith(b"\n"):
+                    continue
+                for span in json.loads(line)["resourceSpans"][0]["scopeSpans"][0]["spans"]:
+                    if span["name"] == "qa.http.request":
+                        attrs = {item["key"]: item["value"] for item in span["attributes"]}
+                        requests.append((attrs["http.request.method"]["stringValue"],
+                                         int(attrs["http.response.status_code"]["intValue"])))
+        self.assertIn(("GET", 200), requests)
+        return [code for method, code in requests if method == "POST"]
 
 
 class ImportTests(ImportBoardCase):
