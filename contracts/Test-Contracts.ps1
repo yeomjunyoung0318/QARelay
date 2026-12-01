@@ -149,6 +149,27 @@ function Invoke-ExampleChecks {
     Confirm-Check 'rerun rejects extra newline' (-not (Test-Shape 'DemoRerunRequest' @{expectedHeadSha = $rerun.expectedHeadSha + [char]10}))
     Confirm-Check 'rerun rejects null head' (-not (Test-Shape 'DemoRerunRequest' @{expectedHeadSha = $null}))
     Confirm-Check 'rerun rejects alternate PR' (-not (Test-Shape 'DemoRerunRequest' @{expectedHeadSha = $rerun.expectedHeadSha; prNumber = 43}))
+    $overview = Read-Example 'check-overview.json'
+    Confirm-Check 'checks view with event identities' (Test-Shape 'CheckOverview' $overview)
+    Confirm-Check 'overview shares board target and evaluation' (
+        (ConvertTo-Json @($overview.pr, $overview.reviewState, $overview.reviewedAt, $overview.checks) -Depth 8 -Compress) -ceq
+        (ConvertTo-Json @($board.pr, $board.reviewState, $board.reviewedAt, $board.checks) -Depth 8 -Compress))
+    Confirm-Check 'overview retains every event identity in board order' (
+        ($overview.historyEventIds -join ',') -ceq ($board.history.eventId -join ','))
+    Confirm-Check 'history view requires full events' (-not (Test-Shape 'Board' $overview))
+    Confirm-Check 'overview excludes full history' (-not (Test-Shape 'CheckOverview' $board))
+    $changed = $overview.Clone()
+    $changed.historyEventIds = @()
+    Confirm-Check 'new PR can have no event identities' (Test-Shape 'CheckOverview' $changed)
+    $changed.historyEventIds = @('event-1', 'event-1')
+    Confirm-Check 'overview rejects repeated identity' (-not (Test-Shape 'CheckOverview' $changed))
+    $changed.historyEventIds = @('event/1')
+    Confirm-Check 'overview rejects malformed identity' (-not (Test-Shape 'CheckOverview' $changed))
+    $changed.Remove('historyEventIds')
+    Confirm-Check 'overview requires complete identity list' (-not (Test-Shape 'CheckOverview' $changed))
+    $changed = $overview.Clone()
+    $changed.history = $board.history
+    Confirm-Check 'overview and full history have separate wire shapes' (-not (Test-Shape 'CheckOverview' $changed))
     return [ordered]@{ events = $allEvents.Count; initial = $demo.initialEvents.Count; rerun = $demo.rerunEvents.Count; statuses = $states.Count; priorShaEvents = $old.Count; additionalPrEvents = $additionalEvents.Count }
 }
 

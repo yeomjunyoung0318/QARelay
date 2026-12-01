@@ -7,6 +7,7 @@
     {"$ref": "#/$defs/Evidence"},
     {"$ref": "#/$defs/PrList"},
     {"$ref": "#/$defs/Board"},
+    {"$ref": "#/$defs/CheckOverview"},
     {"$ref": "#/$defs/SummaryInput"},
     {"$ref": "#/$defs/SummaryOutput"},
     {"$ref": "#/$defs/Handoff"},
@@ -176,6 +177,19 @@
         "reviewState": {"$ref": "#/$defs/ReviewState"},
         "checks": {"type": "array", "items": {"$ref": "#/$defs/CheckRow"}},
         "history": {"type": "array", "items": {"$ref": "#/$defs/CheckEvent"}}
+      }
+    },
+    "CheckOverview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "pr", "reviewedAt", "reviewState", "checks", "historyEventIds"],
+      "properties": {
+        "schemaVersion": {"type": "integer", "const": 1},
+        "pr": {"$ref": "#/$defs/PullRequest"},
+        "reviewedAt": {"$ref": "#/$defs/UtcTime"},
+        "reviewState": {"$ref": "#/$defs/ReviewState"},
+        "checks": {"type": "array", "items": {"$ref": "#/$defs/CheckRow"}},
+        "historyEventIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/Identifier"}}
       }
     },
     "SummaryInput": {

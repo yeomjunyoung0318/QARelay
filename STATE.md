@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~37의 로컬 인수를 완료했다. RE-38은 보고서 인용에서 원본을 직접 여는 작업이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~37의 로컬 인수를 완료했다. RE-38은 보고서 인용에서 원본을 여는 작업이다. RE-39는 첫 검사 화면의 전체 이력 전송을 줄인다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -147,3 +147,4 @@
 | 2026-12-02 08:32 KST | task_3f99894f4074 · ctx_b7751a80e654 | 3b23f9b / e27ca23 | RE-36 독립 인수의 고유 조건 7개 통과, 잔여 실패·스킵·미실행 0. 최초 검증기에서 콘솔 호스트를 분류하지 못한 2건을 보존했고 해당 두 조건만 다시 확인했다. 두 비활성 진입점 모두 현재 원본 7건·이력 8건, 보고서 4건에 요약 호출 0건이었다. [최초 기록과 재검증](ops/evidence/product/disabled-ai-settings/README.md) | RE-37 요약 평가기 제출을 검토하고 `py -3 tests/e2e/summary-evaluation.py --target <통합 SHA>` |
 | 2026-12-02 08:34 KST | task_06d2188c408f · ctx_4cad89d1d6f5 및 총괄 | be198db → bdcfdde | RE-37의 구역별 문장 개수 비교와 AI 서버 21개 회귀를 검토했다. 독립 CLI/HTTP에서 정상 5/5·33행, 잘못된 위치·중복·누락은 각각 4/5·종료 1·미측정 0건. [네 결과](ops/evidence/ai-evaluation-sections-after.json) | 기존 RE-38 프론트 제출과 원본 선택 경로 검토 |
 | 2026-12-02 08:34 KST | task_7bba690bbed8 · ctx_343bc5651d4a | 44e6d84 → 60ef196 | Windows 네이티브·이번 스레드 실제 Astra Max·깨끗한 워커 HEAD를 확인하고 RE-38을 승인했다. | `node tests/e2e/report-inline-sources.mjs --target <통합 SHA>` |
+| 2026-12-02 08:42 KST | run_3da2740439dd · 총괄 RE-39 | 2463038 | Windows Chrome에서 PR 48의 검사 네 행을 여는 보드 GET은 488,853바이트·2,052행이었다. PR 49의 같은 네 검사는 1,973바이트·4행이었다. 화면을 연 뒤 이전 SHA 이벤트를 한 건 수집했고 조건부 POST 한 번이 새 1건·총 2,053건을 표시했다. CheckOverview 계약 검사 포함 198개 통과, 실패·스킵 0. [첫 화면과 이전 원본](ops/evidence/observability/checks-first-before.json) | 기존 백엔드 워커에 검사 전용 응답을 배정하고 RE-38 후 같은 프론트에 소비 코드를 배정한다. 최종 Windows 명령은 `node tests/e2e/report-open-cost.mjs --target <SHA> --checks-first after` 및 `--checks-first previous-server --backend-target 2463038` |

@@ -6,6 +6,7 @@ import { parseArgs } from 'node:util';
 import { gzipSync } from 'node:zlib';
 import { boardPath, checkBoard, compareProxyAndChrome, observeBrowserRequests, oldSource,
   rerunPath, targetSha } from './board-transfer-observer.mjs';
+import { measureChecksFirst } from './checks-first-screen.mjs';
 import { sourceDialog } from './ci-handoff-screen.mjs';
 import { command, exportProduct, LocalProduct, roundMs, within } from './local-product.mjs';
 import { WindowsBrowser } from './windows-browser.mjs';
@@ -13,12 +14,20 @@ import { WindowsBrowser } from './windows-browser.mjs';
 const { values } = parseArgs({ options: {
   target: { type: 'string' }, baseline: { type: 'boolean', default: false },
   'trace-proxy': { type: 'boolean', default: false }, transfer: { type: 'string' }, output: { type: 'string' },
+  'checks-first': { type: 'string' }, 'backend-target': { type: 'string' },
 } });
 assert.equal(process.platform, 'win32');
 assert.match(values.target ?? '', /^[a-f0-9]{7,40}$/);
 const mode = values.transfer;
 assert.ok(mode === undefined || ['measured', 'screen'].includes(mode), '--transfer에는 measured 또는 screen을 지정하세요.');
 assert.ok(!mode || (!values.baseline && !values['trace-proxy']), '전송 인수 모드가 계측 설정을 결정합니다.');
+const checksFirst = values['checks-first'];
+if (checksFirst !== undefined) {
+  assert.ok(['before', 'after', 'previous-server'].includes(checksFirst));
+  assert.ok(!mode && !values.baseline && !values['trace-proxy']);
+}
+assert.equal(checksFirst === 'previous-server', values['backend-target'] !== undefined);
+if (values['backend-target'] !== undefined) assert.match(values['backend-target'], /^[a-f0-9]{7,40}$/);
 const repo = resolve('.');
 const temp = await realpath(mode ? join(process.env.SystemRoot, 'Temp') : tmpdir());
 const parent = join(repo, '.qa-relay/measurements');
@@ -57,6 +66,13 @@ async function prepare() {
   result.productSha = sha;
   const python = command('py', ['-3', '-c', 'import sys; print(sys.executable)']);
   stack = new LocalProduct({ scratch, source, python, http: [] }, 'product');
+  if (values['backend-target']) {
+    const previous = join(scratch, 'previous-backend');
+    await mkdir(previous);
+    const backend = await exportProduct(repo, previous, values['backend-target']);
+    stack.backendSource = backend.source;
+    result.backendSha = backend.sha;
+  }
   await stack.prepare();
   const configs = join(scratch, 'prs');
   command(python, ['tests/e2e/report_history_fixture.py', stack.evidence, configs], repo);
@@ -234,10 +250,15 @@ async function cleanup() {
 
 try {
   await step('preparation', prepare);
-  for (const number of [49, 48]) await step('report' + number, () => openReport(number));
-  await step('history', openHistory);
-  await step('previousSource', openPreviousSource);
-  if (mode) await step('rerun', rerunOnce);
+  if (checksFirst) {
+    result.checksFirst = { variant: checksFirst };
+    await measureChecksFirst(stack, browser.page, network, result.checksFirst);
+  } else {
+    for (const number of [49, 48]) await step('report' + number, () => openReport(number));
+    await step('history', openHistory);
+    await step('previousSource', openPreviousSource);
+    if (mode) await step('rerun', rerunOnce);
+  }
 } catch (error) {
   result.error = error.message;
   // 화면의 7초 실패를 보존한 뒤 이미 보낸 요청의 종결만 관찰한다.
