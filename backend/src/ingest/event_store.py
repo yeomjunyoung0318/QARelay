@@ -1,5 +1,6 @@
 import sqlite3
 from contextlib import closing
+from datetime import datetime
 
 
 class EventConflict(Exception):
@@ -83,9 +84,13 @@ def is_replay(db, event, params):
         return False
     if row["eventId"] != event["eventId"]:
         raise EventConflict("같은 검사 시도와 순번에 다른 이벤트가 있습니다.")
-    if event_from_row(row) != event:
+    if replay_fields(event_from_row(row)) != replay_fields(event):
         raise EventConflict("같은 이벤트 ID에 다른 내용이 있습니다.")
     return True
+
+
+def replay_fields(event):
+    return dict(event, observedAt=datetime.fromisoformat(event["observedAt"]))
 
 
 def event_from_row(row):
