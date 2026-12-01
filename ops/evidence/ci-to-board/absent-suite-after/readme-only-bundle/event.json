@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "prNumber": 51,
+  "headSha": "ba58fb0fdff5e3fa78bf6a98b01718703d34e0b5",
+  "checkId": "contracts",
+  "attempt": 1,
+  "sequence": 1,
+  "status": "not_run",
+  "observedAt": "2026-12-01T21:11:37.369Z",
+  "eventId": "event-c44ec3c6a6ce49ff8ed5c7c2cbfbc0f1",
+  "evidenceId": "ev-c44ec3c6a6ce49ff8ed5c7c2cbfbc0f1"
+}

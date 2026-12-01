@@ -231,3 +231,15 @@ node tests/e2e/ci-failure-source.mjs --target 48bdc96 --bundle ops/evidence/ci-t
 node tests/e2e/evidence-switch.mjs --target 29da027 --baseline
 node tests/e2e/evidence-switch.mjs --target bb933af
 ```
+
+## RE-24 검사 파일이 없는 커밋의 인수인계
+
+Windows에서 같은 두 합성 커밋을 이전 수집기와 제품 `1f92a52`의 수집기로 검사했다. 계약 디렉터리가 없는 커밋은 수집 결과가 0개에서 미실행 묶음 1개가 됐다. 디렉터리에 README만 있는 커밋은 양쪽에서 모두 미실행 묶음 1개였다. 두 경우 모두 수집기 종료 코드는 1이고 검사 집계는 미측정이다. [커밋별 전후 결과](evidence/ci-to-board/absent-suite-after/collector.json)
+
+새 SQLite의 PR 51에 각각 가져왔을 때 필수 `contracts`는 검토 보류였고, 이력에는 원본이 있는 미실행 관찰 한 건이 남았다. 같은 묶음을 다시 보내면 중복 영수증을 반환하고 이력은 한 건이었다. Windows Chrome에서 인수인계 보고서의 원본을 열어 실행 여부, 진입점이 없다는 메시지, 원본 JSON을 대조했다. [디렉터리가 없는 경우](evidence/ci-to-board/absent-suite-after/windows-report.json) · [README만 있는 경우](evidence/ci-to-board/absent-suite-after/windows-readme-only.json) · [Windows 화면](evidence/ci-to-board/absent-suite-after/windows-pr51-source.png)
+
+```powershell
+py -3 ops/ci/test_contract_evidence.py -v
+node tests/e2e/ci-failure-source.mjs --target 1f92a52 --absent-suite --bundle ops/evidence/ci-to-board/absent-suite-after/bundle --pr-sha 812e98f93b6173d993423c1d36d9f08894c14ab7
+node tests/e2e/ci-failure-source.mjs --target 1f92a52 --absent-suite --bundle ops/evidence/ci-to-board/absent-suite-after/readme-only-bundle --pr-sha ba58fb0fdff5e3fa78bf6a98b01718703d34e0b5
+```
