@@ -33,6 +33,8 @@ Windows 네이티브, PowerShell 7.7.0, Python 3.12.10, Node.js 26.13.1에서 �
 
 백엔드 워커의 별도 Windows 측정에서는 약 481 kB인 전체 보드·재실행 응답을 Python 기본 수신 버퍼로 읽을 때 5초 제한에서 변경 전 6/12건과 변경 후 3/12건이 시간 초과였다. 같은 DB에서 1 MiB 수신 버퍼는 양쪽 모두 12/12건, 변경 후 PowerShell은 4/4건을 완전히 받았다. [표본 조건과 검증 명령](../../../backend/README.md)
 
+총괄은 통합본에서 Windows 기본 수신 버퍼 65,536바이트와 Python `HTTPResponse.read1(65536)`, 읽기 제한 7초로 직접 경로와 프론트 프록시 경로를 대조했다. PR 48에서는 488,853바이트 전체 본문과 이력 2,052건을 경로별 3/3회 수신했다. PR 49 대조군도 각각 3/3회였다. 이 12개 표본에서 시간 초과는 재현되지 않았다. [경로별 본문 길이·이력 수·시간](board-http-transfer.json)
+
 ```powershell
 py -3 tests/e2e/report-history-cost.py --target 7f0863a --baseline
 py -3 tests/e2e/report-history-cost.py --target b0ee1c7
