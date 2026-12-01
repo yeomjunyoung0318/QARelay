@@ -37,6 +37,48 @@ class DemoEvaluationTests(unittest.TestCase):
         self.assertEqual(result["extraEvidenceIds"], 1)
         self.assertEqual(result["missingEvidenceIds"], 1)
 
+    def test_wrong_or_duplicate_unresolved_line_fails_one_case(self):
+        for line in ("필수 검사 unit-tests · 통과 [ev-unit]", "선택 검사 report-format · 실패 [ev-report]"):
+            with self.subTest(added=line):
+                responses = {name: create_demo_summary(request) for name, request, _ in evaluate.load_cases()}
+                responses["reviewable-with-optional-failure"]["unresolved"].append(line)
+                report = io.StringIO()
+                with patch.object(evaluate, "fetch_summary", side_effect=responses.values()), redirect_stdout(report):
+                    self.assertEqual(evaluate.main(), 1)
+                measured = json.loads(report.getvalue().splitlines()[-1])
+                self.assertEqual((measured["passed"], measured["failed"], measured["unmeasured"]), (4, 1, 0))
+                self.assertEqual(measured["errors"]["unsupportedFactLines"], 1)
+                self.assertEqual(measured["errors"]["missingFactLines"], 0)
+
+    def test_extra_summary_copies_do_not_cover_missing_unresolved_line(self):
+        shared = "필수 검사 checkout-flow · 환경 차단 [ev-checkout-blocked]"
+        self.output["unresolved"].remove(shared)
+        self.output["summary"] += f"\n{shared}\n{shared}"
+        result = evaluate.score(self.request, self.output, self.expected)
+        self.assertEqual(result["unsupportedFactLines"], 2)
+        self.assertEqual(result["missingFactLines"], 1)
+
+    def test_counts_each_missing_occurrence(self):
+        line = "선택 검사 report-format · 실패 [ev-report]"
+        self.expected["unresolved"].append(line)
+        self.output["unresolved"].remove(line)
+        result = evaluate.score(self.request, self.output, self.expected)
+        self.assertEqual(result["unsupportedFactLines"], 0)
+        self.assertEqual(result["missingFactLines"], 2)
+
+    def test_required_failure_in_both_sections_survives_reordering(self):
+        failed = "필수 검사 report-format · 실패 [ev-report]"
+        report_check = next(check for check in self.request["checks"] if check["checkId"] == "report-format")
+        report_check["required"] = True
+        self.expected["scope"] = "필수 검사 3개, 선택 검사 4개."
+        self.expected["highlights"].append(failed)
+        self.expected["unresolved"].remove("선택 검사 report-format · 실패 [ev-report]")
+        self.expected["unresolved"].append(failed)
+        output = create_demo_summary(self.request)
+        output["summary"] = "\n".join(reversed(output["summary"].splitlines()))
+        output["unresolved"].reverse()
+        self.assertFalse(any(evaluate.score(self.request, output, self.expected).values()))
+
     def test_unavailable_service_yields_zero_scored_cases(self):
         report = io.StringIO()
         with patch.object(evaluate, "fetch_summary", side_effect=ConnectionRefusedError), redirect_stdout(report):

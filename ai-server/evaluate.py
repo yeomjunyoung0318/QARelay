@@ -33,13 +33,16 @@ def score(request, output, expected):
         f"데모 요약 · PR #{request['prNumber']} · SHA {request['headSha']} · {request['reviewedAt']}",
         review, expected["scope"], *expected["highlights"],
     ]
-    known_facts = set(expected_summary + expected["unresolved"])
-    missing_summary = set(expected_summary) - set(summary)
-    missing_unresolved = set(expected["unresolved"]) - set(unresolved)
+    extra_fact_lines = missing_fact_lines = 0
+    for actual_lines, expected_lines in ((summary, expected_summary), (unresolved, expected["unresolved"])):
+        actual_counts = Counter(actual_lines)
+        expected_counts = Counter(expected_lines)
+        extra_fact_lines += (actual_counts - expected_counts).total()
+        missing_fact_lines += (expected_counts - actual_counts).total()
     review_lines = [line for line in summary + unresolved + steps if line.startswith("백엔드 판정")]
     return {
-        "unsupportedFactLines": sum(line not in known_facts for line in summary + unresolved),
-        "missingFactLines": len(missing_summary) + len(missing_unresolved),
+        "unsupportedFactLines": extra_fact_lines,
+        "missingFactLines": missing_fact_lines,
         "wrongReview": int(review_lines != [review]),
         "wrongNextSteps": (Counter(steps) - Counter(expected["nextSteps"])).total(),
         "missingNextSteps": (Counter(expected["nextSteps"]) - Counter(steps)).total(),
