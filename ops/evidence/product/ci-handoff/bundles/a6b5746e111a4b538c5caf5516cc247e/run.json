@@ -1,0 +1,15 @@
+{
+  "origin": "local",
+  "runId": "a6b5746e111a4b538c5caf5516cc247e",
+  "headSha": "29da02762f60615880101371889f83faaa816c8e",
+  "platform": "Windows",
+  "durationMs": 1610,
+  "counts": {
+    "passed": 172,
+    "failed": 0,
+    "skipped": 0
+  },
+  "status": "passed",
+  "eventId": "event-a6b5746e111a4b538c5caf5516cc247e",
+  "evidenceId": "ev-a6b5746e111a4b538c5caf5516cc247e"
+}

@@ -1,0 +1,3 @@
+# Windows 수집기와 가져오기 명령이 남긴 원래 바이트를 보존한다.
+bundles/** -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+receipts/** -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
