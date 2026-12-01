@@ -136,6 +136,10 @@ class BackendProcessTest(unittest.TestCase):
         return value
 
     def response(self, path, method="GET", status=200):
+        document, stamps, _ = self.response_with_size(path, method, status)
+        return document, stamps
+
+    def response_with_size(self, path, method="GET", status=200):
         with closing(HTTPConnection("127.0.0.1", self.port, timeout=5)) as connection:
             connection.request(method, path)
             with connection.getresponse() as reply:
@@ -148,7 +152,7 @@ class BackendProcessTest(unittest.TestCase):
                 self.assertEqual(reply.headers.get_all("Content-Type"), ["application/json; charset=utf-8"])
                 self.assertEqual(reply.headers.get_all("Cache-Control"), ["no-store"])
                 self.assertEqual(reply.headers.get_all("Content-Length"), [str(len(raw))])
-                return json.loads(raw), reply.headers.get_all("QA-Reviewed-At", [])
+                return json.loads(raw), reply.headers.get_all("QA-Reviewed-At", []), len(raw)
 
     def board(self):
         return self.request("GET", self.board_url)

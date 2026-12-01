@@ -57,10 +57,12 @@ class RelayHandler(BaseHTTPRequestHandler):
         match = re.fullmatch(r"/api/prs/([^/]+)(/handoff)?", path)
         if match:
             number = pr_number(match[1])
+            include_checks = parse_qs(query, keep_blank_values=True).get("include") == ["checks"]
             if match[2]:
-                include = parse_qs(query, keep_blank_values=True).get("include")
-                document, reviewed_at = relay.handoff_with_reviewed_at(number, include_checks=include == ["checks"])
+                document, reviewed_at = relay.handoff_with_reviewed_at(number, include_checks=include_checks)
                 return JsonResponse(200, document, reviewed_at=reviewed_at)
+            if include_checks:
+                return JsonResponse(200, relay.check_overview(number))
             return JsonResponse(200, relay.board(number))
         match = re.fullmatch(r"/api/evidence/([^/]+)", path)
         if match:
