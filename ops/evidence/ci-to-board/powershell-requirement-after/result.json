@@ -1,0 +1,127 @@
+{
+  "origin": "로컬 합성 (synthetic local)",
+  "startedAt": "2026-12-01T23:08:54.639+00:00",
+  "finishedAt": "2026-12-01T23:08:59.721+00:00",
+  "productCommit": "6f38d0a5b3c5f1a45664d704099540d317dff185",
+  "fixtureCommit": "d448bc72f5d06256820d597e68e29b3baf14bc75",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.10",
+  "powerShellVersion": "7.7.0",
+  "requiredVersion": "7.8",
+  "bodyEntries": 0,
+  "collectorExitCode": 1,
+  "initialBoard": {
+    "headSha": "d448bc72f5d06256820d597e68e29b3baf14bc75",
+    "review": "on_hold",
+    "history": 0,
+    "checkId": "contracts",
+    "required": true,
+    "status": "not_run",
+    "reason": "missing_event",
+    "attempt": null,
+    "evidenceId": null,
+    "sourceUrl": null
+  },
+  "accepted": {
+    "publication": "accepted",
+    "eventId": "event-1b117853c22c4502972d7945c2bd1d1f",
+    "evidenceId": "ev-1b117853c22c4502972d7945c2bd1d1f",
+    "source": "installed",
+    "receipt": {
+      "schemaVersion": 1,
+      "eventId": "event-1b117853c22c4502972d7945c2bd1d1f",
+      "result": "accepted"
+    },
+    "exitCode": 0,
+    "elapsedMs": 1128.5
+  },
+  "board": {
+    "headSha": "d448bc72f5d06256820d597e68e29b3baf14bc75",
+    "review": "on_hold",
+    "history": 1,
+    "checkId": "contracts",
+    "required": true,
+    "status": "environment_blocked",
+    "reason": "observed",
+    "attempt": 1,
+    "evidenceId": "ev-1b117853c22c4502972d7945c2bd1d1f",
+    "sourceUrl": "/api/evidence/ev-1b117853c22c4502972d7945c2bd1d1f"
+  },
+  "handoff": {
+    "schemaVersion": 1,
+    "report": {
+      "schemaVersion": 1,
+      "prNumber": 53,
+      "headSha": "d448bc72f5d06256820d597e68e29b3baf14bc75",
+      "generatedAt": "2026-12-01T23:08:58.454387Z",
+      "reviewState": "on_hold",
+      "scope": [
+        "contracts"
+      ],
+      "unverified": [
+        "contracts"
+      ],
+      "evidence": [
+        {
+          "id": "ev-1b117853c22c4502972d7945c2bd1d1f",
+          "sourceUrl": "/api/evidence/ev-1b117853c22c4502972d7945c2bd1d1f"
+        }
+      ],
+      "summaryMode": "unavailable",
+      "summary": null
+    },
+    "checks": [
+      {
+        "checkId": "contracts",
+        "required": true,
+        "status": "environment_blocked",
+        "reason": "observed",
+        "attempt": 1,
+        "evidenceId": "ev-1b117853c22c4502972d7945c2bd1d1f",
+        "sourceUrl": "/api/evidence/ev-1b117853c22c4502972d7945c2bd1d1f"
+      }
+    ]
+  },
+  "source": {
+    "schemaVersion": 1,
+    "prNumber": 53,
+    "headSha": "d448bc72f5d06256820d597e68e29b3baf14bc75",
+    "checkId": "contracts",
+    "attempt": 1,
+    "sequence": 1,
+    "status": "environment_blocked",
+    "observedAt": "2026-12-01T23:08:57.211Z",
+    "id": "ev-1b117853c22c4502972d7945c2bd1d1f",
+    "kind": "check_result",
+    "executed": false,
+    "message": "계약 검사 본문을 시작하지 못했다. 필요한 PowerShell 버전은 7.8 이상이고 실행 환경은 7.7.0이다. 요구 버전을 충족하는 환경에서 같은 커밋의 수집기를 다시 실행한다."
+  },
+  "duplicate": {
+    "publication": "duplicate",
+    "eventId": "event-1b117853c22c4502972d7945c2bd1d1f",
+    "evidenceId": "ev-1b117853c22c4502972d7945c2bd1d1f",
+    "source": "reused",
+    "receipt": {
+      "schemaVersion": 1,
+      "eventId": "event-1b117853c22c4502972d7945c2bd1d1f",
+      "result": "duplicate"
+    },
+    "exitCode": 0,
+    "elapsedMs": 1162.1
+  },
+  "history": [
+    {
+      "schemaVersion": 1,
+      "prNumber": 53,
+      "headSha": "d448bc72f5d06256820d597e68e29b3baf14bc75",
+      "checkId": "contracts",
+      "attempt": 1,
+      "sequence": 1,
+      "status": "environment_blocked",
+      "observedAt": "2026-12-01T23:08:57.211Z",
+      "eventId": "event-1b117853c22c4502972d7945c2bd1d1f",
+      "evidenceId": "ev-1b117853c22c4502972d7945c2bd1d1f"
+    }
+  ],
+  "sourceSha256": "d2ae2b040533174c9f27227564ca81a67f3d1c6efbd653e91f1b19bb270786a3"
+}

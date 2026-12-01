@@ -164,3 +164,37 @@ py -3 ops/ci/test_fresh_attempt_handoff.py
 ```powershell
 node tests/e2e/ci-attempt-history.mjs --target dab7b99e1e01d8bcc426aecac2992dbcd116df46 --contract-target f3453ed90daa31f25f7bbf44131065e687d12320
 ```
+
+### RE-33 계약 본문 시작 전 PowerShell 버전 차단
+
+필수 `contracts`가 **환경 차단**이면 원본에서 요구 버전과 실행 환경의 PowerShell 버전을 확인한다. 요구 버전을 충족하는 환경에서 같은 커밋의 수집기를 다시 실행한 뒤, 새로 출력된 `artifact`를 가져온다. 기존 차단 묶음의 재전송은 같은 이벤트에 대한 `duplicate` 영수증을 반환한다. [PR 53 원본](../evidence/ci-to-board/powershell-requirement-after/bundle/evidence/ev-1b117853c22c4502972d7945c2bd1d1f.json)
+
+수집기는 Git 커밋에서 꺼낸 `contracts/Test-Contracts.ps1 -AsJson`을 한 번 실행한다. PowerShell이 종료 1을 반환하고 JSON 집계가 없으면 파서로 실행 직전 진입점의 `#requires -Version`을 읽는다. 같은 실행 파일이 그 버전 선언만 담은 임시 스크립트에서 `ScriptRequiresUnmatchedPSVersion`을 반환할 때 환경 차단으로 기록한다. 검사 본문이 시작된 뒤 집계가 사라졌거나 구문 오류·다른 프로세스 종료 코드로 원인을 확정할 수 없으면 `unknown`, 진입점이 없으면 `not_run`이다. [수집기](collect_contract_evidence.py) · [회귀 검사](test_powershell_requirement.py)
+
+Windows 11 빌드 26200, PowerShell 7.7.0, Python 3.12.10에서 수집기 `6f38d0a5b3c5f1a45664d704099540d317dff185`를 검증했다. PR 53의 신뢰 설정에 합성 커밋 `d448bc72f5d06256820d597e68e29b3baf14bc75`와 필수 `contracts`를 먼저 등록했다. 그 커밋은 7.8을 요구하며, 임시 Git 작업본에서 요구 선언을 지운 뒤에도 수집 결과는 커밋의 선언을 따랐다. [이전 수집기의 미확인 원본](../evidence/ci-to-board/powershell-requirement-before.json) · [수정 후 실행 기록](../evidence/ci-to-board/powershell-requirement-after/bundle/run.json)
+
+| PR 53에서 확인한 경로 | 관찰값 |
+| --- | --- |
+| 새 로컬 DB에서 수집하기 전 | 필수 검사 `not_run`, 검토 보류, 이력 0건 |
+| 7.8 요구 / 7.7.0 실행 | 수집기 종료 1, 본문 진입 0회, `environment_blocked`, `executed: false`, `counts: null` |
+| 최초 가져오기와 보고서 | `accepted`, 환경 차단·검토 보류, 이력 1건. 보고서의 미확인 검사는 `contracts`이고 인용은 차단 원본 1건 |
+| 같은 묶음 재전송 | `duplicate`, 같은 이벤트 ID, 이력 1건. 설치 파일과 수집기 원본의 SHA-256 일치 |
+
+2026-12-02 08:08:54.639–08:08:59.721 KST에 실제 CLI와 루프백 백엔드를 사용했다. 차단 수집은 1,622 ms였다(N=1). 7.7 요구를 충족한 대조군은 본문에 한 번 진입해 1개 통과·종료 0이었고, 같은 본문이 집계 없이 종료한 경우 한 번 진입해 `unknown / executed: null`·종료 1이었다. [보드·보고서·영수증](../evidence/ci-to-board/powershell-requirement-after/result.json) · [정상·집계 누락 대조군](../evidence/ci-to-board/powershell-requirement-after/controls.json)
+
+최종 회귀 **18건 통과, 실패 0, 스킵 0, 미실행 0**이다. PR 53과 버전 분류·YAML 명령 4건, 수집기 분류·보존 11건, 한 파일만 복사한 호스팅 입력·회차 역전 2건, 실제 정상·첫 실패 위치 1건을 확인했다. PR 47의 첫 실패는 기존처럼 `contracts/Test-Contracts.ps1:99`를 가리켰다. 별도 로컬 YAML 모의 실행의 첫 시도는 Windows가 다른 `python` 명령을 선택해 종료 0을 반환했다. 테스트 자식의 PATH에서 Python 3.12.10을 우선한 뒤 같은 YAML 명령은 지정한 9회차의 차단 묶음을 `ci-artifacts/`에 쓰고 종료 1을 반환했다. 실제 호스팅 CI와 외부 모델 호출은 미실행이다. [검사별 집계와 첫 시도](../evidence/ci-to-board/powershell-requirement-after/regressions.json) · [로컬 YAML 명령·종료 코드](../evidence/ci-to-board/powershell-requirement-after/local-workflow.json)
+
+저장소 루트의 Windows PowerShell에서 다음 명령으로 재현한다. 첫 명령은 새 Git 예제, SQLite, 원본 폴더와 루프백 포트를 사용하고 종료 시 정리한다. `--record`를 생략하면 보관 파일도 임시 폴더에만 남았다가 정리된다.
+
+```powershell
+$outputRoot = Join-Path '.qa-relay' ('re33-' + [guid]::NewGuid().ToString('N'))
+py -3 -B ops/ci/test_powershell_requirement.py --record $outputRoot
+py -3 -B -m unittest discover -s ops/ci -p test_contract_evidence.py -v
+py -3 -B ops/ci/test_failure_location_handoff.py --target 6f38d0a5b3c5f1a45664d704099540d317dff185
+Push-Location ops/ci
+try {
+    py -3 -B -m unittest -v test_fresh_attempts.FreshAttemptTests.test_hosted_inputs_remain_owned_by_workflow test_fresh_attempts.FreshAttemptTests.test_older_success_finishes_and_arrives_after_newer_failure
+} finally {
+    Pop-Location
+}
+```

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "prNumber": 53,
+  "headSha": "d448bc72f5d06256820d597e68e29b3baf14bc75",
+  "checkId": "contracts",
+  "attempt": 1,
+  "sequence": 1,
+  "status": "environment_blocked",
+  "observedAt": "2026-12-01T23:08:57.211Z",
+  "id": "ev-1b117853c22c4502972d7945c2bd1d1f",
+  "kind": "check_result",
+  "executed": false,
+  "message": "계약 검사 본문을 시작하지 못했다. 필요한 PowerShell 버전은 7.8 이상이고 실행 환경은 7.7.0이다. 요구 버전을 충족하는 환경에서 같은 커밋의 수집기를 다시 실행한다."
+}

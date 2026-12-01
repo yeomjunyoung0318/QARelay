@@ -1,0 +1,67 @@
+{
+  "fixtureCommit": "2f5837c0a3b346f408ced84b174db77765ce866a",
+  "powerShellVersion": "7.7.0",
+  "requiredVersion": "7.7",
+  "passed": {
+    "collectorExitCode": 0,
+    "bodyEntries": 1,
+    "run": {
+      "origin": "local",
+      "runId": "aabd94bb299346b59554d6adb45825d2",
+      "headSha": "2f5837c0a3b346f408ced84b174db77765ce866a",
+      "platform": "Windows",
+      "durationMs": 645,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "status": "passed",
+      "eventId": "event-aabd94bb299346b59554d6adb45825d2",
+      "evidenceId": "ev-aabd94bb299346b59554d6adb45825d2"
+    },
+    "source": {
+      "schemaVersion": 1,
+      "prNumber": 53,
+      "headSha": "2f5837c0a3b346f408ced84b174db77765ce866a",
+      "checkId": "contracts",
+      "attempt": 1,
+      "sequence": 1,
+      "status": "passed",
+      "observedAt": "2026-12-01T23:09:06.876Z",
+      "id": "ev-aabd94bb299346b59554d6adb45825d2",
+      "kind": "check_result",
+      "executed": true,
+      "message": "개별 계약 검사 1개를 실행해 통과했다."
+    }
+  },
+  "missingCounts": {
+    "collectorExitCode": 1,
+    "bodyEntries": 1,
+    "run": {
+      "origin": "local",
+      "runId": "64dc08418c3c4f8cabdf0367949bfec2",
+      "headSha": "2f5837c0a3b346f408ced84b174db77765ce866a",
+      "platform": "Windows",
+      "durationMs": 630,
+      "counts": null,
+      "status": "unknown",
+      "eventId": "event-64dc08418c3c4f8cabdf0367949bfec2",
+      "evidenceId": "ev-64dc08418c3c4f8cabdf0367949bfec2"
+    },
+    "source": {
+      "schemaVersion": 1,
+      "prNumber": 53,
+      "headSha": "2f5837c0a3b346f408ced84b174db77765ce866a",
+      "checkId": "contracts",
+      "attempt": 2,
+      "sequence": 1,
+      "status": "unknown",
+      "observedAt": "2026-12-01T23:09:07.726Z",
+      "id": "ev-64dc08418c3c4f8cabdf0367949bfec2",
+      "kind": "check_result",
+      "executed": null,
+      "message": "개별 검사 집계가 반환되지 않았다."
+    }
+  }
+}
