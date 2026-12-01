@@ -13,13 +13,13 @@ export function command(file, args, cwd) {
   return execFileSync(file, args, { cwd, windowsHide: true, timeout: 30000, encoding: 'utf8' }).trim();
 }
 
-export async function exportProduct(repo, scratch, target = 'HEAD') {
+export async function exportProduct(repo, scratch, target = 'HEAD', extraPaths = []) {
   const sha = command('git', ['rev-parse', '--verify', target + '^{commit}'], repo);
   const archive = join(scratch, 'product.tar');
   const source = join(scratch, 'source');
   await mkdir(source);
   command('git', ['archive', '--format=tar', '--output=' + archive, sha, 'frontend', 'backend',
-    'ai-server', 'contracts', 'ops/run_demo.py'], repo);
+    'ai-server', 'contracts', 'ops/run_demo.py', ...extraPaths], repo);
   command('tar.exe', ['-xf', archive, '-C', source], repo);
   return { sha, source };
 }

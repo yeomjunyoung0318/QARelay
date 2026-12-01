@@ -1,0 +1,84 @@
+{
+  "current": {
+    "startedAt": "2026-12-01T20:51:00.215Z",
+    "windows": "10.0.26200",
+    "trustedPr": {
+      "number": 47,
+      "title": "합성 계약 실패의 인수인계",
+      "headSha": "783619937bd3668289205bfbb95ae26fbc9cb188",
+      "requiredChecks": [
+        "contracts"
+      ]
+    },
+    "legacyBundle": false,
+    "expectedLine": 99,
+    "productSha": "48bdc9676c95ec6e01ef6856ccacf7c2a25db2bb",
+    "receipt": {
+      "publication": "accepted",
+      "eventId": "event-5608ee6b647a4dc1b0c59a9e1491fb17",
+      "evidenceId": "ev-5608ee6b647a4dc1b0c59a9e1491fb17",
+      "source": "installed",
+      "receipt": {
+        "schemaVersion": 1,
+        "eventId": "event-5608ee6b647a4dc1b0c59a9e1491fb17",
+        "result": "accepted"
+      }
+    },
+    "check": {
+      "checkId": "contracts",
+      "required": true,
+      "status": "failed",
+      "reason": "observed",
+      "attempt": 1,
+      "evidenceId": "ev-5608ee6b647a4dc1b0c59a9e1491fb17",
+      "sourceUrl": "/api/evidence/ev-5608ee6b647a4dc1b0c59a9e1491fb17"
+    },
+    "browser": "Chrome/158.0.8127.37",
+    "row": "contracts\n필수\n\t실패\t1차\tev-5608ee6b647a4dc1b0c59a9e1491fb17",
+    "originalMessage": "개별 계약 검사가 첫 실패에서 중단됐다. contracts/Test-Contracts.ps1:99에서 실패 조건과 관련 예제를 확인한다. 이후 검사 결과는 미확인이다.",
+    "rawPath": "/api/evidence/ev-5608ee6b647a4dc1b0c59a9e1491fb17",
+    "verified": true,
+    "finishedAt": "2026-12-01T20:51:04.612Z"
+  },
+  "legacyBundle": {
+    "startedAt": "2026-12-01T20:46:07.354Z",
+    "windows": "10.0.26200",
+    "trustedPr": {
+      "number": 47,
+      "title": "합성 계약 실패의 인수인계",
+      "headSha": "62486e39987d11ca16b342f40deb462e81b875cd",
+      "requiredChecks": [
+        "contracts"
+      ]
+    },
+    "legacyBundle": true,
+    "expectedLine": null,
+    "productSha": "7f0863ae22104510f2dd42153b0f26cebb9e1b19",
+    "receipt": {
+      "publication": "accepted",
+      "eventId": "event-a846cff4810741af86a2bed8837f6d9d",
+      "evidenceId": "ev-a846cff4810741af86a2bed8837f6d9d",
+      "source": "installed",
+      "receipt": {
+        "schemaVersion": 1,
+        "eventId": "event-a846cff4810741af86a2bed8837f6d9d",
+        "result": "accepted"
+      }
+    },
+    "check": {
+      "checkId": "contracts",
+      "required": true,
+      "status": "failed",
+      "reason": "observed",
+      "attempt": 1,
+      "evidenceId": "ev-a846cff4810741af86a2bed8837f6d9d",
+      "sourceUrl": "/api/evidence/ev-a846cff4810741af86a2bed8837f6d9d"
+    },
+    "browser": "Chrome/158.0.8127.37",
+    "row": "contracts\n필수\n\t실패\t1차\tev-a846cff4810741af86a2bed8837f6d9d",
+    "originalMessage": "개별 계약 검사가 실패했다.",
+    "rawPath": "/api/evidence/ev-a846cff4810741af86a2bed8837f6d9d",
+    "verified": true,
+    "finishedAt": "2026-12-01T20:46:11.533Z"
+  }
+}

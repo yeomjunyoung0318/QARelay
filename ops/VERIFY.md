@@ -212,3 +212,13 @@ node tests/e2e/handoff-change.mjs --target 7f0863a
 node tests/e2e/handoff-change.mjs --target 7f0863a --legacy
 node tests/e2e/ci-handoff.mjs --target 7f0863a
 ```
+
+## RE-21 실패한 계약 검사의 재개 위치
+
+Windows에서 합성 PR 47의 필수 검사 원본을 실제로 열었다. 대상 Git 예제의 보드 초기 판정 한 값만 바꿨고, 검사 152개가 통과한 뒤 `initial review held`가 실패해 종료 코드 1을 반환했다. 보고서는 검토 보류로 유지됐다. AI를 끈 상태에서 원본에 표시된 `contracts/Test-Contracts.ps1:99`와 해당 예제의 실제 확인식을 대조했다. 이후 검사는 미확인이다. 이전 수집기 묶음도 같은 화면에서 실패로 표시되고 원래 메시지를 보존했다. [수집기 증빙](evidence/ci-to-board/failure-location-after/README.md) · [브라우저 검증](evidence/ci-to-board/failure-location-after/windows-report.json) · [원본 화면](evidence/ci-to-board/failure-location-after/windows-pr47-source.png)
+
+재현 명령은 저장된 묶음을 새 SQLite에 가져온다. `--pr-sha`와 `--line`은 격리 Git 예제에서 독립적으로 확인한 값이다.
+
+```powershell
+node tests/e2e/ci-failure-source.mjs --target 48bdc96 --bundle ops/evidence/ci-to-board/failure-location-after/bundle --pr-sha 783619937bd3668289205bfbb95ae26fbc9cb188 --line 99
+```

@@ -92,10 +92,15 @@ class Page {
     const point = await this.evaluate(s => {
       const control = document.querySelector(s);
       control.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-      const rect = control.getBoundingClientRect();
-      const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
-      if (!control.contains(document.elementFromPoint(x, y))) throw new Error('클릭 위치에 컨트롤이 없습니다. ' + s);
-      return { x, y };
+      // 여러 줄에 걸친 원본 ID의 전체 경계 중앙은 글자가 없는 여백일 수 있다.
+      for (const rect of control.getClientRects()) {
+        const left = Math.max(0, rect.left), right = Math.min(innerWidth, rect.right);
+        const top = Math.max(0, rect.top), bottom = Math.min(innerHeight, rect.bottom);
+        if (right <= left || bottom <= top) continue;
+        const x = (left + right) / 2, y = (top + bottom) / 2;
+        if (control.contains(document.elementFromPoint(x, y))) return { x, y };
+      }
+      throw new Error('클릭 위치에 컨트롤이 없습니다. ' + s);
     }, selector);
     for (const type of ['mousePressed', 'mouseReleased']) {
       await this.send('Input.dispatchMouseEvent', { type, button: 'left', clickCount: 1, ...point });
