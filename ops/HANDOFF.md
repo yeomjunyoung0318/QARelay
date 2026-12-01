@@ -34,3 +34,15 @@ gh run download $runId -R $approvedRepo --dir $downloadDirectory
 4. 잘못된 ref나 허용 비용 초과가 발견되면 진행 중인 실행은 `gh run cancel $runId -R $approvedRepo`로 중단한다. 추가 실행 차단은 `gh workflow disable qa-relay-contracts.yml -R $approvedRepo`로 처리하고 필요한 경우 게시 변경을 새 revert 커밋으로 되돌린다. 기존 원본 증빙은 보존한다.
 
 공식 구성 자료는 [checkout](https://github.com/actions/checkout), [upload-artifact](https://github.com/actions/upload-artifact), [워크플로 컨텍스트](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts)에 있다.
+
+## 실제 모델과 원격 평가 · 승인 대기·미실행
+
+현재 데모의 로컬 비용은 모델 호출 0건이다. 통합 SHA와 5개 고정 사례의 실제 데모 측정은 [평가 집계](evidence/ai-demo.json)에 있다. 다음 명령은 별도 PowerShell 창에서 데모 서버를 실행한 뒤 로컬 기준을 재현한다.
+
+```powershell
+py -3 ai-server/server.py
+# 두 번째 PowerShell
+py -3 ai-server/evaluate.py
+```
+
+실제 제공자를 비교하려면 사용자와 Dot이 모델 버전, 합성 입력의 전송 범위, 계정·권한, 호출 및 비용 상한을 먼저 승인한다. 승인 후 제공자 어댑터와 별도 모드의 요청·응답 계약, 평가 명령을 확정한다. 현재 제공자 전용 실행 명령은 구현 전이다. 검증은 같은 고정 사례에서 입력 밖의 인용, 잘못된 다음 조치와 판정 서술을 집계하고 데모 결과와 별도 파일에 보관한다. 원복은 제공자 구성을 해제한 뒤 위 명령으로 로컬 5개 사례와 기본 보드의 근거 조회를 재확인한다. 비밀 값은 결과에 적지 않는다.

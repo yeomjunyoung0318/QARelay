@@ -1,0 +1,26 @@
+{
+  "origin": "local",
+  "sha": "abb275b55d7a074a43a9133b95f198ba84abe630",
+  "environment": "Windows / Python 3.12.10",
+  "command": "py -3 ai-server/evaluate.py",
+  "result": {
+    "mode": "demo",
+    "cases": 5,
+    "scored": 5,
+    "passed": 5,
+    "failed": 0,
+    "unmeasured": 0,
+    "factLines": 33,
+    "expectedEvidenceIds": 11,
+    "expectedNextSteps": 12,
+    "errors": {
+      "unsupportedFactLines": 0,
+      "missingFactLines": 0,
+      "wrongReview": 0,
+      "wrongNextSteps": 0,
+      "missingNextSteps": 0,
+      "extraEvidenceIds": 0,
+      "missingEvidenceIds": 0
+    }
+  }
+}

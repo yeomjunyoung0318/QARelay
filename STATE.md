@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01 검증 완료. RE-02 세 서비스 구현 중. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01, RE-05 로컬 및 RE-07 데모 평가 완료. RE-02 백엔드·AI를 검토해 통합했고 프론트 결과를 기다리는 중이다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -18,3 +18,7 @@
 | 2026-12-02 03:14 KST | run_3da2740439dd · 기존 세 Dispatch | 0c59df3 | 연결 복구 후 run-current, task-list, worker-list, worktree 및 상태 기록 대조. RE-01 완료, 세 워커 모두 live/in_progress. 런북 작업본 5257a80 보존 | 기존 배정의 결과를 받아 검토. 총괄은 독립적인 RE-05 로컬 산출물 경로 진행 |
 | 2026-12-02 03:17 KST | run_3da2740439dd · task_510e85d97367 · 총괄 직접 수행 | e38f25a | RE-05 로컬 수집 ID 91f6c6095df2488ba86ea556820ac28f, 940 ms. 132개 통과, 실패·스킵 0. 수집기 회귀 3개 통과, 이벤트·원본 스키마 및 ID 대조 통과. 이전 SHA에서 집계 부재는 unknown. 실 CI 승인 대기·미실행 | [재현 명령·승인 인계](ops/HANDOFF.md). RE-02 기존 워커 결과 취합 |
 | 2026-12-02 03:23 KST | run_3da2740439dd · 총괄 계약 회귀 점검 | 215a1e0 | 스키마가 AI 미제공+남은 요약, 원본 ID 없는 링크 두 사례를 허용하는 것을 재현했다. 수정 후 두 사례 모두 거부. `pwsh -NoProfile -File contracts/Test-Contracts.ps1 -AsJson` 139개 통과, 실패·스킵 0. 수집기 회귀 3개 통과 | 통합 시 실제 보드와 보고서 응답에도 적용 |
+| 2026-12-02 03:31 KST | run_3da2740439dd · 총괄 사전 호환성 확인 | 워커 작업본, 공통 기반 0c59df3 | 각 worktree의 실제 프로세스 3개, 별도 포트·임시 DB. 프론트 경유 초기 on_hold·상태 7종·demo, 재실행 후 reviewable·이력 9개, AI 종료 후에도 reviewable·원본 7개·unavailable. [실행 결과](.qa-relay/compatibility/tmpom7p_tyk/result.json). 사용자 브라우저 E2E는 아직 미실행 | 워커 최종 커밋 검토 후 통합 SHA에서 독립 검증 |
+| 2026-12-02 03:34 KST | task_6023af7846fc · ctx_1d63c767605b | 0be5977, 42af27d | AI HTTP·입력/출력 계약·결정론적 어댑터·평가 diff 검토. 워커 집중 테스트 17 통과·0 실패·0 스킵. 요약 생성과 근거 검증이 AI에만 있음 | 통합 후 `py -3 ai-server/evaluate.py` |
+| 2026-12-02 03:34 KST | task_cb181cd53bfc · ctx_188111df4138 | 991cf37 | 백엔드 수집 트랜잭션·최신 순위·원본 실행 검증·AI 차단 폴백 검토. 워커 집중 테스트 20 통과·0 실패·0 스킵, HTTP 응답 9건 계약 충족 | 프론트 통합 후 사용자 경로 독립 검증 |
+| 2026-12-02 03:35 KST | run_3da2740439dd · 총괄 통합 측정 | abb275b | 백엔드·AI 통합. Windows/Python 3.12.10 실 HTTP 데모 평가 5/5, 미측정 0. 서술 33행, 근거 11개, 다음 단계 12개에서 기준 오류 0. [원시 집계](ops/evidence/ai-demo.json). 실제 모델 미실행 | 프론트 인수 |
