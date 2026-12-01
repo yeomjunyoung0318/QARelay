@@ -113,13 +113,14 @@ test('요약 미제공일 때도 Handoff에 비 AI 메타데이터와 원본이 
   }
 });
 
-test('로컬 POST 결과와 새 조회가 일치하고 반복 요청이 이력을 늘리지 않는다', async () => {
-  const rerun = () => fetch(origin + '/api/demo/prs/42/rerun', { method: 'POST' }).then(r => r.json());
+test('직접 호출자의 본문 생략·빈 JSON 객체 POST와 반복 조회 호환', async () => {
+  const rerun = options => fetch(origin + '/api/demo/prs/42/rerun', { method: 'POST', ...options }).then(r => r.json());
   const first = await rerun();
   assert.equal(first.reviewState, 'reviewable');
   assert.equal(first.history.length, 9);
   assert.equal(first.checks.find(row => row.checkId === 'checkout-flow').attempt, 2);
   assert.deepEqual(await rerun(), first);
+  assert.deepEqual(await rerun({ headers: { 'Content-Type': 'application/json' }, body: '{}' }), first);
   assert.deepEqual(await (await fetch(origin + '/api/prs/42')).json(), first);
 });
 

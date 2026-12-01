@@ -64,7 +64,8 @@ async function serve(req, res) {
     }
   } else if (req.url === '/api/demo/prs/' + initial.pr.number + '/rerun' && req.method === 'POST') {
     counts.rerun++;
-    body = scenario.board;
+    status = scenario.rerunStatus ?? 200;
+    body = status === 412 ? { schemaVersion: 1, error: '대상 커밋 변경' } : scenario.board;
   } else {
     status = 404;
     body = { schemaVersion: 1, error: '합성 자료 없음' };
@@ -195,7 +196,7 @@ test('Windows 브라우저의 보고서 근거·판정 기준 시각과 요청 �
       assert.deepEqual(counts, { board: reads, report: 1, rerun: 0 });
     });
   }
-  for (const action of ['재실행', '검사 화면 이동']) {
+  for (const action of ['재실행', '대상 변경 후 재실행', '검사 화면 이동']) {
     await t.test('구버전 보드 호환 조회 중 ' + action, async () => {
       reset({ legacy: true, header: null });
       const paused = { started: Promise.withResolvers(), release: Promise.withResolvers(), closed: Promise.withResolvers() };
@@ -204,11 +205,17 @@ test('Windows 브라우저의 보고서 근거·판정 기준 시각과 요청 �
         await openReport();
         await within(paused.started.promise, 5000, '호환 조회 대기 시간 초과');
         scenario = createScenario({ pass: true });
-        await page.click(action === '재실행' ? '#rerun' : '#checks-nav');
+        if (action === '대상 변경 후 재실행') scenario.rerunStatus = 412;
+        await page.click(action === '검사 화면 이동' ? '#checks-nav' : '#rerun');
         assert.equal(await within(paused.closed.promise, 5000, '상류 요청 중단 대기 시간 초과'), false);
       } finally { paused.release.resolve(); }
       if (action === '재실행') {
         await expectReport(2, { reports: 2, reruns: 1 });
+      } else if (action === '대상 변경 후 재실행') {
+        await page.waitFor(() => document.querySelector('#view')?.innerText.includes('새 대상의 보고서를 볼 수 있습니다.'));
+        assert.ok(await page.evaluate(() => document.querySelector('#rerun').disabled &&
+          document.activeElement.matches('#rerun-feedback a[href="/?pr=42&view=handoff"]')));
+        assert.deepEqual(counts, { board: 2, report: 1, rerun: 1 });
       } else {
         await page.waitFor(() => !!document.querySelector('#view tbody tr'));
         assert.deepEqual(counts, { board: 3, report: 1, rerun: 0 });

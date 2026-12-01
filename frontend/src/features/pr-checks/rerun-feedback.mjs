@@ -1,9 +1,9 @@
-import { isIdentifier } from '../../api.mjs';
+import { isCommitSha, isIdentifier } from '../../api.mjs';
 
 export function describeRerun(previous, next) {
   const target = next.pr;
   if (!target || target.number !== previous.pr.number || target.headSha !== previous.pr.headSha ||
-      typeof target.headSha !== 'string' || !/^[0-9a-f]{40}$/.test(target.headSha)) {
+      !isCommitSha(target.headSha)) {
     throw new Error('직전 화면과 응답의 PR과 대상 SHA가 일치하는지 확인할 수 없습니다.');
   }
   const previousIds = historyEventIds(previous);
