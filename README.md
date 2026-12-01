@@ -30,6 +30,13 @@ py -3 ops/run_demo.py
 
 콘솔에 표시되는 로컬 주소를 연다. 기본 주소는 `http://127.0.0.1:4173/`이다. 화면에서 PR 42의 필수 검사, 원본과 이전 SHA의 이력을 확인하고 로컬 재실행을 선택한다. Ctrl+C로 실행기가 시작한 프로세스를 함께 종료한다. 재시작하면 같은 DB의 이력을 이어서 본다. 새 데모는 `--db-path`에 다른 파일을 지정한다.
 
+두 PR에서 같은 SHA와 같은 검사 ID의 결과가 어떻게 다른지 보려면 다음 명령을 별도 PowerShell 창에서 실행한다. PR 43만 재실행하면 해당 PR의 2차 실패를 볼 수 있다.
+
+```powershell
+$env:QA_ADDITIONAL_DEMOS_DIR = (Resolve-Path contracts/examples/additional-pr).Path
+py -3 ops/run_demo.py --frontend-port 4174 --backend-port 4320 --ai-port 4321 --db-path .qa-relay/multiple-demo.sqlite3
+```
+
 ```powershell
 py -3 ops/run_demo.py --smoke
 py -3 ops/run_demo.py --without-ai --smoke
