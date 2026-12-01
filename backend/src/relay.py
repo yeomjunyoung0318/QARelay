@@ -78,23 +78,28 @@ class Relay:
             yield event
 
     def board(self, number):
-        return self._evaluate_board(number, include_prior_shas=True)
+        return self._evaluate_board(number, include_history=True)
 
-    def _evaluate_board(self, number, *, include_prior_shas):
+    def _evaluate_board(self, number, *, include_history):
         pr = self.registered_demo(number)["pr"]
         target_sha = pr["headSha"]
         with self.traces.span("qa.release.evaluate") as span:
-            history = self.events.history(number, head_sha=None if include_prior_shas else target_sha)
-            latest, reviewed_at = latest_for_target(history, target_sha)
+            with self.events.read_history(number, head_sha=None if include_history else target_sha) as events:
+                if include_history:
+                    events = list(events)
+                latest, reviewed_at = latest_for_target(events, target_sha)
             ids = {event["evidenceId"] for event in latest.values() if event["evidenceId"]}
             originals = {key: read_evidence(self.settings.evidence_dir, key) for key in ids}
             rows, review_state = evaluate_release(pr, latest, originals)
             span.attributes["qa.review.state"] = review_state
             span.attributes["qa.checks.environment_blocked"] = sum(row["status"] == "environment_blocked" for row in rows)
-        return {
+        board = {
             "schemaVersion": 1, "pr": pr, "reviewedAt": reviewed_at or utc_now(),
-            "reviewState": review_state, "checks": rows, "history": history,
+            "reviewState": review_state, "checks": rows,
         }
+        if include_history:
+            board["history"] = events
+        return board
 
     def evidence(self, evidence_id):
         source = read_evidence(self.settings.evidence_dir, evidence_id)
@@ -114,7 +119,7 @@ class Relay:
     def handoff_with_reviewed_at(self, number, *, include_checks=False):
         with self.traces.span("qa.handoff.build") as report_span:
             report_span.attributes["qa.summary.enabled"] = self.settings.ai_enabled
-            board = self._evaluate_board(number, include_prior_shas=False)
+            board = self._evaluate_board(number, include_history=False)
             summary = None
             if self.settings.ai_enabled:
                 prepared = summary_input(board)

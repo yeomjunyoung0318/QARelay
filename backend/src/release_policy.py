@@ -10,16 +10,22 @@ class EvidenceIssue(Enum):
 
 
 def latest_for_target(history, target_sha):
-    events = [event for event in history if event["headSha"] == target_sha]
     latest = {}
+    reviewed_at = None
+    latest_instant = None
     position = itemgetter("attempt", "sequence")
-    for event in events:
+    for event in history:
+        if event["headSha"] != target_sha:
+            continue
         check_id = event["checkId"]
         previous = latest.get(check_id)
         if previous is None or position(event) > position(previous):
             latest[check_id] = event
-    times = (event["observedAt"] for event in events)
-    reviewed_at = max(times, key=datetime.fromisoformat, default=None)
+        observed_at = event["observedAt"]
+        instant = datetime.fromisoformat(observed_at)
+        if latest_instant is None or instant > latest_instant:
+            reviewed_at = observed_at
+            latest_instant = instant
     return latest, reviewed_at
 
 

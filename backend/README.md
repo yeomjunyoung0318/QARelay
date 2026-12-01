@@ -342,7 +342,7 @@ Win32NT 빌드 26200 · Python 3.12.10 · 기준 커밋 `8652b02`. 집중 회귀
 
 두 조회 모두 최초 수신 순서(`rowid`)로 이벤트를 복구해 같은 정책을 적용한다. 검사 결과는 가장 높은 시도·순번을 따르고, `QA-Reviewed-At`은 현재 SHA에 수집된 **모든 시도** 중 가장 늦은 관찰을 따른다. 시간이 같은 관찰은 먼저 수신한 시각 표기를 사용한다. 현재 SHA에 관찰이 없으면 그 평가 시각과 미실행 필수 행을 반환한다.
 
-`Relay._evaluate_board`는 보고서 요청에서 `EventStore.history(number, head_sha=target_sha)`를 호출한다. SQLite가 반환한 행을 `event_from_row`로 복구하고 `latest_for_target`, `evaluate_release`를 거쳐 기존 요약 입력과 보고서를 조립한다. 합성 PR 48의 실제 SELECT 실행 계획은 `sqlite_autoindex_check_events_2 (prNumber=? AND headSha=?)`를 사용했다. 관찰이 있는 PR과 빈 PR에서 기본·상세 보고서 모두 이벤트 SELECT와 정책 평가가 각 1회였다. 활성 AI의 정상·503 응답에는 요약을 각 1회 요청했고, 명시적 비활성에서는 0회였다.
+`Relay._evaluate_board`는 보고서 요청에서 `EventStore.read_history(number, head_sha=target_sha)`를 호출한다. SQLite가 반환한 행을 `event_from_row`로 복구하고 `latest_for_target`, `evaluate_release`를 거쳐 기존 요약 입력과 보고서를 조립한다. 합성 PR 48의 실제 SELECT 실행 계획은 `sqlite_autoindex_check_events_2 (prNumber=? AND headSha=?)`를 사용했다. 관찰이 있는 PR과 빈 PR에서 기본·상세 보고서 모두 이벤트 SELECT와 정책 평가가 각 1회였다. 활성 AI의 정상·503 응답에는 요약을 각 1회 요청했고, 명시적 비활성에서는 0회였다.
 
 저장소 루트의 Windows PowerShell에서 검증한다. 첫 명령은 두 보고서의 SQL·복구 행 수, 빈 PR, AI 가용 여부와 동시 수집을 확인한다.
 
@@ -453,3 +453,32 @@ Windows 10.0.26200과 Python 3.12.10에서 이전 SHA의 `[ev-previous-checkout]
 각 형식에서 바로 이어진 정상 요청은 반복 인용을 포함한 데모 요약을 반환했고, 대괄호가 없는 기존 응답도 통과했다. 대역이 받은 요약 요청은 보고서 22건에 22회였다. 기본 결정론적 AI 서버에서도 일반·상세 2건 모두 현재 증빙을 인용했다.
 
 인용 집중 회귀 5개, 이를 포함한 전체 백엔드 회귀 69개, 공통 계약 188개가 통과했다. 각 실행의 실패·스킵은 0개였다. 프론트엔드와 제품 E2E는 별도 배정이며 이 검증에서 실 CI와 실제 모델 호출은 미실행이다.
+
+## RE-35 같은 SHA에서 시도가 누적된 보고서
+
+일반·상세 보고서는 해당 PR과 대상 SHA를 조건으로 한 SQLite SELECT 하나를 수신 순서(`rowid`)로 읽는다. `latest_for_target`은 각 행을 한 번 보고 검사별 최신 `(attempt, sequence)`와 전체 대상 관찰의 최대 UTC 시각을 갱신한다. 수신 순서가 선택 검사의 표시 순서를 정하고, 최대 시각이 동률이면 먼저 받은 표기를 유지한다. 이 읽기를 끝내고 선택된 원본을 검증한 다음 같은 판정에서 보고서를 조립한다.
+
+보고서가 동시에 보유하는 이벤트 수는 대상 검사 수에 비례한다. 전체 보드와 데모 재실행에는 이전 SHA를 포함한 전체 이력을 원래 순서의 목록으로 싣는다.
+
+Windows 11 빌드 26200, Python 3.12.10, SQLite 3.49.1에서 기준 커밋 `9eefe71`과 수정본에 같은 합성 입력을 넣었다. PR 54는 같은 SHA의 검사 4개에 512차까지 대기 관찰이 있고 513차에서 통과·통과·실패·스킵이 됐다. PR 55는 같은 SHA·검사·마지막 결과 4건만 가진다. AI를 끄고 시드가 끝난 뒤 `Relay.handoff_with_reviewed_at` 호출 한 번의 Python 최대 할당을 `tracemalloc`으로 측정했다.
+
+| PR · 대상 행 수 | 일반 보고서 바이트, 전 → 후 | 상세 보고서 바이트, 전 → 후 | 보고서당 이벤트 변환, 전 → 후 | 동시 보유 이벤트 최댓값, 전 → 후 |
+| --- | ---: | ---: | ---: | ---: |
+| 54 · 2,052행 | 1,251,131 → 21,882 | 1,251,123 → 21,494 | 2,052 → 2,052 | 2,052 → 6 |
+| 55 · 4행 | 20,677 → 20,653 | 20,371 → 20,451 | 4 → 4 | 4 → 4 |
+
+PR 54 상세 보고서의 21,494바이트는 계약 기준 1,240,199바이트의 1.73%다. 인수 상한은 310,049바이트다. 이벤트 개수는 별도 호출에서 `event_from_row`가 반환한 딕셔너리의 생성과 해제를 계수했다. 양쪽 SQLite 실행 계획은 기존 인덱스 `sqlite_autoindex_check_events_2`로 PR·SHA를 찾고 `ORDER BY rowid`에 임시 B-tree를 사용했다. SQLite 자체 정렬 메모리와 프로세스 전체 RSS는 측정하지 않았다. [계약 기준 측정](../ops/evidence/observability/report-current-attempts-before.json)
+
+별도 백엔드 프로세스에서 메모리·행 계측을 끄고 두 PR의 상세 보고서를 번갈아 7회씩 읽었다. 로컬 HTTP 요청부터 JSON 해석까지 p50은 PR 54가 18.748 → 15.308 ms, PR 55가 7.972 → 7.102 ms였다. 지연값은 이 실행의 표본이다.
+
+HTTP 회귀에서 512차의 `12:01:00.123400Z`와 `.1234Z`가 같은 순간일 때 첫 표기가 기준 시각이 됐고, 최신 검사 결과는 513차에서 가져왔다. 재실행으로 6건을 추가한 보드의 이력 2,058건과 순서는 같은 DB 재기동·반복 재실행 후에도 같았다. 시도·순번 9와 10, `10**30 - 1`과 `10**30`의 우선순위도 원본 ID로 대조했다. 보고서가 첫 행을 읽는 중 새 수집이 시작되면 그 응답은 기존 검토 가능 판정과 기준 시각을 반환했고, 다음 보고서에서 새 실패와 시각이 함께 나타났다.
+
+저장소 루트에서 첫 명령을 실행하면 해당 Windows 환경의 PR 54 일반·상세 보고서 최대 할당이 출력된다.
+
+```powershell
+py -3 -m unittest discover -s backend/tests -k report_attempts -k report_history -k detailed_handoff -k collection_during_evaluation -v
+py -3 -m unittest discover -s backend/tests -v
+pwsh -NoProfile -File contracts/Test-Contracts.ps1
+```
+
+집중 회귀 12개, 이를 포함한 전체 백엔드 회귀 72개, 공통 계약 188개가 통과했다. 실패·스킵은 모두 0개였다. 독립 제품 벤치마크는 총괄이 담당한다. 실 CI·외부 모델 호출은 미실행이다.
