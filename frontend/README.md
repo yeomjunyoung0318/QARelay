@@ -50,6 +50,32 @@ node --test frontend/test/*.test.mjs
 
 계약 `fb0f7c0`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.37에서 원본 전환 시나리오 9개가 통과했다. Node 집계는 상위 테스트를 포함해 집중 회귀 10개, 프론트 전체 75개 통과였고 두 실행 모두 실패 0개·스킵 0개였다. Orca 브라우저 회귀는 Demo 9개와 RequiredSkip 10개가 통과했다. 실제 제품 백엔드와의 전환 검증은 총괄이 통합 후 실행한다. [제품 통합 진입점](../tests/e2e/evidence-switch.mjs)
 
+### 화면에 표시된 보고서 저장
+
+보고서 주소를 다시 열면 그 PR의 현재 결과가 나온다. 특정 시점의 판정과 근거를 보관하려면 인수인계 보고서 제목 옆의 **보고서 저장**을 누른다. PR·대상 SHA와 기준 시각을 확인한 보고서에 이 버튼이 나타난다. The Bootstrap Authors의 Bootstrap 5.3.8 작은 윤곽선 버튼을 사용하며, 저작권 고지와 MIT 허가문은 로컬 CSS와 라이선스 사본에 보존한다. [저장 계약](../contracts/README.md#화면에-표시된-인수인계-보고서-보관) · [변경 전 PR 50의 주소 재방문](../ops/evidence/product/pr-target-change/README.md) · [공식 버튼 소스](https://github.com/twbs/bootstrap/blob/v5.3.8/scss/_buttons.scss) · [MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
+
+브라우저가 표시한 보고서로 한국어 UTF-8 텍스트 파일을 만든다. 파일 이름에는 PR 번호, 전체 커밋 SHA, 판정 기준 UTC 시각이 들어간다. 본문에는 서버의 판정과 기준·생성 시각, 범위·미확인 항목, 검사별 결과와 원본 조회 경로, 화면에 표시된 요약을 담는다. 이전 서버의 일반 보고서는 검사별 상세 미제공과 확인된 원본 목록을 담는다. 열려 있는 보고서를 저장할 때 추가 API 요청은 0회다.
+
+`readHandoff`가 보고서를 확인하면 `renderHandoff`가 같은 보고서의 판정·시각·검사 행과 요약을 표시한다. 버튼을 누르면 `saveReportFile`이 그 자료로 UTF-8 BOM과 Windows 줄바꿈(CRLF)을 갖춘 `.txt` 파일을 만든다. 원본 ID와 로컬 경로는 화면 링크와 같은 규칙으로 대조한다. 보고서를 다시 읽는 중이거나 대상·시각이 맞지 않으면 저장 버튼을 지운다. [화면 렌더링](src/features/handoff/report.mjs) · [파일 생성](src/features/handoff/save-report.mjs)
+
+Windows Chrome에서 합성 PR 42의 같은 주소를 두 번 열었다. A를 표시한 채 서버를 B로 바꾸고 Enter를 누르자 A 파일이 저장됐다. 같은 주소를 새로 열고 스페이스바를 누르자 B 파일이 저장됐고 A의 바이트와 해시는 그대로였다. 두 번 모두 브라우저와 프록시 상류에서 추가 API 요청 0회를 확인했다. 320px에서 Tab으로 저장에 도달했고 저장 후 초점이 유지됐다. 가로 넘침은 0px였다. [실제 A 다운로드](evidence/handoff/qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T101000Z.txt) · [키보드 초점 화면](evidence/handoff/report-save-320.png)
+
+| 파일 | 판정 기준 UTC | 판정 | 요약 | 바이트 | 파일 SHA-256 |
+| --- | --- | --- | --- | ---: | --- |
+| A | 2026-01-12 10:10:00 | 검토 가능 | 데모 | 1,407 | `27aeefb9b6f7426742c15af6b10d00593ef431e9f766c85e2b2500d51fc98400` |
+| B | 2026-01-12 11:02:00 | 검토 보류 | 미제공 | 591 | `4df41ee509d94afdc3b2bbe281e637d48e7ce1443b0de3349b6c399aab428d7a` |
+
+저장소 루트에서 실행하면 새 Chrome 프로필과 루프백 합성 서버로 재현한다. `QA_REPORT_FILE_CAPTURE_DIR`를 지정하면 해당 폴더에 첫 다운로드와 화면 캡처를 남긴다. 일반 보고서는 UTC 헤더가 있을 때와 없을 때 모두 검사별 상세 미제공을 기록했다. 헤더가 없을 때만 여는 과정에서 보드를 한 번 조회했다. [다운로드 회귀](test/report-file.test.mjs)
+
+```powershell
+$env:QA_REPORT_FILE_CAPTURE_DIR = Join-Path (Get-Location) 'frontend/.qa-relay/report-file-evidence'
+node --test --test-concurrency=1 frontend/test/report-file.test.mjs
+$env:QA_REPORT_FILE_CAPTURE_DIR = $null
+node --test --test-concurrency=1 frontend/test/*.test.mjs
+```
+
+계약 커밋 `cd536cd`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.107에서 저장 시나리오 7개가 통과했다. Node 집계는 상위 테스트 포함 집중 8개, 프론트 전체 104개 통과였다. 기존 Orca 브라우저 검사는 Demo 9개와 RequiredSkip 10개가 통과했다. 실패·스킵·취소는 모두 0개였다.
+
 ### 인수인계 보고서의 검사별 결과
 
 담당자는 보고서에서 실패한 검사의 이름과 필수·선택 구분을 읽고 그 행의 원본으로 이동한다. 보고서 응답의 PR·SHA, 전체 검사 범위, 증빙 ID와 원본 경로를 대조한 뒤 상단과 본문에 보고서 판정과 단일 UTC `QA-Reviewed-At`을 표시한다. 보고서 생성 시각은 별도 항목이다. 요약이 꺼져 있어도 같은 검사 표를 읽을 수 있고, 원본이 없는 행에도 검사 결과와 사유가 남는다. 상세 응답의 기준 시각이나 대응 관계를 확인할 수 없으면 보고서와 보드를 다시 조회하는 경로를 제공한다. [보고서 계약](../contracts/README.md#보고서와-ai-입력)

@@ -40,6 +40,11 @@ export function evidencePath(id) {
   return isIdentifier(id) ? '/api/evidence/' + id : null;
 }
 
+export function verifiedEvidencePath(id, sourceUrl) {
+  const path = evidencePath(id);
+  return path === sourceUrl ? path : null;
+}
+
 export function isIdentifier(id) {
   return typeof id === 'string' && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(id);
 }

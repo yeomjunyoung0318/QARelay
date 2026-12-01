@@ -1,10 +1,25 @@
-import { boardUrl, evidencePath } from '../../api.mjs';
+import { boardUrl, verifiedEvidencePath } from '../../api.mjs';
 import { commitSha, element, evidenceLink, facts, formatUtc, reviewBadge, viewTitle } from '../../presentation.mjs';
 import { createCheckTable } from '../pr-checks/check-results.mjs';
+import { saveReportFile } from './save-report.mjs';
 
 export function renderHandoff(container, report, reviewedAt, checks) {
   const sources = new Map(report.evidence.map(source => [source.id, source.sourceUrl]));
   const summary = displayableSummary(report, sources);
+  const fields = [
+    ['대상 PR', `#${report.prNumber}`], ['결과 기준 SHA', commitSha(report.headSha)],
+    ['판정 기준 시각', formatUtc(reviewedAt)], ['생성 시각', formatUtc(report.generatedAt)],
+    ['검토 상태', reviewBadge(report.reviewState)], ['검사 범위', report.scope.join(', ') || '없음'],
+    ['미확인 검사', report.unverified.join(', ') || '없음'],
+  ];
+  const save = element('button', 'btn btn-sm btn-outline-primary', '보고서 저장');
+  save.type = 'button';
+  save.id = 'save-report';
+  save.addEventListener('click', () => {
+    if (!save.isConnected) return;
+    const metadata = fields.map(([label, value]) => `${label} ${value.textContent ?? value}`);
+    saveReportFile({ report, reviewedAt, metadata, checks, sources, summary });
+  });
   const summaryCard = element('section', 'card card-body');
   const summaryMode = summary ? '데모 요약' : '요약 미제공';
   summaryCard.append(element('h3', 'h6 fw-semibold mb-3', summaryMode));
@@ -17,15 +32,12 @@ export function renderHandoff(container, report, reviewedAt, checks) {
     summaryCard.append(element('p', 'mb-0 text-body-secondary', '요약 없이 검사 범위와 원본 근거를 확인할 수 있습니다.'));
   }
 
-  container.replaceChildren(element('div', 'mb-3', viewTitle('인수인계 보고서')),
+  container.replaceChildren(element('div', 'd-flex flex-wrap align-items-center justify-content-between gap-2 mb-3',
+    viewTitle('인수인계 보고서'), save),
     element('div', 'row g-3',
       element('div', 'col-xl-6', element('section', 'card card-body',
         element('h3', 'h6 fw-semibold mb-3', '보고서 기준'),
-        facts([['대상 PR', `#${report.prNumber}`],
-          ['결과 기준 SHA', commitSha(report.headSha)],
-          ['판정 기준 시각', formatUtc(reviewedAt)],
-          ['생성 시각', formatUtc(report.generatedAt)], ['검토 상태', reviewBadge(report.reviewState)],
-          ['검사 범위', report.scope.join(', ') || '없음'], ['미확인 검사', report.unverified.join(', ') || '없음']]),
+        facts(fields),
         ...reportEvidence(report.prNumber, sources, checks))),
       element('div', 'col-xl-6', summaryCard)));
 }
@@ -48,7 +60,7 @@ function displayableSummary(report, sources) {
       typeof summary.summary !== 'string') return null;
   if (![summary.unresolved, summary.nextSteps, summary.evidenceIds].every(items =>
     Array.isArray(items) && items.every(item => typeof item === 'string'))) return null;
-  if (!summary.evidenceIds.every(id => evidencePath(id) && sources.get(id) === evidencePath(id))) return null;
+  if (!summary.evidenceIds.every(id => verifiedEvidencePath(id, sources.get(id)))) return null;
   return summary;
 }
 

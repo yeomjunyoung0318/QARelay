@@ -54,13 +54,20 @@ export function createCheckTable(label, checks = []) {
   return table;
 }
 
+export function checkRowLabels(row) {
+  return {
+    scope: row.required ? '필수' : '선택',
+    reason: row.reason === 'observed' ? '' : (checkReasons.get(row.reason) ?? '사유 미확인'),
+    attempt: row.attempt === null ? '시도 없음' : `${row.attempt}차`,
+  };
+}
+
 function checkRow(row) {
+  const { scope, reason, attempt } = checkRowLabels(row);
   const name = element('td', '', element('span', 'fw-semibold', row.checkId),
-    element('span', 'd-block small text-body-secondary', row.required ? '필수' : '선택'));
+    element('span', 'd-block small text-body-secondary', scope));
   const state = element('td', '', checkBadge(row.status));
-  if (row.reason !== 'observed') state.append(element('span', 'd-block small mt-1 text-body-secondary',
-    checkReasons.get(row.reason) ?? '사유 미확인'));
-  const attempt = row.attempt === null ? '시도 없음' : `${row.attempt}차`;
+  if (reason) state.append(element('span', 'd-block small mt-1 text-body-secondary', reason));
   return element('tr', '', name, state, element('td', 'small', attempt),
     element('td', '', evidenceLink(row.evidenceId, row.sourceUrl)));
 }

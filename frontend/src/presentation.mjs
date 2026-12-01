@@ -1,4 +1,4 @@
-import { evidencePath } from './api.mjs';
+import { verifiedEvidencePath } from './api.mjs';
 
 export function element(tag, className, ...children) {
   const node = document.createElement(tag);
@@ -46,8 +46,8 @@ export function reviewBadge(state) {
 }
 
 export function evidenceLink(id, sourceUrl) {
-  const path = evidencePath(id);
-  if (!path || sourceUrl !== path) return element('span', 'text-body-secondary', '원본 없음');
+  const path = verifiedEvidencePath(id, sourceUrl);
+  if (!path) return element('span', 'text-body-secondary', '원본 없음');
   const anchor = element('a', 'font-monospace small link-offset-2', id);
   anchor.href = path;
   anchor.dataset.evidenceId = id;
