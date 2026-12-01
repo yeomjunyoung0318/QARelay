@@ -26,7 +26,7 @@ node frontend/server.mjs
 1. [server.mjs](server.mjs)가 `GET /`에 [index.html](src/index.html)을 제공한다. [board-page.mjs](src/board-page.mjs)가 같은 출처의 `GET /api/prs`, 이어서 선택한 번호의 `GET /api/prs/{number}`를 호출한다. [backend-proxy.mjs](transport/backend-proxy.mjs)가 설정한 백엔드에 메서드·경로·쿼리·본문을 전달한다.
 2. [check-results.mjs](src/features/pr-checks/check-results.mjs)가 Board의 현재 행을 표시하고 필터링한다. 검토 라벨은 [presentation.mjs](src/presentation.mjs)의 `reviewBadge`가 Board.reviewState에 대응시킨다. 검토 정책은 백엔드에서 관리한다.
 3. 원본 링크를 열면 [evidence-dialog.mjs](src/features/pr-checks/evidence-dialog.mjs)가 `GET /api/evidence/{id}`를 호출한다. 원본 종류·실제 실행 여부·결과·메시지를 확인하고 같은 출처의 JSON으로 이동할 수 있다.
-4. 로컬 데모 재실행은 `POST /api/demo/prs/{number}/rerun`의 Board로 화면을 갱신한다. [rerun-feedback.mjs](src/features/pr-checks/rerun-feedback.mjs)가 직전 화면과 응답의 PR·대상 SHA를 확인한 뒤 두 이력의 `eventId`를 비교한다. [run-history.mjs](src/features/pr-checks/run-history.mjs)가 이전 SHA를 포함한 모든 회차를 검사별로 보여준다.
+4. 로컬 데모 재실행은 화면에 표시한 Board의 PR 번호로 `POST /api/demo/prs/{number}/rerun`을 한 번 호출하고 `application/json` 본문에 `expectedHeadSha`로 같은 Board의 전체 SHA를 보낸다. [rerun-feedback.mjs](src/features/pr-checks/rerun-feedback.mjs)가 직전 화면과 성공 응답의 PR·대상 SHA를 대조한 뒤 두 이력의 `eventId`를 비교한다. [run-history.mjs](src/features/pr-checks/run-history.mjs)가 이전 SHA를 포함한 모든 회차를 검사별로 보여준다.
 5. 보고서 화면은 Board를 그린 뒤 `GET /api/prs/{number}/handoff?include=checks`를 한 번 호출한다. [read-handoff.mjs](src/features/handoff/read-handoff.mjs)가 응답의 대상과 근거를 대조하고, [report.mjs](src/features/handoff/report.mjs)가 같은 평가의 판정·시각과 검사별 결과를 표시한다. 원본은 사용자가 링크를 열 때 조회한다.
 
 ### 원본을 닫고 다른 원본 열기
@@ -97,9 +97,11 @@ node --test frontend/test/run-history.test.mjs
 
 ### 재실행 결과 알림
 
-재실행 버튼 바로 아래에서 직전 화면 이후 새로 보이는 검사 이벤트 수와 현재 이력 건수를 읽을 수 있다. 두 조회 사이 다른 경로로 수집된 이벤트도 포함한다. 신규 이벤트가 없으면 그 사실과 현재 이력 건수를 함께 알린다. 판정은 응답의 `Board.reviewState`를 사용한다. POST 실패, PR·SHA 불일치 또는 이력 식별자 누락·중복 시에는 결과 미확인 안내와 현재 보드를 다시 여는 링크를 표시한다.
+재실행 버튼 바로 아래에서 직전 화면 이후 새로 보이는 검사 이벤트 수와 현재 이력 건수를 읽을 수 있다. 두 조회 사이 다른 경로로 수집된 이벤트도 포함한다. 신규 이벤트가 없으면 그 사실과 현재 이력 건수를 함께 알린다. 판정은 응답의 `Board.reviewState`를 사용한다.
 
-버튼은 The Bootstrap Authors의 Bootstrap 5.3.8 `btn btn-primary`를 사용한다. 바로 아래의 기존 `role="status"`, `aria-live="polite"` 영역에서 결과를 읽어 주며 키보드 초점은 버튼에 머문다. MIT로 배포된 CSS와 저작권 고지는 저장소에 있다. [공식 버튼 소스](https://github.com/twbs/bootstrap/blob/v5.3.8/scss/_buttons.scss) · [라이선스 사본](../docs/frontend-evidence/bootstrap-LICENSE.txt) · [화면별 출처](../docs/frontend-design.md)
+대상 커밋이 바뀌어 서버가 412를 반환하면 이번 재실행이 적용되지 않았음을 알린다. 오래된 화면의 버튼을 비활성화하고, 버튼에 있던 초점을 같은 PR·같은 탭의 ‘현재 보드 다시 조회’ 링크로 옮긴다. 다른 곳으로 옮긴 초점은 유지한다. 보고서를 읽던 중이면 이 링크로 새 대상의 보고서를 열 수 있다. 새 보드를 읽은 뒤 사용자가 다시 눌러야 새 SHA로 POST한다. 이전 서버의 400, 연결 실패·중단 또는 응답 불일치는 ‘재실행 결과 미확인’으로 표시한다. 이 경우에도 빈 본문으로 재전송하지 않는다. [재실행 대상 계약](../contracts/README.md#화면에서-재실행할-대상-확인)
+
+버튼은 The Bootstrap Authors의 Bootstrap 5.3.8 `btn btn-primary`를 사용한다. 안내는 기존 `role="status"`, `aria-live="polite"` 영역과 기본 링크를 재사용하고 일반 성공·미확인 결과에서는 버튼 초점을 유지한다. MIT로 배포된 CSS와 저작권 고지는 저장소에 있다. [공식 버튼 소스](https://github.com/twbs/bootstrap/blob/v5.3.8/scss/_buttons.scss) · [라이선스 사본](../docs/frontend-evidence/bootstrap-LICENSE.txt) · [화면별 출처](../docs/frontend-design.md)
 
 ## 재현
 
@@ -111,9 +113,23 @@ HTTP 집중 회귀는 독립 프론트와 메모리 합성 백엔드를 임시 �
 node --test frontend/test/frontend.test.mjs
 ```
 
-재실행 알림은 아래 명령으로 검증한다. Windows에 설치된 Chrome 또는 Edge에서 Tab으로 버튼에 초점을 두고 Space로 누른다. 실제 프론트와 루프백 합성 백엔드 사이에서 요청을 세고 화면의 한국어 알림, 서버 판정, 버튼 초점을 확인한다.
+재실행 회귀는 Windows에 설치된 Chrome 또는 Edge에서 Tab과 Space로 실제 프론트 버튼을 누른다. 브라우저의 네트워크 이벤트와 루프백 합성 백엔드 양쪽에서 경로·Content-Type·원문 JSON·횟수를 읽고, 화면의 안내·검토 상태·키보드 초점을 확인한다. [검증 코드](test/rerun-feedback.test.mjs)
 
 ```powershell
+node --test frontend/test/rerun-feedback.test.mjs frontend/test/handoff-freshness.test.mjs
+node --test frontend/test/*.test.mjs
+```
+
+PR 50에서 서버의 대상이 A에서 B로 바뀐 뒤 A 탭의 버튼을 Space로 눌렀다. Chrome과 합성 백엔드에서 관찰한 요청은 한 번이고, JSON에는 A의 40자리 소문자 SHA 한 필드만 있었다. 응답은 412였고 B는 이력 4건·검토 가능을 유지했다. Enter로 ‘현재 보드 다시 조회’를 연 뒤 Space를 누르자 B의 SHA로 한 번 전송되어 이력 5건·검토 보류가 표시됐다. 같은 대상에서 한 번 더 누른 결과는 신규 0건·이력 5건이었다. [변경 전 제품 관찰](../ops/evidence/product/pr-target-change/README.md) · [변경 후 Windows Chrome 화면](evidence/rerun/target-changed.png)
+
+이전 서버의 400과 백엔드 연결 종료 시의 502에서는 조건부 POST 1회 뒤 결과 미확인 안내를 읽었다. Chrome을 오프라인으로 둔 경우 브라우저의 전송 시도는 1회, 백엔드 수신은 0회였다. 짧거나 대문자인 SHA가 표시됐을 때는 버튼을 눌러도 전송이 0회였다. 보고서 조회 도중 412가 발생한 경우에는 진행 중인 읽기가 취소되고 같은 PR의 보고서를 다시 여는 링크를 확인했다.
+
+계약 `e2d8ffc`, Win32NT 10.0.26200, Node 26.13.1, Chrome 158.0.8127.107에서 재실행·보고서 집중 테스트 40개와 이를 포함한 프론트 전체 테스트 82개가 통과했다. 두 집계 모두 상위 테스트를 포함하고 실패·스킵·취소는 0개였다. 별도 Orca 브라우저 회귀는 Demo 9개, RequiredSkip 10개를 통과했다. 실제 제품 백엔드와의 대상 전환 검증은 총괄이 통합 후 실행한다.
+
+캡처를 다시 만들려면 새 PowerShell에서 아래 명령을 실행한다. 출력 파일은 지정 폴더의 `target-changed.png`다.
+
+```powershell
+$env:QA_RERUN_CAPTURE_DIR = Join-Path $env:TEMP 'qa-relay-rerun'
 node --test frontend/test/rerun-feedback.test.mjs
 ```
 
@@ -124,7 +140,7 @@ node --test frontend/test/rerun-feedback.test.mjs
 | 재실행 이벤트가 없는 PR 44 | 없음 | 0건 | POST 1회 |
 | PR 42에 이전 SHA의 이벤트도 함께 도착 | 2건 | 10건 | POST 1회 |
 
-집중 테스트는 브라우저 시나리오 12개를 실행한다. PR·SHA 불일치, 누락·중복 식별자와 HTTP 오류에서 기존 성공 건수를 지우고, 오류 뒤 Tab과 Enter로 보드를 다시 조회했다. 응답을 기다리는 동안 버튼을 두 번 눌러도 POST는 한 번이었으며 이력 화면으로 이동하면 이전 요청이 중단됐다. Win32NT에서 프론트의 세 Node 테스트 파일은 42개 통과, 실패 0개, 스킵 0개였다. 아래 Orca 브라우저 회귀도 Demo 9개, RequiredSkip 10개가 통과했다.
+RE-14 당시 브라우저 시나리오 12개에서 PR·SHA 불일치, 누락·중복 식별자와 HTTP 오류가 기존 성공 건수를 지우는지 확인했다. 오류 뒤 Tab과 Enter로 보드를 다시 조회했다. 응답을 기다리는 동안 버튼을 두 번 눌러도 POST는 한 번이었으며 이력 화면으로 이동하면 이전 요청이 중단됐다. 당시 Win32NT에서 프론트의 세 Node 테스트 파일은 42개 통과, 실패 0개, 스킵 0개였다.
 
 보고서 시차 회귀는 Windows의 설치된 Chrome 또는 Edge를 격리된 임시 프로필로 열어 실제 프론트 HTTP 경로를 실행한다. 합성 백엔드는 첫 Board에서 10:06을 반환하고 뒤이어 조회한 보고서에 11:45의 근거를 제공한다. 아래 명령은 상단·보고서의 시각과 판정, 프록시 헤더, 중단된 요청 및 백엔드 호출 횟수를 확인한다.
 

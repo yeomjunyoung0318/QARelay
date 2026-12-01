@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { LocalProduct, within } from '../../tests/e2e/local-product.mjs';
+import { fixture as targetEvents } from '../../tests/e2e/pr-target-state.mjs';
 import { WindowsBrowser } from '../../tests/e2e/windows-browser.mjs';
 import { readFixtureRounds } from './fixture-backend.mjs';
 
@@ -19,6 +20,21 @@ const empty = {
   history: [],
 };
 
+function targetBoards() {
+  const { a, bFirst, lateA, bSecond, bRerun } = targetEvents('a1'.repeat(20), 'b2'.repeat(20));
+  const history = [a, bFirst, lateA, bSecond, bRerun].map(pair => pair.event);
+  function board(current, count, reviewState) {
+    const checks = current.map(({ source }) => ({ checkId: source.checkId, required: true, status: source.status,
+      reason: 'observed', attempt: source.attempt, evidenceId: source.id, sourceUrl: '/api/evidence/' + source.id }));
+    const latest = current.at(-1).source;
+    return { schemaVersion: 1, pr: { number: latest.prNumber, title: '재실행할 대상 커밋 확인',
+      headSha: latest.headSha, requiredChecks: checks.map(row => row.checkId) },
+      history: history.slice(0, count), checks, reviewedAt: latest.observedAt, reviewState };
+  }
+  return { a: board([a], 1, 'reviewable'), b: board([bFirst, bSecond], 4, 'reviewable'),
+    rerun: board([bFirst, bRerun], 5, 'on_hold') };
+}
+
 test('Windows 브라우저의 로컬 재실행 알림', async t => {
   const parent = await realpath(tmpdir());
   const scratch = await mkdtemp(join(parent, 'qa-rerun-'));
@@ -27,6 +43,8 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
   const browser = new WindowsBrowser(stack);
   let displayed, reply, pausePost;
   const requests = [];
+  const upstreamPosts = [];
+  const browserPosts = new Map();
   const upstream = createServer(async (req, res) => {
     requests.push(req.method + ' ' + req.url);
     const number = displayed.pr.number;
@@ -34,7 +52,13 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
     if (req.method === 'GET' && req.url === '/api/prs') body = { schemaVersion: 1, prs: [displayed.pr] };
     else if (req.method === 'GET' && req.url === '/api/prs/' + number) body = displayed;
     else if (req.method === 'POST' && req.url === '/api/demo/prs/' + number + '/rerun') {
-      ({ status, body } = reply);
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      const post = { path: req.url, type: req.headers['content-type'], body: Buffer.concat(chunks).toString('utf8') };
+      upstreamPosts.push(post);
+      const answer = typeof reply === 'function' ? reply(post) : reply;
+      if (answer.disconnect) { res.destroy(); return; }
+      ({ status, body } = answer);
       if (pausePost) {
         const gate = pausePost;
         res.once('close', () => gate.closed.resolve(res.writableEnded));
@@ -67,29 +91,61 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
   const environment = await browser.open();
   t.diagnostic(environment.browser + ' / ' + environment.platform);
   const page = browser.page;
+  await page.send('Network.enable');
+  page.events.on('Network.requestWillBeSent', ({ requestId, request }) => {
+    const url = new URL(request.url);
+    if (request.method !== 'POST' || url.origin !== stack.origin.frontend) return;
+    const type = Object.entries(request.headers).find(([name]) => name.toLowerCase() === 'content-type')?.[1];
+    browserPosts.set(requestId, { path: url.pathname + url.search, type, body: request.postData });
+  });
+  page.events.on('Network.responseReceived', ({ requestId, response }) => {
+    const post = browserPosts.get(requestId);
+    if (post) post.status = response.status;
+  });
 
-  async function openBoard(board) {
+  async function openBoard(board, view = 'checks') {
     displayed = board;
     await page.send('Page.navigate', { url: 'about:blank' });
-    await page.send('Page.navigate', { url: stack.origin.frontend + '/?pr=' + board.pr.number });
+    await page.waitFor(() => location.href === 'about:blank');
+    const url = new URL('/', stack.origin.frontend);
+    url.searchParams.set('pr', board.pr.number);
+    if (view !== 'checks') url.searchParams.set('view', view);
+    await page.send('Page.navigate', { url: url.href });
     await page.waitFor(n => !document.querySelector('#board')?.hidden &&
       document.querySelector('#pr-number')?.textContent === 'PR #' + n, board.pr.number);
     await page.tabTo('#rerun');
   }
 
+  function postCounts() {
+    return { upstream: upstreamPosts.length, browser: browserPosts.size };
+  }
+
+  function expectPost(start, number, sha, status) {
+    const expected = { path: '/api/demo/prs/' + number + '/rerun', type: 'application/json',
+      body: JSON.stringify({ expectedHeadSha: sha }) };
+    assert.deepEqual(upstreamPosts.slice(start.upstream), [expected]);
+    assert.deepEqual([...browserPosts.values()].slice(start.browser), [status === undefined ? expected : { ...expected, status }]);
+  }
+
   async function pressRerun(body, status = 200) {
-    reply = { status, body };
+    reply = typeof body === 'function' ? body : { status, body };
     const start = requests.length;
+    const postStart = postCounts();
+    const sha = await page.evaluate(() => document.querySelector('#head-sha').textContent);
     await pressSpace();
     const result = await page.waitFor(() => {
       const feedback = document.querySelector('#rerun-feedback');
       if (!feedback.textContent || document.querySelector('#rerun').hasAttribute('aria-disabled')) return false;
+      const link = feedback.querySelector('a');
       return { message: feedback.innerText, role: feedback.getAttribute('role'), live: feedback.getAttribute('aria-live'),
-        focused: document.activeElement.id, link: feedback.querySelector('a')?.getAttribute('href'),
+        focused: document.activeElement === link ? 'refresh' : document.activeElement.id, link: link?.getAttribute('href'),
+        disabled: document.querySelector('#rerun').disabled,
         state: document.querySelector('#review-state').textContent, sha: document.querySelector('#head-sha').textContent };
     });
     assert.deepEqual(requests.slice(start), ['POST /api/demo/prs/' + displayed.pr.number + '/rerun']);
-    assert.equal(result.focused, 'rerun');
+    expectPost(postStart, displayed.pr.number, sha, status);
+    assert.equal(result.disabled, status === 412);
+    assert.equal(result.focused, status === 412 ? 'refresh' : 'rerun');
     assert.equal(result.role, 'status');
     assert.equal(result.live, 'polite');
     return result;
@@ -115,6 +171,133 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
     const feedback = await pressRerun(empty);
     assert.equal(feedback.message, '이전 화면 이후 새로 보이는 검사 이벤트가 없습니다. 현재 이력 0건입니다.');
     assert.equal(feedback.state, '검토 보류');
+  });
+
+  await t.test('PR 50의 오래 열린 A는 412, B를 확인한 뒤에만 B의 재실행 적용', async () => {
+    const target = targetBoards();
+    await openBoard(target.a, 'history');
+    displayed = target.b;
+    const start = requests.length;
+    const postStart = postCounts();
+    const respond = post => {
+      // 기존 클라이언트의 빈 POST도 받아들이는 백엔드에서 A 클릭이 B를 바꾸는지 확인한다.
+      const expected = JSON.parse(post.body || '{}').expectedHeadSha;
+      if (expected !== undefined && expected !== displayed.pr.headSha) {
+        return { status: 412, body: { schemaVersion: 1, error: '합성 대상 불일치' } };
+      }
+      displayed = target.rerun;
+      return { status: 200, body: displayed };
+    };
+    const stale = await pressRerun(respond, 412);
+    assert.match(stale.message, /대상 커밋이 변경되어 이번 재실행이 적용되지 않았습니다/);
+    assert.doesNotMatch(stale.message, /미확인|\d+건/);
+    assert.deepEqual([stale.sha, stale.state, stale.link], [target.a.pr.headSha, '검토 가능', '/?pr=50&view=history']);
+    assert.deepEqual([displayed.pr.headSha, displayed.reviewState, displayed.history.length],
+      [target.b.pr.headSha, 'reviewable', 4]);
+    const { root } = await page.send('DOM.getDocument');
+    for (const [selector, role, state, value] of [
+      ['#rerun', 'button', 'disabled', true],
+      ['#rerun-feedback', 'status', 'live', 'polite'],
+      ['#rerun-feedback a', 'link', 'focused', true],
+    ]) {
+      const { nodeId } = await page.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+      const { nodes: [control] } = await page.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false });
+      assert.equal(control.role.value, role);
+      assert.equal(control.properties.find(property => property.name === state)?.value.value, value);
+      if (role === 'link') assert.equal(control.name.value, '현재 보드 다시 조회');
+    }
+    const captureDir = process.env.QA_RERUN_CAPTURE_DIR;
+    if (captureDir) {
+      await mkdir(captureDir, { recursive: true });
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+      });
+      await page.capture(join(captureDir, 'target-changed.png'));
+    }
+    await page.evaluate(() => document.querySelector('#rerun').click());
+    await page.key('Enter');
+    await page.waitFor(sha => document.querySelector('#head-sha')?.textContent === sha &&
+      document.querySelector('#view-title')?.textContent === '재실행 이력', target.b.pr.headSha);
+    assert.deepEqual(requests.slice(start), ['POST /api/demo/prs/50/rerun', 'GET /api/prs', 'GET /api/prs/50']);
+    expectPost(postStart, 50, target.a.pr.headSha, 412);
+    assert.ok(await page.evaluate(() => !document.querySelector('#rerun').disabled &&
+      document.querySelector('#rerun-feedback').textContent === '' && document.querySelector('#view').innerText.includes('수신 이벤트 4건')));
+    await page.tabTo('#rerun');
+    const applied = await pressRerun(respond);
+    assert.equal(applied.message, '이전 화면 이후 검사 이벤트 1건이 새로 보입니다. 현재 이력 5건입니다.');
+    assert.deepEqual([applied.sha, applied.state], [target.b.pr.headSha, '검토 보류']);
+    const duplicate = await pressRerun(respond);
+    assert.equal(duplicate.message, '이전 화면 이후 새로 보이는 검사 이벤트가 없습니다. 현재 이력 5건입니다.');
+  });
+
+  for (const [name, reply, status] of [
+    ['조건부 요청을 모르는 서버', { schemaVersion: 1, error: '요청 본문 형식 오류' }, 400],
+    ['응답 전 백엔드 연결 종료', () => ({ disconnect: true }), 502],
+  ]) {
+    await t.test(name + '에서 결과 미확인과 링크를 표시하고 조건부 POST 한 번으로 종료', async () => {
+      await openBoard(initial);
+      const result = await pressRerun(reply, status);
+      assert.match(result.message, /재실행 결과 미확인/);
+      assert.ok(result.message.includes('HTTP ' + status));
+      assert.doesNotMatch(result.message, /적용되지 않았습니다|\d+건/);
+      assert.equal(result.link, '/?pr=42');
+      assert.equal(result.sha, initial.pr.headSha);
+    });
+  }
+
+  await t.test('브라우저 연결 실패 시 전송을 시도한 조건부 POST 한 번과 결과 미확인', async () => {
+    await openBoard(initial);
+    const start = browserPosts.size;
+    const receivedBefore = upstreamPosts.length;
+    await page.send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+    try {
+      await pressSpace();
+      await page.waitFor(() => document.querySelector('#rerun-feedback').innerText.includes('서버에 연결할 수 없습니다.'));
+      const state = await page.evaluate(() => {
+        const feedback = document.querySelector('#rerun-feedback');
+        return [feedback.getAttribute('role'), feedback.firstChild.textContent.trim(), feedback.querySelector('a').getAttribute('href'),
+          document.activeElement.id, document.querySelector('#rerun').disabled];
+      });
+      assert.deepEqual(state, ['status', '재실행 결과 미확인 · 서버에 연결할 수 없습니다.', '/?pr=42', 'rerun', false]);
+      assert.deepEqual([...browserPosts.values()].slice(start), [{ path: '/api/demo/prs/42/rerun', type: 'application/json',
+        body: JSON.stringify({ expectedHeadSha: initial.pr.headSha }) }]);
+      assert.equal(upstreamPosts.length, receivedBefore);
+    } finally {
+      await page.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    }
+  });
+
+  await t.test('412를 기다리는 동안 옮긴 초점은 그대로 유지', async () => {
+    await openBoard(initial);
+    const gate = { started: Promise.withResolvers(), release: Promise.withResolvers(), closed: Promise.withResolvers() };
+    pausePost = gate;
+    reply = { status: 412, body: { schemaVersion: 1, error: '합성 대상 불일치' } };
+    const start = postCounts();
+    try {
+      await pressSpace();
+      await within(gate.started.promise, 5000, '조건부 POST 수신 시간 초과');
+      await page.key('Tab');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'checks-nav');
+      gate.release.resolve();
+      await page.waitFor(() => document.querySelector('#rerun').disabled);
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'checks-nav');
+      expectPost(start, initial.pr.number, initial.pr.headSha, 412);
+    } finally { gate.release.resolve(); pausePost = undefined; }
+  });
+
+  await t.test('축약·대문자 SHA가 표시되면 요청 전 현재 보드 확인 안내', async () => {
+    for (const headSha of ['a1b2c3d', 'AB'.repeat(20)]) {
+      await openBoard({ ...initial, pr: { ...initial.pr, headSha } });
+      const start = requests.length;
+      const posts = browserPosts.size;
+      await pressSpace();
+      await page.waitFor(() => document.querySelector('#rerun-feedback').innerText.includes('재실행 요청을 보내지 않았습니다.'));
+      assert.ok(await page.evaluate(() => document.querySelector('#rerun').disabled &&
+        document.activeElement.matches('#rerun-feedback a[href="/?pr=42"]')));
+      assert.deepEqual(requests.slice(start), []);
+      assert.equal(browserPosts.size, posts);
+    }
   });
 
   await t.test('다른 경로로 도착한 이전 SHA의 이벤트도 화면 사이의 차이에 포함', async () => {
@@ -176,16 +359,24 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
     const gate = { started: Promise.withResolvers(), release: Promise.withResolvers(), closed: Promise.withResolvers() };
     pausePost = gate;
     const start = requests.length;
+    const postStart = postCounts();
     try {
       await pressSpace();
       await within(gate.started.promise, 5000, 'POST 수신 시간 초과');
       await pressSpace();
-      assert.equal(await page.evaluate(() => document.querySelector('#rerun').getAttribute('aria-disabled')), 'true');
+      const pending = await page.evaluate(() => {
+        const button = document.querySelector('#rerun'), feedback = document.querySelector('#rerun-feedback');
+        window.addEventListener('pagehide', () => sessionStorage.setItem('rerun-interrupted', feedback.innerText), { once: true });
+        return [button.getAttribute('aria-disabled'), document.activeElement.id, feedback.getAttribute('role'), feedback.innerText];
+      });
+      assert.deepEqual(pending, ['true', 'rerun', 'status', '로컬 데모 재실행을 요청하는 중입니다.']);
       await page.click('#history-nav');
       assert.equal(await within(gate.closed.promise, 5000, 'POST 중단 시간 초과'), false);
     } finally { gate.release.resolve(); pausePost = undefined; }
     await page.waitFor(() => document.querySelector('#view-title')?.textContent === '재실행 이력');
     assert.equal(await page.evaluate(() => document.querySelector('#rerun-feedback').textContent), '');
+    assert.match(await page.evaluate(() => sessionStorage.getItem('rerun-interrupted')), /재실행 결과 미확인.*요청이 중단됐습니다/);
     assert.deepEqual(requests.slice(start), ['POST /api/demo/prs/42/rerun', 'GET /api/prs', 'GET /api/prs/42']);
+    expectPost(postStart, initial.pr.number, initial.pr.headSha);
   });
 });

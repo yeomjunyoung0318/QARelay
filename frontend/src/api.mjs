@@ -16,7 +16,9 @@ export async function requestJsonResponse(path, options) {
       502: '백엔드에 연결할 수 없습니다.',
       504: '백엔드 응답 시간이 초과됐습니다.',
     };
-    throw new Error(`${messages[response.status] ?? '요청을 처리하지 못했습니다.'} (HTTP ${response.status})`);
+    const error = new Error(`${messages[response.status] ?? '요청을 처리하지 못했습니다.'} (HTTP ${response.status})`);
+    error.status = response.status;
+    throw error;
   }
   let value;
   try {
@@ -40,4 +42,8 @@ export function evidencePath(id) {
 
 export function isIdentifier(id) {
   return typeof id === 'string' && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(id);
+}
+
+export function isCommitSha(value) {
+  return typeof value === 'string' && /^[0-9a-f]{40}$/.test(value);
 }
