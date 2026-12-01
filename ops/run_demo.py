@@ -62,26 +62,25 @@ def running_demo(frontend_port, backend_port, ai_port, db_path, without_ai=False
     node = shutil.which("node")
     if not node:
         raise RuntimeError("프론트 실행에 필요한 Node.js가 PATH에 없습니다.")
-    services = {
-        "ai": (ai_port, [sys.executable, "ai-server/server.py"]),
-        "backend": (backend_port, [sys.executable, "backend/server.py"]),
-        "frontend": (frontend_port, [node, "frontend/server.mjs"]),
+    env = {
+        **os.environ, **(extra_env or {}),
+        "QA_FRONTEND_PORT": str(frontend_port), "QA_BACKEND_PORT": str(backend_port),
+        "QA_BACKEND_URL": f"http://127.0.0.1:{backend_port}",
+        "QA_DB_PATH": str(db_path.resolve()), "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1",
     }
+    without_ai = without_ai or env.get("QA_AI_ENABLED") == "0"
+    services = {}
     if without_ai:
-        del services["ai"]
+        env["QA_AI_ENABLED"] = "0"
+    else:
+        services["ai"] = (ai_port, [sys.executable, "ai-server/server.py"])
+        env.update(QA_AI_PORT=str(ai_port), QA_AI_URL=f"http://127.0.0.1:{ai_port}")
+    services["backend"] = (backend_port, [sys.executable, "backend/server.py"])
+    services["frontend"] = (frontend_port, [node, "frontend/server.mjs"])
     validate_ports([port for port, _ in services.values()])
     for _, command in services.values():
         if not (ROOT / command[1]).is_file():
             raise RuntimeError(f"진입점이 없습니다: {command[1]}")
-    env = {
-        **os.environ, **(extra_env or {}),
-        "QA_FRONTEND_PORT": str(frontend_port), "QA_BACKEND_PORT": str(backend_port),
-        "QA_AI_PORT": str(ai_port), "QA_AI_URL": f"http://127.0.0.1:{ai_port}",
-        "QA_BACKEND_URL": f"http://127.0.0.1:{backend_port}",
-        "QA_DB_PATH": str(db_path.resolve()), "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1",
-    }
-    if without_ai:
-        env["QA_AI_ENABLED"] = "0"
     db_path.resolve().parent.mkdir(parents=True, exist_ok=True)
     logs = ROOT / ".qa-relay" / "demo-logs" / uuid.uuid4().hex
     logs.mkdir(parents=True)
@@ -144,13 +143,19 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--frontend-port", type=int, default=os.environ.get("QA_FRONTEND_PORT", "4173"))
     parser.add_argument("--backend-port", type=int, default=os.environ.get("QA_BACKEND_PORT", "4310"))
-    parser.add_argument("--ai-port", type=int, default=os.environ.get("QA_AI_PORT", "4311"))
+    parser.add_argument("--ai-port", type=int, help="AI 실행 포트 (기본 QA_AI_PORT 또는 4311)")
     parser.add_argument("--db-path", type=Path, default=os.environ.get("QA_DB_PATH", str(ROOT / ".qa-relay" / "demo.sqlite3")))
     parser.add_argument("--smoke", action="store_true", help="세 서버와 데이터 경로를 확인한 뒤 종료")
     parser.add_argument("--without-ai", action="store_true", default=os.environ.get("QA_AI_ENABLED") == "0",
                         help="AI를 기동하지 않고 백엔드의 요약 호출도 끔")
+    args = parser.parse_args()
+    if args.ai_port is None and not args.without_ai:
+        try:
+            args.ai_port = int(os.environ.get("QA_AI_PORT", "4311"))
+        except ValueError:
+            parser.error("QA_AI_PORT에는 로컬 AI 서버 포트 번호를 지정하세요.")
     try:
-        run(parser.parse_args())
+        run(args)
     except KeyboardInterrupt:
         pass
     except (OSError, RuntimeError, ValueError, KeyError) as error:
