@@ -5,15 +5,17 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { command, exportProduct, LocalProduct } from './local-product.mjs';
 import { WindowsBrowser } from './windows-browser.mjs';
+import { inspectSubmittedHistory } from './submitted-history.mjs';
 
 const repo = resolve('.');
 const { values } = parseArgs({ options: {
   target: { type: 'string' }, 'backend-target': { type: 'string' }, baseline: { type: 'boolean', default: false },
-  'report-first': { type: 'boolean', default: false },
+  'report-first': { type: 'boolean', default: false }, 'submitted-history': { type: 'string' },
 } });
 assert.equal(process.platform, 'win32');
 for (const ref of [values.target, values['backend-target']]) if (ref) assert.match(ref, /^[a-f0-9]{7,40}$/);
 assert.ok(!(values.baseline && values['backend-target']), '수정 전 전체 제품과 구버전 백엔드 조합은 따로 실행합니다.');
+if (values['submitted-history']) assert.ok(['before', 'after'].includes(values['submitted-history']) && values['report-first']);
 const definitions = [
   { checkId: 'unit-tests', required: true, status: 'passed', evidenceId: 'ev-724f1' },
   { checkId: 'checkout-flow', required: true, status: 'failed', evidenceId: 'ev-1bd52' },
@@ -149,6 +151,9 @@ try {
     }
   }
   result.apiRequests = apiRequests;
+  if (values['submitted-history']) {
+    result.submittedHistory = await inspectSubmittedHistory(stack, page, values['submitted-history']);
+  }
   result.verified = true;
 } finally {
   try { await browser?.close(); }
