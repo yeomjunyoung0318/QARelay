@@ -3,6 +3,8 @@ import { commitSha, element, evidenceLink, facts, formatUtc, reviewBadge, viewTi
 import { createCheckTable } from '../pr-checks/check-results.mjs';
 import { saveReportFile } from './save-report.mjs';
 
+const citationPattern = /\[([^\[\]]+)\]/g;
+
 export function renderHandoff(container, report, reviewedAt, checks) {
   const sources = new Map(report.evidence.map(source => [source.id, source.sourceUrl]));
   const summary = displayableSummary(report, sources);
@@ -24,9 +26,9 @@ export function renderHandoff(container, report, reviewedAt, checks) {
   const summaryMode = summary ? '데모 요약' : '요약 미제공';
   summaryCard.append(element('h3', 'h6 fw-semibold mb-3', summaryMode));
   if (summary) {
-    summaryCard.append(element('p', '', summary.summary),
-      element('h4', 'h6 mb-1', '미해결 항목'), textList(summary.unresolved, '미해결 항목 없음'),
-      element('h4', 'h6 mb-1', '다음 단계'), textList(summary.nextSteps, '제시된 다음 단계 없음'),
+    summaryCard.append(element('p', '', textWithCitations(summary.summary, sources)),
+      element('h4', 'h6 mb-1', '미해결 항목'), summaryList(summary.unresolved, '미해결 항목 없음', sources),
+      element('h4', 'h6 mb-1', '다음 단계'), summaryList(summary.nextSteps, '제시된 다음 단계 없음', sources),
       element('h4', 'h6 mb-2', '인용 근거'), sourceList(summary.evidenceIds, sources));
   } else {
     summaryCard.append(element('p', 'mb-0 text-body-secondary', '요약 없이 검사 범위와 원본 근거를 확인할 수 있습니다.'));
@@ -64,15 +66,27 @@ function displayableSummary(report, sources) {
   if (!summary.evidenceIds.every(id => verifiedEvidencePath(id, sources.get(id)))) return null;
   const declaredIds = new Set(summary.evidenceIds);
   const sections = [summary.summary, ...summary.unresolved, ...summary.nextSteps].join('\n');
-  for (const [, id] of sections.matchAll(/\[([^\[\]]+)\]/g)) {
+  for (const [, id] of sections.matchAll(citationPattern)) {
     if (!declaredIds.has(id)) return null;
   }
   return summary;
 }
 
-function textList(items, empty) {
+function textWithCitations(text, sources) {
+  const content = document.createDocumentFragment();
+  let start = 0;
+  for (const match of text.matchAll(citationPattern)) {
+    const [label, id] = match;
+    content.append(text.slice(start, match.index), evidenceLink(id, sources.get(id), label));
+    start = match.index + label.length;
+  }
+  content.append(text.slice(start));
+  return content;
+}
+
+function summaryList(items, empty, sources) {
   if (!items.length) return element('p', 'small text-body-secondary', empty);
-  return element('ul', 'small ps-3', ...items.map(text => element('li', '', text)));
+  return element('ul', 'small ps-3', ...items.map(text => element('li', '', textWithCitations(text, sources))));
 }
 
 function sourceList(ids, sources) {
