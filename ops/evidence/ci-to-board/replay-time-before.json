@@ -1,0 +1,45 @@
+{
+  "startedAt": "2026-12-01T20:07:54.420961+00:00",
+  "platform": "win32",
+  "productSha": "9b2ec637b291aed02fe5132129f6d887470af7b0",
+  "receipts": [
+    {
+      "submission": 1,
+      "eventAt": "2026-12-01T19:27:49.544000Z",
+      "cliExit": 0,
+      "result": {
+        "publication": "accepted",
+        "eventId": "event-f172300443b0488fba1796ed1253d052",
+        "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+        "source": "installed",
+        "receipt": {
+          "schemaVersion": 1,
+          "eventId": "event-f172300443b0488fba1796ed1253d052",
+          "result": "accepted"
+        }
+      },
+      "history": 1,
+      "storedAt": "2026-12-01T19:27:49.544000Z",
+      "review": "reviewable"
+    },
+    {
+      "submission": 2,
+      "eventAt": "2026-12-01T19:27:49.544Z",
+      "cliExit": 4,
+      "result": {
+        "publication": "unconfirmed",
+        "eventId": "event-f172300443b0488fba1796ed1253d052",
+        "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+        "source": "reused",
+        "error": "\uc774\ubca4\ud2b8 API\uac00 HTTP 409\ub85c \uc751\ub2f5\ud588\uc2b5\ub2c8\ub2e4."
+      },
+      "history": 1,
+      "storedAt": "2026-12-01T19:27:49.544000Z",
+      "review": "reviewable"
+    }
+  ],
+  "differentMicrosecondHttp": 409,
+  "originalSha256": "56917e22e75db3bbee0048758b2e216733fc9481e5f16e262e0e0bcb9c69b50b",
+  "finalHistory": 1,
+  "finishedAt": "2026-12-01T20:07:56.747372+00:00"
+}
