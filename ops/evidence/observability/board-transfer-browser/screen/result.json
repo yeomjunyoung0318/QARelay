@@ -1,0 +1,142 @@
+{
+  "startedAt": "2026-12-01T22:36:36.988Z",
+  "windows": "10.0.26200",
+  "reports": {
+    "48": {
+      "view": {
+        "review": "검토 가능",
+        "checks": [
+          "통과",
+          "통과",
+          "실패",
+          "건너뜀"
+        ],
+        "sha": "7777777777777777777777777777777777777777"
+      },
+      "readyMs": 157
+    },
+    "49": {
+      "view": {
+        "review": "검토 가능",
+        "checks": [
+          "통과",
+          "통과",
+          "실패",
+          "건너뜀"
+        ],
+        "sha": "7777777777777777777777777777777777777777"
+      },
+      "readyMs": 186
+    }
+  },
+  "mode": "screen",
+  "instrumentation": {
+    "proxyObserver": false,
+    "chromeNetwork": false,
+    "backendTracing": false,
+    "aiEnabled": false,
+    "samples": 1,
+    "automaticRetries": 0
+  },
+  "steps": {
+    "preparation": {
+      "status": "passed",
+      "ms": 2944.6
+    },
+    "report49": {
+      "status": "passed",
+      "ms": 186.9
+    },
+    "report48": {
+      "status": "passed",
+      "ms": 157.1
+    },
+    "history": {
+      "status": "passed",
+      "ms": 241.2
+    },
+    "previousSource": {
+      "status": "passed",
+      "ms": 92.3
+    },
+    "rerun": {
+      "status": "passed",
+      "ms": 261.6
+    },
+    "cleanup": {
+      "status": "passed",
+      "ms": 1297.2
+    }
+  },
+  "productSha": "bc7cec1175db4123f8d721134f786ae66db286ca",
+  "browser": "Chrome/158.0.8127.107",
+  "environment": {
+    "node": "v26.13.1",
+    "python": "Python 3.12.10",
+    "ports": {
+      "frontend": 51283,
+      "backend": 51284,
+      "ai": 51285
+    },
+    "pids": {
+      "backend": 39168,
+      "frontend": 54132,
+      "chrome": 51212
+    },
+    "isolatedProfile": true,
+    "freshDatabase": true
+  },
+  "history": {
+    "view": {
+      "count": "검사 12개 · 수신 이벤트 2052건",
+      "groups": 12,
+      "sha": "7777777777777777777777777777777777777777",
+      "previousRow": "1차 · 순번 2\n통과\n2025-12-01 08:00:00 UTC\n이전 SHA 0000000000000000000000000000000000000001\n이벤트 event-48-1-0-2 · 제출 원본 ev-48-1-0-2"
+    },
+    "sourceId": "ev-48-1-0-2",
+    "sourceSha": "0000000000000000000000000000000000000001",
+    "displayedSource": {
+      "id": "ev-48-1-0-2",
+      "message": "로컬 합성 관찰",
+      "facts": {
+        "검사": "suite-0",
+        "원본 종류": "개별 검사",
+        "PR": "#48",
+        "SHA": "0000000000000000000000000000000000000001",
+        "시도 · 순번": "1차 · 순번 2",
+        "관찰 결과": "통과",
+        "실제 실행": "실행함",
+        "관찰 시각": "2025-12-01 08:00:00 UTC"
+      },
+      "action": "원본 JSON 열기",
+      "href": "/api/evidence/ev-48-1-0-2"
+    }
+  },
+  "rerun": {
+    "view": {
+      "message": "이전 화면 이후 새로 보이는 검사 이벤트가 없습니다. 현재 이력 2,052건입니다.",
+      "sha": "7777777777777777777777777777777777777777",
+      "review": "검토 가능",
+      "count": "검사 12개 · 수신 이벤트 2052건",
+      "retryLink": false
+    }
+  },
+  "cleanup": {
+    "chromeExit": 0,
+    "releasedPorts": {
+      "frontend": 51283,
+      "backend": 51284,
+      "ai": 51285
+    },
+    "tempRemoved": true
+  },
+  "verified": true,
+  "finishedAt": "2026-12-01T22:36:42.170Z",
+  "elapsedMs": 5182.4,
+  "counts": {
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "not_run": 0
+  }
+}
