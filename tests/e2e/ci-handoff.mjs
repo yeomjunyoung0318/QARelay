@@ -237,9 +237,11 @@ async function runJourney(output) {
       return view?.innerText.includes('수신 이벤트 1건') && view.innerText.includes(id) && view.innerText;
     }, event.eventId);
     assert.deepEqual((await api(boardPath)).value.history, [event]);
-    await page.click('#pr-links a[href="/?pr=42"]');
-    await page.waitFor(() => document.querySelector('#pr-number')?.innerText === 'PR #42' && document.querySelector('tbody tr'));
-    await page.click('#history-nav');
+    await page.click('#pr-links a[href="/?pr=42"], #pr-links a[href^="/?pr=42&"]');
+    await page.waitFor(() => document.querySelector('#pr-number')?.innerText === 'PR #42' && document.querySelector('#view-title'));
+    if (!await page.evaluate(() => document.querySelector('#history-nav').matches('[aria-current="page"]'))) {
+      await page.click('#history-nav');
+    }
     await page.waitFor(() => document.querySelector('#view')?.innerText.includes('수신 이벤트 8건'));
     const after = (await api('/api/prs/42')).value;
     assert.deepEqual(after.history, neighbor.history);
