@@ -16,6 +16,7 @@ py -3 backend/server.py
 $api = 'http://127.0.0.1:4310'
 Invoke-RestMethod "$api/health"
 Invoke-RestMethod "$api/api/prs"
+(Invoke-RestMethod "$api/api/prs/42?include=checks").checks | Format-Table checkId, status, sourceUrl
 $board = Invoke-RestMethod "$api/api/prs/42"
 $board.checks | Format-Table checkId, required, status, reason, attempt, sourceUrl
 Invoke-RestMethod "$api/api/evidence/ev-unit"
@@ -51,6 +52,7 @@ RE-06은 HTTP 요청의 실제 수집·판정·보고서·로컬 AI 호출 시�
 | 시작 | `server.py` → `src/settings.py` → `src/relay.py`. `src/local_demos.py`가 모든 설정의 형식과 고유 키를 검증하면 저장소가 초기 이벤트 전체를 한 트랜잭션으로 시드한다. |
 | 수집·재실행 | `src/http_api.py` → `src/relay.py` → `src/ingest/event_store.py`. 형식을 검사하고 한 트랜잭션 안에서 이벤트 ID와 검사 시도·순번의 유일성을 확인한다. 재전송은 중복 영수증을 돌려주고 서로 다른 기록이 같은 키를 차지하면 409로 되돌린다. 재실행도 같은 수집 경로를 사용한다. |
 | 보드·원본 | `src/relay.py`에서 이력을 조회하고 `src/release_policy.py`에서 최신 시도를 선택한다. `src/evidence.py`가 그 시도의 원본을 디스크에서 읽으면 순수 정책 함수가 각 행의 상태·사유와 검토 여부를 판정한다. 원본은 개별 조회에서도 다시 읽는다. |
+| 검사 결과 탭 | `src/http_api.py` → `Relay.check_overview` → `EventStore.read_overview_events`. 기존 보드 판정에 전체 이력의 이벤트 ID만 붙여 `CheckOverview`를 반환한다. |
 | 인수인계 | 동일한 보드의 판정과 링크를 `src/handoff.py`에서 조립한다. `src/summary_client.py`는 허용된 필드만 로컬 AI에 보내고 응답 형식과 인용 ID를 검사한다. 시간 초과·연결 실패·잘못된 응답은 `summaryMode=unavailable`로 표시한다. |
 
 회귀는 임시 DB와 증빙 사본을 사용한다. 실제 HTTP 프로세스 기동과 재시작, 필수 검사 판정, 수집 충돌, AI 장애 경로를 함께 실행한다.
@@ -504,3 +506,28 @@ pwsh -NoProfile -File contracts/Test-Contracts.ps1
 ```
 
 집중 회귀 12개, 이를 포함한 전체 백엔드 회귀 74개, 공통 계약 188개가 통과했다. 실패·스킵은 모두 0개였다. 실행기·Windows Chrome 통합은 별도 배정이며 실 CI·외부 모델 호출은 미실행이다.
+
+## RE-39 검사 결과 탭의 첫 조회
+
+`GET /api/prs/{number}?include=checks`는 현재 검사와 재실행 전후를 비교할 `historyEventIds`를 반환한다. 백엔드는 한 SQLite 읽기 트랜잭션에서 해당 PR의 모든 SHA에 걸친 이벤트 ID를 수신 순서로 읽고, 대상 SHA의 관찰만 기존 판정 함수에 전달한다. 현재 검사·원본·기준 시각은 전체 보드와 같은 규칙을 따른다. `include`가 누락되거나 값이 모호하면 기존 전체 보드를 반환한다. 재실행 POST도 전체 이력을 반환한다.
+
+Windows 11 빌드 26200, Python 3.12.10, SQLite 3.49.1에서 각 HTTP 응답을 끝까지 읽고 본문 길이가 `Content-Length`와 일치하는지 확인했다. 두 PR의 대상 SHA는 `7777777777777777777777777777777777777777`이다. 기준 시각은 `2026-01-12T11:00:00Z`, 검사 상태는 순서대로 통과·통과·실패·스킵이며 필수 두 검사가 통과해 둘 다 검토 가능이었다.
+
+| PR | 전체 보드 바이트 | 검사 조회 바이트 | 검사 행 | 검사 조회의 전체 이력 행 / 이벤트 ID | 복원한 이벤트 / 읽은 원본 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 48 | 488,853 | 38,240 | 4 | 0 / 2,052 | 4 / 4 |
+| 49 | 1,973 | 1,056 | 4 | 0 / 4 | 4 / 4 |
+
+PR 48의 첫 검사 응답은 전체 보드의 7.82%로 계약 상한인 48,885바이트 이내였다. 첫 응답을 받은 뒤 이전 SHA 이벤트 한 건을 수집하고 같은 대상 SHA로 재실행하자 전체 이력은 2,053건, 기존 ID 목록과의 차이는 한 건이었다. 이후 전체 보드는 489,099바이트였고 과거 원본 `ev-48-1-0-2`는 HTTP 200으로 293바이트를 반환했다. [변경 전 측정](../ops/evidence/observability/checks-first-before.json)
+
+동시 수집 회귀는 임시 DB를 WAL 모드로 열어 두 SELECT 사이에 다른 HTTP 요청의 커밋을 완료시켰다. 첫 응답은 수집 전 ID·시각·보류 판정을, 다음 응답은 새 ID·시각·검토 가능 판정과 해당 원본을 반환했다. 별도로 계약 커밋 `3845b7f`의 `backend/server.py`로 만든 DB를 새 서버의 같은 `QA_DB_PATH`에서 열었다. PR 42의 런타임 수집을 포함한 이력 9건과 원본, PR 48·49의 전체 보드, SQLite 테이블·인덱스 정의가 재기동 전후 일치했다.
+
+저장소 루트에서 실행한다. 크기 회귀는 임시 DB와 합성 원본을 만들고 두 PR의 HTTP 본문 바이트 수를 출력한다.
+
+```powershell
+py -3 -m unittest discover -s backend/tests -k check_overview -k detailed_handoff -k report_history -k report_attempts -v
+py -3 -m unittest discover -s backend/tests -v
+pwsh -NoProfile -File contracts/Test-Contracts.ps1
+```
+
+집중 회귀 16개(검사 조회 신규 5개 포함), 이를 포함한 전체 백엔드 회귀 79개, 공통 계약 198개가 통과했다. 실패·스킵은 모두 0개였다. 집중 회귀에서 PR 54의 현재 SHA 관찰 2,052건으로 보고서를 만들 때 Python 최대 할당은 일반 응답 20,601바이트, 상세 응답 20,483바이트였다. 프론트·Chrome 통합은 별도 배정이며 실 CI와 실제 모델 호출은 미실행이다.

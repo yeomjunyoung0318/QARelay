@@ -46,15 +46,19 @@ class EventStore:
 
     @contextmanager
     def read_history(self, pr_number, *, head_sha=None):
-        query = "SELECT * FROM check_events WHERE prNumber = ?"
-        parameters = [str(pr_number)]
-        if head_sha is not None:
-            query += " AND headSha = ?"
-            parameters.append(head_sha)
-        with closing(self._connect()) as db:
-            # 관찰 시각이 같을 때의 표기와 선택 검사 순서는 최초 수신 순서를 따른다.
-            with closing(db.execute(query + " ORDER BY rowid", parameters)) as rows:
-                yield (event_from_row(row) for row in rows)
+        with closing(self._connect()) as db, read_events(db, pr_number, head_sha) as events:
+            yield events
+
+    @contextmanager
+    def read_overview_events(self, pr_number, *, head_sha):
+        with closing(self._connect()) as db, db:
+            # 두 조회 사이에 수집이 완료돼도 이력 ID와 검사 판정은 같은 스냅샷을 본다.
+            db.execute("BEGIN")
+            with closing(db.execute("SELECT eventId FROM check_events WHERE prNumber = ? ORDER BY rowid",
+                                    (str(pr_number),))) as rows:
+                event_ids = [row["eventId"] for row in rows]
+            with read_events(db, pr_number, head_sha) as events:
+                yield events, event_ids
 
     def _connect(self):
         db = sqlite3.connect(self.path)
@@ -78,6 +82,18 @@ class EventStore:
                 result = "accepted"
             receipts.append({"schemaVersion": 1, "eventId": event["eventId"], "result": result})
         return receipts
+
+
+@contextmanager
+def read_events(db, pr_number, head_sha):
+    query = "SELECT * FROM check_events WHERE prNumber = ?"
+    parameters = [str(pr_number)]
+    if head_sha is not None:
+        query += " AND headSha = ?"
+        parameters.append(head_sha)
+    # 관찰 시각이 같을 때의 표기와 선택 검사 순서는 최초 수신 순서를 따른다.
+    with closing(db.execute(query + " ORDER BY rowid", parameters)) as rows:
+        yield (event_from_row(row) for row in rows)
 
 
 def sqlite_params(event):

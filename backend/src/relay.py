@@ -1,4 +1,5 @@
 from collections import Counter
+from contextlib import contextmanager
 from datetime import UTC, datetime
 
 from .evidence import read_evidence
@@ -78,28 +79,39 @@ class Relay:
             yield event
 
     def board(self, number):
-        return self._evaluate_board(number, include_history=True)
+        return self._evaluate_board(number, history_field="history")
 
-    def _evaluate_board(self, number, *, include_history):
+    def check_overview(self, number):
+        return self._evaluate_board(number, history_field="historyEventIds")
+
+    @contextmanager
+    def _board_observations(self, pr, history_field):
+        number = pr["number"]
+        if history_field == "history":
+            events = self.events.history(number)
+            yield events, {"history": events}
+        elif history_field == "historyEventIds":
+            with self.events.read_overview_events(number, head_sha=pr["headSha"]) as (events, event_ids):
+                yield events, {"historyEventIds": event_ids}
+        else:
+            with self.events.read_history(number, head_sha=pr["headSha"]) as events:
+                yield events, {}
+
+    def _evaluate_board(self, number, *, history_field=None):
         pr = self.registered_demo(number)["pr"]
         target_sha = pr["headSha"]
         with self.traces.span("qa.release.evaluate") as span:
-            with self.events.read_history(number, head_sha=None if include_history else target_sha) as events:
-                if include_history:
-                    events = list(events)
+            with self._board_observations(pr, history_field) as (events, history):
                 latest, reviewed_at = latest_for_target(events, target_sha)
             ids = {event["evidenceId"] for event in latest.values() if event["evidenceId"]}
             originals = {key: read_evidence(self.settings.evidence_dir, key) for key in ids}
             rows, review_state = evaluate_release(pr, latest, originals)
             span.attributes["qa.review.state"] = review_state
             span.attributes["qa.checks.environment_blocked"] = sum(row["status"] == "environment_blocked" for row in rows)
-        board = {
+        return {
             "schemaVersion": 1, "pr": pr, "reviewedAt": reviewed_at or utc_now(),
-            "reviewState": review_state, "checks": rows,
+            "reviewState": review_state, "checks": rows, **history,
         }
-        if include_history:
-            board["history"] = events
-        return board
 
     def evidence(self, evidence_id):
         source = read_evidence(self.settings.evidence_dir, evidence_id)
@@ -119,7 +131,7 @@ class Relay:
     def handoff_with_reviewed_at(self, number, *, include_checks=False):
         with self.traces.span("qa.handoff.build") as report_span:
             report_span.attributes["qa.summary.enabled"] = self.settings.ai_enabled
-            board = self._evaluate_board(number, include_history=False)
+            board = self._evaluate_board(number)
             summary = None
             if self.settings.ai_enabled:
                 prepared = summary_input(board)

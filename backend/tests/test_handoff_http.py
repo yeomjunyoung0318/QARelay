@@ -161,7 +161,7 @@ class HandoffHTTPTests(BackendProcessTest):
                 self.assertEqual(doc["schemaVersion"], 1)
                 self.assertEqual(doc["report"], dict(plain, generatedAt=doc["report"]["generatedAt"]))
                 self.assertEqual(doc["checks"], board["checks"])
-        for resource in ("/health", "/api/prs", self.board_url, "/api/evidence/ev-unit"):
+        for resource in ("/health", "/api/prs", "/api/evidence/ev-unit"):
             with self.subTest(resource=resource):
                 self.assertEqual(self.request("GET", resource + "?include=checks"), self.request("GET", resource))
         self.assertEqual(self.request("POST", self.rerun_url + "?include=checks"), self.rerun())
