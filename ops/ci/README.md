@@ -292,3 +292,26 @@ try {
     Pop-Location
 }
 ```
+
+수집기 `85719df2953241b99b8e0356ab751dfee0fde1ed`에서 2026-12-02 17:50:10–17:50:45 KST에 Win32NT 10.0.26200, PowerShell 7.7.0, Python 3.12.10으로 **집중 회귀 34건 통과, 실패·스킵·미실행 각 0건**을 확인했다. 모듈·수집·재전송 9건과 기존 회귀 25건(버전 차단 4, 성공·진단 스트림 6, 수집기 분류·CLI 14, 호스팅 입력 모의 1)이다. [최종 모듈 회귀와 실제 실행 횟수](../evidence/ci-to-board/module-requirement-final-windows.json) · [기존 회귀 25건의 개별 결과](../evidence/ci-to-board/module-requirement-final-regressions.json)
+
+| 합성 입력 | 실제 `-File` 종료 | 모듈 초기화 / 검사 본문 진입 | 이벤트 상태 / 원본 `executed` | 집계 (통과/실패/스킵) |
+| --- | ---: | ---: | --- | --- |
+| 필수 모듈 1개 부재 | 1 | 0 / 0 | `environment_blocked` / false | null |
+| 첫 모듈 준비, 둘째 모듈 `RequiredVersion=2.0` 미충족 | 1 | 1 / 0 | `environment_blocked` / false | null |
+| 모듈 준비, 본문에서 집계 없이 종료 | 1 | 1 / 1 | `unknown` / null | null |
+| 같은 이름의 하위 스크립트 요구 실패 또는 본문 안에서 모듈 가져오기 실패 (각각) | 1 | 1 / 1 | `unknown` / null | null |
+| 구문 오류와 미충족 모듈 선언 동시 발생 | 1 | 0 / 0 | `unknown` / null | null |
+| 영수증 통과 / 실패 (각각) | 0 / 17 | 각각 1 / 1 | `passed` / true, `failed` / true | 1/0/0, 0/1/0 |
+
+단일 모듈의 경로형 선언은 원본에서 경로를 생략했다. 일반 이름 8개와 `#requires -Version 7.5`가 함께 있으면 8개를 모두 안내했다. 본문이 오류 레코드를 데이터로 내놓은 경우도 `unknown`이었다. 성공 출력의 여러 줄 JSON, 경고와 호스트 안내, 서로 다른 두 집계, 빈 집계, 명시적 종료 17을 확인했다. 기존 `run_suite_summary` 호출은 종료 코드와 성공 출력 두 값을 그대로 받는다.
+
+수집기 한 파일만 복사한 합성 커밋 `ff36cfb257b41fb3ad19317aa9cb9f8c3fc2b28d`에서 PR 58의 로컬 1회차와 호스팅 모의 argv의 지정 9회차가 모두 종료 1·환경 차단이었다. 로컬 묶음은 `201 accepted`, 재전송은 같은 이벤트 ID의 `200 duplicate`였고, 이력 1건·검토 보류·원본 바이트가 유지됐다. 최초 구현 `50c09e7b96a1d23fc954bb0af9ac12600104e6a4`의 모듈 회귀 8건과 기존 회귀 25건도 별도로 보존했다. [최초 모듈 회귀](../evidence/ci-to-board/module-requirement-focused-windows.json) · [최초 기존 회귀](../evidence/ci-to-board/module-requirement-regressions.json)
+
+세 회차의 보드·보고서·원본을 잇는 제품 인수는 총괄이 최종 통합 커밋의 루트에서 아래 명령으로 실행한다. 이 워커의 검증은 자식 프로세스 전용 합성 모듈과 루프백 백엔드를 사용했다. 호스팅 CI, 외부 모델, 원격 게시는 미실행이다.
+
+```powershell
+$product = (git rev-parse HEAD).Trim()
+$result = Join-Path ([IO.Directory]::CreateTempSubdirectory('qa-relay-pr58-').FullName) 'after.json'
+py -3 -B tests/e2e/ci-module-requirement.py --target $product --phase after --output $result
+```

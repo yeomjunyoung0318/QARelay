@@ -1,0 +1,119 @@
+{
+  "startedAt": "2026-12-02T08:45:13.5301336+00:00",
+  "finishedAt": "2026-12-02T08:45:54.5398133+00:00",
+  "collectorCommit": "50c09e7b96a1d23fc954bb0af9ac12600104e6a4",
+  "platform": "Win32NT",
+  "pwsh": "7.7.0",
+  "python": "Python 3.12.10",
+  "workingDirectory": "ops/ci",
+  "command": "py -3 -B -m unittest -v test_powershell_requirement test_diagnostic_streams test_contract_evidence test_fresh_attempts.FreshAttemptTests.test_hosted_inputs_remain_owned_by_workflow",
+  "exitCode": 0,
+  "verification": {
+    "passed": 25,
+    "failed": 0,
+    "skipped": 0,
+    "notRun": 0
+  },
+  "cases": [
+    {
+      "test": "test_powershell_requirement.PowerShellRequirement.test_blocked_version_reaches_board_and_report",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_powershell_requirement.PowerShellRequirement.test_invalid_syntax_does_not_confirm_a_version_block",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_powershell_requirement.PowerShellRequirement.test_local_workflow_step_keeps_nonpassing_artifact",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_powershell_requirement.PowerShellRequirement.test_supported_requirement_and_body_without_counts",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_diagnostic_streams.DiagnosticStreamsTests.test_ambiguous_success_stream_is_unknown",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_diagnostic_streams.DiagnosticStreamsTests.test_diagnostic_only_json_is_not_a_result",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_diagnostic_streams.DiagnosticStreamsTests.test_explicit_nonzero_exit_survives_diagnostics",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_diagnostic_streams.DiagnosticStreamsTests.test_get_content_lines_form_one_document",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_diagnostic_streams.DiagnosticStreamsTests.test_one_multiline_summary_surrounded_by_diagnostics",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_diagnostic_streams.DiagnosticStreamsTests.test_summary_must_agree_with_script_exit",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_contract_evidence.EvidenceTests.test_all_skipped_requires_consistent_status_counts_and_exit",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_contract_evidence.EvidenceTests.test_cli_publishes_skipped_event_source_and_counts",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_contract_evidence.EvidenceTests.test_duplicate_line_fields_and_free_text_do_not_supply_a_location",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_contract_evidence.EvidenceTests.test_exit_zero_requires_individual_execution",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_contract_evidence.EvidenceTests.test_git_read_failure_does_not_publish_a_missing_check",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_contract_evidence.EvidenceTests.test_invalid_skip_counts_or_check_id_do_not_supply_counts",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_contract_evidence.EvidenceTests.test_known_failure_needs_failed_assertion",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_contract_evidence.EvidenceTests.test_legacy_or_mistyped_line_keeps_confirmed_failure",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_contract_evidence.EvidenceTests.test_missing_entry_cli_publishes_one_not_run_bundle_per_commit",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_contract_evidence.EvidenceTests.test_missing_runtime_keeps_environment_blocked",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_contract_evidence.EvidenceTests.test_missing_suite_and_broken_fixture",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_contract_evidence.EvidenceTests.test_missing_verifier_does_not_erase_a_failure",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_contract_evidence.EvidenceTests.test_only_one_actual_call_on_the_snapshot_line_is_a_location",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_contract_evidence.EvidenceTests.test_unexpected_process_exit_does_not_identify_a_version_block",
+      "outcome": "ok"
+    },
+    {
+      "test": "test_fresh_attempts.FreshAttemptTests.test_hosted_inputs_remain_owned_by_workflow",
+      "outcome": "ok"
+    }
+  ]
+}

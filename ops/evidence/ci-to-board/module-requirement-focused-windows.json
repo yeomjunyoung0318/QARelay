@@ -1,0 +1,199 @@
+{
+  "startedAt": "2026-12-02T08:45:13.589343+00:00",
+  "finishedAt": "2026-12-02T08:45:32.027678+00:00",
+  "windows": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.10",
+  "powershell": "7.7.0",
+  "collectorCommit": "50c09e7b96a1d23fc954bb0af9ac12600104e6a4",
+  "observations": {
+    "singleFileCli": {
+      "fixtureSha": "ff36cfb257b41fb3ad19317aa9cb9f8c3fc2b28d",
+      "pr": 58,
+      "localAttempt": 1,
+      "hostedArgv": [
+        "ops/ci/collect_contract_evidence.py",
+        "--pr-number",
+        "58",
+        "--attempt",
+        "9",
+        "--output-root",
+        "ci-artifacts"
+      ],
+      "hostedAttempt": 9,
+      "localExit": 1,
+      "hostedSimulationExit": 1,
+      "bodyEntries": 0,
+      "board": {
+        "headSha": "ff36cfb257b41fb3ad19317aa9cb9f8c3fc2b28d",
+        "review": "on_hold",
+        "history": 1,
+        "checkId": "contracts",
+        "required": true,
+        "status": "environment_blocked",
+        "reason": "observed",
+        "attempt": 1,
+        "evidenceId": "ev-2591c295b1534c90a6e5f0dc13d1cf5f",
+        "sourceUrl": "/api/evidence/ev-2591c295b1534c90a6e5f0dc13d1cf5f"
+      },
+      "source": {
+        "schemaVersion": 1,
+        "prNumber": 58,
+        "headSha": "ff36cfb257b41fb3ad19317aa9cb9f8c3fc2b28d",
+        "checkId": "contracts",
+        "attempt": 1,
+        "sequence": 1,
+        "status": "environment_blocked",
+        "observedAt": "2026-12-02T08:45:15.871Z",
+        "id": "ev-2591c295b1534c90a6e5f0dc13d1cf5f",
+        "kind": "check_result",
+        "executed": false,
+        "message": "PowerShell이 필수 모듈 요구사항을 충족하지 못해 계약 검사 본문을 시작하지 못했다. 진입점의 모듈 선언(QARelayFixtureReceipt58)을 확인하고, 조건을 갖춘 환경에서 같은 커밋의 수집기를 다시 실행한다."
+      },
+      "sourceSha256": "664bc90a77c073492e2c32086c6d97ce119c0f76c5957107bf7ee97afa85d16a",
+      "firstReceipt": {
+        "schemaVersion": 1,
+        "eventId": "event-2591c295b1534c90a6e5f0dc13d1cf5f",
+        "result": "accepted"
+      },
+      "replayedReceipt": {
+        "schemaVersion": 1,
+        "eventId": "event-2591c295b1534c90a6e5f0dc13d1cf5f",
+        "result": "duplicate"
+      }
+    },
+    "passed": {
+      "fileExit": 0,
+      "fileCalls": 1,
+      "moduleInitializations": 1,
+      "bodyEntries": 1,
+      "startErrorId": null,
+      "successBytes": 104,
+      "status": "passed",
+      "executed": true,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "message": "개별 계약 검사 1개를 실행해 통과했다."
+    },
+    "failed": {
+      "fileExit": 17,
+      "fileCalls": 1,
+      "moduleInitializations": 1,
+      "bodyEntries": 1,
+      "startErrorId": null,
+      "successBytes": 104,
+      "status": "failed",
+      "executed": true,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0
+      },
+      "message": "개별 계약 검사가 실패했다. 첫 실패 위치와 이후 검사 결과는 미확인이다."
+    },
+    "missingCounts": {
+      "fileExit": 1,
+      "fileCalls": 1,
+      "moduleInitializations": 1,
+      "bodyEntries": 1,
+      "startErrorId": null,
+      "successBytes": 0,
+      "status": "unknown",
+      "executed": null,
+      "counts": null,
+      "message": "개별 검사 집계가 반환되지 않았다."
+    },
+    "errorData": {
+      "fileExit": 1,
+      "fileCalls": 1,
+      "moduleInitializations": 1,
+      "bodyEntries": 1,
+      "startErrorId": null,
+      "successBytes": 0,
+      "status": "unknown",
+      "executed": null,
+      "counts": null,
+      "message": "개별 검사 집계가 반환되지 않았다."
+    },
+    "syntaxError": {
+      "fileExit": 1,
+      "fileCalls": 1,
+      "moduleInitializations": 0,
+      "bodyEntries": 0,
+      "startErrorId": "ScriptRequiresMissingModules",
+      "successBytes": 0,
+      "status": "unknown",
+      "executed": null,
+      "counts": null,
+      "message": "개별 검사 집계가 반환되지 않았다."
+    },
+    "pathReference": {
+      "fileExit": 1,
+      "fileCalls": 1,
+      "moduleInitializations": 0,
+      "bodyEntries": 0,
+      "startErrorId": "ScriptRequiresMissingModules",
+      "successBytes": 0,
+      "status": "environment_blocked",
+      "executed": false,
+      "counts": null,
+      "message": "PowerShell이 필수 모듈 요구사항을 충족하지 못해 계약 검사 본문을 시작하지 못했다. 진입점의 모듈 선언을 확인하고, 조건을 갖춘 환경에서 같은 커밋의 수집기를 다시 실행한다."
+    },
+    "mixed": {
+      "fileExit": 1,
+      "fileCalls": 1,
+      "moduleInitializations": 1,
+      "bodyEntries": 0,
+      "startErrorId": "ScriptRequiresMissingModules",
+      "successBytes": 0,
+      "status": "environment_blocked",
+      "executed": false,
+      "counts": null,
+      "message": "PowerShell이 필수 모듈 요구사항을 충족하지 못해 계약 검사 본문을 시작하지 못했다. 진입점의 모듈 선언(QARelayFixtureReceipt58, QARelayFixtureExtra58 (RequiredVersion=2.0))을 확인하고, 조건을 갖춘 환경에서 같은 커밋의 수집기를 다시 실행한다."
+    },
+    "sameNamedChild": {
+      "fileExit": 1,
+      "fileCalls": 1,
+      "moduleInitializations": 1,
+      "bodyEntries": 1,
+      "startErrorId": null,
+      "successBytes": 0,
+      "status": "unknown",
+      "executed": null,
+      "counts": null,
+      "message": "개별 검사 집계가 반환되지 않았다."
+    },
+    "bodyImport": {
+      "fileExit": 1,
+      "fileCalls": 1,
+      "moduleInitializations": 1,
+      "bodyEntries": 1,
+      "startErrorId": null,
+      "successBytes": 0,
+      "status": "unknown",
+      "executed": null,
+      "counts": null,
+      "message": "개별 검사 집계가 반환되지 않았다."
+    },
+    "single": {
+      "fileExit": 1,
+      "fileCalls": 1,
+      "moduleInitializations": 0,
+      "bodyEntries": 0,
+      "startErrorId": "ScriptRequiresMissingModules",
+      "successBytes": 0,
+      "status": "environment_blocked",
+      "executed": false,
+      "counts": null,
+      "message": "PowerShell이 필수 모듈 요구사항을 충족하지 못해 계약 검사 본문을 시작하지 못했다. 진입점의 모듈 선언(QARelayFixtureReceipt58)을 확인하고, 조건을 갖춘 환경에서 같은 커밋의 수집기를 다시 실행한다."
+    }
+  },
+  "verification": {
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "notRun": 0
+  }
+}
