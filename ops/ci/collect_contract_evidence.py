@@ -223,6 +223,9 @@ def classify_result(result, exit_code, checkout=None):
     if result.get("status") == "passed" and exit_code == 0 and result["passed"] > 0:
         if result["failed"] == result["skipped"] == 0:
             return "passed", True, f"개별 계약 검사 {result['passed']}개를 실행해 통과했다.", summary
+    if (result.get("status") == "skipped" and exit_code == 0
+            and result["passed"] == result["failed"] == 0 and result["skipped"] > 0):
+        return "skipped", False, f"개별 계약 검사 {result['skipped']}개를 모두 건너뛰어 실행한 검사가 없다.", summary
     return "unknown", None, "완전한 계약 검사 결과를 확인할 수 없다.", summary
 
 
