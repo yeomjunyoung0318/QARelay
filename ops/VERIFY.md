@@ -434,3 +434,32 @@ py -3 -m unittest -v ops.test_run_demo
 ```powershell
 py -3 tests/e2e/launcher-review.py --target be0f0f9d3b3452186340e3fb16673035907b4812 --phase after --output .qa-relay/launcher-review-repeat.json
 ```
+
+## RE-47 단위 검사 통과 줄에 붙은 결제 차단 원본
+
+**Windows 독립 인수 2회 통과, 실패 0, 스킵 0, 미실행 0.** 제품 `177e73d62fd83fb3df9d11ffbe60374e52af35dd`와 같은 프론트에 이전 백엔드 `1864e262bb06a05a107ca954537cc544bd9f8baa`를 붙인 조합을 각각 한 번 실행했다. 합성 요약 어댑터는 현재 원본 7개를 모두 선언하고 단위 검사 통과 줄의 `[ev-unit]`을 `[ev-checkout-blocked]`로 바꿨다. 변경 전 보관 자료에서는 이 줄이 일반 응답·화면·다운로드 세 곳에 모두 있었다. [변경 전 실행 기록](evidence/product/handoff-citations/re47-before/result.json)
+
+| 제품 조합 | 2026-12-02 실행 시각(KST) | 일반 HTTP의 잘못된 줄 | Chrome 화면 | 실제 UTF-8 다운로드 |
+| --- | --- | --- | --- | --- |
+| 새 프론트·새 백엔드 | 15:08:15.639–15:08:21.465 | [0줄 · `unavailable`](evidence/product/handoff-citations/re47-177e73d-current/plain-report.json) | [0줄 · 요약 미제공](evidence/product/handoff-citations/re47-177e73d-current/result.json) | [0줄 · 요약 미제공](evidence/product/handoff-citations/re47-177e73d-current/qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt) |
+| 새 프론트·이전 백엔드 | 15:08:25.817–15:08:32.371 | [1줄 · `demo`](evidence/product/handoff-citations/re47-177e73d-previous-backend/plain-report.json) | [0줄 · 요약 미제공](evidence/product/handoff-citations/re47-177e73d-previous-backend/result.json) | [0줄 · 요약 미제공](evidence/product/handoff-citations/re47-177e73d-previous-backend/qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt) |
+
+두 조합 모두 일반 응답·화면·파일에서 PR 42, 전체 SHA `2222222222222222222222222222222222222222`, 검토 보류, 판정 기준 `2026-01-12T10:06:00Z`와 현재 원본 7개의 ID가 일치했다. 각 원본 URL을 열어 PR·SHA·ID를 대조했다. `ev-unit`은 `unit-tests`의 `passed / executed=true`였고, 잘못 인용된 `ev-checkout-blocked`는 `checkout-flow`의 `environment_blocked / executed=false`였다.
+
+화면을 열어 다운로드가 완료될 때까지 두 Chrome 탭은 각각 목록 `GET /api/prs`와 상세 보고서 `GET /api/prs/42/handoff?include=checks`를 한 번씩 보냈다. 추가 브라우저 API Fetch는 0건이었다. 합성 어댑터는 각 조합에서 일반 보고서와 상세 화면에 해당하는 `/v1/summaries` 2건을 받았다. 정상 어댑터를 다시 기동한 뒤 두 화면에서 ‘데모 요약’과 처음의 판정·시각·검사 7행·원본 7개가 복구됐다.
+
+Git 속성 `-text`가 적용된 두 파일의 blob을 바이너리로 읽어 실제 다운로드 및 실행기 해시와 대조했다. 각각 1,080바이트이며 UTF-8 BOM과 CRLF 20개가 보존됐다. 두 파일 사이에는 보고서 생성 시각 한 줄만 차이가 있다.
+
+| 다운로드 | 실제 파일·Git blob의 SHA-256 |
+| --- | --- |
+| 새 프론트·새 백엔드 | `067d4f63243fc34e10df0690234eef0b83a06defc86b8113d2f2fc7da3ac57c3` |
+| 새 프론트·이전 백엔드 | `ac10597bd0ce26802d3ab9b65612e07f3c3c7d303194de43881da9e925b8dfa3` |
+
+Win32NT 10.0.26200 x64, PowerShell 7.7.0, Node 26.13.1, Python 3.12.10, 헤드리스 Chrome 158.0.8127.107(1440×1000)에서 제품 커밋의 프론트·백엔드·결정론적 AI를 독립 프로세스로 기동했다. 아래는 검증기 커밋 `7640d0b3cb1f6237241573848f14cffc4d17fbee`에서 실행한 명령이다. 재현할 때는 `--output`에 새 폴더를 지정한다.
+
+```powershell
+node tests/e2e/handoff-citations.mjs --target 177e73d62fd83fb3df9d11ffbe60374e52af35dd --check-citation after --output ops/evidence/product/handoff-citations/re47-177e73d-current
+node tests/e2e/handoff-citations.mjs --target 177e73d62fd83fb3df9d11ffbe60374e52af35dd --check-citation after --backend-target 1864e262bb06a05a107ca954537cc544bd9f8baa --output ops/evidence/product/handoff-citations/re47-177e73d-previous-backend
+```
+
+이번 인수는 검사별 원본을 바꿔 인용한 표준 줄 한 건을 다뤘다. 이전 백엔드의 일반 HTTP를 직접 읽는 소비자는 그 줄을 그대로 받는다. 실제 모델, 호스팅 CI, 운영자 승인 전 원격 게시는 미실행이다.
