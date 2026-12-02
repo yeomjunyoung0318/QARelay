@@ -1,10 +1,12 @@
-import { boardUrl, isIdentifier, verifiedEvidencePath } from '../../api.mjs';
+import { boardUrl, isCommitSha, isIdentifier, verifiedEvidencePath } from '../../api.mjs';
 import { commitSha, element, evidenceLink, facts, formatUtc, reviewBadge, reviewStates, viewTitle } from '../../presentation.mjs';
+import { canonicalReviewedAt } from '../../reviewed-at.mjs';
 import { createCheckTable } from '../pr-checks/check-results.mjs';
 import { saveReportFile } from './save-report.mjs';
 
 const citationPattern = /\[([^\[\]]+)\]/g;
 const reviewLinePrefix = '백엔드 판정 · ';
+const targetLinePattern = /^데모 요약 · PR #([1-9]\d*) · SHA (\S+) · (\S+)$/;
 const checkLinePattern = /^(?:필수|선택) 검사 (\S+) · (.*)$/s;
 const demoStatusByLabel = new Map([
   ['통과', 'passed'],
@@ -18,7 +20,7 @@ const demoStatusByLabel = new Map([
 
 export function renderHandoff(container, report, reviewedAt, checks, fallbackChecks) {
   const sources = new Map(report.evidence.map(source => [source.id, source.sourceUrl]));
-  const summary = displayableSummary(report, sources, checks ?? fallbackChecks);
+  const summary = displayableSummary(report, reviewedAt, sources, checks ?? fallbackChecks);
   const fields = [
     ['대상 PR', `#${report.prNumber}`], ['결과 기준 SHA', commitSha(report.headSha)],
     ['판정 기준 시각', formatUtc(reviewedAt)], ['생성 시각', formatUtc(report.generatedAt)],
@@ -68,7 +70,7 @@ function reportEvidence(report, sources, checks) {
   return [heading, sourceList([...sources.keys()], sources), board];
 }
 
-function displayableSummary(report, sources, checks) {
+function displayableSummary(report, reviewedAt, sources, checks) {
   const summary = report.summary;
   if (report.summaryMode !== 'demo' || summary?.schemaVersion !== 1 || summary.mode !== 'demo' ||
       typeof summary.summary !== 'string') return null;
@@ -83,6 +85,7 @@ function displayableSummary(report, sources, checks) {
   const reviewLabel = reviewStates.get(report.reviewState)?.[0];
   if (!reviewLabel) return null;
   const expectedLine = reviewLinePrefix + reviewLabel;
+  const reviewInstant = canonicalReviewedAt(reviewedAt);
   const scope = new Set(report.scope);
   const checkBySource = new Map();
   const statusByCheck = new Map();
@@ -92,6 +95,7 @@ function displayableSummary(report, sources, checks) {
   }
   for (const rawLine of sections.split('\n')) {
     const line = rawLine.trim();
+    if (!matchesReportTarget(line, report, reviewInstant)) return null;
     if (line.startsWith(reviewLinePrefix) && line !== expectedLine) return null;
     const [, checkId, description] = checkLinePattern.exec(line) ?? [];
     if (!isIdentifier(checkId)) continue;
@@ -108,6 +112,15 @@ function displayableSummary(report, sources, checks) {
     }
   }
   return summary;
+}
+
+function matchesReportTarget(line, report, reviewInstant) {
+  const target = targetLinePattern.exec(line);
+  if (!target) return true;
+  const [, number, sha, time] = target;
+  const instant = canonicalReviewedAt(time);
+  if (!isCommitSha(sha) || instant === null) return true;
+  return number === String(report.prNumber) && sha === report.headSha && instant === reviewInstant;
 }
 
 function statedCheckStatus(description) {
