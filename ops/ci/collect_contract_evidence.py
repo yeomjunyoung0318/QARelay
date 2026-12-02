@@ -88,6 +88,45 @@ def summary_fields(pairs):
     return fields
 
 
+# -File의 실제 종료 코드를 유지하면서 콘솔 호스트가 성공 출력을 표시하기 직전에만 보관한다.
+# PowerShell은 오류 레코드도 Out-Default에 준다. 다른 형식의 성공 출력은 JSON으로 대신 변환하지 않는다.
+SUITE_OUTPUT_CONFIGURATION = r"""
+@{
+    SchemaVersion = '2.0.0.0'
+    SessionType = 'Default'
+    FunctionDefinitions = @(@{
+        Name = 'Out-Default'
+        ScriptBlock = {
+            [CmdletBinding()]
+            param([Parameter(ValueFromPipeline)] [AllowNull()] $InputObject, [switch]$Transcript)
+            process {
+                if ($MyInvocation.ScriptName) {
+                    Microsoft.PowerShell.Core\Out-Default @PSBoundParameters
+                } elseif ($InputObject -isnot [System.Management.Automation.ErrorRecord]) {
+                    $line = if ($InputObject -is [string]) { $InputObject } else { 'invalid success output' }
+                    [IO.File]::AppendAllText($env:QA_RELAY_SUITE_SUMMARY, $line + [Environment]::NewLine)
+                }
+            }
+        }
+    })
+}
+"""
+
+
+def run_suite_summary(shell, checkout):
+    with tempfile.TemporaryDirectory(prefix="qa-relay-suite-result-") as folder:
+        configuration = Path(folder) / "capture.pssc"
+        configuration.write_text(SUITE_OUTPUT_CONFIGURATION, encoding="utf-8")
+        summary = Path(folder) / "summary.json"
+        run = subprocess.run(
+            [shell, "-NoProfile", "-NonInteractive", "-ConfigurationFile", str(configuration),
+             "-File", str(checkout / CONTRACT_ENTRY), "-AsJson"], cwd=checkout,
+            env={**os.environ, "QA_RELAY_SUITE_SUMMARY": str(summary)},
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120,
+        )
+        return run.returncode, summary.read_bytes() if summary.exists() else b""
+
+
 # 숫자 버전을 직접 비교하면 현재 PowerShell이 허용하는 패치 버전도 차단으로 오판할 수 있다.
 # 보존한 진입점에서 파서가 읽은 버전 선언만 빈 스크립트에 옮겨 같은 엔진의 오류 ID를 확인한다.
 VERSION_REQUIREMENT_PROBE = """
@@ -138,22 +177,19 @@ def execute_suite(checkout):
     except OSError:
         source = None
     try:
-        run = subprocess.run(
-            [shell, "-NoProfile", "-NonInteractive", "-File", str(entry), "-AsJson"],
-            cwd=checkout, capture_output=True, timeout=120,
-        )
+        exit_code, output = run_suite_summary(shell, checkout)
     except subprocess.TimeoutExpired:
         return "unknown", None, "제한 시간 안에 개별 검사 결과를 받지 못했다.", None
     try:
-        result = json.loads(run.stdout, object_pairs_hook=summary_fields)
+        result = json.loads(output, object_pairs_hook=summary_fields)
     except (ValueError, UnicodeError):
-        # -File의 요구 버전 오류는 종료 1이다. 다른 종료 코드는 버전 차단을 뒷받침하지 않는다.
-        if run.returncode == 1 and source is not None:
+        # 요구 버전 오류는 종료 1이다. 다른 종료 코드는 버전 차단을 뒷받침하지 않는다.
+        if exit_code == 1 and source is not None:
             message = version_block_message(shell, source)
             if message:
                 return "environment_blocked", False, message, None
         return "unknown", None, "개별 검사 집계가 반환되지 않았다.", None
-    return classify_result(result, run.returncode, checkout)
+    return classify_result(result, exit_code, checkout)
 
 
 def failure_message(result, checkout):
