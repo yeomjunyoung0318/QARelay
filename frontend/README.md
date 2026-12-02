@@ -475,22 +475,30 @@ git rev-parse HEAD:frontend/src
 
 검사 보드와 상세 보고서의 **원본 근거** 열에서, 시도가 기록됐지만 판정 근거가 없는 행은 **유효한 원본 없음**으로 표시한다. **제출 이력 보기**를 누르면 해당 PR·전체 SHA·검사·시도의 모든 제출을 순번별로 읽을 수 있다. 링크가 가리킨 시도를 찾을 수 없으면 **전체 이력 보기**로 같은 PR의 이력을 연다. 현재 SHA에 검사 이벤트가 없는 행에는 특정 시도로 가는 링크가 없다. [제출 이력 계약](../contracts/README.md#판정에-쓰이지-않은-제출-이력-확인) · [변경 전 Windows 측정](../ops/evidence/product/submitted-history-before.json)
 
-원본 근거 열은 기존 Bootstrap 5.3.8 표와 링크를, 제출 목록은 같은 Dashboard의 `list-group`과 네이티브 `details/summary`를 재사용한다. 이동하면 검사와 시도 제목에 초점을 두고, Tab과 Enter로 원하는 제출 원본을 연다. 판정은 서버의 `reviewState`를 표시하고, 요약 인용과 저장 파일에는 보고서에 포함된 유효한 원본만 연결한다. [공식 표 스타일](https://github.com/twbs/bootstrap/blob/v5.3.8/scss/_tables.scss) · [공식 목록 스타일](https://github.com/twbs/bootstrap/blob/v5.3.8/scss/_list-group.scss) · [화면별 적용 근거](../docs/frontend-design.md) · [The Bootstrap Authors의 MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
+한 시도를 열면 전체 이벤트 수와 최신 순번 다섯 건이 먼저 보인다. 여섯 건부터는 **나머지 N건 펼치기** 버튼으로 같은 시도의 나머지를 읽고, 같은 버튼으로 처음 다섯 건으로 돌아온다. 다섯 건 이하는 한 번에 표시한다.
+
+원본 근거 열은 기존 Bootstrap 5.3.8 표와 링크를 사용한다. 전체 이력과 제출 이력은 같은 Dashboard의 `list-group`, 네이티브 `details/summary`, `btn-outline-secondary` 버튼을 공유한다. 이동하면 검사와 시도 제목에 초점이 닿고, Tab과 Enter로 원하는 원본을 연다. 판정은 서버의 `reviewState`를 표시하고, 요약 인용과 저장 파일에는 보고서에 포함된 유효한 원본만 연결한다. [공식 표 스타일](https://github.com/twbs/bootstrap/blob/v5.3.8/scss/_tables.scss) · [공식 목록](https://getbootstrap.com/docs/5.3/components/list-group/) · [공식 버튼](https://getbootstrap.com/docs/5.3/components/buttons/) · [화면별 적용과 Figma 후보 검토](../docs/frontend-design.md) · [The Bootstrap Authors의 MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
 
 검사 보드와 상세 보고서가 공용 검사 행에 PR과 전체 SHA를 전달한다. `submittedHistoryUrl`은 `view=history` 주소에 `headSha`, `checkId`, `attempt`를 담는다. 링크를 열면 PR 목록과 해당 보드를 한 번씩 조회하고, `renderHistory`가 그 PR·SHA·검사·시도에 맞는 `Board.history`를 순번 내림차순으로 표시한다. 이동 중 HEAD가 바뀌어도 요청한 SHA의 기록이 남아 있으면 **이전 SHA**로 표시한다. 원본 대화상자는 선택한 ID만 조회한다. [검사 행](src/features/pr-checks/check-results.mjs) · [주소 생성과 확인](src/api.mjs) · [제출 이력 표시](src/features/pr-checks/run-history.mjs)
 
 Windows Chrome에서 합성 PR 46의 `checkout-flow` 2차를 열었다. 더 최근의 시도 6건이 있어도 순번 2와 1이 함께 보였다. 제출 원본은 두 경우 모두 ‘통과’였고, 첫 원본을 열기 전 원본 GET은 0회, 선택 후 해당 원본 GET은 1회였다. 320px에서 가로 넘침은 0px였다. 별도의 PR 42 다운로드에서는 상위 작업의 통과 원본을 열고 뒤로 간 뒤에도 검토 보류와 유효한 인용 `ev-unit`을 보존했다. 이 제출의 ID는 요약과 실제 UTF-8 파일에 0건이었다. [검사 보드](evidence/history/submitted-board-320.png) · [상세 보고서](evidence/history/submitted-report-320.png) · [두 순번과 키보드로 선택한 원본](evidence/history/submitted-attempt-320.png)
 
-저장소 루트에서 다음 PowerShell 명령으로 루프백 합성 서버와 설치된 Windows Chrome을 사용해 재현한다. 캡처 경로를 지정하면 검사 보드, 상세 보고서, 제출 이력 PNG 세 장을 저장한다.
+저장소 루트에서 다음 PowerShell 명령으로 루프백 합성 서버와 설치된 Windows Chrome을 사용해 재현한다. 캡처 경로를 지정하면 검사 보드와 상세 보고서, 제출 2건과 120건의 이력 화면을 PNG로 저장한다.
 
 ```powershell
 $env:QA_SUBMITTED_HISTORY_CAPTURE_DIR = Join-Path (Get-Location) 'frontend/.qa-relay/submitted-history-captures'
-node --test --test-concurrency=1 frontend/test/handoff-checks.test.mjs frontend/test/report-file.test.mjs frontend/test/run-history.test.mjs
+node --test --test-concurrency=1 frontend/test/handoff-checks.test.mjs frontend/test/run-history.test.mjs frontend/test/evidence-switch.test.mjs
 $env:QA_SUBMITTED_HISTORY_CAPTURE_DIR = $null
 node --test --test-concurrency=1 frontend/test/*.test.mjs
 ```
 
 계약 `ec1e60b`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.107에서 집중 회귀 59개와 이를 포함한 프론트 전체 141개가 통과했다. 실패·스킵·취소는 모두 0개다. 구버전 일반 보고서, 같은 시도의 7개 순번, 대상 부재와 전체 이력 복귀, 288건짜리 직접 연 이력도 확인했다. 제품 전체 인수는 총괄이 별도로 실행한다.
+
+기존 제품에서 390px로 PR 46의 결제 2차 제출을 열면 120행이 한꺼번에 표시됐고 문서 높이는 22,724px였다. 수정한 프론트의 합성 HTTP 회귀에서는 같은 시도의 순번 120~116과 **이벤트 120건**이 먼저 보였다. 첫 화면은 5행·1,754px였고, Space로 펼치면 120행·22,771px, Enter로 줄이면 같은 5행·1,754px로 돌아왔다. 펼침 전후 모두 검토 보류였고 320px와 390px에서 가로 넘침은 0px였다. [제품의 변경 전 기록](../ops/evidence/product/long-submitted-history-before-windows/result.json) · [390px 첫 화면](evidence/history/submitted-preview-390.png)
+
+검사 보드에서 연 6건과 보고서에서 연 5·7·120건을 대조했다. 펼침·줄이기에서 주소, 방문 기록 수와 버튼 초점이 유지됐고 추가 API 호출은 0회였다. 순번 1을 선택했을 때만 `GET /api/evidence/ev-46-sequence-1` 1회가 발생했고 Escape로 같은 링크에 복귀했다. [Windows Chrome 회귀](test/history-preview.mjs)
+
+기준 커밋은 `08a0e7ede54a30e248912902d3d7d734dd2ca999`, 검증한 `frontend/src` 트리는 `1a286380bc55c2837839c28f8b85b5bb6908dca5`다. Windows 10.0.26200, PowerShell 7.7.0, Node 26.13.1, Chrome 158.0.8127.107에서 위 명령으로 집중 회귀 64개와 프론트 전체 395개가 통과했다. 최종 두 실행의 실패·스킵·취소는 0개였다. 중간 실행에서 기존 큰 순번 원본 검사의 첫 보드 링크 대기가 한 번 시간 초과했고, 해당 검사와 원본 코드를 그대로 둔 최종 두 실행에서 통과했다. 세 서비스 통합 인수는 총괄 담당이며 호스팅 CI·실제 모델·원격 게시는 미실행이다.
 
 ### 큰 시도·순번과 제출 이력 주소
 

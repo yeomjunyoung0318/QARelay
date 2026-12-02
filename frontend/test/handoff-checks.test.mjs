@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { LocalProduct } from '../../tests/e2e/local-product.mjs';
 import { WindowsBrowser } from '../../tests/e2e/windows-browser.mjs';
+import { testSubmittedHistoryPreview } from './history-preview.mjs';
 
 const example = new URL('../../contracts/examples/handoff-with-checks.json', import.meta.url);
 const sample = JSON.parse(await readFile(example, 'utf8'));
@@ -260,17 +261,8 @@ test('Windows Chrome 인수인계 보고서의 검사별 원본', async t => {
     });
   }
 
-  await t.test('한 시도에 제출된 순번 일곱 건을 한 번에 표시', async () => {
-    const board = await openSubmittedReport('not_check_result');
-    for (let sequence = 3; sequence <= 7; sequence++) {
-      board.history.push({ ...board.history[1], sequence, eventId: 'event-seq-' + sequence, evidenceId: 'ev-seq-' + sequence });
-    }
-    await page.click(submittedLink);
-    await page.waitFor(() => document.activeElement.matches('#view details[open] summary'));
-    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#view li strong')].map(el => el.textContent)),
-      [7, 6, 5, 4, 3, 2, 1].map(n => '2차 · 순번 ' + n));
-    assert.deepEqual(requests, [...normalRequests, ...historyRequests]);
-  });
+  await testSubmittedHistoryPreview(t, { page, openSubmittedReport, resources, requests, submittedLink,
+    normalRequests, checksRequests, historyRequests });
 
   await t.test('대상이 바뀌면 이전 SHA의 정확한 시도만 표시', async () => {
     const board = await openSubmittedReport('not_check_result');

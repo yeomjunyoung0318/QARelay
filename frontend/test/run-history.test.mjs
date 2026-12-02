@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { LocalProduct } from '../../tests/e2e/local-product.mjs';
 import { WindowsBrowser } from '../../tests/e2e/windows-browser.mjs';
 import { readFixtureRounds } from './fixture-backend.mjs';
+import { focusedToggle } from './history-preview.mjs';
 import { testHistoryRanks } from './history-ranks-cases.mjs';
 
 function historyBoard(number, title, sizes, prefix) {
@@ -48,21 +49,6 @@ async function pressSpace(page) {
   for (const type of ['keyDown', 'keyUp']) {
     await page.send('Input.dispatchKeyEvent', { type, key: ' ', code: 'Space', windowsVirtualKeyCode: 32 });
   }
-}
-
-async function focusedToggle(page, selector, name, expanded) {
-  const { root } = await page.send('DOM.getDocument');
-  const { nodeId } = await page.send('DOM.querySelector', { nodeId: root.nodeId, selector });
-  const { nodes: [control] } = await page.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false });
-  assert.equal(control.role.value, 'button');
-  assert.equal(control.name.value, name);
-  assert.equal(control.properties.find(p => p.name === 'expanded')?.value.value, expanded);
-  assert.ok(await page.evaluate(s => {
-    const button = document.querySelector(s);
-    return document.activeElement === button &&
-      document.getElementById(button.getAttribute('aria-controls')) === button.closest('details').querySelector('ol');
-  }, selector));
-  return control.backendDOMNodeId;
 }
 
 test('Windows Chrome 검사별 재실행 이력', async t => {
