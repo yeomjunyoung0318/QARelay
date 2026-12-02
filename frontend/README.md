@@ -210,6 +210,33 @@ node --test --test-concurrency=1 frontend/test/*.test.mjs
 
 계약 커밋 `8544516`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.107에서 인용 대조 21건이 각각 실제 파일을 내려받아 통과했다. 저장 집중 검사는 이를 포함해 29개, 프론트 전체는 133개 통과였고 실패·스킵·취소는 0개였다.
 
+#### 요약의 표준 판정 줄 확인
+
+보고서의 `reviewState`가 `on_hold`이면 요약의 표준 줄은 `백엔드 판정 · 검토 보류`, `reviewable`이면 `백엔드 판정 · 검토 가능`이다. 일반·상세 보고서 모두 `displayableSummary`가 요약 본문, 미해결 항목, 다음 단계의 각 줄에서 바깥 공백을 제거해 표준 문구를 대조한다. 맞지 않는 줄이 있으면 요약 카드와 UTF-8 저장 파일에 **요약 미제공**을 표시한다. 담당자는 같은 화면에서 서버 판정, 기준 시각과 원본을 계속 읽을 수 있다. [보고서 계약](../contracts/README.md#보고서와-ai-입력) · [변경 전 Windows 관찰](../ops/evidence/product/summary-review-statement-before.json) · [백엔드 검증 결과](../ops/evidence/product/summary-review-statement-backend.json)
+
+판정 이름은 `presentation.mjs`의 상태 배지에서 가져온다. `renderHandoff`가 `displayableSummary`의 결과를 요약 카드와 `saveReportFile`에 함께 전달한다. The Bootstrap Authors의 Dashboard 5.3.8 카드·배지와 저장 버튼을 재사용한다. [판정 이름](src/presentation.mjs) · [보고서 표시](src/features/handoff/report.mjs) · [텍스트 저장](src/features/handoff/save-report.mjs) · [화면별 적용 근거](../docs/frontend-design.md) · [공식 Dashboard](https://getbootstrap.com/docs/5.3/examples/dashboard/) · [MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
+
+PR 42의 보류·가능 판정 각각에 대해 세 구역 중 한 곳에 반대 줄을 넣고 실제 Chrome 다운로드와 화면을 대조했다. 알 수 없는 값, 값 안의 여분 공백, 표준 줄에 덧붙인 인용도 요약 미제공으로 표시했다. 표준 줄 없는 구형 문장과 문장 중간의 일반 설명은 보존했다. 잘못된 응답 뒤 같은 주소를 새로고침하자 바깥 공백·탭과 LF·CRLF가 섞인 올바른 표준 줄이 여러 번 있어도 데모 요약과 유효한 인용이 돌아왔다. [브라우저·다운로드 대조 항목](test/report-summary-files.mjs)
+
+아래 파일은 SHA `2222222222222222222222222222222222222222`의 판정 기준 시각을 `2026-01-12 10:06:00 UTC`, 생성 시각을 `10:07:30 UTC`로 고정한 합성 HTTP 응답에서 내려받았다. 일반·상세 응답 모두 목록과 보고서 GET이 각 1회, 원본 GET과 저장 시 추가 API 요청은 0회였다. UTC 헤더가 없는 구버전 일반 응답은 보드 GET 1회로 근거와 판정을 대조했다. [상세 보고서 화면](evidence/handoff/review-statement/detailed/summary-unavailable.png)
+
+| 응답 | 화면의 반대 표준 줄 | 파일의 반대 표준 줄 | 보존한 원본 | Chrome UTF-8 다운로드 |
+| --- | ---: | ---: | ---: | --- |
+| 일반 | 0 | 0 | 7개 | [797바이트](evidence/handoff/review-statement/plain/qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt) |
+| 상세 | 0 | 0 | 7개 | [1,073바이트](evidence/handoff/review-statement/detailed/qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt) |
+
+저장소 루트의 Windows PowerShell에서 실행한다. `QA_REVIEW_STATEMENT_CAPTURE_DIR`는 두 다운로드와 캡처를 복사할 선택 경로다. 구버전 확인은 로컬 Git의 `8652b02`와 `8544516`, 설치된 Python을 사용한다.
+
+```powershell
+$env:QA_REVIEW_STATEMENT_CAPTURE_DIR = Join-Path (Get-Location) 'frontend/.qa-relay/review-statement-captures'
+node --test --test-concurrency=1 frontend/test/report-file.test.mjs
+$env:QA_REVIEW_STATEMENT_CAPTURE_DIR = $null
+node --test --test-concurrency=1 frontend/test/report-legacy-backends.mjs
+node --test --test-concurrency=1 frontend/test/*.test.mjs
+```
+
+기준 커밋 `c7c3b09`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.107에서 저장 집중 회귀 67개를 포함한 프론트 전체 214개가 통과했다. 별도로 기동한 이전 백엔드 2종도 각각 통과했다. 두 백엔드는 반대 줄을 담은 데모 요약을 실제로 반환했고, 화면과 파일에는 해당 줄이 0건이었다. 미제공 파일은 일반 804바이트·상세 1,080바이트였고 같은 주소의 정상 응답을 다시 저장한 파일은 일반 2,246바이트·상세 2,522바이트였다. 세 실행 모두 실패·스킵·취소는 0개였다. 변경된 백엔드와 제품의 통합 인수는 별도 검증 범위다. [이전 두 서버의 Chrome 회귀](test/report-legacy-backends.mjs)
+
 #### 보고서 문장에서 인용한 원본 열기
 
 PR 42의 미해결 항목은 여섯 줄이다. 담당자는 원하는 줄의 `[증빙ID]`에 Tab으로 이동해 Enter로 원본을 읽고, Escape로 그 인용에 돌아온다. 요약 본문·미해결 항목·다음 단계 모두 같은 조작을 쓴다. `displayableSummary`가 현재 보고서의 원본 경로와 요약의 선언 목록을 대조한 뒤, `renderHandoff`가 해당 표기를 기존 `evidenceLink`로 연결한다. 파일에는 같은 요약의 원문과 인용 ID가 담긴다. [계약](../contracts/README.md#보고서와-ai-입력) · [변경 전 여섯 행의 Windows 측정](../ops/evidence/product/inline-citations-before.json)
