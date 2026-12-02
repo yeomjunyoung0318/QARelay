@@ -135,13 +135,13 @@ class BackendProcessTest(unittest.TestCase):
             self.assertTrue(value["error"])
         return value
 
-    def response(self, path, method="GET", status=200):
-        document, stamps, _ = self.response_with_size(path, method, status)
+    def response(self, path, method="GET", status=200, *, headers=None):
+        document, stamps, _ = self.response_with_size(path, method, status, headers=headers)
         return document, stamps
 
-    def response_with_size(self, path, method="GET", status=200):
+    def response_with_size(self, path, method="GET", status=200, *, headers=None):
         with closing(HTTPConnection("127.0.0.1", self.port, timeout=5)) as connection:
-            connection.request(method, path)
+            connection.request(method, path, headers=headers or {})
             with connection.getresponse() as reply:
                 raw = bytearray()
                 while chunk := reply.read1(65536):

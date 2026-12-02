@@ -136,7 +136,10 @@ class Relay:
             if self.settings.ai_enabled:
                 prepared = summary_input(board)
                 with self.traces.span("qa.summary.request") as ai_span:
-                    summary = request_summary(self.settings, prepared, traceparent=ai_span.traceparent)
+                    trace_options = {"traceparent": ai_span.traceparent}
+                    if ai_span.traceparent is not None:
+                        trace_options["span_attributes"] = ai_span.attributes
+                    summary = request_summary(self.settings, prepared, **trace_options)
                     ai_span.failed = summary is None
                     ai_span.attributes["qa.summary.mode"] = "unavailable" if ai_span.failed else "demo"
             report = build_handoff(board, summary, utc_now())

@@ -12,7 +12,7 @@ from .wire_format import InvalidDocument, decode_json, validate_summary
 MAX_SUMMARY_BYTES = 65536
 
 
-def request_summary(settings, prepared, *, traceparent=None):
+def request_summary(settings, prepared, *, traceparent=None, span_attributes=None):
     allowed_ids = {row["evidenceId"] for row in prepared["checks"] if row["evidenceId"]}
     body = json.dumps(prepared, ensure_ascii=False).encode("utf-8")
     headers = {"Content-Type": "application/json"}
@@ -35,6 +35,8 @@ def request_summary(settings, prepared, *, traceparent=None):
             try:
                 connection.request("POST", "/v1/summaries", body, headers)
                 with connection.getresponse() as response:
+                    if span_attributes is not None:
+                        span_attributes["http.response.status_code"] = response.status
                     if response.status != 200:
                         raise InvalidDocument("데모 AI 응답 상태 오류")
                     raw = response.read(MAX_SUMMARY_BYTES + 1)
