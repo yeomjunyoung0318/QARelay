@@ -463,3 +463,13 @@ node tests/e2e/handoff-citations.mjs --target 177e73d62fd83fb3df9d11ffbe60374e52
 ```
 
 이번 인수는 검사별 원본을 바꿔 인용한 표준 줄 한 건을 다뤘다. 이전 백엔드의 일반 HTTP를 직접 읽는 소비자는 그 줄을 그대로 받는다. 실제 모델, 호스팅 CI, 운영자 승인 전 원격 게시는 미실행이다.
+
+## RE-49 다음 단계에서 결제 검사 원본 열기
+
+Windows Chrome 158의 390px 화면에서 기본 PR 42의 상세 보고서를 열었다. 제품 `177e73d`의 ‘다음 단계’ 여섯 줄은 링크가 없어 별도 인용 목록에서 결제 원본을 선택했다. 제품 `359c52e28bd0517da9d6130b5ca06a4a3acdbefe`에서는 여섯 줄 모두 각 검사의 현재 원본을 가리켰다. 결제 안내의 인용에 Tab으로 이동해 Enter를 누르자 `ev-checkout-blocked`의 ‘실행하지 않음’과 결제 픽스처 메시지가 보였다. Escape로 같은 인용에 초점이 돌아왔다. 선택 전 원본 GET 0건, 선택 후 해당 원본 GET 1건, 브라우저 POST 0건이었다. 두 화면에 같은 SHA, 검토 보류, 10:06 UTC가 표시됐다. [변경 전](evidence/product/next-step-sources-before/result.json) · [여섯 줄과 요청](evidence/product/next-step-sources-after/result.json) · [변경 후 화면](evidence/product/next-step-sources-after/next-steps.png)
+
+결정론적 어댑터의 평가 5개와 AI 서버 회귀 23개가 통과했다. 제품 인수는 한 시나리오 통과, 실패·스킵·미실행 0개다. 실제 모델 호출과 호스팅 CI는 미실행이다. 아래 명령은 저장소 루트에서 새 결과 폴더를 사용한다. [서비스 평가 명령](../ai-server/README.md#re-49-다음-단계-근거-검증)
+
+```powershell
+node tests/e2e/report-inline-sources.mjs --target 359c52e28bd0517da9d6130b5ca06a4a3acdbefe --next-steps --output .qa-relay/next-step-sources-repeat
+```

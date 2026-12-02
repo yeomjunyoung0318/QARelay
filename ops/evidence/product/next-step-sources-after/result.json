@@ -1,0 +1,118 @@
+{
+  "startedAt": "2026-12-02T06:34:58.356Z",
+  "windows": "10.0.26200",
+  "viewport": [
+    390,
+    844
+  ],
+  "heading": "다음 단계",
+  "sourceRequests": [
+    [
+      "GET",
+      "/api/evidence/ev-checkout-blocked"
+    ]
+  ],
+  "productSha": "359c52e28bd0517da9d6130b5ca06a4a3acdbefe",
+  "browser": "Chrome/158.0.8127.107",
+  "items": [
+    {
+      "text": "필수 검사 checkout-flow · 검사에 필요한 환경 조건을 확인하세요. [ev-checkout-blocked]",
+      "links": [
+        "/api/evidence/ev-checkout-blocked"
+      ]
+    },
+    {
+      "text": "선택 검사 report-format · 원본에서 실패한 항목을 확인하세요. [ev-report]",
+      "links": [
+        "/api/evidence/ev-report"
+      ]
+    },
+    {
+      "text": "선택 검사 accessibility · 검사를 건너뛴 이유를 확인하세요. [ev-keyboard]",
+      "links": [
+        "/api/evidence/ev-keyboard"
+      ]
+    },
+    {
+      "text": "선택 검사 browser-compat · 같은 SHA에서 검사를 실행할 준비가 되었는지 확인하세요. [ev-browser]",
+      "links": [
+        "/api/evidence/ev-browser"
+      ]
+    },
+    {
+      "text": "선택 검사 visual · 완료 결과가 기록되면 확인하세요. [ev-visual]",
+      "links": [
+        "/api/evidence/ev-visual"
+      ]
+    },
+    {
+      "text": "선택 검사 coverage · 원본에서 실행 여부와 결과를 확인하세요. [ev-coverage]",
+      "links": [
+        "/api/evidence/ev-coverage"
+      ]
+    }
+  ],
+  "directLinks": 6,
+  "checks": [
+    {
+      "checkId": "checkout-flow",
+      "status": "environment_blocked",
+      "evidenceId": "ev-checkout-blocked"
+    },
+    {
+      "checkId": "report-format",
+      "status": "failed",
+      "evidenceId": "ev-report"
+    },
+    {
+      "checkId": "accessibility",
+      "status": "skipped",
+      "evidenceId": "ev-keyboard"
+    },
+    {
+      "checkId": "browser-compat",
+      "status": "not_run",
+      "evidenceId": "ev-browser"
+    },
+    {
+      "checkId": "visual",
+      "status": "pending",
+      "evidenceId": "ev-visual"
+    },
+    {
+      "checkId": "coverage",
+      "status": "unknown",
+      "evidenceId": "ev-coverage"
+    }
+  ],
+  "screen": {
+    "pr": "PR #42",
+    "sha": "2222222222222222222222222222222222222222",
+    "review": "검토 보류",
+    "reviewedAt": "2026-01-12T10:06:00Z"
+  },
+  "headingTop": {
+    "pixels": 349
+  },
+  "requestsBeforeSelection": 0,
+  "tabsToSource": 24,
+  "opened": {
+    "id": "ev-checkout-blocked",
+    "message": "로컬 결제 픽스처가 준비되지 않아 실제 결제 검사를 실행하지 못했다.",
+    "facts": {
+      "검사": "checkout-flow",
+      "원본 종류": "개별 검사",
+      "PR": "#42",
+      "SHA": "2222222222222222222222222222222222222222",
+      "시도 · 순번": "1차 · 순번 1",
+      "관찰 결과": "환경 차단",
+      "실제 실행": "실행하지 않음",
+      "관찰 시각": "2026-01-12 10:01:00 UTC"
+    },
+    "action": "원본 JSON 열기",
+    "href": "/api/evidence/ev-checkout-blocked"
+  },
+  "focusReturned": true,
+  "verified": true,
+  "finishedAt": "2026-12-02T06:35:03.113Z"
+}

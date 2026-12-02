@@ -81,7 +81,7 @@
 
 - [x] RE-48 합성 PR 57에서 개별 검사 3개를 전부 스킵한 회차의 필수 행과 원본이 `unknown`에서 `skipped`로 바뀌었다. 실제 실행 0건, 수집기 종료 1, 검토 보류였다. 같은 SHA의 다음 회차에 실제 3개가 통과해 검토 가능이 됐고, 첫 묶음 재전송 후에도 이력 2건과 첫 원본이 보존됐다. [변경 전](ops/evidence/ci-to-board/explicit-skip-before.json) · [두 회차와 재전송](ops/evidence/ci-to-board/explicit-skip-after.json)
 
-- [ ] RE-49 PR 42의 데모 보고서에서 ‘다음 단계’ 여섯 줄에 해당 검사 원본으로 가는 링크가 0개여서 담당자는 별도 인용 목록에서 결제 원본을 다시 찾아야 했다. 다음 단계에서 해당 검사 원본을 키보드로 바로 열고, 원본이 없는 안내와 검토 판정·현재 증빙 ID 목록을 보존하는지 확인한다. [Windows 화면과 요청](ops/evidence/product/next-step-sources-before/result.json)
+- [x] RE-49 PR 42 보고서의 ‘다음 단계’ 여섯 줄에서 같은 검사 원본으로 가는 링크가 0개에서 6개가 됐다. 결제 안내에서 Enter로 실제 미실행 환경 차단 원본을 열고 Escape로 돌아왔다. 선택 전 원본 GET 0건, 선택 후 1건, POST 0건이었다. 원본 없는 안내와 검토 보류도 유지됐다. [변경 전](ops/evidence/product/next-step-sources-before/result.json) · [Windows 제품 검증](ops/evidence/product/next-step-sources-after/result.json)
 
 - [ ] RE-50 PR 42의 응답·저장 파일에는 대상, 판정, 범위와 필수 검사 두 건이 다섯 줄로 나뉘지만 Windows 화면에서는 문장 사이의 모든 줄바꿈이 공백으로 바뀌었다. 데스크톱·모바일에서 원래 구분과 인용 링크를 유지하고 파일 및 네트워크 동작을 대조한다. [변경 전 화면](ops/evidence/product/summary-lines-before/summary-390.png) · [응답·화면·파일 대조](ops/evidence/product/summary-lines-before/result.json)
 
