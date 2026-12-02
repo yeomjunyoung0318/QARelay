@@ -46,6 +46,8 @@ py -3 ops/run_demo.py --db-path .qa-relay/pr42-fresh.sqlite3
 
 재실행 전 PR 42의 합성 요약에 판정이 ‘검토 가능’으로 잘못 적히자, 보고서 화면과 저장 파일 모두 **요약 미제공**을 표시했다. 두 곳에서 실제 판정인 **검토 보류**, 기준 시각(10:06 UTC), 현재 원본 7개를 확인할 수 있었고, 다음 정상 응답에서 데모 요약이 다시 보였다.
 
+같은 PR의 다른 합성 요약에서는 단위 검사(`unit-tests`) 통과 줄이 결제 환경 차단 원본(`ev-checkout-blocked`)을 잘못 인용했다. 일반 HTTP 응답에는 이 줄이 제품 백엔드에서 0건, 이전 백엔드(`1864e26`)에서 1건 남았다. 같은 새 프론트의 **상세 보고서**와 저장 파일에는 두 조합 모두 잘못된 줄이 0건이었고, 검토 보류·10:06 UTC·현재 원본 7개가 유지됐다. 구형 일반 응답에 원본 ID 목록만 있으면 해당 ID가 어느 검사의 원본인지 확정할 수 없다. [상세 보고서 두 조합의 Windows 재현](ops/VERIFY.md#re-47-단위-검사-통과-줄에-붙은-결제-차단-원본)
+
 **재실행 이력**과 **제출 이력 보기**에서 PR 42의 결제 2차는 순번 `9007199254740993`(통과), `9007199254740992`(진행 중) 순으로 보였다. 필수 `unit-tests`의 최신 시도에 상위 작업 결과만 들어왔을 때 보드와 보고서는 **검토 보류**를 표시했다. 제출 원본은 이력에서 선택할 때만 열렸고 자동 원본 조회는 0건이었다. [제출 이력 화면 예시(PR 46)](frontend/evidence/history/submitted-attempt-320.png)
 
 Windows PowerShell이 경고를 출력한 PR 56에서는 같은 SHA의 계약 검사를 회차마다 한 번 실행했다. 1차는 199개 통과로 **검토 가능**, 2차는 198개 통과·1개 실패로 **검토 보류**였다. 다음 담당자는 2차 원본이 가리키는 합성 계약 `contracts/Test-Contracts.ps1`의 173행에서 첫 실패를 확인할 수 있다. [두 회차 재현 절차](ops/ci/README.md#re-43-경고와-호스트-안내가-있는-계약-검사)
@@ -107,6 +109,7 @@ py -3 ops/run_demo.py --without-ai --smoke
 | PR 42 필터 주소 전달 (RE-40, 준비·제품 경로·정리) | `d525c6d74bd56f89a9ede4c3244834b4b64893ff` | 3 / 0 / 0 / 0 | [송신·수신 결과](ops/evidence/product/check-filter-link-after/result.json) |
 | PR 42 빈 목록에서 필터 해제 (RE-44, 준비·해제·정리) | `be05e3ff7712999401c49619e5f21709d06415be` | 3 / 0 / 0 / 0 | [해제 전후 행·요청·이력](ops/evidence/product/check-filter-reset-after.json) |
 | PR 42 보고서 판정과 요약 문구 (RE-41, 백엔드 조합별 1회) | `5fecb5daddaee4c32c12a9b1b2c12a684aeaa020` | 2 / 0 / 0 / 0 | [제품 백엔드 결과](ops/evidence/product/handoff-citations/re41-5fecb5d-current/result.json) · [이전 백엔드 결과](ops/evidence/product/handoff-citations/re41-5fecb5d-previous-backend/result.json) |
+| PR 42 상세 보고서의 검사별 인용과 저장 파일 (RE-47, 백엔드 조합별 1회) | `177e73d62fd83fb3df9d11ffbe60374e52af35dd` | 2 / 0 / 0 / 0 | [제품 백엔드 결과](ops/evidence/product/handoff-citations/re47-177e73d-current/result.json) · [이전 백엔드 결과](ops/evidence/product/handoff-citations/re47-177e73d-previous-backend/result.json) |
 | PR 42 큰 순번의 이력과 원본 선택 (RE-42, 독립 인수 1회) | `daa9655a38d795d847254ca6e1c9bbaf226c7a2a` | 1 / 0 / 0 / 0 | [이력 행과 원본 요청](ops/evidence/product/history-ranks-after.json) |
 | PR 56 계약 검사 수집 (RE-43, 두 회차를 포함한 통합 시나리오 1건) | `04f5c6d562b508036f591e7459ac83c9fa3f9bf9` | 1 / 0 / 0 / 0 | [두 회차의 집계·보드·원본](ops/evidence/ci-to-board/diagnostic-streams-after.json) (증빙 커밋 `a4e51ab`) |
 
