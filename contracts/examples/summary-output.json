@@ -7,7 +7,7 @@
     "선택 검사인 보고서 형식 검사도 실패했다."
   ],
   "nextSteps": [
-    "결제 픽스처를 확인하고 같은 커밋에서 검사를 재실행한다."
+    "필수 검사 checkout-flow · 검사에 필요한 환경 조건을 확인하세요. [ev-checkout-blocked]"
   ],
   "evidenceIds": [
     "ev-unit",
