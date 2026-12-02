@@ -188,3 +188,10 @@ Windows의 격리된 프론트·백엔드에서 PR 42에 네 회차를 보냈다
 $result = Join-Path ([IO.Directory]::CreateTempSubdirectory('qa-relay-flow-').FullName) 'before.json'
 py -3 -B tests/e2e/flow-interruption.py --target 03a71a603c59f218c7c10fd93f9b5d705f755a8e --phase before --output $result
 ```
+
+제품 `0855f48fca612058e4bdccafad4a7cc11a35345a`에서 같은 네 회차를 독립 실행했다. 수집·보드·보고서의 시간 표본은 각각 3·2·1건이었다. 보고서 요청만 502였던 회차는 수집과 보드의 누적 시간을 모두 남겼다. 세 오류 행에 각각 실제 실패 단계와 HTTP 502가 기록됐다. 측정 흐름은 성공 1회, 의도한 중단 3회였고, 이를 대조한 인수 검사는 4개 통과·실패 0·스킵 0·미실행 0이었다. 같은 DB로 복구해 PR 42의 이력 11건, 검토 보류, 수락된 세 원본의 PR·SHA·시도·상태를 확인했다. [실제 HTTP, 단계별 p50·p95와 원본](flow-interruption-after.json)
+
+```powershell
+$result = Join-Path ([IO.Directory]::CreateTempSubdirectory('qa-relay-flow-').FullName) 'after.json'
+py -3 -B tests/e2e/flow-interruption.py --target 0855f48fca612058e4bdccafad4a7cc11a35345a --phase after --output $result
+```

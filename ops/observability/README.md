@@ -126,4 +126,4 @@ py -3 -B -m ops.observability.measure_flow --samples 7 --traces
 py -3 -B -m ops.observability.flow_snapshot .qa-relay/measurements/ebb71ac584aa438ebc8ca4463450f873
 ```
 
-최종 통합 제품의 프론트 502 세 건, 같은 DB의 복구, 이력 11건과 원본을 대조하는 `tests/e2e/flow-interruption.py --phase after`는 총괄의 독립 인수로 남아 있다. 호스팅 CI·실제 모델·원격 게시는 미실행이다.
+통합 제품 `0855f48fca612058e4bdccafad4a7cc11a35345a`의 프론트 502 세 건과 정상 한 회차에서도 단계별 표본은 3·2·1건이었다. 같은 DB로 복구한 뒤 이력 11건과 수락된 원본 3건을 확인했다. 네 인수 검사가 모두 통과했다. [Windows 실측과 재현 명령](../evidence/observability/README.md#re-61-수집보드보고서-중간에-멈춘-측정)

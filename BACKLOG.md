@@ -105,7 +105,7 @@
 
 - [x] RE-60 같은 SHA의 관찰 2,052건에서 일반·상세 보고서의 SQLite 진행 콜백이 첫 행까지 30,809→30회, 끝까지 55,423→26,696회로 줄었다. 이전 DB의 수신 순서와 두 보고서의 기준 시각·검사 결과·원본이 일치했다. 인덱스 추가로 시험 DB는 110,592바이트 커졌다. HTTP 지연은 회차에 따라 증가와 감소가 모두 관찰됐다. [변경 전](ops/evidence/observability/report-query-order-before.json) · [통합 후](ops/evidence/observability/report-query-order-after.json) · [저장·수집 비용](backend/README.md#re-60-현재-sha-보고서의-sqlite-수신-순서)
 
-- [ ] RE-61 운영 측정 도중 보고서 요청이 502가 되자 이미 완료된 이벤트 수신(201)과 보드 조회(200)의 시간이 함께 사라졌다. 먼저 완료된 단계의 시간과 실제 실패 지점을 기록하고, 같은 DB로 복구한 뒤 각 단계 p50·p95의 표본 수와 이력·원본을 대조한다. [세 중단 지점과 복구 실측](ops/evidence/observability/flow-interruption-before.json)
+- [x] RE-61 수집·보드·보고서 직전의 502 세 건과 정상 한 회차에서 단계별 지연 표본은 각각 3·2·1건이었다. 변경 전에는 각 1건이었다. 오류 행에 실제 요청 단계와 상태가 남았고, 같은 DB를 다시 연 뒤 PR 42의 이력 11건과 수락된 원본 3건을 확인했다. [변경 전](ops/evidence/observability/flow-interruption-before.json) · [변경 후 실제 HTTP와 측정 행](ops/evidence/observability/flow-interruption-after.json)
 
 - [ ] RE-62 PR 46의 보고서에서 필수 결제 검사 2차의 제출 이력을 열자 390px 창에 순번 120행이 모두 만들어졌고 문서 높이는 22,724px였다. 최신 다섯 행과 수신 건수를 먼저 보여 주고, 같은 시도의 과거 순번과 원본은 키보드로 펼쳐 확인할 수 있게 한다. [변경 전 화면](ops/evidence/product/long-submitted-history-before-windows/submitted-history-390.png) · [실제 HTTP·화면·순서](ops/evidence/product/long-submitted-history-before-windows/result.json)
 
