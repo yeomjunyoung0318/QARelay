@@ -1,0 +1,117 @@
+{
+  "startedAt": "2026-12-02T00:06:09.040Z",
+  "windows": "10.0.26200",
+  "priorEvidence": "ev-previous-checkout",
+  "provider": "현재 원본을 인용하고 판정 한 줄만 반대로 돌려주는 루프백 합성 어댑터",
+  "preparedRequests": [
+    {
+      "path": "/v1/summaries",
+      "sha": "2222222222222222222222222222222222222222",
+      "allowedIds": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ]
+    },
+    {
+      "path": "/v1/summaries",
+      "sha": "2222222222222222222222222222222222222222",
+      "allowedIds": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ]
+    }
+  ],
+  "productSha": "50dcda0f69e06a1f034f80c3ff197f71ecc1761b",
+  "backendSha": "50dcda0f69e06a1f034f80c3ff197f71ecc1761b",
+  "priorSha": "1111111111111111111111111111111111111111",
+  "browser": "Chrome/158.0.8127.107",
+  "healthy": {
+    "mode": "데모 요약",
+    "displaysPriorCitation": false,
+    "review": "검토 보류",
+    "sha": "2222222222222222222222222222222222222222",
+    "reviewedAt": "2026-01-12T10:06:00Z",
+    "checks": 7,
+    "sources": [
+      "ev-browser",
+      "ev-checkout-blocked",
+      "ev-coverage",
+      "ev-keyboard",
+      "ev-report",
+      "ev-unit",
+      "ev-visual"
+    ]
+  },
+  "statement": {
+    "phase": "after",
+    "wrongLine": "백엔드 판정 · 검토 가능",
+    "plain": {
+      "mode": "unavailable",
+      "reviewState": "on_hold",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "sha": "2222222222222222222222222222222222222222",
+      "sources": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ],
+      "wrongLinePresent": false
+    },
+    "window": {
+      "review": "검토 보류",
+      "sha": "2222222222222222222222222222222222222222",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "mode": "요약 미제공",
+      "wrongLinePresent": false,
+      "sources": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ]
+    },
+    "file": {
+      "name": "qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt",
+      "bytes": 1080,
+      "sha256": "8f50f28601e216f97680c7befe1f95e7327e4ea20be01465756a804a02dcf05f",
+      "wrongLinePresent": false,
+      "currentSources": 7
+    }
+  },
+  "restored": {
+    "mode": "데모 요약",
+    "displaysPriorCitation": false,
+    "review": "검토 보류",
+    "sha": "2222222222222222222222222222222222222222",
+    "reviewedAt": "2026-01-12T10:06:00Z",
+    "checks": 7,
+    "sources": [
+      "ev-browser",
+      "ev-checkout-blocked",
+      "ev-coverage",
+      "ev-keyboard",
+      "ev-report",
+      "ev-unit",
+      "ev-visual"
+    ]
+  },
+  "verified": true,
+  "finishedAt": "2026-12-02T00:06:14.123Z"
+}
