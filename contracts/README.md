@@ -14,6 +14,8 @@ Windows에서 세 프로세스를 각각 루프백에 바인딩한다. 기본 �
 
 데모 실행기의 `--without-ai` 또는 환경 변수 `QA_AI_ENABLED=0`은 프론트와 백엔드만 시작한다. 이때 보고서는 `summaryMode: "unavailable"`과 같은 PR·SHA의 판정, 원본을 반환한다. 백엔드는 이 모드에서 AI 주소·포트·연결 및 응답 기한을 사용하지 않는다. 프론트와 백엔드의 포트·데이터 설정은 계속 적용된다. 기본값 또는 `QA_AI_ENABLED=1`로 시작하면 설정된 로컬 AI 연결을 검증한다. [Windows의 두 시작 실패](../ops/evidence/product/disabled-ai-settings-before.json)
 
+기동 안내와 `--smoke`는 프론트를 통해 PR 목록과 PR 42의 일반 보고서를 한 번씩 조회한다. 목록에서 42의 대상 SHA를 확인하고 보고서의 PR·SHA가 일치할 때 그 보고서의 `reviewState`와 `summaryMode`를 한 줄에 표시한다. 두 조회 사이에 관찰이 들어와도 콘솔 판정은 실제로 받은 보고서와 일치해야 한다. 목록에 해당 PR이 없거나 보고서의 대상·판정·요약 모드를 확인할 수 없으면 기동 검증은 실패한다. 이력은 사용자가 보드에서 열 때 조회한다. [기동 중 결제 검사 통과와 기존 DB의 응답량](../ops/evidence/product/launcher-review-before.json)
+
 응답 객체의 필드·열거값·필수 여부는 [v1.schema.json](v1.schema.json)의 이름 있는 정의를 따른다. JSON은 UTF-8이다. 모든 시각은 UTC이고 커밋은 소문자 40자리 전체 SHA다. 오류는 `{schemaVersion: 1, error: "..."}` 형태다.
 
 | 서버 | 메서드와 경로 | 성공 응답 |

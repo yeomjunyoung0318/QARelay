@@ -1,0 +1,114 @@
+{
+  "product": "1864e262bb06a05a107ca954537cc544bd9f8baa",
+  "phase": "before",
+  "windows": "10.0.26200",
+  "python": "3.12.10",
+  "startedAt": "2026-12-02T05:39:23.202713+00:00",
+  "samplesPerCase": 1,
+  "cases": [
+    {
+      "case": "fresh",
+      "persistedOlderEvents": 0,
+      "finalHistory": 8,
+      "launcherLine": "http://127.0.0.1:53489/  PR 42 · on_hold · 데모 요약",
+      "matchesReport": true,
+      "launcherRequests": [
+        {
+          "method": "GET",
+          "path": "/api/prs/42",
+          "httpStatus": 200,
+          "bytes": 3429,
+          "historyRows": 8,
+          "historyIds": 0,
+          "reviewState": "on_hold",
+          "headSha": "2222222222222222222222222222222222222222"
+        },
+        {
+          "method": "GET",
+          "path": "/api/prs/42/handoff",
+          "httpStatus": 200,
+          "bytes": 2703,
+          "historyRows": 0,
+          "historyIds": 0,
+          "reviewState": "on_hold",
+          "headSha": "2222222222222222222222222222222222222222"
+        }
+      ],
+      "collectorReceipts": []
+    },
+    {
+      "case": "returning",
+      "persistedOlderEvents": 2048,
+      "finalHistory": 2056,
+      "launcherLine": "http://127.0.0.1:53500/  PR 42 · on_hold · 데모 요약",
+      "matchesReport": true,
+      "launcherRequests": [
+        {
+          "method": "GET",
+          "path": "/api/prs/42",
+          "httpStatus": 200,
+          "bytes": 491173,
+          "historyRows": 2056,
+          "historyIds": 0,
+          "reviewState": "on_hold",
+          "headSha": "2222222222222222222222222222222222222222"
+        },
+        {
+          "method": "GET",
+          "path": "/api/prs/42/handoff",
+          "httpStatus": 200,
+          "bytes": 2703,
+          "historyRows": 0,
+          "historyIds": 0,
+          "reviewState": "on_hold",
+          "headSha": "2222222222222222222222222222222222222222"
+        }
+      ],
+      "collectorReceipts": []
+    },
+    {
+      "case": "collect",
+      "persistedOlderEvents": 0,
+      "finalHistory": 9,
+      "launcherLine": "http://127.0.0.1:53511/  PR 42 · on_hold · 요약 미제공",
+      "matchesReport": false,
+      "launcherRequests": [
+        {
+          "method": "GET",
+          "path": "/api/prs/42",
+          "httpStatus": 200,
+          "bytes": 3429,
+          "historyRows": 8,
+          "historyIds": 0,
+          "reviewState": "on_hold",
+          "headSha": "2222222222222222222222222222222222222222"
+        },
+        {
+          "method": "GET",
+          "path": "/api/prs/42/handoff",
+          "httpStatus": 200,
+          "bytes": 808,
+          "historyRows": 0,
+          "historyIds": 0,
+          "reviewState": "reviewable",
+          "headSha": "2222222222222222222222222222222222222222"
+        }
+      ],
+      "collectorReceipts": [
+        {
+          "httpStatus": 201,
+          "receipt": {
+            "schemaVersion": 1,
+            "eventId": "event-checkout-pass",
+            "result": "accepted"
+          }
+        }
+      ]
+    }
+  ],
+  "passed": 3,
+  "failed": 0,
+  "skipped": 0,
+  "notRun": 0,
+  "finishedAt": "2026-12-02T05:39:25.788970+00:00"
+}

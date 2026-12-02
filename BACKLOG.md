@@ -75,6 +75,8 @@
 
 - [x] RE-45 운영 CLI에서 PR 42 보고서를 만들 때 요약 서버가 반환한 503, 잘못된 인용을 담은 200, 응답 전 연결 종료, 복구 후 정상 200을 확인했다. 연결이 끝난 경우 HTTP 상태는 비어 있었다. 보고서 4건은 모두 HTTP 200·검토 보류·현재 원본 7개였고 이전 파일의 추적 15개도 열렸다. [변경 전](ops/evidence/observability/summary-upstream-status-before.json) · [Windows 네 사례의 실제 추적](ops/evidence/observability/summary-upstream-status-after.json)
 
+- [ ] RE-46 실행기가 PR 42를 조회하는 사이 결제 통과가 들어오자 보고서는 검토 가능이었지만 콘솔에 검토 보류가 남았다. 기존 이력 2,056건이면 최초 상태 안내에 491,173바이트가 전송됐다. PR 목록과 같은 SHA의 보고서로 기동을 확인하고, 현재 판정·요약을 그 보고서에서 표시한다. 새 DB·이력이 누적된 DB·기동 중 수집에서 콘솔, 실제 응답량과 원래 이력을 대조한다. [Windows 변경 전 세 사례](ops/evidence/product/launcher-review-before.json)
+
 ## 측정할 항목
 - 합성 검증 세트에서 필수 검사 스킵·미실행·이전 SHA를 잘못 통과시킨 건수 / 대상 건수
 - 같은 CI 이벤트를 중복 전달했을 때 중복 반영 건수 / 이벤트 건수
