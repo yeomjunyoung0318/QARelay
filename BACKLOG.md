@@ -61,7 +61,7 @@
 
 - [x] RE-38 PR 42의 미해결 항목 6개 모두 해당 문장에서 원본을 열 수 있다. Windows에서 결제 검사 인용을 Enter로 열면 같은 PR·SHA의 환경 차단 원본을 한 번 조회하고 Escape로 해당 인용에 돌아왔다. 이전 서버의 잘못된 인용은 화면·파일 모두 0개였다. [변경 전](ops/evidence/product/inline-citations-before.json) · [세 서비스 인수](ops/evidence/product/inline-citations-after.json) · [이전 서버](ops/evidence/product/inline-citations-previous-server.json)
 
-- [ ] RE-39 검사 결과 탭에서 PR 48의 현재 검사 네 개를 보는 데 이력 2,052건 전체와 보드 488,853바이트를 내려받았다. 현재 검사와 이벤트 ID로 첫 응답을 48,885바이트 이하로 줄인다. 같은 화면에서 재실행할 때 동시 수집한 1건을 정확히 알리고 이력 탭에서 이전 SHA 원본을 열 수 있어야 한다. 이전 서버와 기존 전체 Board 호출도 확인한다. [변경 전 실측](ops/evidence/observability/checks-first-before.json) · [공통 계약](contracts/README.md#검사-결과-탭의-첫-조회)
+- [x] RE-39 PR 48의 검사 첫 응답이 488,853→38,240바이트, PR 49는 1,973→1,056바이트가 됐다. Windows에서 새 서버와 이전 서버 모두 화면을 연 뒤 수집된 이전 SHA 이벤트 1건을 재실행 결과에 반영했고, 전체 이력 2,053건에서 이전 원본을 열었다. 기본 PR 42의 일곱 상태와 검토 보류도 일치했다. [변경 전](ops/evidence/observability/checks-first-before.json) · [새 제품](ops/evidence/observability/checks-first-after/result.json) · [이전 서버](ops/evidence/observability/checks-first-previous-server/result.json)
 
 - [ ] RE-40 PR 42에서 ‘필수만·환경 차단’으로 결제 검사 한 행을 골라도 같은 주소를 새 Windows 브라우저 프로필에서 열면 일곱 행이 표시됐다. 조건과 PR을 주소에 보존해 다음 담당자가 현재 일치하는 행을 바로 본다. 선택 시 요청 0건, 필터를 적용한 상태에서 차단이 해소된 후 같은 주소를 새로 열면 행 0개·검토 가능을 확인한다. [두 프로필의 실측](ops/evidence/product/check-filter-link-before.json) · [화면 주소 계약](contracts/README.md#담당자에게-필터가-적용된-검사-화면-전달)
 

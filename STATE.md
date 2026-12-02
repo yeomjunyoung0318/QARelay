@@ -1,6 +1,6 @@
 # 프로젝트 상태
 
-- RE-01~38의 로컬 인수를 완료했다. RE-39는 검사 첫 화면 전송량, RE-40은 검사 필터 주소, RE-41은 보고서에서 서로 다른 판정이 표시되는 문제를 다룬다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- RE-01~39의 로컬 인수를 완료했다. RE-40은 다른 담당자에게 전달하는 검사 필터 주소를, RE-41은 보고서 요약과 백엔드 판정이 어긋나는 경우를 다룬다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -158,3 +158,5 @@
 | 2026-12-02 09:03 KST | task_37cf66da215b · ctx_9b7884561dac / task_3191d5500cf1 · ctx_3530a0914604 | 453f674 → 9cbb901 | 프론트 168개 통과, 실패·스킵·취소 0. 신·구 서버의 검사 탭, 전체 이력, 재실행 전후 ID 비교를 검토해 프론트와 백엔드를 통합했다. RE-30 전환 회귀는 이전 8544516과 제품 9cbb901에서 각각 6/6 통과했다. 검사 탭만 새 쿼리를 사용하고 다른 PR로 갈 때 탭과 원본 귀속을 유지했다. [새 제품의 네 전환](ops/evidence/product/pr-view-switch-checks-overview.json) | 독립 워커의 최종 제품 SHA 질문에 9cbb901145324bd95c5ef36a0832c7058d92a8c5를 전달했다. 두 제품 조합의 실제 바이트와 PR 42 일곱 상태를 대조한다. |
 | 2026-12-02 09:04 KST | task_8e9c3e6aa303 · ctx_c16eb75f9eba | 453f674 → 9cbb901 | 기존 프론트의 깨끗한 HEAD, 네이티브 Win32NT, 이번 turn_context와 실제 기동 설정의 Astra Max를 대조해 RE-40 필터 주소 구현을 승인했다. | 두 개의 별도 Windows 프로필로 주소를 전달하고 새 수집 후 다시 연 결과를 확인 |
 | 2026-12-02 09:06 KST | task_e6fbc3070a76 · ctx_d5f42d50ce4a 및 총괄 | 6e041a4 → 50dcda0 | 백엔드 HTTP 불일치 16건과 정상 8건, 전체 80개·계약 198개 통과. 백엔드만 수정된 통합 제품에서도 일반 HTTP, Windows 화면과 저장 파일의 반대 판정은 0건이었다. 보류·기준 시각·원본 7개 및 정상 어댑터 복구를 확인했다. [HTTP·Chrome](ops/evidence/product/summary-review-statement-backend.json) · [실제 파일](ops/evidence/product/summary-review-statement-backend.txt) | RE-39 독립 결과 통합, RE-40 프론트 후 RE-41 이전 백엔드 호환과 최종 제품 인수 |
+| 2026-12-02 09:08 KST | task_3191d5500cf1 · ctx_3530a0914604 및 총괄 | 9cbb901 · a877797 → c28554c | Windows 독립 인수 2개 통과, 실패·스킵·미실행 0개. PR 48은 488,853→38,240바이트, PR 49는 1,973→1,056바이트였다. 두 서버 모두 재실행 POST 한 번으로 새 이벤트 1건·이력 2,053건을 표시했고 이전 SHA의 원본이 일치했다. PR 42에는 일곱 상태, 이력 ID 8건, 검토 보류가 표시됐다. [새 제품](ops/evidence/observability/checks-first-after/result.json) · [같은 프론트와 이전 서버](ops/evidence/observability/checks-first-previous-server/result.json) | 기존 RE-40 프론트 제출을 검토한 뒤 최종 SHA를 독립 검증 워커에 전달 |
+| 2026-12-02 09:10 KST | task_1c515e0fc000 · ctx_9cd58719e0e6 | a877797 → c28554c | 변경 없는 기존 검증 브랜치의 HEAD와 fast-forward 경로, 네이티브 Win32NT, 이번 스레드와 실제 기동 설정의 Astra Max를 대조해 두 프로필의 RE-40 인수 준비를 승인했다. | `node tests/e2e/multiple-pr.mjs --target <프론트 통합 SHA> --filter-link after` |
