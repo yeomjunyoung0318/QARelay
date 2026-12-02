@@ -1,0 +1,126 @@
+{
+  "startedAt": "2026-12-02T05:25:04.771Z",
+  "platform": "Win32NT",
+  "windows": "10.0.26200",
+  "node": "v26.13.1",
+  "cases": [
+    {
+      "id": "multi-start",
+      "status": "passed",
+      "observed": {
+        "ports": {
+          "frontend": 60459,
+          "backend": 60460,
+          "ai": 60461
+        },
+        "pids": {
+          "ai": 57108,
+          "backend": 50348,
+          "frontend": 12376
+        }
+      },
+      "ms": 2109.4
+    },
+    {
+      "id": "reset-filters",
+      "status": "passed",
+      "observed": {
+        "phase": "after",
+        "receipt": {
+          "schemaVersion": 1,
+          "eventId": "event-checkout-pass",
+          "result": "accepted"
+        },
+        "start": {
+          "url": "/?pr=42&scope=required&status=environment_blocked",
+          "pr": "PR #42",
+          "sha": "2222222222222222222222222222222222222222",
+          "review": "검토 가능",
+          "scope": "required",
+          "status": "environment_blocked",
+          "historyLength": 3,
+          "rows": [],
+          "empty": true,
+          "emptyMessage": "조건에 맞는 검사가 없습니다.필터 해제"
+        },
+        "actions": [
+          {
+            "control": "필터 해제",
+            "tabs": 10,
+            "keys": [
+              "Space"
+            ]
+          }
+        ],
+        "cleared": {
+          "url": "/?pr=42",
+          "pr": "PR #42",
+          "sha": "2222222222222222222222222222222222222222",
+          "review": "검토 가능",
+          "scope": "all",
+          "status": "all",
+          "historyLength": 3,
+          "rows": [
+            [
+              "unit-tests",
+              "통과"
+            ],
+            [
+              "checkout-flow",
+              "통과"
+            ],
+            [
+              "report-format",
+              "실패"
+            ],
+            [
+              "accessibility",
+              "건너뜀"
+            ],
+            [
+              "browser-compat",
+              "미실행"
+            ],
+            [
+              "visual",
+              "진행 중"
+            ],
+            [
+              "coverage",
+              "미확인"
+            ]
+          ],
+          "empty": false,
+          "emptyMessage": null
+        },
+        "filterRequests": [],
+        "historyEvents": 9
+      },
+      "ms": 272
+    },
+    {
+      "id": "cleanup",
+      "status": "passed",
+      "errors": [],
+      "browserExit": 0
+    }
+  ],
+  "targetCommit": "be05e3ff7712999401c49619e5f21709d06415be",
+  "python": "Python 3.12.10",
+  "browser": {
+    "browser": "Chrome/158.0.8127.107",
+    "platform": "Win32",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "viewport": [
+      1440,
+      1000
+    ]
+  },
+  "counts": {
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "not_run": 0
+  },
+  "finishedAt": "2026-12-02T05:25:08.240Z"
+}

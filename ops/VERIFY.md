@@ -401,3 +401,13 @@ Chrome에서 원본을 선택할 때 `ev-rank-seq-passed`와 `ev-rank-attempt-la
 ```powershell
 node tests/e2e/evidence-switch.mjs --target daa9655a38d795d847254ca6e1c9bbaf226c7a2a --history-ranks after
 ```
+
+## RE-44 빈 필터 결과에서 전체 검사로 복귀
+
+Windows Chrome 158의 390px 화면에서 세 로컬 서비스를 기동해 PR 42의 결제 검사 통과를 먼저 수집했다. 전달받은 필수·환경 차단 주소에는 검사가 0개였다. 키보드로 **필터 해제**에 초점을 옮겨 Space를 한 번 누르자 `/?pr=42`에 전체 검사 7개가 나타났다. 이 동작의 API 요청과 추가 방문 기록은 0건이었다. 조작 전후 대상 SHA `2222222222222222222222222222222222222222`, 검토 가능 판정과 이력 9건이 일치했다. [제품 실행 기록](evidence/product/check-filter-reset-after.json) · [해제 버튼과 초점 화면](../frontend/README.md#빈-결과에서-전체-검사로-돌아가기)
+
+이전 제품에서는 선택 상자 두 개를 각각 바꾸면 요청 0건, 현재 검사 탭을 한 번 누르면 GET 2건이었다. 2026-12-02 14:25 KST, Windows NT 10.0.26200과 Python 3.12.10에서 새 제품의 준비·사용자 조작·정리 3건 통과, 실패·스킵·미실행 0건을 확인했다. [이전 제품 측정](evidence/product/check-filter-reset-before.json)
+
+```powershell
+node tests/e2e/multiple-pr.mjs --target be05e3ff7712999401c49619e5f21709d06415be --filter-reset after
+```

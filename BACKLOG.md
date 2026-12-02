@@ -67,11 +67,11 @@
 
 - [x] RE-41 PR 42의 필수 판정과 데모 요약의 표준 판정 줄이 어긋나면 보고서와 저장 파일에 요약 미제공이 표시된다. Windows 두 조합 모두 반대 판정 문구 0건, 검토 보류·기준 시각·원본 7개 유지, 정상 어댑터 복구를 확인했다. 이전 백엔드의 일반 HTTP에는 반대 문구 한 줄이 남고 새 백엔드는 요약을 미제공으로 반환한다. [변경 전 관찰](ops/evidence/product/summary-review-statement-before.json) · [두 조합의 실제 응답·다운로드](ops/VERIFY.md#re-41-보고서의-보류-판정과-요약-문구)
 
-- [ ] RE-42 PR 42에서 진행 중 다음에 도착한 통과 순번이 9007199254740993인데, 전체·제출 이력은 두 건 모두 9007199254740992로 쓰고 진행 중을 위에 표시했다. 인접한 큰 시도에서도 상위 작업 원본의 제출 이력 링크가 사라졌다. 같은 SHA에서 정확한 시도·순번으로 정렬·표시하고, 보류된 시도의 원본 한 건을 해당 주소에서 연다. [Windows 실측](ops/evidence/product/history-ranks-before.json)
+- [x] RE-42 PR 42의 전체·제출 이력에서 순번 9007199254740993 통과가 9007199254740992 진행 중보다 먼저 표시됐다. 최신 시도의 상위 작업 원본을 정확한 주소에서 열었고 보드·보고서는 검토 보류였다. 선택한 원본 2개를 각각 한 번 조회했고 자동 원본 조회 및 브라우저 POST는 0건이었다. [변경 전](ops/evidence/product/history-ranks-before.json) · [Windows 독립 인수](ops/evidence/product/history-ranks-after.json)
 
 - [x] RE-43 Windows에서 PowerShell 경고와 안내를 출력한 PR 56의 같은 SHA를 두 번 검사했다. 1차 199개 통과는 검토 가능, 2차 198개 통과·1개 실패는 검토 보류였고 원본에 첫 실패 173행이 남았다. 한 회차에 검사 본문을 한 번 실행했다. 여러 줄로 반환한 집계 한 문서도 읽었다. [변경 전](ops/evidence/ci-to-board/diagnostic-streams-before.json) · [수집·보드·원본](ops/evidence/ci-to-board/diagnostic-streams-after.json)
 
-- [ ] RE-44 PR 42의 환경 차단이 해소된 후 공유 주소의 빈 목록에서 전체 7개 검사로 돌아가려면 범위와 상태를 각각 해제해야 했다. 현재 탭을 한 번 더 누르면 목록과 보드를 다시 GET했다. 한 번의 동작으로 받은 행 7개를 다시 보여 주고, SHA·판정·키보드 초점을 보존하며 추가 API·방문 기록 0건을 확인한다. [Windows 두 복귀 경로](ops/evidence/product/check-filter-reset-before.json)
+- [x] RE-44 환경 차단이 해소된 PR 42의 빈 필터 결과에서 ‘필터 해제’를 Space로 한 번 눌러 전체 검사 7개로 돌아왔다. 추가 API·방문 기록은 0건이었고 같은 SHA·검토 가능 판정·이력 9건을 유지했다. [변경 전 두 복귀 경로](ops/evidence/product/check-filter-reset-before.json) · [Windows 제품 인수](ops/evidence/product/check-filter-reset-after.json)
 
 - [ ] RE-45 PR 42의 보고서 요청에서 요약 서버의 HTTP 503, 잘못된 인용을 실은 HTTP 200, 응답 전 연결 실패가 모두 같은 요약 오류로 기록됐다. 보고서의 판정과 원본을 유지하면서 같은 추적의 요약 호출에 실제 수신 상태를 표시하고, 응답을 받지 못한 요청과 이전 기록은 상태 미측정으로 보존한다. [Windows 보고서 4건과 호출 기록](ops/evidence/observability/summary-upstream-status-before.json)
 
