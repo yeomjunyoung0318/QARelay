@@ -1,0 +1,211 @@
+{
+  "startedAt": "2026-12-02T08:54:55.905304+00:00",
+  "finishedAt": "2026-12-02T08:55:05.674234+00:00",
+  "windows": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.10",
+  "powershell": "7.7.0",
+  "productSha": "7b643e72b38826b2952b5ec461bda7df9b664def",
+  "fixtureSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+  "phase": "after",
+  "pr": 58,
+  "requiredModule": "QARelayFixtureReceipt58",
+  "initialBoard": {
+    "headSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+    "review": "on_hold",
+    "history": 0,
+    "checkId": "contracts",
+    "required": true,
+    "status": "not_run",
+    "reason": "missing_event",
+    "attempt": null,
+    "evidenceId": null,
+    "sourceUrl": null
+  },
+  "missingModule": {
+    "bodyEntriesToDate": 0,
+    "collectorExit": 1,
+    "counts": null,
+    "receipt": {
+      "schemaVersion": 1,
+      "eventId": "event-a5ddfb130c7f4e61b2c397013b999fb6",
+      "result": "accepted"
+    },
+    "sourceSha256": "469b83760d2d6510c7af4d1de26f3ee9be98790c0ab0c709d0d4d5d43bb0aec1",
+    "current": {
+      "headSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+      "review": "on_hold",
+      "history": 1,
+      "checkId": "contracts",
+      "required": true,
+      "status": "environment_blocked",
+      "reason": "observed",
+      "attempt": 1,
+      "evidenceId": "ev-a5ddfb130c7f4e61b2c397013b999fb6",
+      "sourceUrl": "/api/evidence/ev-a5ddfb130c7f4e61b2c397013b999fb6"
+    },
+    "report": {
+      "schemaVersion": 1,
+      "prNumber": 58,
+      "headSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+      "generatedAt": "2026-12-02T08:55:00.552511Z",
+      "reviewState": "on_hold",
+      "scope": [
+        "contracts"
+      ],
+      "unverified": [
+        "contracts"
+      ],
+      "evidence": [
+        {
+          "id": "ev-a5ddfb130c7f4e61b2c397013b999fb6",
+          "sourceUrl": "/api/evidence/ev-a5ddfb130c7f4e61b2c397013b999fb6"
+        }
+      ],
+      "summaryMode": "unavailable",
+      "summary": null
+    },
+    "source": {
+      "schemaVersion": 1,
+      "prNumber": 58,
+      "headSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+      "checkId": "contracts",
+      "attempt": 1,
+      "sequence": 1,
+      "status": "environment_blocked",
+      "observedAt": "2026-12-02T08:54:59.480Z",
+      "id": "ev-a5ddfb130c7f4e61b2c397013b999fb6",
+      "kind": "check_result",
+      "executed": false,
+      "message": "PowerShell이 필수 모듈 요구사항을 충족하지 못해 계약 검사 본문을 시작하지 못했다. 진입점의 모듈 선언(QARelayFixtureReceipt58)을 확인하고, 조건을 갖춘 환경에서 같은 커밋의 수집기를 다시 실행한다."
+    }
+  },
+  "startedWithoutCounts": {
+    "bodyEntriesToDate": 1,
+    "collectorExit": 1,
+    "counts": null,
+    "receipt": {
+      "schemaVersion": 1,
+      "eventId": "event-6f1d16b9982a46c0a4ef55060bab51e1",
+      "result": "accepted"
+    },
+    "sourceSha256": "299b6a4940ec6149473e63e9d4b720065666737ac3c4effb62e8113eafea9f71",
+    "current": {
+      "headSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+      "review": "on_hold",
+      "history": 2,
+      "checkId": "contracts",
+      "required": true,
+      "status": "unknown",
+      "reason": "observed",
+      "attempt": 2,
+      "evidenceId": "ev-6f1d16b9982a46c0a4ef55060bab51e1",
+      "sourceUrl": "/api/evidence/ev-6f1d16b9982a46c0a4ef55060bab51e1"
+    },
+    "report": {
+      "schemaVersion": 1,
+      "prNumber": 58,
+      "headSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+      "generatedAt": "2026-12-02T08:55:02.595647Z",
+      "reviewState": "on_hold",
+      "scope": [
+        "contracts"
+      ],
+      "unverified": [
+        "contracts"
+      ],
+      "evidence": [
+        {
+          "id": "ev-6f1d16b9982a46c0a4ef55060bab51e1",
+          "sourceUrl": "/api/evidence/ev-6f1d16b9982a46c0a4ef55060bab51e1"
+        }
+      ],
+      "summaryMode": "unavailable",
+      "summary": null
+    },
+    "source": {
+      "schemaVersion": 1,
+      "prNumber": 58,
+      "headSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+      "checkId": "contracts",
+      "attempt": 2,
+      "sequence": 1,
+      "status": "unknown",
+      "observedAt": "2026-12-02T08:55:01.525Z",
+      "id": "ev-6f1d16b9982a46c0a4ef55060bab51e1",
+      "kind": "check_result",
+      "executed": null,
+      "message": "개별 검사 집계가 반환되지 않았다."
+    }
+  },
+  "restored": {
+    "bodyEntriesToDate": 2,
+    "collectorExit": 0,
+    "counts": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "receipt": {
+      "schemaVersion": 1,
+      "eventId": "event-765ef2a56db54ea381ad947a38f7fe31",
+      "result": "accepted"
+    },
+    "sourceSha256": "9ae9ff1d2789ef2ac1f8ec10e2f57d9d74700cb4c5e33a97b704298a49da0986",
+    "current": {
+      "headSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+      "review": "reviewable",
+      "history": 3,
+      "checkId": "contracts",
+      "required": true,
+      "status": "passed",
+      "reason": "observed",
+      "attempt": 3,
+      "evidenceId": "ev-765ef2a56db54ea381ad947a38f7fe31",
+      "sourceUrl": "/api/evidence/ev-765ef2a56db54ea381ad947a38f7fe31"
+    },
+    "report": {
+      "schemaVersion": 1,
+      "prNumber": 58,
+      "headSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+      "generatedAt": "2026-12-02T08:55:04.624163Z",
+      "reviewState": "reviewable",
+      "scope": [
+        "contracts"
+      ],
+      "unverified": [],
+      "evidence": [
+        {
+          "id": "ev-765ef2a56db54ea381ad947a38f7fe31",
+          "sourceUrl": "/api/evidence/ev-765ef2a56db54ea381ad947a38f7fe31"
+        }
+      ],
+      "summaryMode": "unavailable",
+      "summary": null
+    },
+    "source": {
+      "schemaVersion": 1,
+      "prNumber": 58,
+      "headSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+      "checkId": "contracts",
+      "attempt": 3,
+      "sequence": 1,
+      "status": "passed",
+      "observedAt": "2026-12-02T08:55:03.621Z",
+      "id": "ev-765ef2a56db54ea381ad947a38f7fe31",
+      "kind": "check_result",
+      "executed": true,
+      "message": "개별 계약 검사 1개를 실행해 통과했다."
+    }
+  },
+  "replayedFirst": {
+    "schemaVersion": 1,
+    "eventId": "event-a5ddfb130c7f4e61b2c397013b999fb6",
+    "result": "duplicate"
+  },
+  "verification": {
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "notRun": 0
+  }
+}

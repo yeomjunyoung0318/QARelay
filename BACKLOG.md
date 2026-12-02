@@ -93,7 +93,7 @@
 
 - [x] RE-54 검사·보고서에서 재실행하면 현재 검사와 전체 이벤트 ID를 한 번에 받는다. Windows Chrome에서 PR 48 보고서의 2,052건 응답은 488,853→38,240바이트였다. 검사 탭에서 이전 SHA의 이벤트가 추가되자 각각 489,099→38,271바이트, 새 이벤트 1건·이력 2,053건이었다. 이력 탭의 전체 응답과 구형 서버의 결과도 확인했다. PR 50의 대상이 바뀐 보고서는 POST 0건, 새 보고서에서 누르면 1건이었다. [두 서버의 요청·본문·이력](ops/VERIFY.md#re-54-검사와-보고서-재실행의-http-응답과-이력) · [Windows 기본 여정 38개](ops/evidence/product/re54-eef3a7d-windows/result.json)
 
-- [ ] RE-55 PR 58의 영수증 검사에서 PowerShell 필수 모듈이 없어 본문을 시작하지 못했다. 제출 원본은 이미 본문에 들어갔다가 집계를 남기지 못한 다음 회차와 똑같이 `unknown`이었다. 진입 전 환경 차단을 구분하고, 같은 SHA에서 모듈이 준비된 뒤의 실제 통과, 첫 묶음 재전송과 이전 원본을 대조한다. [Windows 수집·보드·보고서의 세 회차](ops/evidence/ci-to-board/module-requirement-before.json)
+- [x] RE-55 PR 58의 같은 SHA에서 필수 모듈 부재로 시작하지 못한 첫 검사는 `environment_blocked`·실행 안 함으로 표시했다. 모듈이 준비된 뒤 집계 없이 끝난 두 번째는 `unknown`, 실제 영수증을 검사한 세 번째는 `passed`·검토 가능이었다. 첫 묶음 재전송은 중복 영수증과 이력 3건을 유지했다. [변경 전](ops/evidence/ci-to-board/module-requirement-before.json) · [변경 후 세 회차와 재전송](ops/evidence/ci-to-board/module-requirement-after.json)
 
 - [ ] RE-56 Windows 프론트를 통해 등록되지 않은 PR과 PR 42 이력의 누락된 원본을 열었을 때, 각각의 운영 추적에 HTTP 404 한 줄만 남아 어느 조회에서 실패했는지 확인할 수 없었다. 백엔드가 선택한 공개 경로 패턴을 추적과 기존 CLI에 표시하고, 원본을 복구한 뒤의 200 및 이전 추적과 대조한다. [프론트 경유 7회와 실제 CLI 출력](ops/evidence/observability/http-route-before.json)
 

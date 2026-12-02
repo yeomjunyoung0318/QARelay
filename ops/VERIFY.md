@@ -624,3 +624,21 @@ node tests/e2e/rerun-feedback.mjs --target $product
 ```
 
 검증기 자체 회귀는 3건 통과, 실패·스킵·미실행 0건이었다. `--rerun-response after`는 쿼리 있는 POST와 `CheckOverview`, `previous-server`는 같은 URL과 전체 `Board`, `before`는 쿼리 없는 POST와 전체 `Board`를 검사한다. 프론트의 조건부 요청 본문 지원과 백엔드의 조건부 요청 지원은 각 버전의 스키마에서 독립적으로 읽는다. 이전 프론트·백엔드 한 쌍의 보고서와 검사 탭은 `node tests/e2e/report-open-cost.mjs --target $previous --rerun-response before`로 재현할 수 있다. 기존 `--checks-first` 및 `--report-rerun-read`의 단계·명령도 유지한다. [검증기 회귀](../tests/e2e/rerun-response-contract.test.mjs) · [RE-39·RE-53 명령과 이전 서버 조합](evidence/observability/README.md)
+
+## RE-55 모듈이 준비되지 않은 계약 검사
+
+Windows에서 합성 PR 58의 같은 커밋 `60b0fbe231a0fa3c656e596e1971575a2c2d175c`를 세 번 검사했다. 제품 `7b643e72b38826b2952b5ec461bda7df9b664def`의 수집기·가져오기·실제 백엔드 HTTP를 사용했다. [변경 전 Windows 기록](evidence/ci-to-board/module-requirement-before.json) · [변경 후 제출 원본·보고서·재전송](evidence/ci-to-board/module-requirement-after.json)
+
+| 회차 | 실행 환경과 검사 | 원본 상태 | 실제 실행 | 배포 검토 |
+| --- | --- | --- | --- | --- |
+| 1 | 필수 모듈 `QARelayFixtureReceipt58` 부재 | 환경 차단 | 아니요 | 보류 |
+| 2 | 모듈 준비 후 본문 진입, 집계 없이 종료 | 미확인 | 미확인 | 보류 |
+| 3 | 같은 모듈에서 영수증 검사 1개 통과 | 통과 | 예 | 가능 |
+
+첫 원본은 PowerShell의 모듈 요구사항과 같은 커밋에서 재개할 방법을 안내했다. 세 번째 검사 뒤 첫 묶음 재전송은 `duplicate`를 반환했고, 보드에는 이력 3건과 마지막 판정이 남았다. 운영 회귀 34개와 통합 시나리오 1개가 각각 통과했다. 실패·스킵·미실행은 0개였다. 검증에는 Windows 10.0.26200, PowerShell 7.7.0, Python 3.12.10과 자식 프로세스 전용 합성 모듈을 사용했다. 호스팅 CI와 실제 모델 호출은 미실행이다. [운영 회귀와 Windows 명령](ci/README.md)
+
+```powershell
+$product = '7b643e72b38826b2952b5ec461bda7df9b664def'
+$result = Join-Path ([IO.Directory]::CreateTempSubdirectory('qa-relay-pr58-').FullName) 'result.json'
+py -3 -B tests/e2e/ci-module-requirement.py --target $product --phase after --output $result
+```
