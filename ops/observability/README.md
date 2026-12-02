@@ -63,3 +63,9 @@ py -3 -B -m unittest -v ops.observability.test_trace_report ops.observability.te
 py -3 ops/observability/trace_report.py backend/examples/re06-trace.jsonl --trace-id 6655c7a93e1540e781688f8cee687fd2
 node tests/e2e/summary-upstream-status.mjs --target 1864e262bb06a05a107ca954537cc544bd9f8baa --phase after --timeline --output ops/evidence/observability/summary-upstream-status-after.json
 ```
+
+## RE-56 서버 요청의 HTTP 경로
+
+`trace_report.py <추적 파일 또는 폴더> --trace-id <ID>`의 시간순 목록에서 `httpStatus`와 `httpRoute`를 함께 읽는다. 예를 들어 404의 경로 패턴이 `/api/prs/{number}`이면 PR 조회, `/api/evidence/{id}`이면 제출 원본 조회에서 응답한 것이다. [공개 HTTP 경로 계약](../../contracts/README.md) · [변경 전 세 404의 실제 타임라인](../evidence/observability/http-route-before.json)
+
+CLI는 SERVER span에 `http.route` 속성이 정확히 하나 있고, 그 `stringValue`가 공개 패턴 일곱 개 중 하나일 때만 `httpRoute`를 출력한다. 하위 CLIENT·INTERNAL span, 미매칭 요청과 예전 기록에서는 해당 필드를 생략한다. 구체적인 PR 번호, 원본 ID와 쿼리를 담은 경로도 그대로 생략한다. ID 없이 조회하면 기존 서비스·구간별 표본 수, p50·p95, 오류 집계가 나온다. [CLI](trace_report.py) · [독립 파일 실행과 경계 회귀](test_trace_report.py)

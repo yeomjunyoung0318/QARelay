@@ -9,6 +9,13 @@ import re
 import sys
 
 
+# contracts/README.md의 백엔드 HTTP 경로 패턴이다. 수신한 원문 URL로 패턴을 만들지 않는다.
+PUBLIC_HTTP_ROUTES = {
+    "/health", "/api/prs", "/api/prs/{number}", "/api/prs/{number}/handoff",
+    "/api/evidence/{id}", "/api/events", "/api/demo/prs/{number}/rerun",
+}
+
+
 def files_at(path):
     if path.is_file():
         return [path]
@@ -48,19 +55,31 @@ def read_spans(path):
     return spans, duplicates
 
 
-def recorded_http_status(span):
+def recorded_attribute(span, key, value_type):
     attributes = span.get("attributes")
     if not isinstance(attributes, list):
         return None
     values = [attr.get("value") for attr in attributes
-              if isinstance(attr, dict) and attr.get("key") == "http.response.status_code"]
-    if len(values) != 1 or not isinstance(values[0], dict) or values[0].keys() != {"intValue"}:
+              if isinstance(attr, dict) and attr.get("key") == key]
+    if len(values) != 1 or not isinstance(values[0], dict) or values[0].keys() != {value_type}:
         return None
-    value = values[0]["intValue"]
+    return values[0][value_type]
+
+
+def recorded_http_status(span):
+    value = recorded_attribute(span, "http.response.status_code", "intValue")
     # OTLP JSON은 64비트 정수를 십진 문자열로도 전달한다.
     if isinstance(value, str) and re.fullmatch(r"-?[0-9]{1,19}", value):
         value = int(value)
     return value if type(value) is int and -(2**63) <= value < 2**63 else None
+
+
+def recorded_http_route(span):
+    kind = span.get("kind")
+    if type(kind) is not int or kind != 2:  # OTLP SpanKind.SERVER
+        return None
+    route = recorded_attribute(span, "http.route", "stringValue")
+    return route if isinstance(route, str) and route in PUBLIC_HTTP_ROUTES else None
 
 
 def summarize(spans, duplicates, trace_id):
@@ -82,6 +101,9 @@ def summarize(spans, duplicates, trace_id):
             http_status = recorded_http_status(item)
             if http_status is not None:
                 row["httpStatus"] = http_status
+            http_route = recorded_http_route(item)
+            if http_route is not None:
+                row["httpRoute"] = http_route
             timeline.append(row)
     measurements = []
     for (service, name), values in sorted(by_name.items()):
