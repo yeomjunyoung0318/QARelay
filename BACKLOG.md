@@ -103,7 +103,7 @@
 
 - [x] RE-59 PR 42의 이전 결제 SHA를 가리키는 표준 요약 줄은 일반 HTTP에서 최신 백엔드 0건·이전 백엔드 1건, 두 Windows 화면과 다운로드에서 모두 0건이었다. 이전 서버가 보낸 2월 30일도 화면과 파일에서 제외됐다. 세 사례에서 검토 보류·원본 7개와 정상 어댑터 복구를 확인했다. [변경 전 응답과 다운로드](ops/evidence/product/handoff-citations/re59-before/result.json) · [제품 인수와 재현](ops/VERIFY.md#re-59-요약에-적힌-prsha기준-시각)
 
-- [ ] RE-60 같은 SHA에 관찰 2,052건이 쌓인 PR 54에서 보고서의 SQLite 조회는 첫 행을 준비할 때까지 진행 콜백이 30,809회 호출됐다. 일반·상세 보고서가 수신 순서를 지키면서 첫 행까지의 호출을 4분의 1 이하로 줄이는지 검증한다. 이전 DB의 이력·판정·원본, PR 55의 4행 대조군, 저장 공간과 수집 비용도 확인한다. [변경 전 제품 실측](ops/evidence/observability/report-query-order-before.json)
+- [x] RE-60 같은 SHA의 관찰 2,052건에서 일반·상세 보고서의 SQLite 진행 콜백이 첫 행까지 30,809→30회, 끝까지 55,423→26,696회로 줄었다. 이전 DB의 수신 순서와 두 보고서의 기준 시각·검사 결과·원본이 일치했다. 인덱스 추가로 시험 DB는 110,592바이트 커졌다. HTTP 지연은 회차에 따라 증가와 감소가 모두 관찰됐다. [변경 전](ops/evidence/observability/report-query-order-before.json) · [통합 후](ops/evidence/observability/report-query-order-after.json) · [저장·수집 비용](backend/README.md#re-60-현재-sha-보고서의-sqlite-수신-순서)
 
 - [ ] RE-61 운영 측정 도중 보고서 요청이 502가 되자 이미 완료된 이벤트 수신(201)과 보드 조회(200)의 시간이 함께 사라졌다. 먼저 완료된 단계의 시간과 실제 실패 지점을 기록하고, 같은 DB로 복구한 뒤 각 단계 p50·p95의 표본 수와 이력·원본을 대조한다. [세 중단 지점과 복구 실측](ops/evidence/observability/flow-interruption-before.json)
 
