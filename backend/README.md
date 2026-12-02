@@ -86,7 +86,7 @@ HTTP 진입점은 유효한 `traceparent`의 trace ID와 부모 span ID를 이�
 
 | 고정 span 이름 | 실제 측정 구간과 허용 속성 |
 | --- | --- |
-| `qa.http.request` | GET·POST 처리와 응답 쓰기. `http.request.method`, `http.response.status_code`를 기록한다. 400 이상, 응답 쓰기 중단, 처리 예외는 오류다. |
+| `qa.http.request` | GET·POST 처리와 응답 쓰기. `http.request.method`, `http.response.status_code`와 매칭된 공개 경로의 `http.route`를 기록한다. 400 이상, 응답 쓰기 중단, 처리 예외는 오류다. |
 | `qa.events.collect` | 검증을 거친 이벤트의 SQLite 수집 트랜잭션. `qa.ingest.source`는 `event` 또는 `demo_rerun`이다. `qa.ingest.result`는 `accepted`, `duplicate`, 배치의 `mixed`·`empty`, 또는 `conflict`다. 성공한 트랜잭션에만 `qa.ingest.accepted`와 `qa.ingest.duplicate` 건수를 기록한다. |
 | `qa.release.evaluate` | 이력 조회부터 대상 SHA의 최신 시도 선택, 파일 확인, 판정까지. `qa.review.state`는 보드의 검토 상태, `qa.checks.environment_blocked`는 현재 보드의 필수·선택 검사 중 환경 차단 건수다. |
 | `qa.handoff.build` | 보고서에 쓸 보드 조회, 선택적 AI 호출, 결과와 원본 링크 조립. `qa.summary.enabled`는 호출 설정을 나타내는 불리언이고 `qa.summary.mode`는 응답의 `demo` 또는 `unavailable`이다. |
@@ -669,6 +669,32 @@ PR 42는 첫 재실행에서 `event-checkout-pass`가 추가돼 8건에서 9건�
 
 ```powershell
 py -3 -m unittest discover -s backend/tests -k test_check_overview -k test_rerun_target -k test_event_http -k test_detailed_handoff_only_for_one_checks -v
+py -3 -m unittest discover -s backend/tests -v
+pwsh -NoProfile -File contracts/Test-Contracts.ps1
+```
+
+## RE-56 HTTP 추적에서 404가 발생한 경로 구분하기
+
+로컬 파일 추적을 켜면 GET·POST 핸들러가 공개 경로와 일치한 시점에 그 요청의 `qa.http.request` SERVER span에 `http.route`를 기록한다. 값은 계약의 경로 패턴이다. 예를 들어 미등록 PR의 404는 `/api/prs/{number}`, 제출한 원본 파일이 사라졌을 때의 404는 `/api/evidence/{id}`다. 요청 메서드에 맞는 경로가 없으면 속성을 생략한다. [공통 HTTP 계약](../contracts/README.md#요약-호출의-http-상태와-보고서-상태)
+
+`src/http_api.py`의 GET·POST 분기가 `src/http_routes.py`의 패턴으로 요청을 선택한다. 번호·본문 검증과 리소스 조회보다 먼저 패턴을 기록하므로 400·404·409·412·500에서도 어떤 경로가 요청을 처리했는지 알 수 있다. `src/otlp_file.py`는 같은 일곱 패턴을 SERVER span의 문자열 값으로만 내보낸다. 검사 판정·수집·보고서·요약 CLIENT span은 각각의 기존 속성을 사용한다.
+
+Windows 11 빌드 26200, PowerShell 7.7.0, Python 3.12.10에서 변경 전 제품 `eef3a7d45e5909dcd8df6a3658f32a80976cdc50`과 계약 커밋 `5ddd1da51896d94822338b2b06758f9916d227b0` 기반 수정본을 독립 백엔드 HTTP로 대조했다. 격리한 SQLite와 합성 원본 사본을 사용했다. 기준 사례 일곱 건의 상태와 JSON 문서가 모두 일치했다. [변경 전 프론트·백엔드·CLI 기록](../ops/evidence/observability/http-route-before.json)
+
+| GET 관찰 | HTTP | 수정 후 SERVER의 `http.route` |
+| --- | ---: | --- |
+| PR 42 검사 요약, 원본 복원 뒤 같은 요약 | 200 두 번 | `/api/prs/{number}` |
+| 제출 원본 `ev-unit`, 복원 뒤 같은 원본 | 200 두 번 | `/api/evidence/{id}` |
+| 미등록 PR 59 | 404 | `/api/prs/{number}` |
+| `ev-unit` 파일 일시 부재 | 404 | `/api/evidence/{id}` |
+| 미정의 경로 | 404 | 속성 생략 |
+
+경로가 기록된 요청은 0/7건에서 6/7건이 됐다. 두 버전 모두 SERVER 7건과 판정 2건을 기록했다. 복원 후 PR 42는 이력 8건, `on_hold`, 기준 시각 `2026-01-12T10:06:00Z`였다. 별도 동시 요청에서는 첫 보고서가 요약 응답을 기다리는 동안 두 번째 보고서와 원본 조회를 끝냈다. 두 보고서는 보고서 패턴을, 원본 조회는 원본 패턴을 각자의 trace에 남겼다. 요약 CLIENT를 포함해 하위 span에 기록된 `http.route`는 0건이었다.
+
+저장소 루트의 PowerShell에서 다음 명령으로 공개 경로 일곱 개, 오류, 동시 요청과 무추적 설정을 재현한다. 추적 집중 17개, 백엔드 전체 92개, 공통 계약 198개가 통과했다. 실패와 스킵은 각 0개였다. 운영 CLI와 프론트 제품 인수는 별도 담당이며, 호스팅 CI와 실제 모델은 미실행이다.
+
+```powershell
+py -3 -m unittest discover -s backend/tests -k test_http_route -k test_otlp_http -v
 py -3 -m unittest discover -s backend/tests -v
 pwsh -NoProfile -File contracts/Test-Contracts.ps1
 ```

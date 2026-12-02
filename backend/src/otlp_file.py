@@ -9,6 +9,8 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field
 from threading import Lock
 
+from .http_routes import HttpRoute
+
 
 SERVICE = "qa-relay-backend"
 SPAN_KINDS = {
@@ -20,6 +22,7 @@ SPAN_KINDS = {
 }
 TEXT_ATTRIBUTES = {
     "http.request.method": {"GET", "POST"},
+    "http.route": {route.value for route in HttpRoute},
     "qa.ingest.source": {"event", "demo_rerun"},
     "qa.ingest.result": {"accepted", "duplicate", "mixed", "empty", "conflict"},
     "qa.review.state": {"on_hold", "reviewable"},
@@ -114,7 +117,7 @@ class LocalTraceFile:
                 "traceId": batch.trace_id, "spanId": span_id, "name": name,
                 "kind": SPAN_KINDS[name], "flags": 1,
                 "startTimeUnixNano": start, "endTimeUnixNano": end,
-                "attributes": otlp_attributes(result.attributes),
+                "attributes": otlp_attributes(result.attributes, span_name=name),
                 "status": {"code": 2 if result.failed else 1},
             }
             if parent is not None:
@@ -148,9 +151,11 @@ class LocalTraceFile:
                 self.write_failed = False
 
 
-def otlp_attributes(values):
+def otlp_attributes(values, *, span_name=None):
     attributes = []
     for key, value in values.items():
+        if key == "http.route" and span_name != "qa.http.request":
+            continue
         if key in INTEGER_ATTRIBUTES and type(value) is int and value >= 0:
             encoded = {"intValue": str(value)}
         elif key == "qa.summary.enabled" and type(value) is bool:

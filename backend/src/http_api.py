@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs
 
+from .http_routes import HttpRoute
 from .ingest.event_store import EventConflict
 from .relay import EvidenceUnavailable, InvalidEvidence, NotFound, RerunTargetChanged
 from .settings import LOOPBACK
@@ -47,35 +48,36 @@ class RelayHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         self.respond(self.post_resource)
 
-    def get_resource(self, path):
+    def get_resource(self, path, span):
         path, _, query = path.partition("?")
         relay = self.server.relay
-        if path == "/health":
+        if HttpRoute.HEALTH.match(path, span):
             return JsonResponse(200, {"status": "ok"})
-        if path == "/api/prs":
+        if HttpRoute.PR_LIST.match(path, span):
             return JsonResponse(200, relay.pr_list())
-        match = re.fullmatch(r"/api/prs/([^/]+)(/handoff)?", path)
+        match = HttpRoute.BOARD.match(path, span)
         if match:
             number = pr_number(match[1])
-            include_checks = includes_checks(query)
-            if match[2]:
-                document, reviewed_at = relay.handoff_with_reviewed_at(number, include_checks=include_checks)
-                return JsonResponse(200, document, reviewed_at=reviewed_at)
-            if include_checks:
+            if includes_checks(query):
                 return JsonResponse(200, relay.check_overview(number))
             return JsonResponse(200, relay.board(number))
-        match = re.fullmatch(r"/api/evidence/([^/]+)", path)
+        match = HttpRoute.HANDOFF.match(path, span)
+        if match:
+            number = pr_number(match[1])
+            document, reviewed_at = relay.handoff_with_reviewed_at(number, include_checks=includes_checks(query))
+            return JsonResponse(200, document, reviewed_at=reviewed_at)
+        match = HttpRoute.EVIDENCE.match(path, span)
         if match:
             return JsonResponse(200, relay.evidence(match[1]))
         raise NotFound("경로를 찾을 수 없습니다.")
 
-    def post_resource(self, path):
+    def post_resource(self, path, span):
         path, _, query = path.partition("?")
         relay = self.server.relay
-        if path == "/api/events":
+        if HttpRoute.EVENTS.match(path, span):
             receipt = relay.collect(self.read_json())
             return JsonResponse(201 if receipt["result"] == "accepted" else 200, receipt)
-        match = re.fullmatch(r"/api/demo/prs/([^/]+)/rerun", path)
+        match = HttpRoute.RERUN.match(path, span)
         if match:
             number = pr_number(match[1])
             expected_sha = expected_rerun_sha(self.read_json(optional=True))
@@ -104,14 +106,14 @@ class RelayHandler(BaseHTTPRequestHandler):
     def respond(self, route):
         with self.server.relay.traces.request(self.headers.get_all("traceparent", [])) as span:
             span.attributes["http.request.method"] = self.command
-            response = self.route_response(route)
+            response = self.route_response(route, span)
             span.attributes["http.response.status_code"] = response.status
             sent = self.write_json(response)
             span.failed = response.status >= 400 or not sent
 
-    def route_response(self, route):
+    def route_response(self, route, span):
         try:
-            return route(self.path)
+            return route(self.path, span)
         except tuple(ERROR_STATUS) as error:
             return JsonResponse(ERROR_STATUS[type(error)], error_document(str(error)))
         except sqlite3.OperationalError as error:
