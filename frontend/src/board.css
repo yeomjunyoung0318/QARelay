@@ -25,7 +25,7 @@ dialog[open] {
   color: var(--bs-body-color);
 }
 dialog::backdrop { background: rgba(var(--bs-dark-rgb), .45); }
-.evidence-message { white-space: pre-wrap; }
+.evidence-message, .summary-text { white-space: pre-wrap; }
 .checks-table th, .checks-table td { padding: .75rem 1rem; }
 .checks-table tr:last-child > td { border-bottom: 0; }
 .status-badge { white-space: normal; }

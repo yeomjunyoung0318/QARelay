@@ -224,6 +224,32 @@ node --test --test-concurrency=1 frontend/test/*.test.mjs
 
 계약 커밋 `8544516`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.107에서 인용 대조 21건이 각각 실제 파일을 내려받아 통과했다. 저장 집중 검사는 이를 포함해 29개, 프론트 전체는 133개 통과였고 실패·스킵·취소는 0개였다.
 
+#### 요약 본문과 목록 항목의 줄 구분
+
+요약 본문, 미해결 항목, 다음 단계에서 서버가 LF 또는 CRLF로 나눈 줄을 그대로 읽을 수 있다. PR 42의 기본 데모는 대상·판정·검사 범위와 두 필수 검사 관찰을 본문 다섯 줄로 보낸다. 긴 줄은 좁은 창에서 감기고, 줄 안의 대괄호 인용은 기존 원본 링크로 열린다. [보고서 계약](../contracts/README.md#보고서와-ai-입력) · [기존 화면에서 다섯 줄이 한 줄로 합쳐진 기록](../ops/evidence/product/summary-lines-before/result.json)
+
+보고서에는 The Bootstrap Authors의 Dashboard 5.3.8 카드와 목록을 사용한다. 줄 구분은 요약의 문단과 목록 항목에 적용하며, 저장은 검증한 원문으로 UTF-8 파일을 만든다. [보고서 화면](src/features/handoff/report.mjs) · [화면 스타일](src/board.css) · [공식 Dashboard](https://getbootstrap.com/docs/5.3/examples/dashboard/) · [화면별 적용과 Figma 후보 기록](../docs/frontend-design.md) · [MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
+
+| Windows Chrome 화면 | 응답 본문 | 화면 본문(`innerText`) | 저장한 본문 | 자동 줄바꿈 포함 표시 줄 | 가로 넘침 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [390 × 844](evidence/handoff/summary-lines/summary-390.png) | 5줄 | 5줄 | 5줄 | 8줄 | 0px |
+| [1440 × 1000](evidence/handoff/summary-lines/summary-1440.png) | 5줄 | 5줄 | 5줄 | 7줄 | 0px |
+
+PR 42를 열 때 PR 목록과 상세 보고서를 각각 한 번 조회했다. 본문 인용 `[ev-checkout-blocked]`에 Tab으로 이동해 Enter를 눌렀을 때 결제 원본 GET이 한 번 발생했고, Esc로 닫으면 같은 인용에 초점이 돌아왔다. 화면 폭 변경과 파일 저장에서 추가 API 요청은 각각 0건이었다. 기본 데모의 실제 다운로드는 기존 파일과 바이트 단위로 일치했다(2,515바이트). [기본 데모 다운로드](evidence/handoff/inline-citations/qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt)
+
+일반·상세 보고서 양쪽에서 한 줄 항목, LF와 CRLF로 나뉜 여러 줄 항목, 중간 빈 줄과 마지막 줄바꿈을 화면과 저장 파일에서 대조했다. 요약 미제공 시에는 화면과 파일에 같은 미제공 문구가 남았다. [빈 줄이 든 실제 UTF-8 다운로드](evidence/handoff/summary-lines/multiline/qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt)
+
+저장소 루트에서 실행하면 첫 명령으로 정한 폴더에 두 캡처와 다운로드가 남는다.
+
+```powershell
+$env:QA_SUMMARY_LINES_CAPTURE_DIR = Join-Path $PWD 'frontend/.qa-relay/re50-captures'
+node --test --test-concurrency=1 frontend/test/report-file.test.mjs
+$env:QA_SUMMARY_LINES_CAPTURE_DIR = $null
+node --test --test-concurrency=1 frontend/test/*.test.mjs
+```
+
+기준 커밋 `33089dc`, Windows 10.0.26200, Chrome 158.0.8127.107, Node 26.13.1에서 저장 집중 검사 91개와 이를 포함한 프론트 전체 250개가 통과했다. 두 실행 모두 실패·스킵·취소는 0개였다. HTTP에는 로컬 프론트와 합성 백엔드를 사용했다. 세 서비스 조합의 제품 인수는 총괄의 별도 검증 범위다.
+
 #### 표준 검사 줄에서 인용한 원본 확인
 
 요약 본문·미해결 항목·다음 단계에서 `필수 검사 unit-tests · 통과 [ev-unit]`처럼 검사 ID를 명시한 줄은 그 검사의 현재 원본을 인용해야 한다. 상세 보고서는 검사행의 원본을 사용하고, 기준 시각 헤더가 없어 보드를 대조한 일반 보고서는 이미 확인한 보드의 검사행을 사용한다. 일반 보고서 화면에는 원본 목록과 같은 PR의 검사 보드 링크가 보이고, 파일에는 ‘검사별 상세 미제공’과 원본 목록이 담긴다. [보고서 계약](../contracts/README.md#보고서와-ai-입력) · [단위 검사 줄이 결제 원본을 인용했던 Windows 기록](../ops/evidence/product/handoff-citations/re47-before/result.json)
