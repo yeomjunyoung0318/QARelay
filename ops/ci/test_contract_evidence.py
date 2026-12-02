@@ -3,7 +3,6 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
-from subprocess import CompletedProcess
 import sys
 import tempfile
 import unittest
@@ -46,8 +45,7 @@ class EvidenceTests(unittest.TestCase):
         data = (b'{"checkId":"contracts","status":"failed","passed":2,"failed":1,"skipped":0,'
                 b'"firstFailureLine":47,"firstFailureLine":48,"failedChecks":["synthetic free text"]}')
         with patch("collect_contract_evidence.shutil.which", return_value="pwsh"), patch(
-            "collect_contract_evidence.subprocess.run",
-            return_value=CompletedProcess([], 1, stdout=data, stderr=b"synthetic stderr"),
+            "collect_contract_evidence.run_suite_summary", return_value=(1, data),
         ) as command:
             state, ran, message, _ = execute_suite(ROOT)
         command.assert_called_once()
@@ -95,7 +93,7 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(execute_suite(ROOT)[:2], ("environment_blocked", False))
 
     def test_unexpected_process_exit_does_not_identify_a_version_block(self):
-        stopped = CompletedProcess([], 17, stdout=b"", stderr=b"ScriptRequiresUnmatchedPSVersion")
+        stopped = subprocess.CompletedProcess([], 17, stdout=b"", stderr=b"ScriptRequiresUnmatchedPSVersion")
         with patch("collect_contract_evidence.shutil.which", return_value="pwsh"), \
                 patch("collect_contract_evidence.subprocess.run", return_value=stopped), \
                 patch("collect_contract_evidence.version_block_message") as probe:

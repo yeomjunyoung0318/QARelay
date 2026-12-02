@@ -78,6 +78,8 @@ py -3 ops/ci/import_ci_bundle.py --bundle $first.artifact --evidence-dir $source
 
 계약 검사가 첫 실패에서 멈추면 개별 원본의 `message`에 재개 위치를 표시한다. 수집기는 실패 종료와 개별 실패 집계를 확인하고, 검사에 사용한 Git 스냅샷의 `contracts/Test-Contracts.ps1`에서 보고된 행에 `Confirm-Check` 호출이 하나인지 대조한다. 행 정보가 없거나 모호하면 실패 상태를 보존하고 위치를 미확인으로 표시한다. 첫 실패 이후의 검사 결과도 미확인이다.
 
+`collect_contract_evidence.py`의 `run_suite_summary`는 지정 SHA의 스크립트를 `pwsh -File`로 한 번 실행하고 그 프로세스의 종료 코드를 반환한다. 자식 프로세스에만 적용하는 임시 PowerShell 세션 구성(`.pssc`)의 `Out-Default`가 호스트의 성공 출력 문자열을 파일에 모은다. 들여쓴 JSON을 `Get-Content`로 한 줄씩 출력해도 한 문서로 읽는다. 경고, 호스트 안내, 오류 메시지에 적힌 JSON·URL은 집계에서 제외한다. 성공 출력이 비었거나 여러 문서·자유 문구가 섞이면 개별 검사 결과는 `unknown`이다. `classify_result`는 종료 코드와 개별 집계를 대조한다. 제품 원본에는 분류한 상태와 수집기가 작성한 메시지를 기록한다.
+
 1. `ci_bundle.py`는 `run.json`과 `event.json`, 실행 ID에 대응하는 `evidence/ev-<runId>.json`만 UTF-8 JSON으로 읽는다. 수집기 실행 ID, 로컬 출처, 플랫폼, 상태, 시간, 개별 검사 집계와 SHA·이벤트 ID·원본 ID를 확인한다. `Test-BundleShapes.ps1`은 저장소의 v1 `CheckEvent`·`Evidence` 정의를 사용한다.
 2. 이 수집기가 실행한 `contracts`의 개별 원본인지 확인한다. PR 번호·SHA·검사명·시도·순번·상태와 원본 ID를 대조한다. 두 `observedAt`은 v1 UTC 형식(`Z`, 소수 초 생략 또는 1–6자리)과 달력에서 유효해야 한다. 같은 날의 `19:27:49.544Z`와 `19:27:49.544000Z`는 같은 순간이다. 1µs라도 다르면 원본 설치와 HTTP 전송 전에 종료 코드 2를 반환한다. 수락한 이벤트와 원본은 각각 입력의 시각 표기를 유지한다. `passed`와 `failed`에는 실행 근거가 필요하다. 입력의 텍스트·URL은 JSON 값으로만 처리한다.
 3. `import_ci_bundle.py`는 검증한 원본 바이트를 `$sourceDir`의 임시 파일에 끝까지 기록하고 동기화한 뒤 `<evidenceId>.json` 이름으로 설치한다. Windows의 이름 변경은 기존 이름을 교체하지 않는다. 먼저 설치된 원본이 같은 JSON이면 기존 바이트를 재사용한다. 내용이 다르면 충돌을 보고한다.
