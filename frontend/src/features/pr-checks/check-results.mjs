@@ -26,6 +26,17 @@ export function renderChecks(container, checks, filters, pr, onFilterChange) {
   count.setAttribute('role', 'status');
   const table = createCheckTable('현재 검사 결과');
   const empty = element('p', 'p-3 mb-0 text-body-secondary', '조건에 맞는 검사가 없습니다.');
+  if (checks.length > 0) {
+    const reset = element('button', 'btn btn-sm btn-outline-secondary ms-2', '필터 해제');
+    reset.type = 'button';
+    reset.addEventListener('click', () => {
+      scope.value = 'all';
+      status.value = 'all';
+      changeFilters();
+      scope.focus();
+    });
+    empty.append(reset);
+  }
   const redraw = () => {
     const visible = checks.filter(row =>
       (scope.value === 'all' || row.required === (scope.value === 'required')) &&
