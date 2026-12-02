@@ -562,3 +562,65 @@ node tests/e2e/handoff-citations.mjs --check-result after --target 54761cb1968b5
 ```
 
 이번 독립 인수에서 바꾼 입력은 요약 본문의 결제 표준 상태 줄 한 곳이다. 미해결 항목·다음 단계의 별도 변형, 실제 모델, 호스팅 CI, 원격 게시는 미실행이다.
+
+## RE-54 검사와 보고서 재실행의 HTTP 응답과 이력
+
+PR 48 보고서에서 재실행을 한 번 눌렀을 때 최신 백엔드의 POST 응답은 38,240바이트였다. 이전 백엔드에 같은 프론트를 연결하면 같은 요청에 488,853바이트의 전체 보드가 왔다. 화면은 두 조합 모두 검토 가능, 이력 2,052건, 새 이벤트 0건을 표시했다. [새 백엔드 CDP 기록](evidence/observability/re54-eef3a7d-current/result.json) · [이전 백엔드 CDP 기록](evidence/observability/re54-eef3a7d-previous-backend/result.json)
+
+제품은 `eef3a7d45e5909dcd8df6a3658f32a80976cdc50`, 비교 백엔드는 `36651876bd4a1ee79f7183c36d9d528f4c490f63`, 검증기는 `4d22e795b33dff6844f4a5bb145a3c3423eb0948`다. 2026-12-02 Win32NT 10.0.26200, PowerShell 7.7.0, Node 26.13.1, Python 3.12.10, Chrome 158.0.8127.107에서 각 세션을 새 SQLite·포트·Chrome 프로필로 실행했다. 변경 전 제품의 보고서·검사 POST와 PR 50 결과는 기존 원본을 사용했다. [변경 전 PR 48·49 보고서](evidence/observability/report-rerun-read-after/result.json) · [변경 전 PR 48 검사와 과거 원본](evidence/observability/checks-rerun-response-before/result.json) · [변경 전 PR 50](evidence/product/report-rerun-target-after/result.json)
+
+### PR 48·49의 보고서, 검사, 이력 탭
+
+각 보고서의 첫 클릭에서 Chrome은 `GET /api/prs/{n}?include=checks`, `POST /api/demo/prs/{n}/rerun?include=checks`, `GET /api/prs/{n}/handoff?include=checks`를 순서대로 한 번씩 보냈다. 모두 HTTP 200이었다. POST의 `expectedHeadSha`는 화면의 `7777777777777777777777777777777777777777`과 같았다. 표의 바이트 수는 Chrome이 수신한 JSON 본문의 크기다.
+
+| 화면과 동작 | 직전 검사 GET (바이트) | 최신 POST (바이트) | 이전 백엔드 POST (바이트) | 전체 이력 ID | 화면에 새로 표시한 ID | 클릭 뒤 상세 GET (바이트) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| PR 48 보고서 첫 재실행 | 38,240 | 38,240 | 488,853 | 2,052 | 0 | 1,292 |
+| PR 49 보고서 첫 재실행 | 1,056 | 1,056 | 1,973 | 4 | 0 | 1,292 |
+| PR 48 검사 탭, 과거 SHA 이벤트 수집 직후 | 38,240 (탭을 열 때) | 38,271 | 489,099 | 2,053 | 1 | GET 0건 |
+
+최신 POST는 `CheckOverview`에 검사 4개와 모든 SHA의 이력 ID를 수신 순서대로 담았다. 이전 백엔드는 같은 쿼리에 `Board` 한 건을 반환했고 프론트는 그 본문으로 화면을 갱신했다. 재전송은 0건이었다. PR 48·49의 첫 검사 탭 GET도 각각 38,240·1,056바이트였다. 각 PR의 실제 이력 탭에서 받은 전체 보드와 PR·대상 SHA·기준 시각·판정·검사 행 전체 및 이력 ID 순서를 대조했다. 두 PR의 현재 결과는 통과·통과·실패·건너뜀, 검토 가능, 기준 시각 `2026-01-12T11:00:00Z`였다.
+
+PR 48 검사 탭을 연 뒤 `POST /api/events`로 이전 SHA `0000000000000000000000000000000000000001`의 `suite-0` 2차·순번 1 진행 중 이벤트 `re39-previous-sha-after-open`을 수집했다. 화면에 표시된 +1은 이 ID 하나였고, 현재 판정과 기준 시각은 유지됐다. 이어 이력 탭의 `GET /api/prs/48`과 해당 탭의 쿼리 없는 `POST /api/demo/prs/48/rerun`은 두 조합 모두 동일한 489,099바이트·2,053행의 전체 보드를 반환했다. 이력에서 연 293바이트 원본 `ev-48-1-0-2`의 소유자는 PR 48, 같은 이전 SHA, `suite-0` 1차·순번 2였고 `passed`·`executed=true`였다. [최신 검사 POST 원문](evidence/observability/re54-eef3a7d-current/body-f1ebd7854c484b1518c45239ede0824e6feb61b0a7dfdb76688f0aac6da9eb21.json.gz) · [전체 보드 원문](evidence/observability/re54-eef3a7d-current/body-fc8c1c09bb56bcb4aaad1e9164d612a7ea66c71fbd530c559f329cf4a57367b2.json.gz) · [선택한 원본](evidence/observability/re54-eef3a7d-current/body-6f561b0e6a3344a990790fa0794522a298d11e351cc10dc4af07687f41334e1a.json.gz)
+
+### PR 50 대상 변경과 기본 제품 여정
+
+PR 50의 A 보고서(`fe98ee4f0e4a0ea6a1288b0352ce51125db002ee`)를 열어 두고 같은 DB로 백엔드를 재기동해 B(최종 제품 SHA)로 바꿨다. 두 조합 모두 이전 보고서에서 누른 클릭은 현재 검사 GET 766바이트, POST 0건이었다. B 보고서를 열었을 때 이력 4건·검토 가능이었고, 사용자가 다시 누른 경우에만 B를 조건으로 POST 1건을 보냈다. 응답은 최신 801바이트(이력 ID 5개), 이전 서버 1,961바이트(전체 5행)였다. 이후 상세 GET 1,593바이트와 실제 보드에서 `event-pr50-b-rerun-unit` 한 건 추가, 검토 보류, 실패 원본 `ev-pr50-b-rerun-unit`의 귀속을 확인했다. 별도 **검사 탭** 회귀에서는 A 조건 POST가 412, B 조건 POST가 200이었다. [PR 50 최신 보고서](evidence/product/re54-pr50-eef3a7d-current/result.json) · [이전 백엔드 보고서](evidence/product/re54-pr50-eef3a7d-previous-backend/result.json) · [검사 탭의 두 HTTP 응답](evidence/product/re54-pr50-checks-guard-eef3a7d/rerun-http.json)
+
+| 실행 | KST 시작–종료 | 통과 | 실패 | 스킵 | 미실행 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| PR 48·49, 최신 백엔드 | 17:14:16–17:14:22 | 5 | 0 | 0 | 0 |
+| PR 48·49, 이전 백엔드 | 17:14:28–17:14:35 | 5 | 0 | 0 | 0 |
+| PR 50 보고서, 최신 백엔드 | 17:14:40–17:14:46 | 8 | 0 | 0 | 0 |
+| PR 50 보고서, 이전 백엔드 | 17:14:51–17:14:58 | 8 | 0 | 0 | 0 |
+| [최신 기본 여정·정책·스모크·녹화](evidence/product/re54-eef3a7d-windows/result.json) | 17:15:04–17:16:23 | 38 | 0 | 0 | 0 |
+| [서로 다른 PR 42·43의 재실행](evidence/product/re54-multiple-pr-eef3a7d/result.json) | 17:16:40–17:16:52 | 9 | 0 | 0 | 0 |
+| [PR 50 검사 탭 조건부 요청](evidence/product/re54-pr50-checks-guard-eef3a7d/result.json) | 17:16:58–17:17:06 | 9 | 0 | 0 | 0 |
+| [새 ID 1개·중복 0개·빈 이력 안내](evidence/product/re54-rerun-feedback-eef3a7d.json) | 17:17:11–17:17:15 | 3 | 0 | 0 | 0 |
+
+기본 여정에서 실제 HTTP 응답 68건(직접 64, Chrome 4)이 제품의 공통 스키마를 통과했다. `PrList` 1, `Board` 21, `Handoff` 5, `Evidence` 23, `SummaryOutput` 1, `CheckOverview` 3, `HandoffWithChecks` 1, `Error` 3, `EventReceipt` 10건이다. PR 42에서 두 조건부 POST(요청 ID `5816.114`, `5816.158`)는 각각 1,600바이트였다. 첫 클릭은 `event-checkout-pass`를 추가해 이력 8→9건, 검토 보류→가능이 됐다. 두 번째 클릭의 추가는 0건이었다. 두 POST의 현재 검사와 이력 ID를 같은 DB의 전체 보드와 대조했다. [HTTP 원본 68건](evidence/product/re54-eef3a7d-windows/http.jsonl) · [이력 화면](evidence/product/re54-eef3a7d-windows/windows-rerun-history.png) · [보고서 화면](evidence/product/re54-eef3a7d-windows/windows-rerun-report.png)
+
+최신 기본 여정은 한 번 녹화했다. 첫 재실행 클릭에서 검토 가능 표시까지 65.7ms, 보고서 표시까지 263.6ms였다(N=1). WebM은 1152×800, 60.2초, 723,896바이트다. 저장 후 새 Chrome에서 보관 파일의 SHA-256과 167프레임 재생 완료를 확인했다. AI 중단 중 원본 7개 조회, 데모 요약 복구, 백엔드 재기동, AI 활성·비활성 스모크, 종료 후 포트 해제도 통과했다. [WebM](evidence/product/re54-eef3a7d-windows/windows-pr42.webm) · [독립 재생과 SHA-256](evidence/product/re54-eef3a7d-windows/replay.json)
+
+PR 48·49는 조합마다 한 세션에서 각 조건을 한 번 측정했다. 각 조합에서 Chrome Fetch 23건, 명시적 POST 4건(보고서 2회·검사 1회·이력 1회)이었다. PR 50 보고서도 조합별 한 세션이다. 첫 실행 실패와 자동 재시도는 0건이었다. PR 50의 대상 교체 및 기본 여정의 AI 중단·복구는 계획된 검사 단계다. 원시 증빙 커밋 `0cd19619fe86326e158a737595471b4c636cdb17`의 파일 55개를 디스크와 바이트 단위로 대조했다. PR 48·49·50의 `result.json`에 실제 URL·CDP 요청 ID·상태·바이트·SHA-256·`rawBody` 경로가 있다. gzip 29개는 압축 해제 후 각 CDP 본문 해시와 일치했다. 합성 루프백 인수이며 이전 제품 전체 여정, 호스팅 CI, 외부 모델, 원격 push는 미실행이다.
+
+### Windows 재현
+
+저장소 루트에서 사용한 명령이다. 재실행 시 `--output`에는 아직 없는 새 폴더를 쓰고, 녹화 재생에는 그 폴더의 WebM을 지정한다. `rerun-feedback.mjs`는 새 측정 폴더를 만들고 결과 위치를 출력한다.
+
+```powershell
+$product = 'eef3a7d45e5909dcd8df6a3658f32a80976cdc50'
+$previous = '36651876bd4a1ee79f7183c36d9d528f4c490f63'
+node --test tests/e2e/rerun-response-contract.test.mjs
+node tests/e2e/report-open-cost.mjs --target $product --rerun-response after --output ops/evidence/observability/re54-eef3a7d-current
+node tests/e2e/report-open-cost.mjs --target $product --rerun-response previous-server --backend-target $previous --output ops/evidence/observability/re54-eef3a7d-previous-backend
+node tests/e2e/pr-target-change.mjs --target $product --report-rerun --rerun-response after --output ops/evidence/product/re54-pr50-eef3a7d-current
+node tests/e2e/pr-target-change.mjs --target $product --report-rerun --rerun-response previous-server --legacy-backend $previous --output ops/evidence/product/re54-pr50-eef3a7d-previous-backend
+node tests/e2e/run_product.mjs --suite all --record --target $product --rerun-response after --output ops/evidence/product/re54-eef3a7d-windows
+node tests/e2e/replay_recording.mjs ops/evidence/product/re54-eef3a7d-windows/windows-pr42.webm
+node tests/e2e/multiple-pr.mjs --target $product --output ops/evidence/product/re54-multiple-pr-eef3a7d
+node tests/e2e/pr-target-change.mjs --target $product --guard --rerun-response after --output ops/evidence/product/re54-pr50-checks-guard-eef3a7d
+node tests/e2e/rerun-feedback.mjs --target $product
+```
+
+검증기 자체 회귀는 3건 통과, 실패·스킵·미실행 0건이었다. `--rerun-response after`는 쿼리 있는 POST와 `CheckOverview`, `previous-server`는 같은 URL과 전체 `Board`, `before`는 쿼리 없는 POST와 전체 `Board`를 검사한다. 프론트의 조건부 요청 본문 지원과 백엔드의 조건부 요청 지원은 각 버전의 스키마에서 독립적으로 읽는다. 이전 프론트·백엔드 한 쌍의 보고서와 검사 탭은 `node tests/e2e/report-open-cost.mjs --target $previous --rerun-response before`로 재현할 수 있다. 기존 `--checks-first` 및 `--report-rerun-read`의 단계·명령도 유지한다. [검증기 회귀](../tests/e2e/rerun-response-contract.test.mjs) · [RE-39·RE-53 명령과 이전 서버 조합](evidence/observability/README.md)
