@@ -11,6 +11,8 @@ DEFINITIONS = json.loads((CONTRACTS / "v1.schema.json").read_text(encoding="utf-
 IDENTIFIER = re.compile(DEFINITIONS["Identifier"]["pattern"])
 SHA = re.compile(DEFINITIONS["Sha"]["pattern"])
 UTC_TIME = re.compile(DEFINITIONS["UtcTime"]["pattern"])
+REVIEW_LINE_PREFIX = "백엔드 판정 · "
+REVIEW_LABELS = {"on_hold": "검토 보류", "reviewable": "검토 가능"}
 
 
 class InvalidDocument(ValueError):
@@ -84,7 +86,7 @@ def validate_evidence(source):
     return source
 
 
-def validate_summary(result, allowed_ids):
+def validate_summary(result, allowed_ids, review_state):
     require_fields(result, "SummaryOutput")
     require_version(result)
     if result["mode"] != "demo" or not isinstance(result["summary"], str) or not result["summary"]:
@@ -99,10 +101,15 @@ def validate_summary(result, allowed_ids):
     declared_ids = set(ids)
     if len(ids) != len(declared_ids):
         raise InvalidDocument("요약의 증빙 ID가 중복됩니다.")
-    sections = [result["summary"], *result["unresolved"], *result["nextSteps"]]
-    citations = re.findall(r"\[([^\[\]]+)\]", "\n".join(sections))
+    text = "\n".join([result["summary"], *result["unresolved"], *result["nextSteps"]])
+    citations = re.findall(r"\[([^\[\]]+)\]", text)
     if not declared_ids.issuperset(citations):
         raise InvalidDocument("요약 문장이 evidenceIds에 없는 증빙을 인용합니다.")
+    expected_line = REVIEW_LINE_PREFIX + REVIEW_LABELS[review_state]
+    for raw_line in text.split("\n"):
+        line = raw_line.strip()
+        if line.startswith(REVIEW_LINE_PREFIX) and line != expected_line:
+            raise InvalidDocument("요약의 판정 문구가 백엔드 판정과 다릅니다.")
     return result
 
 

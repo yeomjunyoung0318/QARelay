@@ -15,6 +15,23 @@ class HandoffHTTPTests(BackendProcessTest):
         for field in ("scope", "unverified", "evidence"):
             self.assertCountEqual(handoff[field], expected[field], field)
 
+    def fetch_stub_report(self, stub, board, query, output):
+        stub.body = json.dumps(output).encode("utf-8")
+        before = len(stub.received)
+        document, reviewed_at = self.response(self.board_url + "/handoff" + query)
+        self.assertEqual((len(stub.received), stub.connections), (before + 1, before + 1))
+        path, prepared = stub.received[-1]
+        self.assertEqual(path, "/v1/summaries")
+        self.assertEqual((prepared["prNumber"], prepared["headSha"], prepared["reviewState"], prepared["reviewedAt"]),
+                         (board["pr"]["number"], board["pr"]["headSha"], board["reviewState"], board["reviewedAt"]))
+        self.assertCountEqual([row["evidenceId"] for row in prepared["checks"]],
+                              [row["evidenceId"] for row in board["checks"]])
+        self.assertEqual(reviewed_at, [board["reviewedAt"]])
+        if query:
+            self.assertEqual(document["checks"], board["checks"])
+            return document["report"]
+        return document
+
     def test_demo_summary_only_receives_contract_projection(self):
         stub = start_demo_ai(self)
         self.start_backend()
@@ -88,20 +105,6 @@ class HandoffHTTPTests(BackendProcessTest):
                         unresolved=["보고서 검사 실패 [ev-report]."],
                         nextSteps=["단위 검사 원본 확인 [ev-unit]."], evidenceIds=["ev-unit", "ev-report"])
 
-        def fetch(query, output):
-            stub.body = json.dumps(output).encode("utf-8")
-            before = len(stub.received)
-            document, reviewed_at = self.response(self.board_url + "/handoff" + query)
-            self.assertEqual(len(stub.received), before + 1)
-            path, summary_input = stub.received[-1]
-            self.assertEqual(path, "/v1/summaries")
-            self.assertCountEqual([row["evidenceId"] for row in summary_input["checks"]], current_ids)
-            self.assertEqual(reviewed_at, [board["reviewedAt"]])
-            if query:
-                self.assertEqual(document["checks"], board["checks"])
-                return document["report"]
-            return document
-
         for query in ("", "?include=checks"):
             for field in ("summary", "unresolved", "nextSteps"):
                 for citation in (previous["id"], "ev-visual", " ev-unit "):
@@ -110,16 +113,55 @@ class HandoffHTTPTests(BackendProcessTest):
                         lines = ["단위 검사 통과 [ev-unit].", f"원본 확인 [{citation}]."]
                         value = " ".join(lines) if field == "summary" else lines
                         output = dict(legacy, evidenceIds=declared, **{field: value})
-                        self.assert_unavailable(fetch(query, output))
+                        self.assert_unavailable(self.fetch_stub_report(stub, board, query, output))
             for output in (repeated, legacy):
                 with self.subTest(query=query, summary=output["summary"]):
-                    report = fetch(query, output)
+                    report = self.fetch_stub_report(stub, board, query, output)
                     self.assertEqual((report["summaryMode"], report["summary"]), ("demo", output))
 
         for item in example("handoff.json")["evidence"]:
             source = self.request("GET", item["sourceUrl"])
             self.assertEqual((source["id"], source["prNumber"], source["headSha"]),
                              (item["id"], self.pr["number"], self.pr["headSha"]))
+
+    def test_summary_review_statements_on_hold_then_reviewable_in_both_reports(self):
+        stub = start_demo_ai(self)
+        self.start_backend()
+        held = "백엔드 판정 · 검토 보류"
+        ready = "백엔드 판정 · 검토 가능"
+        for state, correct, opposite in (("on_hold", held, ready), ("reviewable", ready, held)):
+            board = self.board() if state == "on_hold" else self.rerun()
+            self.assertEqual(board["reviewState"], state)
+            evidence = [{"id": row["evidenceId"], "sourceUrl": row["sourceUrl"]} for row in board["checks"]]
+            self.assertEqual(len(evidence), 7)
+            for item in evidence:
+                source = self.request("GET", item["sourceUrl"])
+                self.assertEqual((source["id"], source["prNumber"], source["headSha"]),
+                                 (item["id"], self.pr["number"], self.pr["headSha"]))
+
+            notes = dict(example("summary-output.json"), evidenceIds=[item["id"] for item in evidence],
+                         summary=f"담당자 메모에 {opposite} 문구가 있습니다. [ev-unit]",
+                         unresolved=["선택 검사 확인 [ev-report]."], nextSteps=["원본을 확인하세요."])
+            matching = dict(notes, summary=f"검사 원본 [ev-unit]\r\n  {correct}  \r\n{correct}",
+                            unresolved=[f"선택 검사 [ev-report]\n\t{correct}"],
+                            nextSteps=[f"{correct}\r\n원본을 확인하세요."])
+            for query in ("", "?include=checks"):
+                baseline = self.fetch_stub_report(stub, board, query, notes)
+                self.assertEqual((baseline["summaryMode"], baseline["summary"]), ("demo", notes))
+                self.assertEqual((baseline["prNumber"], baseline["headSha"], baseline["reviewState"]),
+                                 (self.pr["number"], self.pr["headSha"], state))
+                self.assertCountEqual(baseline["evidence"], evidence)
+                for field, statement in (("summary", opposite), ("unresolved", opposite), ("nextSteps", opposite),
+                                         ("summary", correct + " 예정 [ev-unit]")):
+                    with self.subTest(state=state, query=query, field=field, statement=statement):
+                        text = f"{correct}\n검사 원본 [ev-unit]\r\n\t{statement}  \r\n"
+                        value = text if field == "summary" else ["원본 확인 [ev-report].", text]
+                        report = self.fetch_stub_report(stub, board, query, dict(matching, **{field: value}))
+                        self.assertEqual(report, dict(baseline, generatedAt=report["generatedAt"],
+                                                      summaryMode="unavailable", summary=None))
+                restored = self.fetch_stub_report(stub, board, query, matching)
+                self.assertEqual(restored, dict(baseline, generatedAt=restored["generatedAt"], summary=matching))
+        self.assertEqual((stub.connections, len(stub.received)), (24, 24))
 
     def test_summary_citations_from_the_local_demo_in_both_report_formats(self):
         self.refused_socket.close()

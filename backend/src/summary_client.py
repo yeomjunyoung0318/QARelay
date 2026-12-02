@@ -40,7 +40,7 @@ def request_summary(settings, prepared, *, traceparent=None):
                     raw = response.read(MAX_SUMMARY_BYTES + 1)
                     if len(raw) > MAX_SUMMARY_BYTES or response.length not in (0, None):
                         raise InvalidDocument("데모 AI 응답 크기 오류")
-                    result = validate_summary(decode_json(raw), allowed_ids)
+                    result = validate_summary(decode_json(raw), allowed_ids, prepared["reviewState"])
                     if time.perf_counter() >= deadline:
                         raise TimeoutError("데모 AI 응답 기한 초과")
                     return result
