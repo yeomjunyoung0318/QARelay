@@ -1,0 +1,354 @@
+{
+  "startedAt": "2026-12-02T00:16:25.518Z",
+  "platform": "Win32NT",
+  "windows": "10.0.26200",
+  "node": "v26.13.1",
+  "cases": [
+    {
+      "id": "multi-start",
+      "status": "passed",
+      "observed": {
+        "ports": {
+          "frontend": 58526,
+          "backend": 58527,
+          "ai": 58528
+        },
+        "pids": {
+          "ai": 30172,
+          "backend": 53192,
+          "frontend": 25424
+        }
+      },
+      "ms": 2352.9
+    },
+    {
+      "id": "shared-filter",
+      "status": "passed",
+      "observed": {
+        "phase": "after",
+        "origin": "synthetic local",
+        "profiles": {
+          "senderPid": 13284,
+          "recipientPid": 40520,
+          "senderDirectory": "browser-profile",
+          "recipientDirectory": "recipient\\browser-profile",
+          "recipientExit": 0
+        },
+        "keyboard": [
+          {
+            "label": "검사 범위",
+            "value": "required",
+            "tabs": 9,
+            "keys": [
+              "Home",
+              "ArrowDown"
+            ]
+          },
+          {
+            "label": "검사 상태",
+            "value": "environment_blocked",
+            "tabs": 1,
+            "keys": [
+              "Home",
+              "ArrowDown",
+              "ArrowDown",
+              "ArrowDown",
+              "ArrowDown",
+              "ArrowDown"
+            ]
+          }
+        ],
+        "sharedAddress": "http://127.0.0.1:58526/?pr=42&scope=required&status=environment_blocked",
+        "initialRows": 7,
+        "initialHistoryLength": 2,
+        "selected": {
+          "url": "/?pr=42&scope=required&status=environment_blocked",
+          "pr": "PR #42",
+          "sha": "2222222222222222222222222222222222222222",
+          "review": "검토 보류",
+          "scope": "required",
+          "status": "environment_blocked",
+          "historyLength": 2,
+          "rows": [
+            [
+              "checkout-flow",
+              "환경 차단"
+            ]
+          ],
+          "empty": false,
+          "emptyMessage": null
+        },
+        "opened": {
+          "url": "/?pr=42&scope=required&status=environment_blocked",
+          "pr": "PR #42",
+          "sha": "2222222222222222222222222222222222222222",
+          "review": "검토 보류",
+          "scope": "required",
+          "status": "environment_blocked",
+          "historyLength": 2,
+          "rows": [
+            [
+              "checkout-flow",
+              "환경 차단"
+            ]
+          ],
+          "empty": false,
+          "emptyMessage": null
+        },
+        "reloaded": {
+          "url": "/?pr=42&scope=required&status=environment_blocked",
+          "pr": "PR #42",
+          "sha": "2222222222222222222222222222222222222222",
+          "review": "검토 가능",
+          "scope": "required",
+          "status": "environment_blocked",
+          "historyLength": 2,
+          "rows": [],
+          "empty": true,
+          "emptyMessage": "조건에 맞는 검사가 없습니다."
+        },
+        "senderRequests": [],
+        "recipientFirstRequests": [
+          [
+            "GET",
+            "/api/prs"
+          ],
+          [
+            "GET",
+            "/api/prs/42?include=checks"
+          ]
+        ],
+        "recipientReloadRequests": [
+          [
+            "GET",
+            "/api/prs"
+          ],
+          [
+            "GET",
+            "/api/prs/42?include=checks"
+          ]
+        ],
+        "browserWrites": [],
+        "recipientBoards": {
+          "opened": {
+            "schemaVersion": 1,
+            "pr": {
+              "number": 42,
+              "title": "결제 완료 화면의 영수증 링크",
+              "headSha": "2222222222222222222222222222222222222222",
+              "requiredChecks": [
+                "unit-tests",
+                "checkout-flow"
+              ]
+            },
+            "reviewedAt": "2026-01-12T10:06:00Z",
+            "reviewState": "on_hold",
+            "checks": [
+              {
+                "checkId": "unit-tests",
+                "required": true,
+                "status": "passed",
+                "reason": "observed",
+                "attempt": 1,
+                "evidenceId": "ev-unit",
+                "sourceUrl": "/api/evidence/ev-unit"
+              },
+              {
+                "checkId": "checkout-flow",
+                "required": true,
+                "status": "environment_blocked",
+                "reason": "observed",
+                "attempt": 1,
+                "evidenceId": "ev-checkout-blocked",
+                "sourceUrl": "/api/evidence/ev-checkout-blocked"
+              },
+              {
+                "checkId": "report-format",
+                "required": false,
+                "status": "failed",
+                "reason": "observed",
+                "attempt": 1,
+                "evidenceId": "ev-report",
+                "sourceUrl": "/api/evidence/ev-report"
+              },
+              {
+                "checkId": "accessibility",
+                "required": false,
+                "status": "skipped",
+                "reason": "observed",
+                "attempt": 1,
+                "evidenceId": "ev-keyboard",
+                "sourceUrl": "/api/evidence/ev-keyboard"
+              },
+              {
+                "checkId": "browser-compat",
+                "required": false,
+                "status": "not_run",
+                "reason": "observed",
+                "attempt": 1,
+                "evidenceId": "ev-browser",
+                "sourceUrl": "/api/evidence/ev-browser"
+              },
+              {
+                "checkId": "visual",
+                "required": false,
+                "status": "pending",
+                "reason": "observed",
+                "attempt": 1,
+                "evidenceId": "ev-visual",
+                "sourceUrl": "/api/evidence/ev-visual"
+              },
+              {
+                "checkId": "coverage",
+                "required": false,
+                "status": "unknown",
+                "reason": "observed",
+                "attempt": 1,
+                "evidenceId": "ev-coverage",
+                "sourceUrl": "/api/evidence/ev-coverage"
+              }
+            ],
+            "historyEventIds": [
+              "event-previous-checkout",
+              "event-unit",
+              "event-checkout-blocked",
+              "event-report",
+              "event-keyboard",
+              "event-browser",
+              "event-visual",
+              "event-coverage"
+            ]
+          },
+          "reloaded": {
+            "schemaVersion": 1,
+            "pr": {
+              "number": 42,
+              "title": "결제 완료 화면의 영수증 링크",
+              "headSha": "2222222222222222222222222222222222222222",
+              "requiredChecks": [
+                "unit-tests",
+                "checkout-flow"
+              ]
+            },
+            "reviewedAt": "2026-01-12T10:10:00Z",
+            "reviewState": "reviewable",
+            "checks": [
+              {
+                "checkId": "unit-tests",
+                "required": true,
+                "status": "passed",
+                "reason": "observed",
+                "attempt": 1,
+                "evidenceId": "ev-unit",
+                "sourceUrl": "/api/evidence/ev-unit"
+              },
+              {
+                "checkId": "checkout-flow",
+                "required": true,
+                "status": "passed",
+                "reason": "observed",
+                "attempt": 2,
+                "evidenceId": "ev-checkout-pass",
+                "sourceUrl": "/api/evidence/ev-checkout-pass"
+              },
+              {
+                "checkId": "report-format",
+                "required": false,
+                "status": "failed",
+                "reason": "observed",
+                "attempt": 1,
+                "evidenceId": "ev-report",
+                "sourceUrl": "/api/evidence/ev-report"
+              },
+              {
+                "checkId": "accessibility",
+                "required": false,
+                "status": "skipped",
+                "reason": "observed",
+                "attempt": 1,
+                "evidenceId": "ev-keyboard",
+                "sourceUrl": "/api/evidence/ev-keyboard"
+              },
+              {
+                "checkId": "browser-compat",
+                "required": false,
+                "status": "not_run",
+                "reason": "observed",
+                "attempt": 1,
+                "evidenceId": "ev-browser",
+                "sourceUrl": "/api/evidence/ev-browser"
+              },
+              {
+                "checkId": "visual",
+                "required": false,
+                "status": "pending",
+                "reason": "observed",
+                "attempt": 1,
+                "evidenceId": "ev-visual",
+                "sourceUrl": "/api/evidence/ev-visual"
+              },
+              {
+                "checkId": "coverage",
+                "required": false,
+                "status": "unknown",
+                "reason": "observed",
+                "attempt": 1,
+                "evidenceId": "ev-coverage",
+                "sourceUrl": "/api/evidence/ev-coverage"
+              }
+            ],
+            "historyEventIds": [
+              "event-previous-checkout",
+              "event-unit",
+              "event-checkout-blocked",
+              "event-report",
+              "event-keyboard",
+              "event-browser",
+              "event-visual",
+              "event-coverage",
+              "event-checkout-pass"
+            ]
+          }
+        },
+        "externalReceipt": {
+          "schemaVersion": 1,
+          "eventId": "event-checkout-pass",
+          "result": "accepted"
+        },
+        "latestEvidence": "ev-checkout-pass",
+        "historySize": 9
+      },
+      "ms": 2693.9
+    },
+    {
+      "id": "cleanup",
+      "status": "passed",
+      "errors": [],
+      "browserExit": 0,
+      "releasedPorts": {
+        "frontend": 58526,
+        "backend": 58527,
+        "ai": 58528
+      },
+      "tempRemoved": true
+    }
+  ],
+  "targetCommit": "d525c6d74bd56f89a9ede4c3244834b4b64893ff",
+  "python": "Python 3.12.10",
+  "browser": {
+    "browser": "Chrome/158.0.8127.107",
+    "platform": "Win32",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "viewport": [
+      1440,
+      1000
+    ]
+  },
+  "counts": {
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "not_run": 0
+  },
+  "finishedAt": "2026-12-02T00:16:32.020Z"
+}

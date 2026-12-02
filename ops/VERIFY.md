@@ -346,3 +346,13 @@ $product = '9cbb901145324bd95c5ef36a0832c7058d92a8c5'
 node tests/e2e/report-open-cost.mjs --target $product --checks-first after
 node tests/e2e/report-open-cost.mjs --target $product --checks-first previous-server --backend-target 2463038
 ```
+
+## RE-40 두 담당자에게 같은 검사 필터 주소 전달
+
+통합 제품 `d525c6d74bd56f89a9ede4c3244834b4b64893ff`를 Windows 11의 Chrome 158에서 확인했다. 첫 프로필에서 키보드로 ‘필수만’과 ‘환경 차단’을 선택하자 PR 42의 결제 검사 한 행과 10:06 UTC의 검토 보류가 표시됐다. 선택 중 HTTP 요청과 추가 방문 기록은 각각 0건이었다. 새 프로필에서 같은 주소를 열었을 때 PR·SHA·필터·한 행이 일치했다. [송신자 화면](evidence/product/check-filter-link-after/windows-sender-selected.png) · [두 프로필의 요청과 화면값](evidence/product/check-filter-link-after/result.json)
+
+별도 수집기가 결제 통과 이벤트를 보낸 뒤 수신자가 주소를 새로고침했다. 두 필터가 유지됐고, 화면에는 일치하는 검사 0건과 10:10 UTC의 검토 가능이 표시됐다. 새 방문과 새로고침에서 목록·검사 GET은 각각 한 번, 브라우저 쓰기 요청은 0건이었다. 전체 보드의 이력 9건과 수집 영수증을 대조했다. 준비·제품 흐름·정리 각 1개 통과, 실패·스킵·미실행 0개였다. [수신자 화면](evidence/product/check-filter-link-after/windows-recipient-refreshed.png) · [HTTP 원본](evidence/product/check-filter-link-after/responses.jsonl) · [변경 전](evidence/product/check-filter-link-before.json)
+
+```powershell
+node tests/e2e/multiple-pr.mjs --target d525c6d74bd56f89a9ede4c3244834b4b64893ff --filter-link after
+```
