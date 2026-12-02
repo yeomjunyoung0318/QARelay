@@ -1,0 +1,39 @@
+{
+  "targetCommit": "33443d79df94e49b8a9e212917aa898d1367c045",
+  "source": "chrome-http-trace",
+  "pairs": [
+    {
+      "shape": "CheckOverview",
+      "path": "/api/prs/42?include=checks",
+      "requestId": "29408.20",
+      "removedRequired": "historyEventIds"
+    },
+    {
+      "shape": "HandoffWithChecks",
+      "path": "/api/prs/42/handoff?include=checks",
+      "requestId": "29408.87",
+      "removedRequired": "checks"
+    }
+  ],
+  "valid": {
+    "exitCode": 0,
+    "checked": 2,
+    "shapes": {
+      "CheckOverview": 1,
+      "HandoffWithChecks": 1
+    },
+    "failures": []
+  },
+  "missingRequired": {
+    "exitCode": 1,
+    "checked": 2,
+    "shapes": {
+      "CheckOverview": 1,
+      "HandoffWithChecks": 1
+    },
+    "failures": [
+      "1 GET /api/prs/42?include=checks CheckOverview",
+      "2 GET /api/prs/42/handoff?include=checks HandoffWithChecks"
+    ]
+  }
+}
