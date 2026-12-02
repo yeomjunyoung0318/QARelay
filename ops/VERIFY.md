@@ -678,3 +678,24 @@ $product = '1e36d14634e41cda287fd7ee3648157955f11e6e'
 $result = Join-Path ([IO.Directory]::CreateTempSubdirectory('qa-relay-partial-skip-').FullName) 'result.json'
 py -3 -B tests/e2e/ci-skipped-contracts.py --target $product --partial --phase after --output $result
 ```
+
+## RE-59 요약에 적힌 PR·SHA·기준 시각
+
+Windows 11 빌드 26200의 Chrome 158에서 제품 `ee6999c8fd908e1dde70e92339de278575474256`의 PR 42 보고서를 열고 저장했다. 같은 프론트에 이전 백엔드 `ee574a57d4a5041a36ebbf36d148c7bcf285d051`를 연결해서도 확인했다. 합성 어댑터는 현재 원본 일곱 개를 인용하면서 첫 줄의 SHA 또는 UTC 날짜를 바꿨다. [이전 SHA가 화면과 파일에 남은 첫 측정](evidence/product/handoff-citations/re59-before/result.json) · [2월 30일이 남은 중간 프론트](evidence/product/handoff-citations/re59-date-before/result.json)
+
+| 합성 요약과 백엔드 | 일반 HTTP에 잘못된 줄 | 화면 | 실제 UTF-8 다운로드 |
+| --- | ---: | ---: | ---: |
+| 이전 SHA, 최신 백엔드 | 0 | 0 | 0 · 1,080바이트 |
+| 이전 SHA, 이전 백엔드 | 1 | 0 | 0 · 1,080바이트 |
+| 2월 30일, 이전 백엔드 | 1 | 0 | 0 · 1,080바이트 |
+
+세 번 모두 같은 SHA·검토 보류·10:06 UTC·현재 원본 7개가 남았다. 브라우저는 저장까지 PR 목록과 상세 보고서를 각각 한 번 읽었다. 정상 어댑터가 돌아온 다음 같은 주소를 열자 데모 요약을 다시 읽을 수 있었다. 세 시나리오가 통과했고 실패·스킵·미실행은 각각 0개였다. 파일별 SHA-256을 다운로드 바이트와 대조했다. [최신 제품](evidence/product/handoff-citations/re59-ee6999c-current/result.json) · [이전 백엔드](evidence/product/handoff-citations/re59-ee6999c-previous-backend/result.json) · [이전 백엔드의 날짜](evidence/product/handoff-citations/re59-ee6999c-previous-date/result.json)
+
+```powershell
+$product = 'ee6999c8fd908e1dde70e92339de278575474256'
+$previous = 'ee574a57d4a5041a36ebbf36d148c7bcf285d051'
+$results = [IO.Directory]::CreateTempSubdirectory('qa-relay-handoff-target-').FullName
+node tests/e2e/handoff-citations.mjs --target $product --report-target after --output (Join-Path $results current)
+node tests/e2e/handoff-citations.mjs --target $product --backend-target $previous --report-target after --output (Join-Path $results previous)
+node tests/e2e/handoff-citations.mjs --target $product --backend-target $previous --report-target after --invalid-target-date --output (Join-Path $results calendar)
+```

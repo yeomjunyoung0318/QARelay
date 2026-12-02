@@ -101,7 +101,7 @@
 
 - [x] RE-58 PR 57의 부분 실행 원본에서 담당자가 통과 2개·실패 0개·스킵 1개를 확인하고 같은 커밋의 남은 검사를 다시 실행할 수 있다. 필수 검사는 보류였고, 다음 회차에 3개가 모두 통과하자 검토 가능으로 바뀌었다. 부분 실행 묶음을 재전송한 뒤에도 이력은 3건이었다. [변경 전](ops/evidence/ci-to-board/partial-skip-before.json) · [세 회차의 실제 원본·보고서·재전송](ops/evidence/ci-to-board/partial-skip-after.json)
 
-- [ ] RE-59 Windows PR 42의 보고서와 현재 원본 7개가 같은 대상 SHA를 가리켰지만 합성 요약의 첫 줄에 이전 결제 커밋이 적혔다. 일반 HTTP 응답, Chrome 화면과 실제 2,693바이트 저장 파일에 이 줄이 나타났다. 표준 대상 줄을 해당 보고서의 PR·전체 SHA·판정 기준 시각과 대조하고 두 백엔드 조합에서 정상 요약 복구까지 확인한다. [변경 전 응답과 다운로드](ops/evidence/product/handoff-citations/re59-before/result.json)
+- [x] RE-59 PR 42의 이전 결제 SHA를 가리키는 표준 요약 줄은 일반 HTTP에서 최신 백엔드 0건·이전 백엔드 1건, 두 Windows 화면과 다운로드에서 모두 0건이었다. 이전 서버가 보낸 2월 30일도 화면과 파일에서 제외됐다. 세 사례에서 검토 보류·원본 7개와 정상 어댑터 복구를 확인했다. [변경 전 응답과 다운로드](ops/evidence/product/handoff-citations/re59-before/result.json) · [제품 인수와 재현](ops/VERIFY.md#re-59-요약에-적힌-prsha기준-시각)
 
 - [ ] RE-60 같은 SHA에 관찰 2,052건이 쌓인 PR 54에서 보고서의 SQLite 조회는 첫 행을 준비할 때까지 진행 콜백이 30,809회 호출됐다. 일반·상세 보고서가 수신 순서를 지키면서 첫 행까지의 호출을 4분의 1 이하로 줄이는지 검증한다. 이전 DB의 이력·판정·원본, PR 55의 4행 대조군, 저장 공간과 수집 비용도 확인한다. [변경 전 제품 실측](ops/evidence/observability/report-query-order-before.json)
 
