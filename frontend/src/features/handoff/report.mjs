@@ -1,14 +1,15 @@
-import { boardUrl, verifiedEvidencePath } from '../../api.mjs';
+import { boardUrl, isIdentifier, verifiedEvidencePath } from '../../api.mjs';
 import { commitSha, element, evidenceLink, facts, formatUtc, reviewBadge, reviewStates, viewTitle } from '../../presentation.mjs';
 import { createCheckTable } from '../pr-checks/check-results.mjs';
 import { saveReportFile } from './save-report.mjs';
 
 const citationPattern = /\[([^\[\]]+)\]/g;
 const reviewLinePrefix = '백엔드 판정 · ';
+const checkLinePattern = /^(?:필수|선택) 검사 (\S+) · /;
 
-export function renderHandoff(container, report, reviewedAt, checks) {
+export function renderHandoff(container, report, reviewedAt, checks, fallbackChecks) {
   const sources = new Map(report.evidence.map(source => [source.id, source.sourceUrl]));
-  const summary = displayableSummary(report, sources);
+  const summary = displayableSummary(report, sources, checks ?? fallbackChecks);
   const fields = [
     ['대상 PR', `#${report.prNumber}`], ['결과 기준 SHA', commitSha(report.headSha)],
     ['판정 기준 시각', formatUtc(reviewedAt)], ['생성 시각', formatUtc(report.generatedAt)],
@@ -58,7 +59,7 @@ function reportEvidence(report, sources, checks) {
   return [heading, sourceList([...sources.keys()], sources), board];
 }
 
-function displayableSummary(report, sources) {
+function displayableSummary(report, sources, checks) {
   const summary = report.summary;
   if (report.summaryMode !== 'demo' || summary?.schemaVersion !== 1 || summary.mode !== 'demo' ||
       typeof summary.summary !== 'string') return null;
@@ -73,9 +74,21 @@ function displayableSummary(report, sources) {
   const reviewLabel = reviewStates.get(report.reviewState)?.[0];
   if (!reviewLabel) return null;
   const expectedLine = reviewLinePrefix + reviewLabel;
+  const scope = new Set(report.scope);
+  const checkBySource = new Map();
+  for (const { checkId, evidenceId } of checks ?? []) {
+    if (evidenceId !== null) checkBySource.set(evidenceId, checkId);
+  }
   for (const rawLine of sections.split('\n')) {
     const line = rawLine.trim();
     if (line.startsWith(reviewLinePrefix) && line !== expectedLine) return null;
+    const checkId = checkLinePattern.exec(line)?.[1];
+    if (!isIdentifier(checkId)) continue;
+    for (const [, id] of line.matchAll(citationPattern)) {
+      // 검사행이 없는 일반 보고서에서는 표준 줄끼리 같은 원본의 귀속을 대조한다.
+      if (!checks && !checkBySource.has(id)) checkBySource.set(id, checkId);
+      if (!scope.has(checkId) || checkBySource.get(id) !== checkId) return null;
+    }
   }
   return summary;
 }
