@@ -15,7 +15,7 @@ import { WindowsBrowser } from './windows-browser.mjs';
 const { values } = parseArgs({ options: {
   target: { type: 'string' }, 'backend-target': { type: 'string' }, baseline: { type: 'boolean' },
   output: { type: 'string' }, 'review-statement': { type: 'string' }, 'check-citation': { type: 'string' },
-  'check-result': { type: 'string' }, 'report-target': { type: 'string' },
+  'check-result': { type: 'string' }, 'report-target': { type: 'string' }, 'invalid-target-date': { type: 'boolean' },
 } });
 assert.equal(process.platform, 'win32');
 for (const option of ['target', 'backend-target']) if (values[option]) assert.match(values[option], /^[0-9a-f]{7,40}$/);
@@ -23,6 +23,8 @@ const reviewStatement = values['review-statement'];
 const checkCitation = values['check-citation'];
 const checkResult = values['check-result'];
 const reportTarget = values['report-target'];
+const invalidTargetDate = values['invalid-target-date'];
+if (invalidTargetDate) assert.ok(reportTarget, '달력 대조는 보고서 대상 줄 검증에서 실행한다.');
 const checkPhase = checkCitation ?? checkResult;
 const linePhase = checkPhase ?? reviewStatement ?? reportTarget;
 if (linePhase !== undefined) assert.ok(['before', 'after'].includes(linePhase) && !values.baseline);
@@ -148,13 +150,15 @@ async function inspectProduct() {
         citedStatus: checkout.status, declaredIds: mixed.evidenceIds };
     } else if (reportTarget) {
       correctLine = `데모 요약 · PR #${board.pr.number} · SHA ${board.pr.headSha} · ${board.reviewedAt}`;
-      wrongLine = correctLine.replace(board.pr.headSha, prior.headSha);
+      wrongLine = invalidTargetDate ? correctLine.replace(board.reviewedAt, '2026-02-30T10:06:00Z')
+        : correctLine.replace(board.pr.headSha, prior.headSha);
       result.targetFixture = { correctLine, wrongLine, priorEvidence: prior.id, currentEvidence: ids };
     }
     assert.equal(mixed.summary.split('\n').filter(line => line === correctLine).length, 1);
     mixed.summary = mixed.summary.replace(correctLine, wrongLine);
     await stack.stop('ai');
-    if (reportTarget) result.provider = '대상 줄에 같은 PR의 이전 SHA를 보낸 로컬 합성 어댑터';
+    if (invalidTargetDate) result.provider = '대상 줄에 달력에 없는 2월 30일을 보낸 로컬 합성 어댑터';
+    else if (reportTarget) result.provider = '대상 줄에 같은 PR의 이전 SHA를 보낸 로컬 합성 어댑터';
     else if (checkResult) result.provider = '올바른 결제 환경 차단 원본을 인용하며 통과로 표시한 루프백 합성 어댑터';
     else if (checkCitation) result.provider = '통과한 단위 검사에 같은 SHA의 결제 환경 차단 원본을 연결한 합성 어댑터';
     else result.provider = '현재 원본을 인용하고 판정 한 줄만 반대로 돌려주는 루프백 합성 어댑터';
