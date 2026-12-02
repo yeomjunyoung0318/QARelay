@@ -2,7 +2,6 @@ import json
 import os
 import socket
 import stat
-import time
 import unittest
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -15,75 +14,11 @@ from backend.src.otlp_file import otlp_attributes, parse_traceparent
 from backend.src.relay import Relay
 from backend.src.settings import Settings
 from local_ai import DemoAIHandler, start_demo_ai
-from local_service import BackendProcessTest, example, http_json
+from local_service import example, http_json
+from local_trace import CALLER_SPAN, MARKER, SAMPLE_TRACE, TraceFileTest, attributes, caller_headers, spans
 
 
-SAMPLE_TRACE = "6655c7a93e1540e781688f8cee687fd2"
-CALLER_SPAN = "b25938f83e057ab3"
-MARKER = "synthetic-private-note"
-
-
-def caller_headers(trace_id=SAMPLE_TRACE):
-    return {"traceparent": f"00-{trace_id}-{CALLER_SPAN}-01", "X-Test-Note": MARKER}
-
-
-def spans(record):
-    return record["resourceSpans"][0]["scopeSpans"][0]["spans"]
-
-
-def attributes(span):
-    return {item["key"]: next(iter(item["value"].values())) for item in span["attributes"]}
-
-
-class TraceHTTPTests(BackendProcessTest):
-    def setUp(self):
-        super().setUp()
-        self.trace_dir = self.temp / "otlp"
-
-    def records(self, count, trace_id=None):
-        deadline = time.monotonic() + 3
-        while time.monotonic() < deadline:
-            matches = []
-            for path in self.trace_dir.glob("*.jsonl"):
-                # 응답 전송 후 내보내므로 줄바꿈까지 기록된 요청을 기다린다.
-                for line in path.read_bytes().split(b"\n")[:-1]:
-                    self.assertNotIn(b"\r", line)
-                    self.assertNotIn(MARKER.encode(), line)
-                    record = json.loads(line.decode("utf-8"))
-                    if trace_id is None or spans(record)[0]["traceId"] == trace_id:
-                        matches.append(record)
-            if len(matches) >= count:
-                return matches
-            time.sleep(0.01)
-        self.fail(f"{count} complete trace records expected, got {len(matches)}")
-
-    def assert_tree(self, record, trace_id):
-        resource = record["resourceSpans"][0]
-        self.assertEqual(resource["resource"]["attributes"], [
-            {"key": "service.name", "value": {"stringValue": "qa-relay-backend"}}
-        ])
-        batch = spans(record)
-        by_id = {span["spanId"]: span for span in batch}
-        self.assertEqual(len(by_id), len(batch))
-        server, = [span for span in batch if span["kind"] == 2]
-        self.assertEqual(server["parentSpanId"], CALLER_SPAN)
-        for span in batch:
-            self.assertEqual(span["traceId"], trace_id)
-            self.assertRegex(span["spanId"], r"^[0-9a-f]{16}$")
-            self.assertNotEqual(int(span["spanId"], 16), 0)
-            for key in ("startTimeUnixNano", "endTimeUnixNano"):
-                self.assertRegex(span[key], r"^[1-9][0-9]+$")
-            start, end = (int(span[key]) for key in ("startTimeUnixNano", "endTimeUnixNano"))
-            self.assertLess(start, end)
-            for item in span["attributes"]:
-                if "intValue" in item["value"]:
-                    self.assertRegex(item["value"]["intValue"], r"^[0-9]+$")
-            if span is not server:
-                parent = by_id[span["parentSpanId"]]
-                self.assertLessEqual(int(parent["startTimeUnixNano"]), start)
-                self.assertLessEqual(end, int(parent["endTimeUnixNano"]))
-        return server
-
+class TraceHTTPTests(TraceFileTest):
     def traced_handoff(self, trace_id, *, detailed_board=None):
         path = self.board_url + ("/handoff" if detailed_board is None else "/handoff?include=checks")
         report, stamp = self.response(path, headers=caller_headers(trace_id))
@@ -105,6 +40,7 @@ class TraceHTTPTests(BackendProcessTest):
         self.assertEqual((client["kind"], client["status"]["code"]), (3, 1 if mode == "demo" else 2))
         self.assertEqual(client["parentSpanId"], measured["qa.handoff.build"]["spanId"])
         self.assertEqual(attributes(measured["qa.http.request"])["http.response.status_code"], "200")
+        self.assertEqual(attributes(measured["qa.http.request"])["http.route"], "/api/prs/{number}/handoff")
 
     def test_ai_setting_off_preserves_current_evidence_without_contacting_live_ai(self):
         stub = start_demo_ai(self)
@@ -235,6 +171,11 @@ class TraceHTTPTests(BackendProcessTest):
                 self.assertTrue(headers_sent.wait(3), "첫 요약 서버 응답 헤더가 도착하지 않았습니다.")
                 stub.status = 429
                 rejected, rejected_spans = self.traced_handoff(second_id)
+                evidence_trace = "c" * 32
+                source = self.request("GET", "/api/evidence/ev-unit", headers=caller_headers(evidence_trace))
+                record, = self.records(1, evidence_trace)
+                self.assertEqual(source["id"], "ev-unit")
+                self.assertEqual(attributes(self.assert_tree(record, evidence_trace))["http.route"], "/api/evidence/{id}")
                 self.assertFalse(first.done())
             finally:
                 finish_body.set()
@@ -412,3 +353,12 @@ class TraceFormatTests(unittest.TestCase):
         self.assertEqual(otlp_attributes({"raw.message": MARKER, "http.request.method": MARKER,
                                          "qa.ingest.accepted": True, "qa.review.state": "on_hold"}),
                          [{"key": "qa.review.state", "value": {"stringValue": "on_hold"}}])
+
+    def test_http_route_export_requires_a_server_and_public_template(self):
+        route = {"http.route": "/api/prs/{number}"}
+        self.assertEqual(otlp_attributes(route, span_name="qa.http.request"),
+                         [{"key": "http.route", "value": {"stringValue": "/api/prs/{number}"}}])
+        for span_name in ("qa.release.evaluate", "qa.handoff.build", "qa.summary.request", "qa.events.collect"):
+            self.assertEqual(otlp_attributes(route, span_name=span_name), [])
+        for value in ("/api/prs/42", "/api/prs?note=" + MARKER, "/v1/summaries", MARKER, 42):
+            self.assertEqual(otlp_attributes({"http.route": value}, span_name="qa.http.request"), [])
