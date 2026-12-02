@@ -11,8 +11,8 @@ from local_ai import start_demo_ai
 from local_service import EXAMPLES, BackendProcessTest, example, http_json
 
 
-def cite(stub, *ids):
-    document = dict(example("summary-output.json"), summary="합성 근거 확인", evidenceIds=list(ids),
+def cite(stub, *ids, summary="합성 근거 확인"):
+    document = dict(example("summary-output.json"), summary=summary, evidenceIds=list(ids),
                     unresolved=[], nextSteps=[])
     stub.body = json.dumps(document).encode("utf-8")
 
@@ -215,12 +215,17 @@ class HandoffMetadataTests(BackendProcessTest):
     def test_detailed_handoff_reads_and_evaluates_once_in_each_summary_mode(self):
         expected = example("board.json")
         stub = start_demo_ai(self)
-        for enabled, upstream_status, mode in ((True, 200, "demo"), (True, 503, "unavailable"),
-                                               (False, 200, "unavailable")):
+        valid = example("summary-output.json")
+        prior_sha = expected["history"][0]["headSha"]
+        stale = dict(valid, summary=f"데모 요약 · PR #42 · SHA {prior_sha} · {expected['reviewedAt']}")
+        cases = ((True, 200, valid, "demo"), (True, 200, stale, "unavailable"),
+                 (True, 503, valid, "unavailable"), (False, 200, valid, "unavailable"))
+        for enabled, upstream_status, output, mode in cases:
             stub.status = upstream_status
+            stub.body = json.dumps(output).encode("utf-8")
             previous = len(stub.received)
             with (
-                self.subTest(enabled=enabled, upstream_status=upstream_status),
+                self.subTest(enabled=enabled, upstream_status=upstream_status, mode=mode),
                 self.serving_relay(ai_enabled=enabled) as relay,
                 patch.object(relay.events, "read_history", wraps=relay.events.read_history) as history,
                 patch("backend.src.relay.evaluate_release", wraps=evaluate_release) as policy,
@@ -237,7 +242,7 @@ class HandoffMetadataTests(BackendProcessTest):
                 self.assertCountEqual(doc["checks"], expected["checks"])
                 self.assertEqual(stamp, expected["reviewedAt"])
                 self.assertEqual((doc["report"]["summaryMode"], doc["report"]["summary"]),
-                                 (mode, example("summary-output.json") if mode == "demo" else None))
+                                 (mode, valid if mode == "demo" else None))
                 self.assertEqual(len(stub.received) - previous, int(enabled))
                 if enabled:
                     self.assertEqual(stub.received[-1][1]["reviewedAt"], stamp)
@@ -281,17 +286,21 @@ class HandoffMetadataTests(BackendProcessTest):
         old_id = "ev-checkout-blocked"
         receipts = []
 
+        def cite_target(number, stamp, evidence_id):
+            line = f"데모 요약 · PR #{number} · SHA {self.pr['headSha']} · {stamp}"
+            cite(stub, evidence_id, summary=line)
+
         def collect_during_summary(settings, prepared, *, traceparent):
             receipts.append(http_json(self.port, "POST", "/api/events", rerun))
             return request_summary(settings, prepared, traceparent=traceparent)
 
         with self.serving_relay(ai_enabled=True, additional_dir=EXAMPLES / "additional-pr"):
-            cite(stub, old_id)
+            cite_target(42, initial["reviewedAt"], old_id)
             with patch("backend.src.relay.request_summary", side_effect=collect_during_summary):
                 first = self.detailed_handoff(42)
-            cite(stub, rerun["evidenceId"])
+            cite_target(42, rerun["observedAt"], rerun["evidenceId"])
             latest = self.detailed_handoff(42)
-            cite(stub, other["evidenceId"])
+            cite_target(43, other["observedAt"], other["evidenceId"])
             separate = self.detailed_handoff(43)
 
         self.assertEqual(receipts, [(201, {"schemaVersion": 1, "eventId": rerun["eventId"], "result": "accepted"})])

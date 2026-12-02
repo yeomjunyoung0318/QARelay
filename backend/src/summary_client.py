@@ -45,7 +45,7 @@ def request_summary(settings, prepared, *, traceparent=None, span_attributes=Non
                         raise InvalidDocument("데모 AI 응답 크기 오류")
                     result = validate_summary(
                         decode_json(raw), set(evidence_by_check.values()), prepared["reviewState"],
-                        evidence_by_check=evidence_by_check, status_by_check=status_by_check,
+                        evidence_by_check=evidence_by_check, status_by_check=status_by_check, prepared=prepared,
                     )
                     if time.perf_counter() >= deadline:
                         raise TimeoutError("데모 AI 응답 기한 초과")

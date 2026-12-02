@@ -11,6 +11,7 @@ DEFINITIONS = json.loads((CONTRACTS / "v1.schema.json").read_text(encoding="utf-
 IDENTIFIER = re.compile(DEFINITIONS["Identifier"]["pattern"])
 SHA = re.compile(DEFINITIONS["Sha"]["pattern"])
 UTC_TIME = re.compile(DEFINITIONS["UtcTime"]["pattern"])
+TARGET_LINE = re.compile(r"데모 요약 · PR #(\S+) · SHA (\S+) · (\S+)")
 REVIEW_LINE_PREFIX = "백엔드 판정 · "
 REVIEW_LABELS = {"on_hold": "검토 보류", "reviewable": "검토 가능"}
 CITATION = re.compile(r"\[([^\[\]]+)\]")
@@ -97,7 +98,7 @@ def validate_evidence(source):
     return source
 
 
-def validate_summary(result, allowed_ids, review_state, *, evidence_by_check=None, status_by_check=None):
+def validate_summary(result, allowed_ids, review_state, *, evidence_by_check=None, status_by_check=None, prepared=None):
     require_fields(result, "SummaryOutput")
     require_version(result)
     if result["mode"] != "demo" or not isinstance(result["summary"], str) or not result["summary"]:
@@ -119,6 +120,8 @@ def validate_summary(result, allowed_ids, review_state, *, evidence_by_check=Non
     expected_line = REVIEW_LINE_PREFIX + REVIEW_LABELS[review_state]
     for raw_line in text.split("\n"):
         line = raw_line.strip()
+        if prepared is not None:
+            validate_target_line(line, prepared)
         if line.startswith(REVIEW_LINE_PREFIX) and line != expected_line:
             raise InvalidDocument("요약의 판정 문구가 백엔드 판정과 다릅니다.")
         check = CHECK_LINE_PREFIX.match(line)
@@ -134,6 +137,19 @@ def validate_summary(result, allowed_ids, review_state, *, evidence_by_check=Non
             if stated is not None and stated != status_by_check.get(check_id):
                 raise InvalidDocument("요약의 검사 결과가 해당 검사의 현재 상태와 다릅니다.")
     return result
+
+
+def validate_target_line(line, prepared):
+    match = TARGET_LINE.fullmatch(line)
+    if match is None:
+        return
+    number, sha, stamp = match.groups()
+    if (
+        number.lstrip("0") != str(prepared["prNumber"])
+        or sha != prepared["headSha"]
+        or utc_instant(stamp) != utc_instant(prepared["reviewedAt"])
+    ):
+        raise InvalidDocument("요약의 대상 PR, SHA 또는 판정 기준 시각이 요청과 다릅니다.")
 
 
 def stated_check_status(description):
@@ -183,10 +199,13 @@ def validate_observation(record):
         raise InvalidDocument("전체 소문자 SHA가 필요합니다.")
     if record["status"] not in DEFINITIONS["Status"]["enum"]:
         raise InvalidDocument("검사 상태가 올바르지 않습니다.")
-    stamp = record["observedAt"]
+    utc_instant(record["observedAt"])
+
+
+def utc_instant(stamp):
     if not isinstance(stamp, str) or not UTC_TIME.fullmatch(stamp):
         raise InvalidDocument("UTC 관찰 시각이 필요합니다.")
     try:
-        datetime.fromisoformat(stamp)
+        return datetime.fromisoformat(stamp)
     except ValueError as error:
         raise InvalidDocument("유효한 UTC 관찰 시각이 필요합니다.") from error
