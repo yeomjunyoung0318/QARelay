@@ -8,6 +8,7 @@ import { parseArgs } from 'node:util';
 import * as journey from './board-journey.mjs';
 import * as api from './live-api.mjs';
 import { firstBrowserResponses, firstViewContracts } from './browser-response-contracts.mjs';
+import { readRerunContract } from './rerun-response-contract.mjs';
 import { LocalProduct, command, exportProduct, loadJson, roundMs } from './local-product.mjs';
 import { WindowsBrowser } from './windows-browser.mjs';
 import { LiveRecording } from './live-recording.mjs';
@@ -105,6 +106,7 @@ async function main() {
     ctx.policyStack = new LocalProduct(ctx, 'policy');
     ctx.browser = new WindowsBrowser(ctx.stack);
     if (selected('product')) {
+      ctx.rerunContract = await readRerunContract(ctx.source);
       ctx.viewContracts = firstViewContracts(await loadJson(join(ctx.source, 'contracts/v1.schema.json')), ctx.demo.pr.number);
       await step('product-services', [], () => ctx.stack.startServices());
       await step('initial-board-http', ['product-services'], api.verifyInitialBoard);
@@ -151,7 +153,12 @@ async function main() {
       const expected = new Set(['Board', 'Evidence', 'Handoff']);
       if (selected('product')) {
         expected.add('PrList').add('SummaryOutput');
-        for (const row of firstBrowserResponses(ctx.http, ctx.viewContracts)) expected.add(row.shape);
+        const first = firstBrowserResponses(ctx.http, ctx.viewContracts);
+        const posts = ctx.http.filter(row => row.client === 'chrome' && row.action === 'rerun');
+        assert.equal(posts.length, 2);
+        const browserRows = [...first, ...posts];
+        assert.equal(new Set(browserRows.map(row => row.requestId)).size, 4);
+        for (const row of browserRows) expected.add(row.shape);
       }
       if (selected('policy')) { expected.add('Error'); expected.add('EventReceipt'); }
       assert.deepEqual(Object.keys(result.shapes).sort(), [...expected].sort());

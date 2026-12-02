@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { boardPath } from './pr-target-state.mjs';
 import { observeRerunPosts } from './pr-rerun-requests.mjs';
+import { boardEventIds } from './rerun-response-contract.mjs';
 
 const snapshot = board => ({ sha: board.pr.headSha, review: board.reviewState, reviewedAt: board.reviewedAt,
-  history: board.history.map(event => event.eventId), checks: board.checks });
+  history: boardEventIds(board, Object.hasOwn(board, 'historyEventIds') ? 'CheckOverview' : 'Board'), checks: board.checks });
 
 export const displayedTab = () => ({
   sha: document.querySelector('#head-sha').textContent, review: document.querySelector('#review-state').innerText,

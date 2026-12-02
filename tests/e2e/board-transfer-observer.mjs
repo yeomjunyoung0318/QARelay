@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { roundMs, within } from './local-product.mjs';
 
 export const boardPath = '/api/prs/48';
@@ -8,7 +11,7 @@ export const targetSha = '7'.repeat(40);
 export const oldSource = 'ev-48-1-0-2';
 
 // 완료 신호와 CDP 원문을 같은 요청 ID로 연결한다. 요청을 가로채거나 다시 보내지 않는다.
-export async function observeBrowserRequests(page, origin, verifyBytes) {
+export async function observeBrowserRequests(page, origin, verifyBytes, rawDirectory) {
   const started = performance.now();
   const elapsed = () => roundMs(performance.now() - started);
   const items = [];
@@ -17,6 +20,7 @@ export async function observeBrowserRequests(page, origin, verifyBytes) {
     const url = new URL(request.url);
     if (type !== 'Fetch' || url.origin !== origin || !url.pathname.startsWith('/api/')) return;
     const info = { method: request.method, path: url.pathname + url.search, requestMs: elapsed(), bytesReceived: 0, chunks: 0 };
+    if (rawDirectory) Object.assign(info, { requestId, url: url.href });
     if (request.postData !== undefined) info.requestBody = request.postData;
     const item = { id: requestId, info, done: Promise.withResolvers() };
     items.push(item);
@@ -53,7 +57,15 @@ export async function observeBrowserRequests(page, origin, verifyBytes) {
     const value = JSON.parse(bytes);
     const sha256 = createHash('sha256').update(bytes).digest('hex');
     item.info.sha256 = sha256;
-    return { bytes, value, summary: { path: item.info.path, bytes: bytes.length, historyRows: value.history?.length ?? 0 } };
+    const summary = { path: item.info.path, bytes: bytes.length, historyRows: value.history?.length ?? 0 };
+    if (rawDirectory) {
+      const rawBody = 'body-' + sha256 + '.json.gz';
+      try { await writeFile(join(rawDirectory, rawBody), gzipSync(bytes), { flag: 'wx' }); }
+      catch (error) { if (error.code !== 'EEXIST') throw error; }
+      item.info.rawBody = rawBody;
+      Object.assign(summary, { requestId: item.id, url: item.info.url, method: item.info.method, status: item.info.status, sha256, rawBody });
+    }
+    return { bytes, value, summary };
   }
   return { items, body, elapsed };
 }

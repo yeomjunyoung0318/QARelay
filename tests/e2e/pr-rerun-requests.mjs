@@ -40,7 +40,7 @@ export async function observeRerunPosts(page, origin) {
     ['Network.loadingFailed', onFailed]];
   await page.send('Network.enable', { maxPostDataSize: 4096 });
   for (const [name, callback] of listeners) page.events.on(name, callback);
-  await page.send('Fetch.enable', { patterns: [{ urlPattern: origin + '/api/demo/prs/*/rerun', requestStage: 'Response' }] });
+  await page.send('Fetch.enable', { patterns: [{ urlPattern: origin + '/api/demo/prs/*/rerun*', requestStage: 'Response' }] });
   return {
     async read() {
       const entries = [...requests.values()];

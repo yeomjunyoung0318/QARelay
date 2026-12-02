@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { command, exportProduct, LocalProduct } from './local-product.mjs';
 import { submitDemoRerun } from './rerun-control.mjs';
+import { readRerunContract, rerunRequest } from './rerun-response-contract.mjs';
 import { WindowsBrowser } from './windows-browser.mjs';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
@@ -15,7 +16,7 @@ const { values } = parseArgs({ options: {
 assert.equal(process.platform, 'win32');
 if (values.target) assert.match(values.target, /^[a-f0-9]{7,40}$/);
 
-async function checkFeedback(stack, page, row, network) {
+async function checkFeedback(stack, page, row, network, contract) {
   const path = '/api/prs/' + row.pr;
   const url = stack.origin.frontend + '/?pr=' + row.pr;
   if (await page.evaluate(() => location.href) !== url) {
@@ -31,7 +32,7 @@ async function checkFeedback(stack, page, row, network) {
   const added = after.history.filter(event => !previous.has(event.eventId)).map(event => event.eventId);
   Object.assign(row, { previousCount: before.history.length, currentCount: after.history.length,
     added, requests: [...network], ...display });
-  assert.deepEqual(row.requests, ['POST /api/demo/prs/' + row.pr + '/rerun']);
+  assert.deepEqual(row.requests, ['POST ' + rerunRequest(row.pr, contract).path]);
   assert.equal(row.focused, 'rerun');
   assert.equal(row.role, 'status');
   assert.equal(added.length, row.expectedNew);
@@ -57,6 +58,7 @@ async function main() {
   let stack, browser;
   try {
     const { sha, source } = await exportProduct(repo, scratch, values.target);
+    const contract = await readRerunContract(source);
     result.codeSha = sha;
     const python = command('py', ['-3', '-c', 'import sys; print(sys.executable)']);
     stack = new LocalProduct({ scratch, source, python, http: [] }, 'product');
@@ -75,12 +77,12 @@ async function main() {
     const network = [];
     page.events.on('Network.requestWillBeSent', ({ request }) => {
       const url = new URL(request.url);
-      if (url.origin === stack.origin.frontend && url.pathname.startsWith('/api/')) network.push(request.method + ' ' + url.pathname);
+      if (url.origin === stack.origin.frontend && url.pathname.startsWith('/api/')) network.push(request.method + ' ' + url.pathname + url.search);
     });
     await page.send('Network.enable');
     for (const row of result.cases) {
       row.outcome = 'failed';
-      await checkFeedback(stack, page, row, network);
+      await checkFeedback(stack, page, row, network, contract);
       row.outcome = 'passed';
     }
     result.distinctMessages = new Set(result.cases.map(row => row.message)).size;

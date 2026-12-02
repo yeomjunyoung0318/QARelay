@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { targetSha } from './board-transfer-observer.mjs';
 import { submitDemoRerun } from './rerun-control.mjs';
+import { matchFullBoard, rerunRequest } from './rerun-response-contract.mjs';
 
-export async function measureReportRerunRead(page, network, number, variant) {
+export async function measureReportRerunRead(stack, page, network, number, variant, contract, openFullHistory = false) {
   const start = network.items.length;
   const feedback = await submitDemoRerun(page);
   const count = number === 48 ? 2052 : 4;
@@ -18,17 +19,32 @@ export async function measureReportRerunRead(page, network, number, variant) {
   const path = '/api/prs/' + number;
   const items = network.items.slice(start);
   const expectedRead = variant === 'before' ? path : path + '?include=checks';
+  const post = rerunRequest(number, contract);
   assert.deepEqual(items.map(({ info }) => [info.method, info.path]), [
-    ['GET', expectedRead], ['POST', '/api/demo/prs/' + number + '/rerun'], ['GET', path + '/handoff?include=checks'],
+    ['GET', expectedRead], ['POST', post.path], ['GET', path + '/handoff?include=checks'],
   ]);
   const [preflight, rerun, refreshed] = await Promise.all(items.map(item => network.body(item)));
   const compact = variant === 'after';
-  assert.equal(Object.hasOwn(preflight.value, 'historyEventIds'), compact);
-  assert.equal(Object.hasOwn(preflight.value, 'history'), !compact);
-  const ids = compact ? preflight.value.historyEventIds : preflight.value.history.map(event => event.eventId);
+  // 이 두 PR의 재실행 묶음은 비었다. 비교용 이력 탭은 재실행의 세 요청을 수집한 다음 사용자가 별도로 연다.
+  let full = rerun.value, reference = { method: 'POST', path: post.path, shape: 'Board' };
+  if (openFullHistory) {
+    const mark = network.items.length;
+    await page.click('#history-nav');
+    await page.waitFor(total => document.querySelector('#view > p')?.innerText.includes('수신 이벤트 ' + total + '건'), count);
+    const history = network.items.slice(mark);
+    assert.deepEqual(history.map(({ info }) => [info.method, info.path]), [['GET', '/api/prs'], ['GET', path]]);
+    const body = await network.body(history[1]);
+    full = body.value;
+    reference = { ...body.summary, shape: 'Board' };
+  } else if (post.shape !== 'Board') {
+    full = await stack.request(path, 'Board');
+    reference = { method: 'GET', path, shape: 'Board' };
+  }
+  const preflightShape = compact ? 'CheckOverview' : 'Board';
+  const ids = matchFullBoard(preflight.value, full, preflightShape);
+  matchFullBoard(rerun.value, full, post.shape);
   assert.equal(ids.length, count);
   assert.equal(new Set(ids).size, count);
-  assert.deepEqual(ids, rerun.value.history.map(event => event.eventId));
   assert.deepEqual(preflight.value.checks, rerun.value.checks);
   assert.deepEqual(rerun.value.checks, refreshed.value.checks);
   for (const board of [preflight.value, rerun.value]) {
@@ -42,7 +58,8 @@ export async function measureReportRerunRead(page, network, number, variant) {
 
   return {
     view, feedback: feedback.message, eventIds: ids.length, firstEventId: ids[0], lastEventId: ids.at(-1),
-    conditionalPost: condition, preflightShape: compact ? 'CheckOverview' : 'Board',
+    conditionalPost: condition, preflightShape, postShape: post.shape, newEventIds: [],
+    reference: { ...reference, historyRows: full.history.length, matchesPreflightAndPost: true },
     requests: [preflight, rerun, refreshed].map((body, index) => ({
       method: items[index].info.method, status: items[index].info.status, sha256: items[index].info.sha256, ...body.summary,
     })),
