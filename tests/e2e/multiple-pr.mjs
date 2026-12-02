@@ -8,12 +8,12 @@ import { command, exportProduct, loadJson, LocalProduct, roundMs } from './local
 import { WindowsBrowser } from './windows-browser.mjs';
 import { submitDemoRerun } from './rerun-control.mjs';
 import { inspectViewSwitch } from './pr-view-switch.mjs';
-import { inspectFilterLink } from './check-filter-link.mjs';
+import { inspectFilterLink, inspectFilterReset } from './check-filter-link.mjs';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 const { values } = parseArgs({ options: {
   target: { type: 'string' }, output: { type: 'string' }, 'switch-view': { type: 'string' },
-  'filter-link': { type: 'string' },
+  'filter-link': { type: 'string' }, 'filter-reset': { type: 'string' },
 } });
 const labels = { passed: '통과', failed: '실패', skipped: '건너뜀', not_run: '미실행',
   environment_blocked: '환경 차단', pending: '진행 중', unknown: '미확인' };
@@ -131,6 +131,8 @@ async function main() {
   if (switchMode) assert.ok(['before', 'after'].includes(switchMode));
   const filterMode = values['filter-link'];
   if (filterMode !== undefined) assert.ok(!switchMode && ['before', 'after'].includes(filterMode));
+  const resetMode = values['filter-reset'];
+  if (resetMode !== undefined) assert.ok(!switchMode && !filterMode && ['before', 'after'].includes(resetMode));
   const outputBase = join(repo, 'tests/e2e/.qa-relay');
   await mkdir(outputBase, { recursive: true });
   const output = values.output ? resolve(values.output) : await mkdtemp(join(outputBase, 'multiple-pr-'));
@@ -231,6 +233,7 @@ async function main() {
     let blockedBy;
     let selectedCases = cases;
     if (filterMode) selectedCases = [cases[0], ['shared-filter', () => inspectFilterLink(multi, browser, pr42, filterMode, output)]];
+    if (resetMode) selectedCases = [cases[0], ['reset-filters', () => inspectFilterReset(multi, page, pr42, resetMode)]];
     if (switchMode) selectedCases = [cases[0], ...[
       ['handoff', 1440, 42, 43], ['handoff', 320, 43, 42],
       ['history', 1440, 42, 43], ['checks', 320, 43, 42],

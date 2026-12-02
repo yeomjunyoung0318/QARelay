@@ -42,6 +42,62 @@ function recordRequests(page, origin) {
   return { items, stop: () => page.events.off('Network.requestWillBeSent', observe) };
 }
 
+export async function inspectFilterReset(stack, page, demo, phase) {
+  const origin = stack.origin.frontend;
+  const event = demo.rerunEvents[0];
+  const receipt = await stack.request('/api/events', 'EventReceipt', { method: 'POST', service: 'backend', body: event, status: 201 });
+  assert.equal(receipt.result, 'accepted');
+  const board = await stack.board();
+  const link = '/?pr=42&scope=required&status=environment_blocked';
+  await page.viewport(390, 844);
+  await page.send('Page.navigate', { url: origin + link });
+  await page.waitFor(path => location.pathname + location.search === path && document.querySelector('#view table')?.hidden === true, link);
+  const start = await page.evaluate(readFilterScreen);
+  assert.deepEqual([start.sha, start.review, start.rows.length, board.history.length], [demo.pr.headSha, '검토 가능', 0, 9]);
+  const log = recordRequests(page, origin);
+  const api = () => log.items.filter(([, path]) => path.startsWith('/api/'));
+  const actions = [];
+  let existingTab;
+  try {
+    if (phase === 'before') {
+      actions.push(await selectByKeyboard(page, '검사 상태', 'all'));
+      const required = await page.evaluate(readFilterScreen);
+      assert.equal(required.rows.length, 2);
+      actions.push(await selectByKeyboard(page, '검사 범위', 'all'));
+    } else {
+      const tabs = await page.tabTo('#view button');
+      const label = await page.evaluate(() => document.activeElement.textContent.trim());
+      assert.match(label, /필터 해제|전체 검사 보기/);
+      await page.key('Space');
+      actions.push({ control: label, tabs, keys: ['Space'] });
+      assert.ok(await page.evaluate(() => document.querySelector('#view').contains(document.activeElement)
+        && document.activeElement.getClientRects().length > 0));
+    }
+    const cleared = await page.evaluate(readFilterScreen);
+    assert.deepEqual([cleared.scope, cleared.status, cleared.url, cleared.historyLength], ['all', 'all', '/?pr=42', start.historyLength]);
+    assert.deepEqual([cleared.pr, cleared.sha, cleared.review], [start.pr, start.sha, start.review]);
+    assert.equal(cleared.rows.length, board.checks.length);
+    assert.ok(cleared.rows.some(([id, state]) => id === 'checkout-flow' && state === '통과'));
+    assert.ok(cleared.rows.some(([id, state]) => id === 'report-format' && state === '실패'));
+    const filterRequests = api();
+    assert.deepEqual(filterRequests, []);
+
+    if (phase === 'before') {
+      // 기존 탭을 다시 선택하는 한 번의 조작은 데이터를 새로 읽는 경로다.
+      await page.send('Page.navigate', { url: origin + link });
+      await page.waitFor(path => location.pathname + location.search === path && document.querySelector('#view table')?.hidden === true, link);
+      log.items.length = 0;
+      await page.click('#checks-nav');
+      await page.waitFor(() => location.search === '?pr=42' && document.querySelectorAll('#view tbody tr').length === 7);
+      existingTab = { actions: 1, requests: api() };
+      assert.deepEqual(existingTab.requests, [['GET', '/api/prs'], ['GET', '/api/prs/42?include=checks']]);
+    }
+    return { phase, receipt, start, actions, cleared, filterRequests, existingTab, historyEvents: board.history.length };
+  } finally {
+    log.stop();
+  }
+}
+
 export async function inspectFilterLink(stack, browser, demo, phase, output) {
   const sender = browser.page;
   const origin = stack.origin.frontend;
