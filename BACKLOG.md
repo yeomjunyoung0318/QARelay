@@ -87,7 +87,7 @@
 
 - [x] RE-51 Windows 기본 여정에서 Chrome이 실제로 받은 첫 검사와 첫 보고서의 본문을 같은 요청 ID로 공통 계약과 대조했다. 현재 제품의 계약 검사 66건에 `CheckOverview`와 `HandoffWithChecks`가 각 1건 포함됐다. 전체 여정 38개가 통과했고 60.4초 영상 167프레임이 재생됐다. 이전 제품은 `Board`·`Handoff`를 포함해 35건을 검증했다. 그 회차의 17개 통과와 녹화·재생 2개 스킵을 구분했다. [변경 전](ops/evidence/product/browser-contracts-before/result.json) · [현재 제품](ops/evidence/product/browser-contracts-current/result.json) · [이전 제품](ops/evidence/product/browser-contracts-legacy/result.json)
 
-- [ ] RE-52 PR 42의 결제 원본은 환경 차단·실행 false인데, 합성 요약이 같은 원본으로 ‘통과’를 표시했을 때 일반 응답, 상세 화면과 저장 파일에 그대로 실렸다. 세 구역의 표준 상태 줄을 현재 검사 결과와 대조하고, 정상 어댑터 복구와 이전 백엔드 조합에서 판정·원본·요청 수를 확인한다. [변경 전 실제 원본과 다운로드](ops/evidence/product/handoff-citations/re52-before/result.json)
+- [x] RE-52 PR 42의 결제 환경 차단 원본을 인용하면서 ‘통과’라고 적은 합성 요약을 확인했다. 잘못된 줄은 일반 HTTP 응답에서 새 백엔드 0줄·이전 백엔드 1줄이었고, 새 프론트의 상세 보고서와 실제 저장 파일에는 두 조합 모두 0줄이었다. 검토 보류와 현재 원본 7개가 유지됐고 정상 어댑터로 복구한 뒤 첫 조회에서 데모 요약이 돌아왔다. [변경 전](ops/evidence/product/handoff-citations/re52-before/result.json) · [새 제품](ops/evidence/product/handoff-citations/re52-54761cb-current/result.json) · [이전 백엔드 조합](ops/evidence/product/handoff-citations/re52-54761cb-previous-backend/result.json)
 
 - [ ] RE-53 보고서에서 처음 재실행할 때 기준 이력을 읽는 비용을 줄인다. Windows Chrome에서 PR 48의 클릭 한 번에 대상 확인 GET과 조건부 POST가 각각 488,853바이트·2,052행을 반환했다. 전송 전 확인은 현재 PR과 SHA, 이벤트 ID만으로 수행하고, 이전 서버의 전체 보드 호환과 SHA가 바뀐 보고서의 POST 0건을 대조한다. [변경 전 PR 48·49의 요청과 실제 바이트](ops/evidence/observability/report-rerun-read-before/result.json)
 
