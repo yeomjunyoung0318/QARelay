@@ -99,6 +99,8 @@
 
 - [x] RE-57 두 Windows Chrome 프로필이 같은 필수·환경 차단 주소에서 결제 1차의 필수 2개 중 1개 통과와 2차의 2개 통과를 읽었다. 표가 1행에서 0행이 되어도 검사 범위가 유지됐다. 필터 조작 요청 0회, 기본 여정 38개 통과, 실제 HTTP 응답 스키마 68개 일치. [변경 전](ops/evidence/product/required-check-count-before/result.json) · [두 프로필과 화면](ops/evidence/product/required-check-count-after/result.json) · [Windows 시연](ops/evidence/product/re57-ee574a5-windows/windows-pr42.webm)
 
+- [ ] RE-58 Windows PR 57의 필수 계약 검사에서 실제 2개를 실행해 통과했고 1개를 건너뛰었다. 다음 담당자가 보드에서 연 원본은 미확인만 안내해 세 집계와 다시 실행할 범위를 알 수 없었다. 일부 스킵을 포함한 관찰의 원본에 알려진 수와 재개 방법을 남기고 보류·다음 전체 통과·옛 묶음 재전송을 확인한다. [세 회차의 검사 장부와 실제 HTTP 원본](ops/evidence/ci-to-board/partial-skip-before.json)
+
 ## 측정할 항목
 - 합성 검증 세트에서 필수 검사 스킵·미실행·이전 SHA를 잘못 통과시킨 건수 / 대상 건수
 - 같은 CI 이벤트를 중복 전달했을 때 중복 반영 건수 / 이벤트 건수
