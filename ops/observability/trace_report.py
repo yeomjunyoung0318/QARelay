@@ -48,6 +48,21 @@ def read_spans(path):
     return spans, duplicates
 
 
+def recorded_http_status(span):
+    attributes = span.get("attributes")
+    if not isinstance(attributes, list):
+        return None
+    values = [attr.get("value") for attr in attributes
+              if isinstance(attr, dict) and attr.get("key") == "http.response.status_code"]
+    if len(values) != 1 or not isinstance(values[0], dict) or values[0].keys() != {"intValue"}:
+        return None
+    value = values[0]["intValue"]
+    # OTLP JSON은 64비트 정수를 십진 문자열로도 전달한다.
+    if isinstance(value, str) and re.fullmatch(r"-?[0-9]{1,19}", value):
+        value = int(value)
+    return value if type(value) is int and -(2**63) <= value < 2**63 else None
+
+
 def summarize(spans, duplicates, trace_id):
     by_name = defaultdict(list)
     trace_ids = set()
@@ -61,9 +76,13 @@ def summarize(spans, duplicates, trace_id):
         by_name[service, item["name"]].append((duration, error))
         trace_ids.add(trace)
         if trace_id:
-            timeline.append({"startNs": str(start), "service": service, "name": item["name"],
-                             "spanId": span_id, "parentSpanId": item.get("parentSpanId"),
-                             "durationMs": round(duration, 3), "error": error})
+            row = {"startNs": str(start), "service": service, "name": item["name"],
+                   "spanId": span_id, "parentSpanId": item.get("parentSpanId"),
+                   "durationMs": round(duration, 3), "error": error}
+            http_status = recorded_http_status(item)
+            if http_status is not None:
+                row["httpStatus"] = http_status
+            timeline.append(row)
     measurements = []
     for (service, name), values in sorted(by_name.items()):
         durations = sorted(d for d, _ in values)

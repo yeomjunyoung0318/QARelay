@@ -22,6 +22,8 @@ py -3 ops/observability/trace_report.py (Join-Path $measurementDir 'traces') --t
 
 리더는 서비스와 구간별 지연, 오류 span 수, 지정한 trace ID의 부모 span과 시작 시각을 보여 준다. 동일한 span의 중복 기록은 한 번만 집계한다. 파일 충돌이나 손상은 파일명·행과 함께 오류로 반환한다. 추적이 없는 폴더의 측정 구간은 0개이며 조회 종료 코드는 1이다. [OpenTelemetry 파일 형식](https://opentelemetry.io/docs/specs/otel/protocol/file-exporter/) · [W3C Trace Context](https://www.w3.org/TR/trace-context/)
 
+`--trace-id`를 주면 각 span에 기록된 정수 속성 `http.response.status_code`가 시간순 목록의 `httpStatus`에 숫자로 표시된다. 보고서를 반환한 SERVER와 요약 서버를 호출한 CLIENT의 상태는 각각의 행에서 확인한다. 응답 전에 끊긴 호출이나 과거 기록에서 이 속성이 없으면 해당 행에는 `httpStatus`가 생략된다.
+
 수집·판정·인수인계의 연결 수, 요약 호출·실패 수, 환경 차단이 관측된 시도 수를 같은 실측 폴더에서 조회할 수 있다. 연결 1건은 같은 호출자 trace ID로 보낸 세 HTTP 요청과 수집·판정·보고서의 부모 span이 모두 맞는 시도다. 같은 시도의 보드와 보고서에서 환경 차단이 두 번 관측돼도 1건으로 센다. 초기 상태 확인 요청은 샘플 집계에서 제외한다. 추적 자료가 전혀 없는 측정에서는 요약 호출·오류와 환경 차단 수를 미측정으로 둔다.
 
 ```powershell
