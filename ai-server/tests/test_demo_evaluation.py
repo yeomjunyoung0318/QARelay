@@ -27,7 +27,7 @@ class DemoEvaluationTests(unittest.TestCase):
 
     def test_scores_wrong_check_source_and_next_action(self):
         self.output["unresolved"][0] = self.output["unresolved"][0].replace("[ev-checkout-blocked]", "[ev-unit]")
-        self.output["nextSteps"][0] = "checkout-flow · 다음 배포를 승인하세요."
+        self.output["nextSteps"][0] = "필수 검사 checkout-flow · 다음 배포를 승인하세요. [ev-checkout-blocked]"
         self.output["evidenceIds"][-1] = "ev-previous-checkout"
         result = evaluate.score(self.request, self.output, self.expected)
         self.assertEqual(result["unsupportedFactLines"], 1)
@@ -36,6 +36,18 @@ class DemoEvaluationTests(unittest.TestCase):
         self.assertEqual(result["missingNextSteps"], 1)
         self.assertEqual(result["extraEvidenceIds"], 1)
         self.assertEqual(result["missingEvidenceIds"], 1)
+
+    def test_next_step_with_wrong_or_missing_source_fails_scoring(self):
+        guidance = "필수 검사 checkout-flow · 검사에 필요한 환경 조건을 확인하세요."
+        cited_step = f"{guidance} [ev-checkout-blocked]"
+        self.assertIn(cited_step, self.output["nextSteps"])
+        self.assertFalse(any(evaluate.score(self.request, self.output, self.expected).values()))
+        for replacement in (f"{guidance} [ev-unit]", guidance):
+            with self.subTest(replacement=replacement):
+                steps = [replacement if step == cited_step else step for step in self.output["nextSteps"]]
+                result = evaluate.score(self.request, {**self.output, "nextSteps": steps}, self.expected)
+                errors = {name: count for name, count in result.items() if count}
+                self.assertEqual(errors, {"wrongNextSteps": 1, "missingNextSteps": 1})
 
     def test_wrong_or_duplicate_unresolved_line_fails_one_case(self):
         for line in ("필수 검사 unit-tests · 통과 [ev-unit]", "선택 검사 report-format · 실패 [ev-report]"):
@@ -74,6 +86,8 @@ class DemoEvaluationTests(unittest.TestCase):
         self.expected["highlights"].append(failed)
         self.expected["unresolved"].remove("선택 검사 report-format · 실패 [ev-report]")
         self.expected["unresolved"].append(failed)
+        self.expected["nextSteps"].remove("선택 검사 report-format · 원본에서 실패한 항목을 확인하세요. [ev-report]")
+        self.expected["nextSteps"].append("필수 검사 report-format · 원본에서 실패한 항목을 확인하세요. [ev-report]")
         output = create_demo_summary(self.request)
         output["summary"] = "\n".join(reversed(output["summary"].splitlines()))
         output["unresolved"].reverse()
