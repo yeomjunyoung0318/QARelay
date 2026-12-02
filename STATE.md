@@ -1,6 +1,7 @@
 # 프로젝트 상태
 
-- 사용자의 수동 재개 요청으로 기존 Run `run_3da2740439dd`에서 진행 중이다. RE-01~40의 로컬 인수를 완료했다. RE-41은 보고서 요약과 백엔드 판정의 일치, RE-42는 검사 이력에서 큰 시도와 순번을 구별하는 작업이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- 기존 Run `run_3da2740439dd`의 로컬 통합 브랜치는 `qa-relay/integration`이다. [작업 백로그](BACKLOG.md)는 검증을 마친 항목의 원본과 진행 중인 항목을 연결한다. 아래 회차별 기록의 마지막 행에 최근 통합 SHA와 재개 명령이 있다.
+- README·게시 전담은 `qa-relay-readme` 한 명이다. [로컬 README](README.md)에서 RE-40 두 담당자의 화면과 PR 42 시연을 볼 수 있다. 문서 브랜치 원격 게시, 실 CI·클라우드·운영 대시보드·실제 모델은 [승인 대기 인계](ops/HANDOFF.md)에 있다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -236,3 +237,4 @@
 | 2026-12-02 16:51 KST | README 전담 task_6b00224752ae · ctx_b7cab2629345 및 총괄 | 문서 8e7c5a5 → 0272998e78117d411854ce321034dbfbbe2346f2 | 실제 영상 677,547바이트·60.4초·167프레임의 SHA-256을 표시본과 대조했다. 링크 59개와 인라인 이미지 2개, 앵커 11개가 열리고, RE-40 두 화면이 기존 파일과 일치한다. 두 Windows 조합에서 결제 환경 차단과 잘못된 요약의 구분을 안내한다. [루트 README](README.md) | docs/readme-live 원격 게시 승인은 대기 중이다. RE-53 사용 변화는 이어지는 RE-54 최종 제품과 함께 같은 전담에 인계한다. |
 | 2026-12-02 16:51 KST | RE-54 백엔드 task_c87df3489a37 · ctx_76253a8d59cd, 프론트 task_2539de425feb · ctx_bffe52b1202f, 운영 task_61c366cee7c2 · ctx_953dd1dc48e1 | d851351 · 3a49760 · adeb84d → 공통 d27864d051b969dc5416bea09c60facb067fc961 | 같은 세 역할의 기존 기동·이번 스레드 Win32NT/PowerShell 7.7.0 및 Astra Max, 각각의 깨끗한 브랜치와 전진 경로를 확인해 2단계를 승인했다. | 백엔드·프론트 diff를 검토하고 운영 워커에 통합 제품 SHA를 전달한다. |
 | 2026-12-02 16:59 KST | 총괄 RE-55 Windows PowerShell 모듈 부재·집계 누락·복구 | 제품 36651876bd4a1ee79f7183c36d9d528f4c490f63 · 합성 PR 58 60b0fbe231a0fa3c656e596e1971575a2c2d175c | 첫 회차 본문 진입 0회인데 원본은 unknown·실행 null이었다. 자식 프로세스 전용 합성 모듈을 제공하자 두 번째는 실제 진입 후 집계 누락·unknown, 세 번째는 한 검사 통과·검토 가능이었다. 첫 묶음 재전송은 duplicate와 이력 3건을 유지했다. 같은 PowerShell 7.7.0의 원래 -File 호출에서 엔진이 ScriptRequiresMissingModules와 종료 1을 제공함을 별도 확인했다. [세 회차의 원본](ops/evidence/ci-to-board/module-requirement-before.json) | RE-54 운영 인수가 끝난 뒤 같은 검증·운영 워커가 실제 진입 전 모듈 차단을 구분한다. 제품 통합 뒤 py -3 -B tests/e2e/ci-module-requirement.py --target <제품 SHA> --phase after --output <새 결과 파일>을 실행한다. |
+| 2026-12-02 17:05 KST | RE-54 백엔드 task_c87df3489a37 · ctx_76253a8d59cd | d9d05df → 05ceb8d961b1abfa5987f5b09a3fd3c881158e7b | Windows HTTP에서 PR 42 이력 8→9→9, 수집과 평가 각 1회, 412는 각각 0회였다. PR 48의 2,053건 응답이 489,099→38,271바이트였고 같은 SQLite 시점의 판정과 ID가 일치했다. 집중 19개·전체 백엔드 88개·계약 198개 통과, 실패·스킵 0. | 프론트 검토 뒤 운영 독립 인수 msg_f41bce790349에 두 서비스가 포함된 정확한 SHA를 보낸다. |
