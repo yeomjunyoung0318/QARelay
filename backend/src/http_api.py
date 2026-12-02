@@ -57,7 +57,7 @@ class RelayHandler(BaseHTTPRequestHandler):
         match = re.fullmatch(r"/api/prs/([^/]+)(/handoff)?", path)
         if match:
             number = pr_number(match[1])
-            include_checks = parse_qs(query, keep_blank_values=True).get("include") == ["checks"]
+            include_checks = includes_checks(query)
             if match[2]:
                 document, reviewed_at = relay.handoff_with_reviewed_at(number, include_checks=include_checks)
                 return JsonResponse(200, document, reviewed_at=reviewed_at)
@@ -70,7 +70,7 @@ class RelayHandler(BaseHTTPRequestHandler):
         raise NotFound("경로를 찾을 수 없습니다.")
 
     def post_resource(self, path):
-        path = path.partition("?")[0]
+        path, _, query = path.partition("?")
         relay = self.server.relay
         if path == "/api/events":
             receipt = relay.collect(self.read_json())
@@ -79,7 +79,8 @@ class RelayHandler(BaseHTTPRequestHandler):
         if match:
             number = pr_number(match[1])
             expected_sha = expected_rerun_sha(self.read_json(optional=True))
-            return JsonResponse(200, relay.rerun(number, expected_head_sha=expected_sha))
+            board = relay.rerun(number, expected_head_sha=expected_sha, include_checks=includes_checks(query))
+            return JsonResponse(200, board)
         raise NotFound("경로를 찾을 수 없습니다.")
 
     def read_json(self, optional=False):
@@ -153,6 +154,10 @@ class RelayHandler(BaseHTTPRequestHandler):
 
 def error_document(message):
     return {"schemaVersion": 1, "error": message}
+
+
+def includes_checks(query):
+    return parse_qs(query, keep_blank_values=True).get("include") == ["checks"]
 
 
 def pr_number(value):

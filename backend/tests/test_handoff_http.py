@@ -275,7 +275,8 @@ class HandoffHTTPTests(BackendProcessTest):
         for resource in ("/health", "/api/prs", "/api/evidence/ev-unit"):
             with self.subTest(resource=resource):
                 self.assertEqual(self.request("GET", resource + "?include=checks"), self.request("GET", resource))
-        self.assertEqual(self.request("POST", self.rerun_url + "?include=checks"), self.rerun())
+        self.assertEqual(self.request("POST", self.rerun_url + "?include=checks"),
+                         self.request("GET", self.board_url + "?include=checks"))
         self.request("POST", path + "?include=checks", status=404)
         self.request("GET", "/api/prs/unknown/handoff?include=checks", status=400)
         self.request("GET", "/api/prs/999/handoff?include=checks", status=404)

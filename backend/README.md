@@ -22,7 +22,9 @@ $board.checks | Format-Table checkId, required, status, reason, attempt, sourceU
 Invoke-RestMethod "$api/api/evidence/ev-unit"
 Invoke-RestMethod "$api/api/prs/42/handoff"
 $rerunRequest = @{expectedHeadSha = $board.pr.headSha} | ConvertTo-Json -Compress
-(Invoke-RestMethod -Method Post "$api/api/demo/prs/42/rerun" -ContentType 'application/json' -Body $rerunRequest).reviewState
+$rerun = Invoke-RestMethod -Method Post "$api/api/demo/prs/42/rerun?include=checks" -ContentType 'application/json' -Body $rerunRequest
+$rerun.reviewState
+$rerun.historyEventIds.Count
 ```
 
 | 환경 변수 | 기본값 | 범위와 동작 |
@@ -462,7 +464,7 @@ Windows 10.0.26200과 Python 3.12.10에서 이전 SHA의 `[ev-previous-checkout]
 
 일반·상세 보고서는 해당 PR과 대상 SHA를 조건으로 한 SQLite SELECT 하나를 수신 순서(`rowid`)로 읽는다. `latest_for_target`은 각 행을 한 번 보고 검사별 최신 `(attempt, sequence)`와 전체 대상 관찰의 최대 UTC 시각을 갱신한다. 수신 순서가 선택 검사의 표시 순서를 정하고, 최대 시각이 동률이면 먼저 받은 표기를 유지한다. 이 읽기를 끝내고 선택된 원본을 검증한 다음 같은 판정에서 보고서를 조립한다.
 
-보고서가 동시에 보유하는 이벤트 수는 대상 검사 수에 비례한다. 전체 보드와 데모 재실행에는 이전 SHA를 포함한 전체 이력을 원래 순서의 목록으로 싣는다.
+보고서가 동시에 보유하는 이벤트 수는 대상 검사 수에 비례한다. 전체 보드와 쿼리 없는 데모 재실행에는 이전 SHA를 포함한 전체 이력을 원래 순서의 목록으로 싣는다.
 
 Windows 11 빌드 26200, Python 3.12.10, SQLite 3.49.1에서 기준 커밋 `9eefe71`과 수정본에 같은 합성 입력을 넣었다. PR 54는 같은 SHA의 검사 4개에 512차까지 대기 관찰이 있고 513차에서 통과·통과·실패·스킵이 됐다. PR 55는 같은 SHA·검사·마지막 결과 4건만 가진다. AI를 끄고 시드가 끝난 뒤 `Relay.handoff_with_reviewed_at` 호출 한 번의 Python 최대 할당을 `tracemalloc`으로 측정했다.
 
@@ -509,7 +511,7 @@ pwsh -NoProfile -File contracts/Test-Contracts.ps1
 
 ## RE-39 검사 결과 탭의 첫 조회
 
-`GET /api/prs/{number}?include=checks`는 현재 검사와 재실행 전후를 비교할 `historyEventIds`를 반환한다. 백엔드는 한 SQLite 읽기 트랜잭션에서 해당 PR의 모든 SHA에 걸친 이벤트 ID를 수신 순서로 읽고, 대상 SHA의 관찰만 기존 판정 함수에 전달한다. 현재 검사·원본·기준 시각은 전체 보드와 같은 규칙을 따른다. `include`가 누락되거나 값이 모호하면 기존 전체 보드를 반환한다. 재실행 POST도 전체 이력을 반환한다.
+`GET /api/prs/{number}?include=checks`는 현재 검사와 재실행 전후를 비교할 `historyEventIds`를 반환한다. 백엔드는 한 SQLite 읽기 트랜잭션에서 해당 PR의 모든 SHA에 걸친 이벤트 ID를 수신 순서로 읽고, 대상 SHA의 관찰만 기존 판정 함수에 전달한다. 현재 검사·원본·기준 시각은 전체 보드와 같은 규칙을 따른다. `include`가 누락되거나 값이 모호하면 기존 전체 보드를 반환한다. 재실행 POST의 응답 선택은 아래 RE-54를 따른다.
 
 Windows 11 빌드 26200, Python 3.12.10, SQLite 3.49.1에서 각 HTTP 응답을 끝까지 읽고 본문 길이가 `Content-Length`와 일치하는지 확인했다. 두 PR의 대상 SHA는 `7777777777777777777777777777777777777777`이다. 기준 시각은 `2026-01-12T11:00:00Z`, 검사 상태는 순서대로 통과·통과·실패·스킵이며 필수 두 검사가 통과해 둘 다 검토 가능이었다.
 
@@ -643,3 +645,30 @@ PR 42의 일반·상세 HTTP를 각각 14회 조회했다. 28건 모두 HTTP 200
 초기 대상 SHA `2222222222222222222222222222222222222222`의 결제 원본은 `environment_blocked`, `executed=false`였다. 잘못된 요약에서도 `on_hold`, `QA-Reviewed-At: 2026-01-12T10:06:00Z`, 검사별 원본 링크 7개가 보존됐다. 같은 SHA에서 2차 재실행이 통과하자 같은 무인용 ‘통과’ 줄이 정상 표시됐다. 원본 없는 3차 관찰 뒤에는 현재 상태 `unknown`, 보류 판정, 원본 6개를 유지하며 ‘결과를 알 수 없음’을 허용했다.
 
 기준 커밋의 기존 회귀 84개 중 4개는 공통 요약 예제의 새 결제 인용을 그대로 사용해 실패했다. 일반 보고서 예제를 비교하는 대역은 해당 예제의 요약을 돌려주도록 하고, 단일 검사와 여러 PR을 검증하는 대역은 각 사례의 원본만 인용하도록 고쳤다. 수정 후 신규 HTTP 회귀 2개, 이를 포함한 집중 회귀 45개(판정 줄·인용·OTLP 포함), 백엔드 전체 86개, 공통 계약 198개가 통과했다. 실패·스킵은 모두 0개였다. 브라우저·다운로드는 총괄 인수 대상이며 실 CI와 실제 모델은 미실행이다.
+
+## RE-54 재실행 응답에서 현재 검사와 이력 ID 받기
+
+`POST /api/demo/prs/{number}/rerun?include=checks`는 등록된 PR의 합성 이벤트를 수집한 뒤 HTTP 200으로 `CheckOverview`를 반환한다. 요청 본문에 `expectedHeadSha`가 있으면 수집 전에 등록된 PR의 대상 SHA와 대조한다. 보드 GET과 재실행 POST 모두 `include` 값이 하나이고 `checks`일 때 검사 요약을 선택한다. 쿼리 없는 POST와 기존 Python 호출 `Relay.rerun(number)`는 전체 `Board`를 반환한다. [공통 HTTP 계약](../contracts/README.md#검사-결과-탭의-첫-조회)
+
+`src/http_api.py`에서 응답 형식을 선택한다. 검사 요약을 요청하면 `src/relay.py`의 `Relay.rerun`은 수집 직후 `check_overview`를 한 번 호출한다. 기존 SQLite 읽기 트랜잭션에서 해당 PR 전체 SHA의 이력 ID를 수신 순서로 읽고, 대상 SHA의 관찰로 검사·원본·판정·기준 시각을 계산한다.
+
+Windows 11 빌드 26200, Python 3.12.10, SQLite 3.49.1에서 임시 DB와 합성 원본을 사용했다. 기준 커밋 `d27864d`에서 PR 42의 첫 조건부 POST는 `?include=checks`를 붙여도 전체 이력 9건(3,669 B)을 반환했다. 아래는 수정 후 각 POST 응답을 끝까지 읽고 `Content-Length`와 대조한 JSON 본문 크기다.
+
+| 합성 PR | 이력 ID | 전체 보드 POST | 검사 요약 POST |
+| --- | ---: | ---: | ---: |
+| 42, 첫 결제 재실행 | 9 | 3,669 B | 1,600 B |
+| 48, 이전 SHA 128개 | 2,052 | 488,853 B | 38,240 B |
+| 48, 이전 SHA 관찰 1건 추가 | 2,053 | 489,099 B | 38,271 B |
+| 49, 현재 SHA만 있음 | 4 | 1,973 B | 1,056 B |
+
+PR 42는 첫 재실행에서 `event-checkout-pass`가 추가돼 8건에서 9건이 됐고 `reviewable`로 바뀌었다. 반복 요청은 같은 ID 9개와 결제 원본을 반환했다. 두 POST 모두 수집 1회·평가 1회였고, SHA 불일치 412에서는 둘 다 0회였다. 잘못된 요청 400, 미등록 PR 404, 충돌 409의 일괄 롤백도 확인했다. 이력이 빈 PR 43의 요약은 빈 ID 목록이었다. PR 48의 2,052건과 PR 49의 4건을 비교한 결과, 검사 요약은 각각 현재 SHA 이벤트 4행을 복원하고 원본 4개를 읽었다. [PR 48·49 기준 측정](../ops/evidence/observability/report-rerun-read-after/result.json) · [이전 SHA 관찰 추가 사례](../ops/evidence/observability/checks-rerun-response-before/result.json)
+
+동시 수집 회귀는 PR 42 재실행의 ID 조회와 대상 SHA 조회 사이에 결제 3차 실패를 다른 HTTP 요청으로 커밋한다. 진행 중이던 응답은 2차 통과·ID 9개·10:10 UTC였고, 다음 조회는 3차 실패·ID 10개·13:00 UTC였다.
+
+저장소 루트의 PowerShell에서 다음 명령으로 재현한다. 조건부 POST·중복·동시 수집·응답 크기를 포함한 집중 회귀 19개, 백엔드 전체 88개, 공통 계약 198개가 통과했다. 각 실행에서 실패와 스킵은 0개였다. 프론트 통합은 총괄의 별도 인수 대상이며, 호스팅 CI와 실제 모델은 미실행이다.
+
+```powershell
+py -3 -m unittest discover -s backend/tests -k test_check_overview -k test_rerun_target -k test_event_http -k test_detailed_handoff_only_for_one_checks -v
+py -3 -m unittest discover -s backend/tests -v
+pwsh -NoProfile -File contracts/Test-Contracts.ps1
+```
