@@ -1,13 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { gunzipSync } from 'node:zlib';
 import { sourceDialog } from '../../tests/e2e/ci-handoff-screen.mjs';
-import { checkOverviewFixture } from './fixture-backend.mjs';
+import { checkOverviewFixture, readRecordedPr48Board } from './fixture-backend.mjs';
 
 export async function testChecksFirst(t, { page, openBoard, visitBoard, pressRerun, requests, originals }) {
-  const archive = new URL('../../ops/evidence/observability/board-transfer-browser/measured/pr48-board.json.gz', import.meta.url);
-  const raw = gunzipSync(await readFile(archive));
-  const recorded = JSON.parse(raw);
+  const { raw, board: recorded } = await readRecordedPr48Board();
   const overview = checkOverviewFixture(recorded);
   assert.equal(recorded.history.length, 2052);
   assert.equal(overview.historyEventIds.length, 2052);

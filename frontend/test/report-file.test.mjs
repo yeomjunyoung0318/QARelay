@@ -351,7 +351,7 @@ test('Windows Chrome에서 화면에 표시한 인수인계 보고서 저장', a
     await page.waitFor(() => document.querySelector('#view')?.innerText.includes('보고서 조회 실패'));
     assert.ok(await page.evaluate(() => !document.querySelector('#save-report') && document.querySelector('#review-state').innerText === '판정 미확인'));
     assert.deepEqual(await readdir(directory), []);
-    assert.deepEqual(requests, [...initialRequests, 'GET ' + boardPath, 'POST /api/demo/prs/42/rerun', 'GET ' + reportPath]);
+    assert.deepEqual(requests, [...initialRequests, 'GET ' + checksPath, 'POST /api/demo/prs/42/rerun', 'GET ' + reportPath]);
     fixture = firstReport();
     fixture.header = '2026-01-12T10:13:00Z';
     fixture.report.generatedAt = '2026-01-12T10:14:00Z';
@@ -376,7 +376,7 @@ test('Windows Chrome에서 화면에 표시한 인수인계 보고서 저장', a
     assert.ok(await page.evaluate(() => !document.querySelector('#save-report') && !window.previousSave.isConnected));
     await page.evaluate(() => window.previousSave.click());
     assert.deepEqual(await readdir(directory), []);
-    assert.deepEqual(requests, [...initialRequests, 'GET ' + boardPath]);
+    assert.deepEqual(requests, [...initialRequests, 'GET ' + checksPath]);
   });
 
   await t.test('대조할 수 없는 시각의 보고서는 파일 저장 불가', async () => {

@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 
 const examples = new URL('../../contracts/examples/', import.meta.url);
 const readExample = async name => JSON.parse(await readFile(new URL(name, examples), 'utf8'));
@@ -43,6 +44,12 @@ export async function readFixtureRounds({ sampleText, requiredSkip = false } = {
 
 export function checkOverviewFixture({ history, ...board }) {
   return { ...board, historyEventIds: history.map(event => event.eventId) };
+}
+
+export async function readRecordedPr48Board() {
+  const archive = new URL('../../ops/evidence/observability/board-transfer-browser/measured/pr48-board.json.gz', import.meta.url);
+  const raw = gunzipSync(await readFile(archive));
+  return { raw, board: JSON.parse(raw) };
 }
 
 export async function createFixtureBackend({ noSummary = false, missingEvidence, sampleText, requiredSkip = false } = {}) {

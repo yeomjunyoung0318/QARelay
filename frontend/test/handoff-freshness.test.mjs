@@ -142,7 +142,7 @@ async function openReport() {
   await page.send('Page.navigate', { url: origin + '/?pr=' + initial.pr.number + '&view=handoff' });
 }
 
-async function expectReport(boardReads, { reruns = 0, reports = 1 } = {}) {
+async function expectReport(boardReads, { reruns = 0, reports = 1, overview = 0 } = {}) {
   const display = await page.waitFor(id => {
     const panel = document.querySelector('#view');
     const source = panel?.querySelector('section [data-evidence-id="' + id + '"]');
@@ -171,7 +171,7 @@ async function expectReport(boardReads, { reruns = 0, reports = 1 } = {}) {
     assert.deepEqual(display.checkout, [{ passed: '통과', skipped: '건너뜀' }[checkout.status], checkout.evidenceId]);
   }
   assert.ok(display.report.includes(scenario.report.summaryMode === 'unavailable' ? '요약 미제공' : '데모 요약'));
-  assert.deepEqual(counts, { board: boardReads, overview: 0, report: reports, rerun: reruns });
+  assert.deepEqual(counts, { board: boardReads, overview, report: reports, rerun: reruns });
 }
 
 test('Windows 브라우저의 보고서 근거·판정 기준 시각과 요청 횟수', async t => {
@@ -231,12 +231,12 @@ test('Windows 브라우저의 보고서 근거·판정 기준 시각과 요청 �
         assert.equal(await within(paused.closed.promise, 5000, '상류 요청 중단 대기 시간 초과'), false);
       } finally { paused.release.resolve(); }
       if (action === '재실행') {
-        await expectReport(2, { reports: 2, reruns: 1 });
+        await expectReport(1, { overview: 1, reports: 2, reruns: 1 });
       } else if (action === '대상 변경 후 재실행') {
         await page.waitFor(() => document.querySelector('#view')?.innerText.includes('새 대상의 보고서를 볼 수 있습니다.'));
         assert.ok(await page.evaluate(() => document.querySelector('#rerun').disabled &&
           document.activeElement.matches('#rerun-feedback a[href="/?pr=42&view=handoff"]')));
-        assert.deepEqual(counts, { board: 2, overview: 0, report: 1, rerun: 1 });
+        assert.deepEqual(counts, { board: 1, overview: 1, report: 1, rerun: 1 });
       } else {
         await page.waitFor(() => !!document.querySelector('#view tbody tr'));
         assert.deepEqual(counts, { board: 1, overview: 1, report: 1, rerun: 0 });
