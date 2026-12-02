@@ -531,3 +531,34 @@ node tests/e2e/browser-response-controls.mjs --target 33443d79df94e49b8a9e212917
 node tests/e2e/browser-response-controls.mjs --target 2d7609d355df4250ed5c041a60e9d41c12b82331 --trace ops/evidence/product/browser-contracts-legacy/http.jsonl --output ops/evidence/product/browser-contracts-legacy/schema-controls.json
 node tests/e2e/replay_recording.mjs ops/evidence/product/browser-contracts-current/windows-pr42.webm
 ```
+
+## RE-52 결제 검사 상태와 요약 문장의 일치
+
+합성 PR 42의 결제 원본 `ev-checkout-blocked`는 `checkout-flow`의 환경 차단(`environment_blocked`), 실행 여부 `false`였다. 합성 어댑터는 이 원본을 그대로 인용하고 표준 줄의 상태만 ‘환경 차단’에서 ‘통과’로 바꿨다. 변경 전 제품 `33443d79df94e49b8a9e212917aa898d1367c045`에서는 그 줄이 일반 HTTP·Chrome·저장 파일에 모두 남았다. [표준 검사 줄 계약](../contracts/README.md) · [변경 전 관찰](evidence/product/handoff-citations/re52-before/result.json)
+
+최종 제품 `54761cb1968b501c30def6115b507b3bda006dc4`의 프론트에 새 백엔드와 이전 백엔드 `33443d79df94e49b8a9e212917aa898d1367c045`를 각각 연결했다. Windows 10.0.26200(Win32NT), PowerShell 7.7.0, Node 26.13.1, Python 3.12.10, Chrome 158.0.8127.107에서 조합별로 새 DB·브라우저 프로필과 세 서비스 프로세스를 사용했다. 두 실행 모두 종료 코드는 0이었다.
+
+| 백엔드 | 2026-12-02 실행 시각(KST) | 일반 HTTP의 잘못된 표준 줄 | Chrome 화면 | 실제 다운로드 | 통과 | 실패 | 스킵 | 미실행 |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: |
+| 새 백엔드 | 16:29:12.601–16:29:18.547 | [0줄 · `unavailable`](evidence/product/handoff-citations/re52-54761cb-current/plain-report.json) | [0줄 · 요약 미제공](evidence/product/handoff-citations/re52-54761cb-current/result.json) | [0줄 · 요약 미제공](evidence/product/handoff-citations/re52-54761cb-current/qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt) | 1 | 0 | 0 | 0 |
+| 이전 백엔드 | 16:29:25.466–16:29:31.994 | [1줄 · `demo`](evidence/product/handoff-citations/re52-54761cb-previous-backend/plain-report.json) | [0줄 · 요약 미제공](evidence/product/handoff-citations/re52-54761cb-previous-backend/result.json) | [0줄 · 요약 미제공](evidence/product/handoff-citations/re52-54761cb-previous-backend/qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt) | 1 | 0 | 0 | 0 |
+
+일반 응답은 두 조합 모두 HTTP 200이었다. 새 백엔드의 `summary`는 `null`이었다. 이전 백엔드의 일반 응답을 직접 읽는 소비자는 여전히 `필수 검사 checkout-flow · 통과 [ev-checkout-blocked]` 한 줄을 받는다. 두 조합의 일반 응답·화면·파일에서 PR 42, 전체 SHA `2222222222222222222222222222222222222222`, 검토 보류, 판정 기준 `2026-01-12T10:06:00Z`, 현재 원본 7개의 ID가 일치했다. 검증기가 원본 URL을 각각 열어 PR·SHA·ID를 대조했고, 비교한 단위 검사 원본 `ev-unit`은 `unit-tests` 통과(`passed`), 실행 여부 `true`였다.
+
+각 조합에서 상세 화면을 열어 다운로드가 끝날 때까지 Chrome의 API 요청은 `GET /api/prs`와 `GET /api/prs/42/handoff?include=checks` 각 1건이었다. 선택하지 않은 원본 GET, 브라우저 POST, 추가 API 요청은 각각 0건이었다. 합성 어댑터는 일반 보고서와 상세 화면에서 `/v1/summaries`를 한 번씩 받아 조합별 2건을 기록했다. 정상 어댑터로 복구한 뒤 첫 화면 조회에서 두 조합 모두 ‘데모 요약’, 검토 보류, 검사 7행과 원본 7개가 복구 전 정상 화면과 일치했다.
+
+두 파일은 각각 1,080바이트의 UTF-8 BOM·CRLF 텍스트다. 두 다운로드 사이에서 달라진 내용은 생성 시각 한 줄이었다. 원시 증빙 커밋 `f01f6076e66baf5731f2dc1c7bb560f65255df99`에서 Git 속성 `-text`가 적용된 다운로드 blob과 Chrome이 저장한 파일의 전체 바이트 및 SHA-256을 대조했다.
+
+| 다운로드 | 실제 파일과 Git blob의 SHA-256 |
+| --- | --- |
+| 새 백엔드 | `c554d7bb6274daa3b910dc38be6f81a096b6077e2b5416ceea28dfe0cf1a83d7` |
+| 이전 백엔드 | `c0c68699f37ca87d5ee1db32c1694102aa5b05781c82358f7f386998d5e29bd9` |
+
+저장소 루트에서 실행한 명령이다. 재현 시에는 기존 증빙과 겹치지 않는 새 출력 경로를 지정한다.
+
+```powershell
+node tests/e2e/handoff-citations.mjs --check-result after --target 54761cb1968b501c30def6115b507b3bda006dc4 --output ops/evidence/product/handoff-citations/re52-54761cb-current
+node tests/e2e/handoff-citations.mjs --check-result after --target 54761cb1968b501c30def6115b507b3bda006dc4 --backend-target 33443d79df94e49b8a9e212917aa898d1367c045 --output ops/evidence/product/handoff-citations/re52-54761cb-previous-backend
+```
+
+이번 독립 인수에서 바꾼 입력은 요약 본문의 결제 표준 상태 줄 한 곳이다. 미해결 항목·다음 단계의 별도 변형, 실제 모델, 호스팅 CI, 원격 게시는 미실행이다.
