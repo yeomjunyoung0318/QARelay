@@ -473,3 +473,15 @@ Windows Chrome 158의 390px 화면에서 기본 PR 42의 상세 보고서를 열
 ```powershell
 node tests/e2e/report-inline-sources.mjs --target 359c52e28bd0517da9d6130b5ca06a4a3acdbefe --next-steps --output .qa-relay/next-step-sources-repeat
 ```
+
+## RE-50 화면과 저장 파일의 요약 줄 구분
+
+PR 42의 데모 요약은 대상 SHA와 시각, 검토 보류 판정, 검사 범위와 필수 검사 두 건으로 구성된다. 제품 `177e73d`에서는 응답과 저장 파일의 다섯 줄이 화면에서 한 문단으로 이어졌다. 제품 `33443d79df94e49b8a9e212917aa898d1367c045`의 Windows Chrome 158에서 1440px와 390px 화면 모두 원래 다섯 줄과 두 인용 링크를 보존했다. 좁은 화면에서 긴 SHA는 폭에 맞춰 줄바꿈했고 가로 넘침은 두 화면 모두 0px였다. [변경 전](evidence/product/summary-lines-before/result.json) · [변경 후 모바일 화면](evidence/product/summary-lines-after/summary-390.png)
+
+같은 세션에서 다운로드한 UTF-8 파일은 2,693바이트였다. 파일에서 읽은 요약 다섯 줄이 응답 및 두 화면과 일치했다. 결제 원본을 선택하기 전 조회는 0건이었고, Enter로 여니 해당 원본 GET 1건이 발생했다. Escape로 같은 링크에 돌아왔다. 세 서비스 통합 시나리오 1건 통과, 실패·스킵·미실행 0건이다. 결정론적 로컬 어댑터를 사용했고 실제 모델과 호스팅 CI는 미실행이다. [원문·화면·파일의 줄과 요청 기록](evidence/product/summary-lines-after/result.json)
+
+저장소 루트의 Windows PowerShell에서 새 출력 폴더를 지정한다.
+
+```powershell
+node tests/e2e/report-inline-sources.mjs --target 33443d79df94e49b8a9e212917aa898d1367c045 --summary-lines after --output .qa-relay/summary-lines-repeat
+```
