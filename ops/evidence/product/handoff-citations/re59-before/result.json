@@ -1,0 +1,148 @@
+{
+  "startedAt": "2026-12-02T09:21:52.473Z",
+  "windows": "10.0.26200",
+  "priorEvidence": "ev-previous-checkout",
+  "provider": "대상 줄에 같은 PR의 이전 SHA를 보낸 로컬 합성 어댑터",
+  "preparedRequests": [
+    {
+      "path": "/v1/summaries",
+      "prNumber": 42,
+      "sha": "2222222222222222222222222222222222222222",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "allowedIds": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ]
+    },
+    {
+      "path": "/v1/summaries",
+      "prNumber": 42,
+      "sha": "2222222222222222222222222222222222222222",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "allowedIds": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ]
+    }
+  ],
+  "productSha": "ee574a57d4a5041a36ebbf36d148c7bcf285d051",
+  "backendSha": "ee574a57d4a5041a36ebbf36d148c7bcf285d051",
+  "priorSha": "1111111111111111111111111111111111111111",
+  "browser": "Chrome/158.0.8127.107",
+  "healthy": {
+    "mode": "데모 요약",
+    "displaysPriorCitation": false,
+    "review": "검토 보류",
+    "sha": "2222222222222222222222222222222222222222",
+    "reviewedAt": "2026-01-12T10:06:00Z",
+    "checks": 7,
+    "sources": [
+      "ev-browser",
+      "ev-checkout-blocked",
+      "ev-coverage",
+      "ev-keyboard",
+      "ev-report",
+      "ev-unit",
+      "ev-visual"
+    ]
+  },
+  "targetFixture": {
+    "correctLine": "데모 요약 · PR #42 · SHA 2222222222222222222222222222222222222222 · 2026-01-12T10:06:00Z",
+    "wrongLine": "데모 요약 · PR #42 · SHA 1111111111111111111111111111111111111111 · 2026-01-12T10:06:00Z",
+    "priorEvidence": "ev-previous-checkout",
+    "currentEvidence": [
+      "ev-browser",
+      "ev-checkout-blocked",
+      "ev-coverage",
+      "ev-keyboard",
+      "ev-report",
+      "ev-unit",
+      "ev-visual"
+    ]
+  },
+  "statement": {
+    "phase": "before",
+    "wrongLine": "데모 요약 · PR #42 · SHA 1111111111111111111111111111111111111111 · 2026-01-12T10:06:00Z",
+    "plain": {
+      "prNumber": 42,
+      "mode": "demo",
+      "reviewState": "on_hold",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "sha": "2222222222222222222222222222222222222222",
+      "sources": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ],
+      "wrongLinePresent": true,
+      "wrongLineCount": 1
+    },
+    "window": {
+      "pr": "PR #42",
+      "review": "검토 보류",
+      "sha": "2222222222222222222222222222222222222222",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "mode": "데모 요약",
+      "wrongLinePresent": true,
+      "sources": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ]
+    },
+    "file": {
+      "name": "qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt",
+      "bytes": 2693,
+      "sha256": "5b2e279144c7ed33f11001824d89712bc5754ee1524ea3dfb0f489f60a76e020",
+      "wrongLinePresent": true,
+      "currentSources": 7
+    }
+  },
+  "browserFetchesThroughSave": [
+    [
+      "GET",
+      "/api/prs"
+    ],
+    [
+      "GET",
+      "/api/prs/42/handoff?include=checks"
+    ]
+  ],
+  "restored": {
+    "mode": "데모 요약",
+    "displaysPriorCitation": false,
+    "review": "검토 보류",
+    "sha": "2222222222222222222222222222222222222222",
+    "reviewedAt": "2026-01-12T10:06:00Z",
+    "checks": 7,
+    "sources": [
+      "ev-browser",
+      "ev-checkout-blocked",
+      "ev-coverage",
+      "ev-keyboard",
+      "ev-report",
+      "ev-unit",
+      "ev-visual"
+    ]
+  },
+  "verified": true,
+  "finishedAt": "2026-12-02T09:21:57.250Z"
+}

@@ -1,0 +1,3 @@
+# Windows 수집기 표준 출력과 원본 묶음의 실제 바이트를 보존한다.
+collector-*.json -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+bundles/** -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol

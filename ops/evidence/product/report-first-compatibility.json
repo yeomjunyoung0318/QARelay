@@ -1,0 +1,208 @@
+{
+  "currentFreshness": {
+    "startedAt": "2026-12-01T22:02:39.875Z",
+    "legacy": false,
+    "passed": true,
+    "cases": [
+      {
+        "attempt": 2,
+        "checkStatus": "skipped",
+        "outcome": "passed",
+        "evidenceId": "ev-handoff-attempt-2",
+        "expectedTime": "2026-01-12T11:42:00Z",
+        "displayedTime": "2026-01-12T11:42:00Z",
+        "displayedReview": "검토 보류",
+        "summaryLabel": "데모 요약",
+        "boardReads": 0,
+        "reportReads": 1
+      },
+      {
+        "attempt": 3,
+        "checkStatus": "passed",
+        "outcome": "passed",
+        "evidenceId": "ev-handoff-attempt-3",
+        "expectedTime": "2026-01-12T11:43:00Z",
+        "displayedTime": "2026-01-12T11:43:00Z",
+        "displayedReview": "검토 가능",
+        "summaryLabel": "데모 요약",
+        "boardReads": 0,
+        "reportReads": 1
+      },
+      {
+        "attempt": 4,
+        "checkStatus": "failed",
+        "outcome": "passed",
+        "evidenceId": "ev-handoff-attempt-4",
+        "expectedTime": "2026-01-12T11:44:00Z",
+        "displayedTime": "2026-01-12T11:44:00Z",
+        "displayedReview": "검토 보류",
+        "summaryLabel": "요약 미제공",
+        "boardReads": 0,
+        "reportReads": 1
+      }
+    ],
+    "codeSha": "cd536cdcb4a729959fcc7e599625e9d40c0bb274",
+    "finishedAt": "2026-12-01T22:02:43.748Z",
+    "counts": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "headerlessFreshness": {
+    "startedAt": "2026-12-01T22:02:44.482Z",
+    "legacy": true,
+    "passed": true,
+    "cases": [
+      {
+        "attempt": 2,
+        "checkStatus": "skipped",
+        "outcome": "passed",
+        "evidenceId": "ev-handoff-attempt-2",
+        "expectedTime": "2026-01-12T11:42:00Z",
+        "displayedTime": "2026-01-12T11:42:00Z",
+        "displayedReview": "검토 보류",
+        "summaryLabel": "데모 요약",
+        "boardReads": 1,
+        "reportReads": 1
+      },
+      {
+        "attempt": 3,
+        "checkStatus": "passed",
+        "outcome": "passed",
+        "evidenceId": "ev-handoff-attempt-3",
+        "expectedTime": "2026-01-12T11:43:00Z",
+        "displayedTime": "2026-01-12T11:43:00Z",
+        "displayedReview": "검토 가능",
+        "summaryLabel": "데모 요약",
+        "boardReads": 1,
+        "reportReads": 1
+      },
+      {
+        "attempt": 4,
+        "checkStatus": "failed",
+        "outcome": "passed",
+        "evidenceId": "ev-handoff-attempt-4",
+        "expectedTime": "2026-01-12T11:44:00Z",
+        "displayedTime": "2026-01-12T11:44:00Z",
+        "displayedReview": "검토 보류",
+        "summaryLabel": "요약 미제공",
+        "boardReads": 1,
+        "reportReads": 1
+      }
+    ],
+    "codeSha": "cd536cdcb4a729959fcc7e599625e9d40c0bb274",
+    "finishedAt": "2026-12-01T22:02:48.591Z",
+    "counts": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "currentCheckRows": {
+    "startedAt": "2026-12-01T22:02:49.292Z",
+    "windows": "10.0.26200",
+    "aiEnabled": false,
+    "productSha": "cd536cdcb4a729959fcc7e599625e9d40c0bb274",
+    "boardChecks": [
+      {
+        "checkId": "unit-tests",
+        "required": true,
+        "status": "passed",
+        "evidenceId": "ev-724f1"
+      },
+      {
+        "checkId": "checkout-flow",
+        "required": true,
+        "status": "failed",
+        "evidenceId": "ev-1bd52"
+      },
+      {
+        "checkId": "report-format",
+        "required": false,
+        "status": "failed",
+        "evidenceId": "ev-c8513"
+      }
+    ],
+    "report": {
+      "reviewState": "on_hold",
+      "unverified": [],
+      "evidenceCount": 3
+    },
+    "browser": "Chrome/158.0.8127.107",
+    "visibleText": "인수인계 보고서\n보고서 기준\n대상 PR\n#46\n결과 기준 SHA\n6666666666666666666666666666666666666666\n판정 기준 시각\n2026-01-12 09:02:00.000 UTC\n생성 시각\n2026-12-01 22:02:51.222614 UTC\n검토 상태\n검토 보류\n검사 범위\nunit-tests, checkout-flow, report-format\n미확인 검사\n없음\n검사별 결과\n검사\n실행 결과\n최근 시도\n원본 근거\nunit-tests\n필수\n통과\n1차\nev-724f1\ncheckout-flow\n필수\n실패\n1차\nev-1bd52\nreport-format\n선택\n실패\n1차\nev-c8513\n요약 미제공\n\n요약 없이 검사 범위와 원본 근거를 확인할 수 있습니다.",
+    "originalsOpened": [
+      {
+        "id": "ev-1bd52",
+        "checkId": "checkout-flow",
+        "status": "실패"
+      }
+    ],
+    "visibleCheckRows": [
+      "unit-tests\n필수\n통과\n1차\nev-724f1",
+      "checkout-flow\n필수\n실패\n1차\nev-1bd52",
+      "report-format\n선택\n실패\n1차\nev-c8513"
+    ],
+    "apiRequests": [
+      "/api/prs",
+      "/api/prs/46/handoff?include=checks",
+      "/api/evidence/ev-1bd52"
+    ],
+    "verified": true,
+    "finishedAt": "2026-12-01T22:02:52.107Z"
+  },
+  "legacyReportWithTime": {
+    "startedAt": "2026-12-01T22:02:52.805Z",
+    "windows": "10.0.26200",
+    "aiEnabled": false,
+    "productSha": "cd536cdcb4a729959fcc7e599625e9d40c0bb274",
+    "backendSha": "29da02762f60615880101371889f83faaa816c8e",
+    "boardChecks": [
+      {
+        "checkId": "unit-tests",
+        "required": true,
+        "status": "passed",
+        "evidenceId": "ev-724f1"
+      },
+      {
+        "checkId": "checkout-flow",
+        "required": true,
+        "status": "failed",
+        "evidenceId": "ev-1bd52"
+      },
+      {
+        "checkId": "report-format",
+        "required": false,
+        "status": "failed",
+        "evidenceId": "ev-c8513"
+      }
+    ],
+    "report": {
+      "reviewState": "on_hold",
+      "unverified": [],
+      "evidenceCount": 3
+    },
+    "browser": "Chrome/158.0.8127.107",
+    "visibleText": "인수인계 보고서\n보고서 기준\n대상 PR\n#46\n결과 기준 SHA\n6666666666666666666666666666666666666666\n판정 기준 시각\n2026-01-12 09:02:00.000 UTC\n생성 시각\n2026-12-01 22:02:55.148378 UTC\n검토 상태\n검토 보류\n검사 범위\nunit-tests, checkout-flow, report-format\n미확인 검사\n없음\n원본 근거\nev-724f1\nev-1bd52\nev-c8513\n검사 보드 열기\n요약 미제공\n\n요약 없이 검사 범위와 원본 근거를 확인할 수 있습니다.",
+    "originalsOpened": [
+      {
+        "id": "ev-1bd52",
+        "checkId": "checkout-flow",
+        "status": "실패"
+      }
+    ],
+    "fallbackBoard": "/?pr=46",
+    "fallbackFailureVisible": true,
+    "apiRequests": [
+      "/api/prs",
+      "/api/prs/46/handoff?include=checks",
+      "/api/evidence/ev-1bd52",
+      "/api/prs",
+      "/api/prs/46"
+    ],
+    "verified": true,
+    "finishedAt": "2026-12-01T22:02:56.126Z"
+  }
+}

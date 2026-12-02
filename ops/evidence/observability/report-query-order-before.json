@@ -1,0 +1,218 @@
+{
+  "productSha": "ee574a57d4a5041a36ebbf36d148c7bcf285d051",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.10",
+  "aiEnabled": false,
+  "startedAt": "2026-12-02T09:38:14.089912+00:00",
+  "finishedAt": "2026-12-02T09:38:15.651474+00:00",
+  "samplesPerPr": 7,
+  "prs": {
+    "54": {
+      "sql": "SELECT * FROM check_events WHERE prNumber = '54' AND headSha = '4444444444444444444444444444444444444444' ORDER BY rowid",
+      "queryPlan": [
+        "SEARCH check_events USING INDEX sqlite_autoindex_check_events_2 (prNumber=? AND headSha=?)",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "eventRows": 2052,
+      "orderedIdSha256": "9527209e304f2101faa25be5072157af3ae57f645c90b9671b04882fb2f9dd05",
+      "progressCallsAtExecuteReturn": 30809,
+      "progressCallsAtCompletion": 55423,
+      "reviewedAt": "2026-01-12T12:01:00.123400Z",
+      "report": {
+        "schemaVersion": 1,
+        "prNumber": 54,
+        "headSha": "4444444444444444444444444444444444444444",
+        "generatedAt": "2026-12-02T09:38:14.731900Z",
+        "reviewState": "reviewable",
+        "scope": [
+          "unit-tests",
+          "checkout-flow",
+          "report-format",
+          "keyboard"
+        ],
+        "unverified": [
+          "keyboard"
+        ],
+        "evidence": [
+          {
+            "id": "ev-54-latest-0",
+            "sourceUrl": "/api/evidence/ev-54-latest-0"
+          },
+          {
+            "id": "ev-54-latest-1",
+            "sourceUrl": "/api/evidence/ev-54-latest-1"
+          },
+          {
+            "id": "ev-54-latest-2",
+            "sourceUrl": "/api/evidence/ev-54-latest-2"
+          },
+          {
+            "id": "ev-54-latest-3",
+            "sourceUrl": "/api/evidence/ev-54-latest-3"
+          }
+        ],
+        "summaryMode": "unavailable",
+        "summary": null
+      },
+      "checks": [
+        {
+          "checkId": "unit-tests",
+          "required": true,
+          "status": "passed",
+          "reason": "observed",
+          "attempt": 513,
+          "evidenceId": "ev-54-latest-0",
+          "sourceUrl": "/api/evidence/ev-54-latest-0"
+        },
+        {
+          "checkId": "checkout-flow",
+          "required": true,
+          "status": "passed",
+          "reason": "observed",
+          "attempt": 513,
+          "evidenceId": "ev-54-latest-1",
+          "sourceUrl": "/api/evidence/ev-54-latest-1"
+        },
+        {
+          "checkId": "report-format",
+          "required": false,
+          "status": "failed",
+          "reason": "observed",
+          "attempt": 513,
+          "evidenceId": "ev-54-latest-2",
+          "sourceUrl": "/api/evidence/ev-54-latest-2"
+        },
+        {
+          "checkId": "keyboard",
+          "required": false,
+          "status": "skipped",
+          "reason": "observed",
+          "attempt": 513,
+          "evidenceId": "ev-54-latest-3",
+          "sourceUrl": "/api/evidence/ev-54-latest-3"
+        }
+      ],
+      "samplesMs": [
+        23.599,
+        19.013,
+        19.191,
+        30.119,
+        31.814,
+        19.324,
+        19.746
+      ],
+      "p50Ms": 19.746,
+      "p95Ms": 31.814
+    },
+    "55": {
+      "sql": "SELECT * FROM check_events WHERE prNumber = '55' AND headSha = '4444444444444444444444444444444444444444' ORDER BY rowid",
+      "queryPlan": [
+        "SEARCH check_events USING INDEX sqlite_autoindex_check_events_2 (prNumber=? AND headSha=?)",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "eventRows": 4,
+      "orderedIdSha256": "f730cfd8257ce070b932c6db4774ee2abb9d327b818fd3379df2f16f0134abd4",
+      "progressCallsAtExecuteReturn": 88,
+      "progressCallsAtCompletion": 126,
+      "reviewedAt": "2026-01-12T12:00:00Z",
+      "report": {
+        "schemaVersion": 1,
+        "prNumber": 55,
+        "headSha": "4444444444444444444444444444444444444444",
+        "generatedAt": "2026-12-02T09:38:14.802901Z",
+        "reviewState": "reviewable",
+        "scope": [
+          "unit-tests",
+          "checkout-flow",
+          "report-format",
+          "keyboard"
+        ],
+        "unverified": [
+          "keyboard"
+        ],
+        "evidence": [
+          {
+            "id": "ev-55-latest-0",
+            "sourceUrl": "/api/evidence/ev-55-latest-0"
+          },
+          {
+            "id": "ev-55-latest-1",
+            "sourceUrl": "/api/evidence/ev-55-latest-1"
+          },
+          {
+            "id": "ev-55-latest-2",
+            "sourceUrl": "/api/evidence/ev-55-latest-2"
+          },
+          {
+            "id": "ev-55-latest-3",
+            "sourceUrl": "/api/evidence/ev-55-latest-3"
+          }
+        ],
+        "summaryMode": "unavailable",
+        "summary": null
+      },
+      "checks": [
+        {
+          "checkId": "unit-tests",
+          "required": true,
+          "status": "passed",
+          "reason": "observed",
+          "attempt": 513,
+          "evidenceId": "ev-55-latest-0",
+          "sourceUrl": "/api/evidence/ev-55-latest-0"
+        },
+        {
+          "checkId": "checkout-flow",
+          "required": true,
+          "status": "passed",
+          "reason": "observed",
+          "attempt": 513,
+          "evidenceId": "ev-55-latest-1",
+          "sourceUrl": "/api/evidence/ev-55-latest-1"
+        },
+        {
+          "checkId": "report-format",
+          "required": false,
+          "status": "failed",
+          "reason": "observed",
+          "attempt": 513,
+          "evidenceId": "ev-55-latest-2",
+          "sourceUrl": "/api/evidence/ev-55-latest-2"
+        },
+        {
+          "checkId": "keyboard",
+          "required": false,
+          "status": "skipped",
+          "reason": "observed",
+          "attempt": 513,
+          "evidenceId": "ev-55-latest-3",
+          "sourceUrl": "/api/evidence/ev-55-latest-3"
+        }
+      ],
+      "samplesMs": [
+        10.608,
+        9.887,
+        9.825,
+        9.741,
+        9.878,
+        9.457,
+        9.362
+      ],
+      "p50Ms": 9.825,
+      "p95Ms": 10.608
+    }
+  },
+  "storage": {
+    "sqlite": "3.49.1",
+    "pages": 114,
+    "pageBytes": 4096,
+    "progressInterval": 1
+  },
+  "olderAttemptsPerCheck": 512,
+  "verification": {
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "notRun": 0
+  }
+}

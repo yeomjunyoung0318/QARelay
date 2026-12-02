@@ -1,0 +1,2 @@
+bundle/**/*.json -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol
+readme-only-bundle/**/*.json -text !eol whitespace=trailing-space,space-before-tab,cr-at-eol

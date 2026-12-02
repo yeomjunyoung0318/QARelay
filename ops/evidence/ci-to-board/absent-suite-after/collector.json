@@ -1,0 +1,53 @@
+{
+  "comparisonSha": "e1a010105b6e7ebbb202266d1e1251813cdbd110",
+  "productSha": "1f92a529724d8dc91a8a397216b4baf61587cdcd",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.10",
+  "cases": [
+    {
+      "fixture": "no-directory",
+      "prNumber": 51,
+      "trustedSha": "812e98f93b6173d993423c1d36d9f08894c14ab7",
+      "before": {
+        "exit": 1,
+        "bundleCount": 0
+      },
+      "after": {
+        "exit": 1,
+        "bundleCount": 1,
+        "runId": "2670df2c0429499ea3283ed81779468f",
+        "status": "not_run",
+        "executed": false,
+        "counts": null,
+        "evidenceId": "ev-2670df2c0429499ea3283ed81779468f",
+        "sourceSha256": "1fce5935f051f035ce60901aa4c943bc6a83dd40237556e81892eb23ad06f0ad"
+      }
+    },
+    {
+      "fixture": "no-entry",
+      "prNumber": 51,
+      "trustedSha": "ba58fb0fdff5e3fa78bf6a98b01718703d34e0b5",
+      "before": {
+        "exit": 1,
+        "bundleCount": 1,
+        "runId": "5e2f103d60854e8690af368be6e3cf15",
+        "status": "not_run",
+        "executed": false,
+        "counts": null,
+        "evidenceId": "ev-5e2f103d60854e8690af368be6e3cf15",
+        "sourceSha256": "b99313c4943c3b7f8268530a8325cd68c33a6ae47d933fe68a1fe6caa00c1e04"
+      },
+      "after": {
+        "exit": 1,
+        "bundleCount": 1,
+        "runId": "c44ec3c6a6ce49ff8ed5c7c2cbfbc0f1",
+        "status": "not_run",
+        "executed": false,
+        "counts": null,
+        "evidenceId": "ev-c44ec3c6a6ce49ff8ed5c7c2cbfbc0f1",
+        "sourceSha256": "8dd1b3419f4938c052717d92908b8c09f799c302751c32995018407a00d59cbe"
+      }
+    }
+  ],
+  "observedUtc": "2026-12-01T21:11:37.458531+00:00"
+}

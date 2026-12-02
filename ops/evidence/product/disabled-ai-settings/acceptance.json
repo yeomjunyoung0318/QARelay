@@ -1,0 +1,73 @@
+{
+  "origin": "synthetic local",
+  "productSha": "3b23f9b584d298ad7131ece60e7a3a1e35bdd8c7",
+  "counts": {
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "not_run": 0
+  },
+  "executions": [
+    {
+      "record": "result.json",
+      "startedAt": "2026-12-01T23:27:00.068Z",
+      "finishedAt": "2026-12-01T23:27:09.178Z",
+      "counts": {
+        "passed": 5,
+        "failed": 2,
+        "skipped": 0,
+        "not_run": 0
+      },
+      "scratchRemoved": true
+    },
+    {
+      "record": "live-cases/result.json",
+      "startedAt": "2026-12-01T23:28:13.721Z",
+      "finishedAt": "2026-12-01T23:28:22.447Z",
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "not_run": 0
+      },
+      "scratchRemoved": true
+    }
+  ],
+  "cases": [
+    {
+      "id": "flag-off",
+      "status": "passed",
+      "record": "live-cases/result.json"
+    },
+    {
+      "id": "env-off",
+      "status": "passed",
+      "record": "live-cases/result.json"
+    },
+    {
+      "id": "active-default",
+      "status": "passed",
+      "record": "result.json"
+    },
+    {
+      "id": "active-bad-timeout",
+      "status": "passed",
+      "record": "result.json"
+    },
+    {
+      "id": "active-bad-port",
+      "status": "passed",
+      "record": "result.json"
+    },
+    {
+      "id": "off-bad-frontend",
+      "status": "passed",
+      "record": "result.json"
+    },
+    {
+      "id": "off-bad-backend",
+      "status": "passed",
+      "record": "result.json"
+    }
+  ]
+}

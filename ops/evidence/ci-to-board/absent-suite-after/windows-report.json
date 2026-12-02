@@ -1,0 +1,54 @@
+{
+  "startedAt": "2026-12-01T21:11:45.598Z",
+  "windows": "10.0.26200",
+  "trustedPr": {
+    "number": 51,
+    "title": "합성 계약 미실행의 인수인계",
+    "headSha": "812e98f93b6173d993423c1d36d9f08894c14ab7",
+    "requiredChecks": [
+      "contracts"
+    ]
+  },
+  "legacyBundle": false,
+  "expectedStatus": "not_run",
+  "expectedLine": null,
+  "productSha": "1f92a529724d8dc91a8a397216b4baf61587cdcd",
+  "receipt": {
+    "publication": "accepted",
+    "eventId": "event-2670df2c0429499ea3283ed81779468f",
+    "evidenceId": "ev-2670df2c0429499ea3283ed81779468f",
+    "source": "installed",
+    "receipt": {
+      "schemaVersion": 1,
+      "eventId": "event-2670df2c0429499ea3283ed81779468f",
+      "result": "accepted"
+    }
+  },
+  "replay": {
+    "publication": "duplicate",
+    "eventId": "event-2670df2c0429499ea3283ed81779468f",
+    "evidenceId": "ev-2670df2c0429499ea3283ed81779468f",
+    "source": "reused",
+    "receipt": {
+      "schemaVersion": 1,
+      "eventId": "event-2670df2c0429499ea3283ed81779468f",
+      "result": "duplicate"
+    }
+  },
+  "history": 1,
+  "check": {
+    "checkId": "contracts",
+    "required": true,
+    "status": "not_run",
+    "reason": "observed",
+    "attempt": 1,
+    "evidenceId": "ev-2670df2c0429499ea3283ed81779468f",
+    "sourceUrl": "/api/evidence/ev-2670df2c0429499ea3283ed81779468f"
+  },
+  "browser": "Chrome/158.0.8127.37",
+  "row": "contracts\n필수\n\t미실행\t1차\tev-2670df2c0429499ea3283ed81779468f",
+  "originalMessage": "대상 커밋에 계약 검사 진입점이 없다.",
+  "rawPath": "/api/evidence/ev-2670df2c0429499ea3283ed81779468f",
+  "verified": true,
+  "finishedAt": "2026-12-01T21:11:50.676Z"
+}

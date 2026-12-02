@@ -1,0 +1,89 @@
+{
+  "startedAt": "2026-12-01T22:03:46.173Z",
+  "windows": "10.0.26200",
+  "reports": {
+    "48": {
+      "view": {
+        "review": "검토 가능",
+        "checks": [
+          "통과",
+          "통과",
+          "실패",
+          "건너뜀"
+        ],
+        "sha": "7777777777777777777777777777777777777777"
+      },
+      "requests": [
+        {
+          "path": "/api/prs",
+          "bytes": 595,
+          "historyRows": 0
+        },
+        {
+          "path": "/api/prs/48/handoff?include=checks",
+          "bytes": 1292,
+          "historyRows": 0
+        }
+      ],
+      "historyRows": 0,
+      "bytes": 1887,
+      "readyMs": 115.4
+    },
+    "49": {
+      "view": {
+        "review": "검토 가능",
+        "checks": [
+          "통과",
+          "통과",
+          "실패",
+          "건너뜀"
+        ],
+        "sha": "7777777777777777777777777777777777777777"
+      },
+      "requests": [
+        {
+          "path": "/api/prs",
+          "bytes": 595,
+          "historyRows": 0
+        },
+        {
+          "path": "/api/prs/49/handoff?include=checks",
+          "bytes": 1292,
+          "historyRows": 0
+        }
+      ],
+      "historyRows": 0,
+      "bytes": 1887,
+      "readyMs": 196.5
+    }
+  },
+  "productSha": "cd536cdcb4a729959fcc7e599625e9d40c0bb274",
+  "browser": "Chrome/158.0.8127.107",
+  "historyTransfer": {
+    "bytesReceived": 456960,
+    "chunks": 4,
+    "requestMs": 101,
+    "headersMs": 135.2,
+    "status": 200,
+    "lastChunkMs": 148,
+    "terminal": "loadingFailed",
+    "terminalMs": 15105.6,
+    "error": "net::ERR_INCOMPLETE_CHUNKED_ENCODING"
+  },
+  "historyAtDeadline": {
+    "bytesReceived": 456960,
+    "chunks": 4,
+    "requestMs": 101,
+    "headersMs": 135.2,
+    "status": 200,
+    "lastChunkMs": 148
+  },
+  "error": "DOM 대기 시간 초과 id => document.querySelector('#view details a[data-evidence-id=\"' + id + '\"]')?.getClientRects().length [\"ev-48-1-0-2\"]",
+  "lastView": {
+    "url": "/?pr=48&view=history",
+    "status": "서버의 JSON 응답을 읽을 수 없습니다.다시 조회",
+    "groups": 0,
+    "firstSources": []
+  },
+  "finishedAt": "2026-12-01T22:04:05.090Z"
+}

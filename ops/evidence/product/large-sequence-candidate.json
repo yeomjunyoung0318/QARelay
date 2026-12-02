@@ -1,0 +1,24 @@
+{
+  "startedAt": "2026-12-01T23:19:44.284Z",
+  "windows": "10.0.26200",
+  "productSha": "1a1b84c83dcffbae67da9d385902b36d94dd7c08",
+  "browser": "Chrome/158.0.8127.107",
+  "observation": [
+    {
+      "sequence": "9007199254740992",
+      "httpStatus": 200,
+      "rank": null,
+      "rawLink": null,
+      "message": "ev-unit-sequence-0 · 원본 응답의 형식을 확인할 수 없습니다."
+    },
+    {
+      "sequence": "9007199254740993",
+      "httpStatus": 200,
+      "rank": null,
+      "rawLink": null,
+      "message": "ev-unit-sequence-1 · 원본 응답의 형식을 확인할 수 없습니다."
+    }
+  ],
+  "verified": true,
+  "finishedAt": "2026-12-01T23:19:47.612Z"
+}

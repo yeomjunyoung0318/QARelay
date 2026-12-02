@@ -1,0 +1,24 @@
+{
+  "startedAt": "2026-12-01T23:31:44.885Z",
+  "windows": "10.0.26200",
+  "productSha": "930cbbc87967be9179b9fb1fbd1c8ecc9d4044cf",
+  "browser": "Chrome/158.0.8127.107",
+  "observation": [
+    {
+      "sequence": "9007199254740992",
+      "httpStatus": 200,
+      "rank": "2차 · 순번 9007199254740992",
+      "rawLink": "/api/evidence/ev-unit-sequence-0",
+      "message": "단위 검사 12개를 실행해 모두 통과했다."
+    },
+    {
+      "sequence": "9007199254740993",
+      "httpStatus": 200,
+      "rank": "3차 · 순번 9007199254740993",
+      "rawLink": "/api/evidence/ev-unit-sequence-1",
+      "message": "단위 검사 12개를 실행해 모두 통과했다."
+    }
+  ],
+  "verified": true,
+  "finishedAt": "2026-12-01T23:31:48.944Z"
+}

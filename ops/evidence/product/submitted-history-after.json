@@ -1,0 +1,114 @@
+{
+  "startedAt": "2026-12-01T23:02:26.523Z",
+  "windows": "10.0.26200",
+  "aiEnabled": false,
+  "productSha": "49bf2a34021ee7b14df1de592f473cc0ef157a47",
+  "boardChecks": [
+    {
+      "checkId": "unit-tests",
+      "required": true,
+      "status": "passed",
+      "evidenceId": "ev-724f1"
+    },
+    {
+      "checkId": "checkout-flow",
+      "required": true,
+      "status": "failed",
+      "evidenceId": "ev-1bd52"
+    },
+    {
+      "checkId": "report-format",
+      "required": false,
+      "status": "failed",
+      "evidenceId": "ev-c8513"
+    }
+  ],
+  "report": {
+    "reviewState": "on_hold",
+    "unverified": [],
+    "evidenceCount": 3
+  },
+  "browser": "Chrome/158.0.8127.107",
+  "visibleText": "인수인계 보고서\n보고서 저장\n보고서 기준\n대상 PR\n#46\n결과 기준 SHA\n6666666666666666666666666666666666666666\n판정 기준 시각\n2026-01-12 09:02:00.000 UTC\n생성 시각\n2026-12-01 23:02:28.613281 UTC\n검토 상태\n검토 보류\n검사 범위\nunit-tests, checkout-flow, report-format\n미확인 검사\n없음\n검사별 결과\n검사\n실행 결과\n최근 시도\n원본 근거\nunit-tests\n필수\n통과\n1차\nev-724f1\ncheckout-flow\n필수\n실패\n1차\nev-1bd52\nreport-format\n선택\n실패\n1차\nev-c8513\n요약 미제공\n\n요약 없이 검사 범위와 원본 근거를 확인할 수 있습니다.",
+  "originalsOpened": [
+    {
+      "id": "ev-1bd52",
+      "checkId": "checkout-flow",
+      "status": "실패"
+    }
+  ],
+  "visibleCheckRows": [
+    "unit-tests\n필수\n통과\n1차\nev-724f1",
+    "checkout-flow\n필수\n실패\n1차\nev-1bd52",
+    "report-format\n선택\n실패\n1차\nev-c8513"
+  ],
+  "apiRequests": [
+    "/api/prs",
+    "/api/prs/46/handoff?include=checks",
+    "/api/evidence/ev-1bd52",
+    "/api/prs",
+    "/api/prs/46/handoff?include=checks",
+    "/api/prs",
+    "/api/prs/46",
+    "/api/evidence/ev-46-submitted-clock",
+    "/api/prs",
+    "/api/prs/46/handoff?include=checks",
+    "/api/prs",
+    "/api/prs/46",
+    "/api/evidence/ev-46-submitted-workflow"
+  ],
+  "submittedHistory": [
+    {
+      "reason": "evidence_mismatch",
+      "rowText": "checkout-flow\n필수\n미확인\n이벤트와 원본 불일치\n2차\n유효한 원본 없음\n제출 이력 보기",
+      "directHistory": "/?pr=46&view=history&headSha=6666666666666666666666666666666666666666&checkId=checkout-flow&attempt=2",
+      "directEvidence": null,
+      "history": {
+        "url": "/?pr=46&view=history&headSha=6666666666666666666666666666666666666666&checkId=checkout-flow&attempt=2",
+        "group": "checkout-flow · 2차이벤트 1건",
+        "groupsOnPage": 1,
+        "eventText": "2차 · 순번 1\n통과\n2026-01-12 11:00:00.000001 UTC\n대상 SHA 6666666666666666666666666666666666666666\n이벤트 event-46-submitted-clock · 제출 원본 ev-46-submitted-clock",
+        "focusInTargetGroup": true
+      },
+      "submittedId": "ev-46-submitted-clock",
+      "submittedUtc": "2026-01-12T11:00:00Z",
+      "eventUtc": "2026-01-12T11:00:00.000001Z",
+      "originalKind": "개별 검사",
+      "review": "on_hold",
+      "includedInReportEvidence": false,
+      "sourceRequests": [
+        [
+          "GET",
+          "/api/evidence/ev-46-submitted-clock"
+        ]
+      ]
+    },
+    {
+      "reason": "not_check_result",
+      "rowText": "checkout-flow\n필수\n미확인\n상위 작업의 결과만 확인됨\n2차\n유효한 원본 없음\n제출 이력 보기",
+      "directHistory": "/?pr=46&view=history&headSha=6666666666666666666666666666666666666666&checkId=checkout-flow&attempt=2",
+      "directEvidence": null,
+      "history": {
+        "url": "/?pr=46&view=history&headSha=6666666666666666666666666666666666666666&checkId=checkout-flow&attempt=2",
+        "group": "checkout-flow · 2차이벤트 2건",
+        "groupsOnPage": 1,
+        "eventText": "2차 · 순번 2\n통과\n2026-01-12 11:00:00.000002 UTC\n대상 SHA 6666666666666666666666666666666666666666\n이벤트 event-46-submitted-workflow · 제출 원본 ev-46-submitted-workflow",
+        "focusInTargetGroup": true
+      },
+      "submittedId": "ev-46-submitted-workflow",
+      "submittedUtc": "2026-01-12T11:00:00.000002Z",
+      "eventUtc": "2026-01-12T11:00:00.000002Z",
+      "originalKind": "상위 작업",
+      "review": "on_hold",
+      "includedInReportEvidence": false,
+      "sourceRequests": [
+        [
+          "GET",
+          "/api/evidence/ev-46-submitted-workflow"
+        ]
+      ]
+    }
+  ],
+  "verified": true,
+  "finishedAt": "2026-12-01T23:02:30.336Z"
+}

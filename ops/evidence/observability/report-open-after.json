@@ -1,0 +1,138 @@
+{
+  "startedAt": "2026-12-01T22:10:33.499Z",
+  "windows": "10.0.26200",
+  "reports": {
+    "48": {
+      "view": {
+        "review": "검토 가능",
+        "checks": [
+          "통과",
+          "통과",
+          "실패",
+          "건너뜀"
+        ],
+        "sha": "7777777777777777777777777777777777777777"
+      },
+      "requests": [
+        {
+          "path": "/api/prs",
+          "bytes": 595,
+          "historyRows": 0
+        },
+        {
+          "path": "/api/prs/48/handoff?include=checks",
+          "bytes": 1292,
+          "historyRows": 0
+        }
+      ],
+      "historyRows": 0,
+      "bytes": 1887,
+      "readyMs": 138.3
+    },
+    "49": {
+      "view": {
+        "review": "검토 가능",
+        "checks": [
+          "통과",
+          "통과",
+          "실패",
+          "건너뜀"
+        ],
+        "sha": "7777777777777777777777777777777777777777"
+      },
+      "requests": [
+        {
+          "path": "/api/prs",
+          "bytes": 595,
+          "historyRows": 0
+        },
+        {
+          "path": "/api/prs/49/handoff?include=checks",
+          "bytes": 1292,
+          "historyRows": 0
+        }
+      ],
+      "historyRows": 0,
+      "bytes": 1887,
+      "readyMs": 210
+    }
+  },
+  "productSha": "cd536cdcb4a729959fcc7e599625e9d40c0bb274",
+  "browser": "Chrome/158.0.8127.107",
+  "historyTransfer": {
+    "bytesReceived": 488853,
+    "chunks": 4,
+    "requestMs": 87.3,
+    "headersMs": 134.4,
+    "status": 200,
+    "lastChunkMs": 155.7,
+    "terminal": "loadingFinished",
+    "terminalMs": 155.8,
+    "error": null
+  },
+  "history": {
+    "requests": [
+      {
+        "path": "/api/prs",
+        "bytes": 595,
+        "historyRows": 0
+      },
+      {
+        "path": "/api/prs/48",
+        "bytes": 488853,
+        "historyRows": 2052
+      }
+    ],
+    "sourceId": "ev-48-1-0-2",
+    "sourceSha": "0000000000000000000000000000000000000001"
+  },
+  "verified": true,
+  "proxy": [
+    {
+      "ms": 1140.1,
+      "direction": "backend-to-proxy",
+      "event": "headers",
+      "status": 200,
+      "length": "488853"
+    },
+    {
+      "ms": 1163.3,
+      "direction": "backend-to-proxy",
+      "event": "end",
+      "bytes": 488853,
+      "chunks": 8,
+      "complete": true
+    },
+    {
+      "ms": 1164,
+      "direction": "proxy-to-browser",
+      "event": "finish",
+      "bytes": 488853,
+      "writes": 8,
+      "paused": 8,
+      "drains": 8,
+      "pendingBytes": 0,
+      "finished": true
+    },
+    {
+      "ms": 1164.3,
+      "direction": "backend-to-proxy",
+      "event": "close",
+      "bytes": 488853,
+      "chunks": 8,
+      "complete": true
+    },
+    {
+      "ms": 1164.7,
+      "direction": "proxy-to-browser",
+      "event": "close",
+      "bytes": 488853,
+      "writes": 8,
+      "paused": 8,
+      "drains": 8,
+      "pendingBytes": 0,
+      "finished": true
+    }
+  ],
+  "finishedAt": "2026-12-01T22:10:37.415Z"
+}

@@ -1,0 +1,51 @@
+{
+  "startedAt": "2026-12-01T19:30:52.319Z",
+  "legacy": true,
+  "passed": true,
+  "cases": [
+    {
+      "attempt": 2,
+      "checkStatus": "skipped",
+      "outcome": "passed",
+      "evidenceId": "ev-handoff-attempt-2",
+      "expectedTime": "2026-01-12T11:42:00Z",
+      "displayedTime": "2026-01-12T11:42:00Z",
+      "displayedReview": "검토 보류",
+      "summaryLabel": "데모 요약",
+      "boardReads": 2,
+      "reportReads": 1
+    },
+    {
+      "attempt": 3,
+      "checkStatus": "passed",
+      "outcome": "passed",
+      "evidenceId": "ev-handoff-attempt-3",
+      "expectedTime": "2026-01-12T11:43:00Z",
+      "displayedTime": "2026-01-12T11:43:00Z",
+      "displayedReview": "검토 가능",
+      "summaryLabel": "데모 요약",
+      "boardReads": 2,
+      "reportReads": 1
+    },
+    {
+      "attempt": 4,
+      "checkStatus": "failed",
+      "outcome": "passed",
+      "evidenceId": "ev-handoff-attempt-4",
+      "expectedTime": "2026-01-12T11:44:00Z",
+      "displayedTime": "2026-01-12T11:44:00Z",
+      "displayedReview": "검토 보류",
+      "summaryLabel": "요약 미제공",
+      "boardReads": 2,
+      "reportReads": 1
+    }
+  ],
+  "codeSha": "898df46cf1e77ff03f7fab1ad48e0dc673a84506",
+  "finishedAt": "2026-12-01T19:30:56.840Z",
+  "counts": {
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "not_run": 0
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "startedAt": "2026-12-01T23:11:43.866Z",
+  "windows": "10.0.26200",
+  "trustedPr": {
+    "number": 53,
+    "title": "합성 계약 환경 차단의 인수인계",
+    "headSha": "d448bc72f5d06256820d597e68e29b3baf14bc75",
+    "requiredChecks": [
+      "contracts"
+    ]
+  },
+  "legacyBundle": false,
+  "expectedStatus": "environment_blocked",
+  "expectedLine": null,
+  "productSha": "87a5d774c38a3abd26c0e42d445c97d978f52d24",
+  "receipt": {
+    "publication": "accepted",
+    "eventId": "event-1b117853c22c4502972d7945c2bd1d1f",
+    "evidenceId": "ev-1b117853c22c4502972d7945c2bd1d1f",
+    "source": "installed",
+    "receipt": {
+      "schemaVersion": 1,
+      "eventId": "event-1b117853c22c4502972d7945c2bd1d1f",
+      "result": "accepted"
+    }
+  },
+  "replay": {
+    "publication": "duplicate",
+    "eventId": "event-1b117853c22c4502972d7945c2bd1d1f",
+    "evidenceId": "ev-1b117853c22c4502972d7945c2bd1d1f",
+    "source": "reused",
+    "receipt": {
+      "schemaVersion": 1,
+      "eventId": "event-1b117853c22c4502972d7945c2bd1d1f",
+      "result": "duplicate"
+    }
+  },
+  "history": 1,
+  "check": {
+    "checkId": "contracts",
+    "required": true,
+    "status": "environment_blocked",
+    "reason": "observed",
+    "attempt": 1,
+    "evidenceId": "ev-1b117853c22c4502972d7945c2bd1d1f",
+    "sourceUrl": "/api/evidence/ev-1b117853c22c4502972d7945c2bd1d1f"
+  },
+  "browser": "Chrome/158.0.8127.107",
+  "row": "contracts\n필수\n\t환경 차단\t1차\tev-1b117853c22c4502972d7945c2bd1d1f",
+  "requiredPowerShell": "7.8",
+  "observedPowerShell": "7.7.0",
+  "originalMessage": "계약 검사 본문을 시작하지 못했다. 필요한 PowerShell 버전은 7.8 이상이고 실행 환경은 7.7.0이다. 요구 버전을 충족하는 환경에서 같은 커밋의 수집기를 다시 실행한다.",
+  "rawPath": "/api/evidence/ev-1b117853c22c4502972d7945c2bd1d1f",
+  "verified": true,
+  "finishedAt": "2026-12-01T23:11:49.644Z"
+}

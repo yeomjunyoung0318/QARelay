@@ -1,0 +1,160 @@
+{
+  "productSha": "0855f48fca612058e4bdccafad4a7cc11a35345a",
+  "phase": "after",
+  "windows": "10.0.26200",
+  "python": "3.12.10",
+  "startedAt": "2026-12-02T10:22:12.095569+00:00",
+  "finishedAt": "2026-12-02T10:22:15.175903+00:00",
+  "aiEnabled": false,
+  "samples": [
+    {
+      "interruptedBefore": "ack",
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/events",
+          "status": 502
+        }
+      ],
+      "measurement": {
+        "traceId": "2dce8f0b73ca410693fca226dcd59be0",
+        "attempt": 2,
+        "status": "passed",
+        "passed": false,
+        "error": "HTTPError",
+        "failedStage": "ack",
+        "httpStatus": 502
+      }
+    },
+    {
+      "interruptedBefore": "board",
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/events",
+          "status": 201
+        },
+        {
+          "method": "GET",
+          "path": "/api/prs/42",
+          "status": 502
+        }
+      ],
+      "measurement": {
+        "traceId": "8587fa75e9044ff8bafdba5aeab559c4",
+        "attempt": 3,
+        "status": "failed",
+        "ackMs": 18.009,
+        "passed": false,
+        "error": "HTTPError",
+        "failedStage": "board",
+        "httpStatus": 502
+      }
+    },
+    {
+      "interruptedBefore": "report",
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/events",
+          "status": 201
+        },
+        {
+          "method": "GET",
+          "path": "/api/prs/42",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/prs/42/handoff",
+          "status": 502
+        }
+      ],
+      "measurement": {
+        "traceId": "39aedf9f219e4153842fe9fa2b037e3b",
+        "attempt": 4,
+        "status": "skipped",
+        "ackMs": 18.823,
+        "boardMs": 31.06,
+        "passed": false,
+        "error": "HTTPError",
+        "failedStage": "report",
+        "httpStatus": 502
+      }
+    },
+    {
+      "interruptedBefore": null,
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/api/events",
+          "status": 201
+        },
+        {
+          "method": "GET",
+          "path": "/api/prs/42",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/prs/42/handoff",
+          "status": 200
+        }
+      ],
+      "measurement": {
+        "traceId": "0520f5febcab4044a08d8607339d39f4",
+        "attempt": 5,
+        "status": "environment_blocked",
+        "ackMs": 20.199,
+        "boardMs": 32.867,
+        "reportMs": 44.197,
+        "checks": {
+          "eventAccepted": true,
+          "latestVisible": true,
+          "reviewCorrect": true,
+          "reportHasSource": true,
+          "summaryModeCorrect": true
+        },
+        "passed": true
+      }
+    }
+  ],
+  "latencyMs": {
+    "ackMs": {
+      "n": 3,
+      "p50": 18.823,
+      "p95": 20.199
+    },
+    "boardMs": {
+      "n": 2,
+      "p50": 31.06,
+      "p95": 32.867
+    },
+    "reportMs": {
+      "n": 1,
+      "p50": 44.197,
+      "p95": 44.197
+    }
+  },
+  "afterRestart": {
+    "count": 11,
+    "reviewState": "on_hold",
+    "sources": [
+      "ev-measure-2",
+      "ev-measure-3",
+      "ev-measure-4"
+    ]
+  },
+  "measurement": {
+    "passed": 1,
+    "failed": 3,
+    "skipped": 0,
+    "unmeasuredLatencies": 3
+  },
+  "verification": {
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "notRun": 0
+  }
+}

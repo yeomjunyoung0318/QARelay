@@ -1,0 +1,52 @@
+{
+  "timestamp": "2026-12-01T23:06:44.366144+00:00",
+  "productSha": "01aa101541bfe58ba7ae7594c086d61f596b057a",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.10",
+  "cases": [
+    {
+      "case": "control",
+      "mode": "--without-ai",
+      "childEnvironment": {},
+      "exit": 0,
+      "boardAndReportRead": true,
+      "processLogFiles": [
+        "backend.log",
+        "frontend.log"
+      ],
+      "summaryUnavailableDisplayed": true,
+      "backendDiagnostic": null,
+      "launcherDiagnostic": null
+    },
+    {
+      "case": "inactive-timeout",
+      "mode": "--without-ai",
+      "childEnvironment": {
+        "QA_AI_TIMEOUT_MS": "250ms"
+      },
+      "exit": 1,
+      "boardAndReportRead": false,
+      "processLogFiles": [
+        "backend.log",
+        "frontend.log"
+      ],
+      "summaryUnavailableDisplayed": false,
+      "backendDiagnostic": "백엔드 시작 실패 (ValueError): QA_AI_TIMEOUT_MS 값은 1–60000 범위의 정수여야 합니다.",
+      "launcherDiagnostic": "backend 종료 코드 1"
+    },
+    {
+      "case": "inactive-port",
+      "mode": "QA_AI_ENABLED=0",
+      "childEnvironment": {
+        "QA_AI_ENABLED": "0",
+        "QA_AI_PORT": "unset"
+      },
+      "exit": 2,
+      "boardAndReportRead": false,
+      "processLogFiles": [],
+      "summaryUnavailableDisplayed": false,
+      "backendDiagnostic": null,
+      "launcherDiagnostic": "run_demo.py: error: argument --ai-port: invalid int value: 'unset'"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "windows": "10.0.26200",
+  "startedAt": "2026-12-01T20:01:09.118Z",
+  "checks": 12,
+  "attempts": 24,
+  "width": 390,
+  "productSha": "b26ab88c29e07e423d5f7160f62f3bb6a316fc7e",
+  "historyCount": 288,
+  "browser": "Chrome/158.0.8127.37",
+  "initial": {
+    "rendered": 288,
+    "perGroup": [
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24
+    ],
+    "openGroups": 12,
+    "pageHeight": 54019,
+    "width": 375,
+    "scrollWidth": 375
+  },
+  "verified": true,
+  "finishedAt": "2026-12-01T20:01:12.093Z"
+}

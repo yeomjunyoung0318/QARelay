@@ -1,0 +1,107 @@
+{
+  "startedAt": "2026-12-02T04:33:23.834764+00:00",
+  "finishedAt": "2026-12-02T04:33:31.648989+00:00",
+  "platform": "10.0.26200",
+  "python": "3.12.10",
+  "phase": "before",
+  "productSha": "c7c3b09dfbafa14a8d9cd594eef888e11d3ce4f1",
+  "fixtureBase": "c7c3b09dfbafa14a8d9cd594eef888e11d3ce4f1",
+  "fixtureSha": "ff41a60320cf5a928cb75c0bc3b0669eba40690d",
+  "pr": 56,
+  "attempts": [
+    {
+      "attempt": 1,
+      "suite": {
+        "checkId": "contracts",
+        "status": "passed",
+        "passed": 199,
+        "failed": 0,
+        "skipped": 0,
+        "failedChecks": [],
+        "coverage": {
+          "events": 9,
+          "initial": 8,
+          "rerun": 1,
+          "statuses": 7,
+          "priorShaEvents": 1,
+          "additionalPrEvents": 2
+        }
+      },
+      "collectorExit": 1,
+      "collectorCounts": null,
+      "publication": "accepted",
+      "history": 1,
+      "board": {
+        "headSha": "ff41a60320cf5a928cb75c0bc3b0669eba40690d",
+        "review": "on_hold",
+        "history": 1,
+        "checkId": "contracts",
+        "required": true,
+        "status": "unknown",
+        "reason": "observed",
+        "attempt": 1,
+        "evidenceId": "ev-eb0a28b3b6d844be95d0aef0a7c3f421",
+        "sourceUrl": "/api/evidence/ev-eb0a28b3b6d844be95d0aef0a7c3f421"
+      },
+      "source": {
+        "schemaVersion": 1,
+        "prNumber": 56,
+        "headSha": "ff41a60320cf5a928cb75c0bc3b0669eba40690d",
+        "checkId": "contracts",
+        "attempt": 1,
+        "sequence": 1,
+        "status": "unknown",
+        "observedAt": "2026-12-02T04:33:27.449Z",
+        "id": "ev-eb0a28b3b6d844be95d0aef0a7c3f421",
+        "kind": "check_result",
+        "executed": null,
+        "message": "개별 검사 집계가 반환되지 않았다."
+      }
+    },
+    {
+      "attempt": 2,
+      "suite": {
+        "checkId": "contracts",
+        "status": "failed",
+        "passed": 198,
+        "failed": 1,
+        "skipped": 0,
+        "failedChecks": [
+          "synthetic runtime condition"
+        ],
+        "coverage": null,
+        "firstFailureLine": 173
+      },
+      "collectorExit": 1,
+      "collectorCounts": null,
+      "publication": "accepted",
+      "history": 2,
+      "board": {
+        "headSha": "ff41a60320cf5a928cb75c0bc3b0669eba40690d",
+        "review": "on_hold",
+        "history": 2,
+        "checkId": "contracts",
+        "required": true,
+        "status": "unknown",
+        "reason": "observed",
+        "attempt": 2,
+        "evidenceId": "ev-73d4d8c54bfd44358b9207e48ff1a78f",
+        "sourceUrl": "/api/evidence/ev-73d4d8c54bfd44358b9207e48ff1a78f"
+      },
+      "source": {
+        "schemaVersion": 1,
+        "prNumber": 56,
+        "headSha": "ff41a60320cf5a928cb75c0bc3b0669eba40690d",
+        "checkId": "contracts",
+        "attempt": 2,
+        "sequence": 1,
+        "status": "unknown",
+        "observedAt": "2026-12-02T04:33:30.523Z",
+        "id": "ev-73d4d8c54bfd44358b9207e48ff1a78f",
+        "kind": "check_result",
+        "executed": null,
+        "message": "개별 검사 집계가 반환되지 않았다."
+      }
+    }
+  ]
+}

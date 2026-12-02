@@ -1,0 +1,44 @@
+{
+  "origin": "로컬 합성 (synthetic local)",
+  "command": "node tests/e2e/pr-target-change.mjs --target b0ee1c7f01723f6d682190ecb0708e191da4df8d",
+  "productSha": "b0ee1c7f01723f6d682190ecb0708e191da4df8d",
+  "startedAt": "2026-12-01T21:45:55.230Z",
+  "finishedAt": "2026-12-01T21:46:01.402Z",
+  "elapsedMs": 6171.8,
+  "comparedWith": "ops/evidence/product/pr-target-change/result.json",
+  "counts": {
+    "preparation": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "product": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "observation": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "not_run": 0
+    },
+    "cleanup": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "not_run": 0
+    }
+  },
+  "postCount": 1,
+  "postStatus": 200,
+  "postBody": null,
+  "historyBefore": 4,
+  "historyAfter": 5,
+  "reviewBefore": "reviewable",
+  "reviewAfter": "on_hold",
+  "addedOriginal": "ev-pr50-b-rerun-unit",
+  "feedback": "재실행 결과 미확인 · 직전 화면과 응답의 PR과 대상 SHA가 일치하는지 확인할 수 없습니다.현재 보드 다시 조회"
+}

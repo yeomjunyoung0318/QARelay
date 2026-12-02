@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "prNumber": 44,
+  "headSha": "29da02762f60615880101371889f83faaa816c8e",
+  "checkId": "contracts",
+  "attempt": 1,
+  "sequence": 1,
+  "status": "passed",
+  "observedAt": "2026-12-01T20:24:23.896Z",
+  "id": "ev-a6b5746e111a4b538c5caf5516cc247e",
+  "kind": "check_result",
+  "executed": true,
+  "message": "개별 계약 검사 172개를 실행해 통과했다."
+}

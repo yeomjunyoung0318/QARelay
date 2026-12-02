@@ -1,0 +1,43 @@
+{
+  "startedAt": "2026-12-01T22:57:10.566Z",
+  "windows": "10.0.26200",
+  "productSha": "ec1e60b12c6fade297e3441b349ade30e9fc32d8",
+  "browser": "Chrome/158.0.8127.107",
+  "observation": {
+    "id": "ev-unit",
+    "originalBytes": 371,
+    "sha256": "019259dd56e294018630261909cb8be654d02f366e4e8cd4bcfef55cddbdf9dc",
+    "rowText": "unit-tests\n필수\n\t미확인\n원본 소실\n\t1차\t원본 없음",
+    "errorText": "ev-unit · 요청을 처리하지 못했습니다. (HTTP 503)",
+    "retry": null,
+    "browserResponses": [
+      503,
+      200
+    ],
+    "sourceRecoveryActions": 2,
+    "restoredDetails": {
+      "id": "ev-unit",
+      "message": "단위 검사 12개를 실행해 모두 통과했다.",
+      "facts": {
+        "검사": "unit-tests",
+        "원본 종류": "개별 검사",
+        "PR": "#42",
+        "SHA": "2222222222222222222222222222222222222222",
+        "시도 · 순번": "1차 · 순번 1",
+        "관찰 결과": "통과",
+        "실제 실행": "실행함",
+        "관찰 시각": "2026-01-12 10:00:00 UTC"
+      },
+      "action": "원본 JSON 열기",
+      "href": "/api/evidence/ev-unit"
+    },
+    "reviewStates": [
+      "reviewable",
+      "on_hold",
+      "reviewable"
+    ],
+    "history": 9
+  },
+  "verified": true,
+  "finishedAt": "2026-12-01T22:57:14.078Z"
+}

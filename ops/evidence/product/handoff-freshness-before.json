@@ -1,0 +1,14 @@
+{
+  "target": "5e7ea7480d882767a010fe01b6c04c8c06937592",
+  "oldReviewAt": "2026-01-12T10:06:00Z",
+  "currentReviewAt": "2026-01-12T11:45:00Z",
+  "display": {
+    "reviewAt": "2026-01-12T10:06:00Z",
+    "state": "검토 보류",
+    "laterEvidence": true,
+    "error": false
+  },
+  "newEventAccepted": true,
+  "oldReviewState": "on_hold",
+  "newReviewState": "on_hold"
+}

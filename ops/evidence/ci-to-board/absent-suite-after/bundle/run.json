@@ -1,0 +1,11 @@
+{
+  "origin": "local",
+  "runId": "2670df2c0429499ea3283ed81779468f",
+  "headSha": "812e98f93b6173d993423c1d36d9f08894c14ab7",
+  "platform": "Windows",
+  "durationMs": 115,
+  "counts": null,
+  "status": "not_run",
+  "eventId": "event-2670df2c0429499ea3283ed81779468f",
+  "evidenceId": "ev-2670df2c0429499ea3283ed81779468f"
+}

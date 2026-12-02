@@ -1,0 +1,43 @@
+{
+  "productSha": "7f0863ae22104510f2dd42153b0f26cebb9e1b19",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.10",
+  "aiEnabled": false,
+  "olderCommits": 128,
+  "checksPerOlderCommit": 8,
+  "samplesPerPr": 7,
+  "prs": {
+    "48": {
+      "boardHistory": 2052,
+      "currentRowsRead": 4,
+      "oldRowsRead": 2048,
+      "samplesMs": [
+        18.68,
+        13.896,
+        13.036,
+        13.422,
+        15.174,
+        16.458,
+        21.781
+      ],
+      "p50Ms": 15.174,
+      "p95Ms": 21.781
+    },
+    "49": {
+      "boardHistory": 4,
+      "currentRowsRead": 4,
+      "oldRowsRead": 0,
+      "samplesMs": [
+        8.542,
+        10.38,
+        9.87,
+        6.46,
+        7.372,
+        6.593,
+        9.058
+      ],
+      "p50Ms": 8.542,
+      "p95Ms": 10.38
+    }
+  }
+}

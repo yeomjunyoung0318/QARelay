@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "prNumber": 42,
+  "headSha": "2222222222222222222222222222222222222222",
+  "reviewedAt": "2026-01-12T10:06:00Z",
+  "reviewState": "on_hold",
+  "checks": [
+    {
+      "checkId": "unit-tests",
+      "required": true,
+      "status": "passed",
+      "evidenceId": "ev-unit"
+    },
+    {
+      "checkId": "checkout-flow",
+      "required": true,
+      "status": "environment_blocked",
+      "evidenceId": "ev-checkout-blocked"
+    },
+    {
+      "checkId": "report-format",
+      "required": false,
+      "status": "failed",
+      "evidenceId": "ev-report"
+    },
+    {
+      "checkId": "accessibility",
+      "required": false,
+      "status": "skipped",
+      "evidenceId": "ev-keyboard"
+    },
+    {
+      "checkId": "browser-compat",
+      "required": false,
+      "status": "not_run",
+      "evidenceId": "ev-browser"
+    },
+    {
+      "checkId": "visual",
+      "required": false,
+      "status": "pending",
+      "evidenceId": "ev-visual"
+    },
+    {
+      "checkId": "coverage",
+      "required": false,
+      "status": "unknown",
+      "evidenceId": "ev-coverage"
+    }
+  ]
+}

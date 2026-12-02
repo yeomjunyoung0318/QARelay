@@ -1,0 +1,182 @@
+{
+  "startedAt": "2026-12-01T23:50:03.890Z",
+  "platform": "Win32NT",
+  "windows": "10.0.26200",
+  "node": "v26.13.1",
+  "cases": [
+    {
+      "id": "multi-start",
+      "status": "passed",
+      "observed": {
+        "ports": {
+          "frontend": 53036,
+          "backend": 53037,
+          "ai": 53038
+        },
+        "pids": {
+          "ai": 29656,
+          "backend": 54844,
+          "frontend": 57000
+        }
+      },
+      "ms": 2379.6
+    },
+    {
+      "id": "shared-filter",
+      "status": "passed",
+      "observed": {
+        "phase": "before",
+        "initialRows": 7,
+        "selected": {
+          "url": "/",
+          "pr": "PR #42",
+          "sha": "2222222222222222222222222222222222222222",
+          "review": "검토 보류",
+          "scope": "required",
+          "status": "environment_blocked",
+          "historyLength": 2,
+          "rows": [
+            [
+              "checkout-flow",
+              "환경 차단"
+            ]
+          ],
+          "empty": false
+        },
+        "opened": {
+          "url": "/",
+          "pr": "PR #42",
+          "sha": "2222222222222222222222222222222222222222",
+          "review": "검토 보류",
+          "scope": "all",
+          "status": "all",
+          "historyLength": 2,
+          "rows": [
+            [
+              "unit-tests",
+              "통과"
+            ],
+            [
+              "checkout-flow",
+              "환경 차단"
+            ],
+            [
+              "report-format",
+              "실패"
+            ],
+            [
+              "accessibility",
+              "건너뜀"
+            ],
+            [
+              "browser-compat",
+              "미실행"
+            ],
+            [
+              "visual",
+              "진행 중"
+            ],
+            [
+              "coverage",
+              "미확인"
+            ]
+          ],
+          "empty": false
+        },
+        "reloaded": {
+          "url": "/",
+          "pr": "PR #42",
+          "sha": "2222222222222222222222222222222222222222",
+          "review": "검토 가능",
+          "scope": "all",
+          "status": "all",
+          "historyLength": 2,
+          "rows": [
+            [
+              "unit-tests",
+              "통과"
+            ],
+            [
+              "checkout-flow",
+              "통과"
+            ],
+            [
+              "report-format",
+              "실패"
+            ],
+            [
+              "accessibility",
+              "건너뜀"
+            ],
+            [
+              "browser-compat",
+              "미실행"
+            ],
+            [
+              "visual",
+              "진행 중"
+            ],
+            [
+              "coverage",
+              "미확인"
+            ]
+          ],
+          "empty": false
+        },
+        "senderRequests": [],
+        "recipientFirstRequests": [
+          [
+            "GET",
+            "/api/prs"
+          ],
+          [
+            "GET",
+            "/api/prs/42"
+          ]
+        ],
+        "recipientReloadRequests": [
+          [
+            "GET",
+            "/api/prs"
+          ],
+          [
+            "GET",
+            "/api/prs/42"
+          ]
+        ],
+        "externalReceipt": {
+          "schemaVersion": 1,
+          "eventId": "event-checkout-pass",
+          "result": "accepted"
+        },
+        "latestEvidence": "ev-checkout-pass",
+        "historySize": 9
+      },
+      "ms": 1654.7
+    },
+    {
+      "id": "cleanup",
+      "status": "passed",
+      "errors": [],
+      "browserExit": 0
+    }
+  ],
+  "targetCommit": "e96125e086d8ccad4558564df397f7ac61db5df7",
+  "python": "Python 3.12.10",
+  "browser": {
+    "browser": "Chrome/158.0.8127.107",
+    "platform": "Win32",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "viewport": [
+      1440,
+      1000
+    ]
+  },
+  "counts": {
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "not_run": 0
+  },
+  "finishedAt": "2026-12-01T23:50:09.163Z"
+}

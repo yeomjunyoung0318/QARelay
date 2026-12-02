@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QA Relay · PR 인수인계 보드</title>
+  <link rel="stylesheet" href="/vendor/bootstrap-5.3.8.min.css">
+  <link rel="stylesheet" href="/board.css">
+  <script type="module" src="/board-page.mjs"></script>
+</head>
+<body>
+  <a class="skip-link visually-hidden-focusable bg-body p-2" href="#main">본문으로 이동</a>
+  <header class="navbar bg-dark flex-nowrap px-3 px-md-4 py-2 shadow-sm" data-bs-theme="dark">
+    <a class="navbar-brand fw-semibold text-white" href="/">QA Relay</a>
+    <span class="navbar-text small">QA 인수인계 보드</span>
+  </header>
+  <div class="container-fluid">
+    <div class="row">
+      <aside class="sidebar col-md-3 col-lg-2 bg-body-tertiary border-end p-3 pt-md-4">
+        <nav class="d-none d-md-block" aria-label="풀 리퀘스트">
+          <h2 class="small fw-semibold text-body-secondary mb-3">풀 리퀘스트</h2>
+          <div id="pr-links" class="list-group"></div>
+        </nav>
+        <div class="d-md-none">
+          <label for="pr-select" class="form-label small mb-1">PR 선택</label>
+          <select id="pr-select" class="form-select" disabled></select>
+        </div>
+      </aside>
+      <main id="main" class="col-md-9 ms-sm-auto col-lg-10 px-3 px-lg-5 py-4" tabindex="-1">
+        <noscript><p>보드를 열려면 브라우저에서 자바스크립트를 켜세요.</p></noscript>
+        <div id="page-status" role="status" aria-live="polite">PR 목록을 불러오는 중입니다.</div>
+        <article id="board" hidden>
+          <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+            <div>
+              <p id="pr-number" class="small fw-semibold text-primary mb-2"></p>
+              <h1 id="pr-title" class="h2 fw-semibold mb-0"></h1>
+            </div>
+            <button id="rerun" type="button" class="btn btn-primary">로컬 데모 재실행</button>
+          </div>
+          <p id="rerun-feedback" class="small" role="status" aria-live="polite"></p>
+          <section class="card mb-4" aria-labelledby="review-heading">
+            <div class="card-body d-flex flex-wrap align-items-center gap-3 gap-lg-4 px-lg-4">
+              <div class="me-lg-3">
+                <h2 id="review-heading" class="small fw-medium text-body-secondary mb-2">배포 검토 상태</h2>
+                <div id="review-state"></div>
+              </div>
+              <div class="commit-details">
+                <p class="small fw-medium text-body-secondary mb-1">대상 SHA</p>
+                <span id="head-sha" class="font-monospace small"></span>
+              </div>
+              <div>
+                <p class="small fw-medium text-body-secondary mb-1">판정 기준 시각</p>
+                <time id="reviewed-at" class="small"></time>
+              </div>
+            </div>
+          </section>
+          <nav class="nav nav-underline border-bottom mb-4 gap-3 gap-lg-4" aria-label="PR 보드 보기">
+            <a class="nav-link" id="checks-nav">검사 결과</a>
+            <a class="nav-link" id="history-nav">재실행 이력</a>
+            <a class="nav-link" id="handoff-nav">인수인계 보고서</a>
+          </nav>
+          <section id="view" aria-labelledby="view-title"></section>
+        </article>
+      </main>
+    </div>
+  </div>
+  <dialog id="evidence-dialog" aria-labelledby="evidence-title" class="p-0 card shadow-lg">
+    <div class="card-header d-flex justify-content-between align-items-center gap-3 py-3">
+      <h2 id="evidence-title" class="h5 mb-0">원본 근거</h2>
+      <form method="dialog"><button class="btn-close" autofocus aria-label="원본 근거 닫기"></button></form>
+    </div>
+    <div id="evidence-body" class="card-body" aria-live="polite"></div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "productSha": "e1a010105b6e7ebbb202266d1e1251813cdbd110",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.10",
+  "cases": [
+    {
+      "case": "no_contracts_directory",
+      "targetSha": "d2df56cab5c7db9e5b1a9f50c02df95d32cf8730",
+      "exit": 1,
+      "events": 0,
+      "originals": 0,
+      "status": null,
+      "targetMatches": null,
+      "gitArchiveReportedMissingPath": true,
+      "reportedArtifact": false
+    },
+    {
+      "case": "directory_without_test_entry",
+      "targetSha": "b43c454b96fca9c16a50b5d6277e7e24343db968",
+      "exit": 1,
+      "events": 1,
+      "originals": 1,
+      "status": "not_run",
+      "targetMatches": true,
+      "gitArchiveReportedMissingPath": false,
+      "reportedArtifact": true
+    }
+  ],
+  "observedUtc": "2026-12-01T21:05:19.032636+00:00"
+}

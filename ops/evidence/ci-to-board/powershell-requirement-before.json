@@ -1,0 +1,91 @@
+{
+  "origin": "synthetic local",
+  "productCommit": "a32da3ce3e0926159c32c10b38ab73dc6e322449",
+  "fixtureCommit": "6126973c7a5deeebe28c3c19d00b94d737a2c612",
+  "startedAt": "2026-12-01T22:49:26.429+00:00",
+  "finishedAt": "2026-12-01T22:49:29.999+00:00",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.10",
+  "powerShellVersion": "7.7.0",
+  "requiredVersion": "7.8",
+  "requirement": "#requires -Version 7.8",
+  "nativeErrorId": "ScriptRequiresUnmatchedPSVersion",
+  "suiteBodyEntered": false,
+  "prNumber": 53,
+  "initialBoard": {
+    "headSha": "6126973c7a5deeebe28c3c19d00b94d737a2c612",
+    "review": "on_hold",
+    "history": 0,
+    "checkId": "contracts",
+    "required": true,
+    "status": "not_run",
+    "reason": "missing_event",
+    "attempt": null,
+    "evidenceId": null,
+    "sourceUrl": null
+  },
+  "collectorExitCode": 1,
+  "run": {
+    "origin": "local",
+    "runId": "6c401b6460774299bf5cb4a162c2518a",
+    "headSha": "6126973c7a5deeebe28c3c19d00b94d737a2c612",
+    "platform": "Windows",
+    "durationMs": 632,
+    "counts": null,
+    "status": "unknown",
+    "eventId": "event-6c401b6460774299bf5cb4a162c2518a",
+    "evidenceId": "ev-6c401b6460774299bf5cb4a162c2518a"
+  },
+  "receipt": {
+    "publication": "accepted",
+    "eventId": "event-6c401b6460774299bf5cb4a162c2518a",
+    "evidenceId": "ev-6c401b6460774299bf5cb4a162c2518a",
+    "source": "installed",
+    "receipt": {
+      "schemaVersion": 1,
+      "eventId": "event-6c401b6460774299bf5cb4a162c2518a",
+      "result": "accepted"
+    },
+    "exitCode": 0,
+    "elapsedMs": 850.7
+  },
+  "board": {
+    "headSha": "6126973c7a5deeebe28c3c19d00b94d737a2c612",
+    "review": "on_hold",
+    "history": 1,
+    "checkId": "contracts",
+    "required": true,
+    "status": "unknown",
+    "reason": "observed",
+    "attempt": 1,
+    "evidenceId": "ev-6c401b6460774299bf5cb4a162c2518a",
+    "sourceUrl": "/api/evidence/ev-6c401b6460774299bf5cb4a162c2518a"
+  },
+  "source": {
+    "schemaVersion": 1,
+    "prNumber": 53,
+    "headSha": "6126973c7a5deeebe28c3c19d00b94d737a2c612",
+    "checkId": "contracts",
+    "attempt": 1,
+    "sequence": 1,
+    "status": "unknown",
+    "observedAt": "2026-12-01T22:49:29.009Z",
+    "id": "ev-6c401b6460774299bf5cb4a162c2518a",
+    "kind": "check_result",
+    "executed": null,
+    "message": "개별 검사 집계가 반환되지 않았다."
+  },
+  "sourceSha256": "ee24019ad0d1986e76da6b355436250f8f4b69d8f79b04f1394282173225ff77",
+  "report": {
+    "unverified": [
+      "contracts"
+    ],
+    "reviewState": "on_hold",
+    "evidence": [
+      {
+        "id": "ev-6c401b6460774299bf5cb4a162c2518a",
+        "sourceUrl": "/api/evidence/ev-6c401b6460774299bf5cb4a162c2518a"
+      }
+    ]
+  }
+}

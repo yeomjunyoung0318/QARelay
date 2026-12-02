@@ -1,0 +1,27 @@
+﻿QA Relay 인수인계 보고서
+
+대상 PR #50
+결과 기준 SHA b80f06cd6c76b96ed8ec8650eacb9d43983ff96a
+판정 기준 시각 2026-01-12 10:00:00 UTC
+생성 시각 2026-12-01 22:24:16.565906 UTC
+검토 상태 검토 가능
+검사 범위 contracts
+미확인 검사 없음
+
+검사별 결과
+- contracts · 필수 · 통과 · 1차 · ev-pr50-a-contracts (/api/evidence/ev-pr50-a-contracts)
+
+데모 요약
+데모 요약 · PR #50 · SHA b80f06cd6c76b96ed8ec8650eacb9d43983ff96a · 2026-01-12T10:00:00Z
+백엔드 판정 · 검토 가능
+필수 검사 1개, 선택 검사 0개.
+필수 검사 contracts · 통과 [ev-pr50-a-contracts]
+
+미해결 항목
+미해결 항목 없음
+
+다음 단계
+- 같은 SHA의 원본 근거를 다음 담당자에게 인계하세요.
+
+인용 근거
+- ev-pr50-a-contracts (/api/evidence/ev-pr50-a-contracts)

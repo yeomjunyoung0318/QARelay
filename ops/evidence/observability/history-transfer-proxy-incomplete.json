@@ -1,0 +1,153 @@
+{
+  "startedAt": "2026-12-01T22:11:29.428Z",
+  "windows": "10.0.26200",
+  "reports": {
+    "48": {
+      "view": {
+        "review": "검토 가능",
+        "checks": [
+          "통과",
+          "통과",
+          "실패",
+          "건너뜀"
+        ],
+        "sha": "7777777777777777777777777777777777777777"
+      },
+      "requests": [
+        {
+          "path": "/api/prs",
+          "bytes": 595,
+          "historyRows": 0
+        },
+        {
+          "path": "/api/prs/48/handoff?include=checks",
+          "bytes": 1292,
+          "historyRows": 0
+        }
+      ],
+      "historyRows": 0,
+      "bytes": 1887,
+      "readyMs": 113.5
+    },
+    "49": {
+      "view": {
+        "review": "검토 가능",
+        "checks": [
+          "통과",
+          "통과",
+          "실패",
+          "건너뜀"
+        ],
+        "sha": "7777777777777777777777777777777777777777"
+      },
+      "requests": [
+        {
+          "path": "/api/prs",
+          "bytes": 595,
+          "historyRows": 0
+        },
+        {
+          "path": "/api/prs/49/handoff?include=checks",
+          "bytes": 1292,
+          "historyRows": 0
+        }
+      ],
+      "historyRows": 0,
+      "bytes": 1887,
+      "readyMs": 185.6
+    }
+  },
+  "productSha": "cd536cdcb4a729959fcc7e599625e9d40c0bb274",
+  "browser": "Chrome/158.0.8127.107",
+  "historyTransfer": {
+    "bytesReceived": 456960,
+    "chunks": 4,
+    "requestMs": 100.8,
+    "headersMs": 135,
+    "status": 200,
+    "lastChunkMs": 146.1,
+    "terminal": "loadingFailed",
+    "terminalMs": 15106.8,
+    "error": "net::ERR_INCOMPLETE_CHUNKED_ENCODING"
+  },
+  "historyAtDeadline": {
+    "bytesReceived": 456960,
+    "chunks": 4,
+    "requestMs": 100.8,
+    "headersMs": 135,
+    "status": 200,
+    "lastChunkMs": 146.1
+  },
+  "error": "DOM 대기 시간 초과 id => document.querySelector('#view details a[data-evidence-id=\"' + id + '\"]')?.getClientRects().length [\"ev-48-1-0-2\"]",
+  "lastView": {
+    "url": "/?pr=48&view=history",
+    "status": "서버의 JSON 응답을 읽을 수 없습니다.다시 조회",
+    "groups": 0,
+    "firstSources": []
+  },
+  "proxy": [
+    {
+      "ms": 1122.6,
+      "direction": "backend-to-proxy",
+      "event": "headers",
+      "status": 200,
+      "length": "488853"
+    },
+    {
+      "ms": 4103.2,
+      "direction": "proxy-to-browser",
+      "event": "three-seconds",
+      "bytes": 456960,
+      "writes": 8,
+      "paused": 7,
+      "drains": 7,
+      "pendingBytes": 0,
+      "finished": false
+    },
+    {
+      "ms": 16106,
+      "direction": "backend-to-proxy",
+      "event": "request-error",
+      "bytes": 456960,
+      "chunks": 8,
+      "code": "ABORT_ERR"
+    },
+    {
+      "ms": 16106.9,
+      "direction": "proxy-to-browser",
+      "event": "close",
+      "bytes": 456960,
+      "writes": 8,
+      "paused": 7,
+      "drains": 7,
+      "pendingBytes": 0,
+      "finished": false
+    },
+    {
+      "ms": 16107.6,
+      "direction": "backend-to-proxy",
+      "event": "aborted",
+      "bytes": 456960,
+      "chunks": 8,
+      "complete": false
+    },
+    {
+      "ms": 16108.1,
+      "direction": "backend-to-proxy",
+      "event": "error",
+      "bytes": 456960,
+      "chunks": 8,
+      "complete": false,
+      "code": "ECONNRESET"
+    },
+    {
+      "ms": 16108.7,
+      "direction": "backend-to-proxy",
+      "event": "close",
+      "bytes": 456960,
+      "chunks": 8,
+      "complete": false
+    }
+  ],
+  "finishedAt": "2026-12-01T22:11:48.297Z"
+}

@@ -1,0 +1,114 @@
+{
+  "product": "be0f0f9d3b3452186340e3fb16673035907b4812",
+  "phase": "after",
+  "windows": "10.0.26200",
+  "python": "3.12.10",
+  "startedAt": "2026-12-02T05:55:00.380528+00:00",
+  "samplesPerCase": 1,
+  "cases": [
+    {
+      "case": "fresh",
+      "persistedOlderEvents": 0,
+      "finalHistory": 8,
+      "launcherLine": "http://127.0.0.1:51118/  PR 42 · on_hold · 데모 요약",
+      "matchesReport": true,
+      "launcherRequests": [
+        {
+          "method": "GET",
+          "path": "/api/prs",
+          "httpStatus": 200,
+          "bytes": 229,
+          "historyRows": 0,
+          "historyIds": 0,
+          "reviewState": null,
+          "headSha": null
+        },
+        {
+          "method": "GET",
+          "path": "/api/prs/42/handoff",
+          "httpStatus": 200,
+          "bytes": 2703,
+          "historyRows": 0,
+          "historyIds": 0,
+          "reviewState": "on_hold",
+          "headSha": "2222222222222222222222222222222222222222"
+        }
+      ],
+      "collectorReceipts": []
+    },
+    {
+      "case": "returning",
+      "persistedOlderEvents": 2048,
+      "finalHistory": 2056,
+      "launcherLine": "http://127.0.0.1:63822/  PR 42 · on_hold · 데모 요약",
+      "matchesReport": true,
+      "launcherRequests": [
+        {
+          "method": "GET",
+          "path": "/api/prs",
+          "httpStatus": 200,
+          "bytes": 229,
+          "historyRows": 0,
+          "historyIds": 0,
+          "reviewState": null,
+          "headSha": null
+        },
+        {
+          "method": "GET",
+          "path": "/api/prs/42/handoff",
+          "httpStatus": 200,
+          "bytes": 2703,
+          "historyRows": 0,
+          "historyIds": 0,
+          "reviewState": "on_hold",
+          "headSha": "2222222222222222222222222222222222222222"
+        }
+      ],
+      "collectorReceipts": []
+    },
+    {
+      "case": "collect",
+      "persistedOlderEvents": 0,
+      "finalHistory": 9,
+      "launcherLine": "http://127.0.0.1:64269/  PR 42 · reviewable · 요약 미제공",
+      "matchesReport": true,
+      "launcherRequests": [
+        {
+          "method": "GET",
+          "path": "/api/prs",
+          "httpStatus": 200,
+          "bytes": 229,
+          "historyRows": 0,
+          "historyIds": 0,
+          "reviewState": null,
+          "headSha": null
+        },
+        {
+          "method": "GET",
+          "path": "/api/prs/42/handoff",
+          "httpStatus": 200,
+          "bytes": 808,
+          "historyRows": 0,
+          "historyIds": 0,
+          "reviewState": "reviewable",
+          "headSha": "2222222222222222222222222222222222222222"
+        }
+      ],
+      "collectorReceipts": [
+        {
+          "httpStatus": 201,
+          "receipt": {
+            "schemaVersion": 1,
+            "eventId": "event-checkout-pass",
+            "result": "accepted"
+          }
+        }
+      ]
+    }
+  ],
+  "passed": 3,
+  "failed": 0,
+  "skipped": 0,
+  "notRun": 0,
+  "finishedAt": "2026-12-02T05:55:04.220873+00:00"
+}

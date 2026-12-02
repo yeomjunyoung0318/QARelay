@@ -1,0 +1,145 @@
+{
+  "codeSha": "d9cefdefa53c7c63b4878872f7d3c81fd3b169de",
+  "fixtureSha": "2222222222222222222222222222222222222222",
+  "environment": "Windows / Python 3.12.10",
+  "origin": "local-synthetic",
+  "path": "HTTP event POST -> board GET -> handoff GET via frontend",
+  "summaryMode": "unavailable",
+  "traceRequested": true,
+  "samples": 7,
+  "passed": 7,
+  "failed": 0,
+  "skipped": 0,
+  "unmeasuredLatencies": 0,
+  "latencyMs": {
+    "ackMs": {
+      "n": 7,
+      "p50": 21.249,
+      "p95": 34.143
+    },
+    "boardMs": {
+      "n": 7,
+      "p50": 35.111,
+      "p95": 55.693
+    },
+    "reportMs": {
+      "n": 7,
+      "p50": 52.264,
+      "p95": 69.761
+    }
+  },
+  "results": [
+    {
+      "traceId": "a724b9e511cc4213b10fee2be30b90f4",
+      "attempt": 2,
+      "status": "passed",
+      "checks": {
+        "eventAccepted": true,
+        "latestVisible": true,
+        "reviewCorrect": true,
+        "reportHasSource": true,
+        "summaryModeCorrect": true
+      },
+      "passed": true,
+      "ackMs": 34.143,
+      "boardMs": 55.693,
+      "reportMs": 69.761
+    },
+    {
+      "traceId": "dba1946f2c4e4f6b83cc9715b8e0f93c",
+      "attempt": 3,
+      "status": "failed",
+      "checks": {
+        "eventAccepted": true,
+        "latestVisible": true,
+        "reviewCorrect": true,
+        "reportHasSource": true,
+        "summaryModeCorrect": true
+      },
+      "passed": true,
+      "ackMs": 26.105,
+      "boardMs": 42.722,
+      "reportMs": 57.446
+    },
+    {
+      "traceId": "63c13fd6448b4e77a1560c3f009e2b7c",
+      "attempt": 4,
+      "status": "skipped",
+      "checks": {
+        "eventAccepted": true,
+        "latestVisible": true,
+        "reviewCorrect": true,
+        "reportHasSource": true,
+        "summaryModeCorrect": true
+      },
+      "passed": true,
+      "ackMs": 22.837,
+      "boardMs": 37.451,
+      "reportMs": 54.928
+    },
+    {
+      "traceId": "9c334ba42db84938b00f8f9b8f1c6e9b",
+      "attempt": 5,
+      "status": "environment_blocked",
+      "checks": {
+        "eventAccepted": true,
+        "latestVisible": true,
+        "reviewCorrect": true,
+        "reportHasSource": true,
+        "summaryModeCorrect": true
+      },
+      "passed": true,
+      "ackMs": 18.874,
+      "boardMs": 34.573,
+      "reportMs": 47.58
+    },
+    {
+      "traceId": "1d4d65944c3a441a9f4db244aa4be39e",
+      "attempt": 6,
+      "status": "not_run",
+      "checks": {
+        "eventAccepted": true,
+        "latestVisible": true,
+        "reviewCorrect": true,
+        "reportHasSource": true,
+        "summaryModeCorrect": true
+      },
+      "passed": true,
+      "ackMs": 20.358,
+      "boardMs": 33.951,
+      "reportMs": 50.523
+    },
+    {
+      "traceId": "d12ef39c54ae4521be89d6f3b485cf2c",
+      "attempt": 7,
+      "status": "pending",
+      "checks": {
+        "eventAccepted": true,
+        "latestVisible": true,
+        "reviewCorrect": true,
+        "reportHasSource": true,
+        "summaryModeCorrect": true
+      },
+      "passed": true,
+      "ackMs": 17.247,
+      "boardMs": 34.963,
+      "reportMs": 47.353
+    },
+    {
+      "traceId": "310c97d6bbf9444bbda6634872dbc2a5",
+      "attempt": 8,
+      "status": "unknown",
+      "checks": {
+        "eventAccepted": true,
+        "latestVisible": true,
+        "reviewCorrect": true,
+        "reportHasSource": true,
+        "summaryModeCorrect": true
+      },
+      "passed": true,
+      "ackMs": 21.249,
+      "boardMs": 35.111,
+      "reportMs": 52.264
+    }
+  ]
+}

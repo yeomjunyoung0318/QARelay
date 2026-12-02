@@ -1,0 +1,33 @@
+{
+  "frontendSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+  "backendSha": "b0ee1c7f01723f6d682190ecb0708e191da4df8d",
+  "idleAfterFeedbackMs": 1000,
+  "checkpoints": [
+    {
+      "name": "after-a-feedback-and-board-read",
+      "ms": 1270.9,
+      "postCount": 1
+    },
+    {
+      "name": "end",
+      "ms": 1271.2,
+      "postCount": 1
+    }
+  ],
+  "posts": [
+    {
+      "method": "POST",
+      "address": "http://127.0.0.1:50759/api/demo/prs/50/rerun",
+      "contentType": "application/json",
+      "body": "{\"expectedHeadSha\":\"45b3748d9e5e5204dbefb1a3dad8d2cc80e3135d\"}",
+      "atMs": 17.1,
+      "status": 400,
+      "responseType": "application/json; charset=utf-8",
+      "response": {
+        "schemaVersion": 1,
+        "error": "재실행 본문은 생략하거나 빈 객체를 보내세요."
+      },
+      "endedAtMs": 32.3
+    }
+  ]
+}

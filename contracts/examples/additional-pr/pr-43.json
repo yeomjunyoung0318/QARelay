@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "pr": {
+    "number": 43,
+    "title": "결제 완료 화면의 키보드 회귀",
+    "headSha": "2222222222222222222222222222222222222222",
+    "requiredChecks": [
+      "checkout-flow"
+    ]
+  },
+  "initialEvents": [
+    {
+      "schemaVersion": 1,
+      "prNumber": 43,
+      "headSha": "2222222222222222222222222222222222222222",
+      "checkId": "checkout-flow",
+      "attempt": 1,
+      "sequence": 1,
+      "status": "passed",
+      "observedAt": "2026-01-12T10:11:00Z",
+      "eventId": "event-pr43-checkout-passed",
+      "evidenceId": "ev-pr43-checkout-passed"
+    }
+  ],
+  "rerunEvents": [
+    {
+      "schemaVersion": 1,
+      "prNumber": 43,
+      "headSha": "2222222222222222222222222222222222222222",
+      "checkId": "checkout-flow",
+      "attempt": 2,
+      "sequence": 1,
+      "status": "failed",
+      "observedAt": "2026-01-12T10:15:00Z",
+      "eventId": "event-pr43-checkout-failed",
+      "evidenceId": "ev-pr43-checkout-failed"
+    }
+  ]
+}

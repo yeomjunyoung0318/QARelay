@@ -1,0 +1,55 @@
+{
+  "productSha": "a26048da79ed36089f06cc0fbe281e789be97b31",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.10",
+  "aiEnabled": false,
+  "startedAt": "2026-12-01T23:15:34.374489+00:00",
+  "finishedAt": "2026-12-01T23:15:37.748365+00:00",
+  "samplesPerPr": 7,
+  "prs": {
+    "48": {
+      "boardHistory": 2052,
+      "currentRowsRead": 4,
+      "oldRowsRead": 0,
+      "plainReport": {
+        "currentRowsRead": 4,
+        "oldRowsRead": 0
+      },
+      "reviewedAt": "2026-01-12T11:00:00Z",
+      "samplesMs": [
+        25.46,
+        13.168,
+        10.308,
+        8.878,
+        10.609,
+        8.909,
+        17.4
+      ],
+      "p50Ms": 10.609,
+      "p95Ms": 25.46
+    },
+    "49": {
+      "boardHistory": 4,
+      "currentRowsRead": 4,
+      "oldRowsRead": 0,
+      "plainReport": {
+        "currentRowsRead": 4,
+        "oldRowsRead": 0
+      },
+      "reviewedAt": "2026-01-12T11:00:00Z",
+      "samplesMs": [
+        11.268,
+        10.238,
+        10.877,
+        12.585,
+        13.546,
+        10.843,
+        11.898
+      ],
+      "p50Ms": 11.268,
+      "p95Ms": 13.546
+    }
+  },
+  "olderCommits": 128,
+  "checksPerOlderCommit": 8
+}

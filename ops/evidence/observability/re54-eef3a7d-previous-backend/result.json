@@ -1,0 +1,850 @@
+{
+  "startedAt": "2026-12-02T08:14:28.309Z",
+  "windows": "10.0.26200",
+  "reports": {
+    "48": {
+      "view": {
+        "review": "검토 가능",
+        "checks": [
+          "통과",
+          "통과",
+          "실패",
+          "건너뜀"
+        ],
+        "sha": "7777777777777777777777777777777777777777"
+      },
+      "readyMs": 143.9,
+      "requests": [
+        {
+          "path": "/api/prs",
+          "bytes": 595,
+          "historyRows": 0,
+          "requestId": "54644.66",
+          "url": "http://127.0.0.1:53058/api/prs",
+          "method": "GET",
+          "status": 200,
+          "sha256": "5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704",
+          "rawBody": "body-5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704.json.gz"
+        },
+        {
+          "path": "/api/prs/48/handoff?include=checks",
+          "bytes": 1292,
+          "historyRows": 0,
+          "requestId": "54644.67",
+          "url": "http://127.0.0.1:53058/api/prs/48/handoff?include=checks",
+          "method": "GET",
+          "status": 200,
+          "sha256": "f56e99eb60dca9b6b012adba592071f33f2625a6ceb10f610e09c96629e72484",
+          "rawBody": "body-f56e99eb60dca9b6b012adba592071f33f2625a6ceb10f610e09c96629e72484.json.gz"
+        }
+      ],
+      "historyRows": 0,
+      "boardGets": 0,
+      "bytes": 1887
+    },
+    "49": {
+      "view": {
+        "review": "검토 가능",
+        "checks": [
+          "통과",
+          "통과",
+          "실패",
+          "건너뜀"
+        ],
+        "sha": "7777777777777777777777777777777777777777"
+      },
+      "readyMs": 251.7,
+      "requests": [
+        {
+          "path": "/api/prs",
+          "bytes": 595,
+          "historyRows": 0,
+          "requestId": "54644.20",
+          "url": "http://127.0.0.1:53058/api/prs",
+          "method": "GET",
+          "status": 200,
+          "sha256": "5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704",
+          "rawBody": "body-5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704.json.gz"
+        },
+        {
+          "path": "/api/prs/49/handoff?include=checks",
+          "bytes": 1292,
+          "historyRows": 0,
+          "requestId": "54644.22",
+          "url": "http://127.0.0.1:53058/api/prs/49/handoff?include=checks",
+          "method": "GET",
+          "status": 200,
+          "sha256": "5303027b49c1afa75cbb96b77056d334eb50b0de98ad0c39f548f6af9cd35249",
+          "rawBody": "body-5303027b49c1afa75cbb96b77056d334eb50b0de98ad0c39f548f6af9cd35249.json.gz"
+        }
+      ],
+      "historyRows": 0,
+      "boardGets": 0,
+      "bytes": 1887
+    }
+  },
+  "mode": "rerun-response",
+  "instrumentation": {
+    "proxyObserver": false,
+    "chromeNetwork": true,
+    "backendTracing": false,
+    "aiEnabled": false,
+    "samples": 1,
+    "automaticRetries": 0
+  },
+  "steps": {
+    "preparation": {
+      "status": "passed",
+      "ms": 4240.7
+    },
+    "report49": {
+      "status": "passed",
+      "ms": 578.9
+    },
+    "report48": {
+      "status": "passed",
+      "ms": 639.1
+    },
+    "checks49-48-and-history": {
+      "status": "passed",
+      "ms": 861.1
+    },
+    "cleanup": {
+      "status": "passed",
+      "ms": 1178.5
+    }
+  },
+  "productSha": "eef3a7d45e5909dcd8df6a3658f32a80976cdc50",
+  "backendSha": "36651876bd4a1ee79f7183c36d9d528f4c490f63",
+  "browser": "Chrome/158.0.8127.107",
+  "environment": {
+    "node": "v26.13.1",
+    "python": "Python 3.12.10",
+    "ports": {
+      "frontend": 53058,
+      "backend": 53059,
+      "ai": 53060
+    },
+    "pids": {
+      "backend": 26584,
+      "frontend": 59172,
+      "chrome": 59304
+    },
+    "isolatedProfile": true,
+    "freshDatabase": true
+  },
+  "reportRerunRead": {
+    "variant": "previous-server",
+    "pr49": {
+      "view": {
+        "sha": "7777777777777777777777777777777777777777",
+        "review": "검토 가능",
+        "reviewedAt": "2026-01-12T11:00:00Z"
+      },
+      "feedback": "재실행 직전 조회 이후 새로 보이는 검사 이벤트가 없습니다. 현재 이력 4건입니다.",
+      "eventIds": 4,
+      "firstEventId": "event-49-current-0",
+      "lastEventId": "event-49-current-3",
+      "conditionalPost": {
+        "expectedHeadSha": "7777777777777777777777777777777777777777"
+      },
+      "preflightShape": "CheckOverview",
+      "postShape": "Board",
+      "newEventIds": [],
+      "reference": {
+        "path": "/api/prs/49",
+        "bytes": 1973,
+        "historyRows": 4,
+        "requestId": "54644.46",
+        "url": "http://127.0.0.1:53058/api/prs/49",
+        "method": "GET",
+        "status": 200,
+        "sha256": "bd611d5511625b32a488b63a31e62d22786db36d093d975b35076a8c15ca4ec8",
+        "rawBody": "body-bd611d5511625b32a488b63a31e62d22786db36d093d975b35076a8c15ca4ec8.json.gz",
+        "shape": "Board",
+        "matchesPreflightAndPost": true
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "status": 200,
+          "sha256": "5b84fc6e3dce8a4a2071344abe8cace471409aa270045aac82ad4ebea644ad8f",
+          "path": "/api/prs/49?include=checks",
+          "bytes": 1056,
+          "historyRows": 0,
+          "requestId": "54644.23",
+          "url": "http://127.0.0.1:53058/api/prs/49?include=checks",
+          "rawBody": "body-5b84fc6e3dce8a4a2071344abe8cace471409aa270045aac82ad4ebea644ad8f.json.gz"
+        },
+        {
+          "method": "POST",
+          "status": 200,
+          "sha256": "bd611d5511625b32a488b63a31e62d22786db36d093d975b35076a8c15ca4ec8",
+          "path": "/api/demo/prs/49/rerun?include=checks",
+          "bytes": 1973,
+          "historyRows": 4,
+          "requestId": "54644.24",
+          "url": "http://127.0.0.1:53058/api/demo/prs/49/rerun?include=checks",
+          "rawBody": "body-bd611d5511625b32a488b63a31e62d22786db36d093d975b35076a8c15ca4ec8.json.gz"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "sha256": "9ad210479530b864fc4df271bf778791f8198a57e7d2c984bdd89aa22bd91a04",
+          "path": "/api/prs/49/handoff?include=checks",
+          "bytes": 1292,
+          "historyRows": 0,
+          "requestId": "54644.25",
+          "url": "http://127.0.0.1:53058/api/prs/49/handoff?include=checks",
+          "rawBody": "body-9ad210479530b864fc4df271bf778791f8198a57e7d2c984bdd89aa22bd91a04.json.gz"
+        }
+      ]
+    },
+    "pr48": {
+      "view": {
+        "sha": "7777777777777777777777777777777777777777",
+        "review": "검토 가능",
+        "reviewedAt": "2026-01-12T11:00:00Z"
+      },
+      "feedback": "재실행 직전 조회 이후 새로 보이는 검사 이벤트가 없습니다. 현재 이력 2,052건입니다.",
+      "eventIds": 2052,
+      "firstEventId": "event-48-1-0-1",
+      "lastEventId": "event-48-current-3",
+      "conditionalPost": {
+        "expectedHeadSha": "7777777777777777777777777777777777777777"
+      },
+      "preflightShape": "CheckOverview",
+      "postShape": "Board",
+      "newEventIds": [],
+      "reference": {
+        "path": "/api/prs/48",
+        "bytes": 488853,
+        "historyRows": 2052,
+        "requestId": "54644.91",
+        "url": "http://127.0.0.1:53058/api/prs/48",
+        "method": "GET",
+        "status": 200,
+        "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee",
+        "rawBody": "body-b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee.json.gz",
+        "shape": "Board",
+        "matchesPreflightAndPost": true
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "status": 200,
+          "sha256": "b8fee3a75cbdf8b0ddb78553abaadd395af861c528e62dbf58bf2451d688de3e",
+          "path": "/api/prs/48?include=checks",
+          "bytes": 38240,
+          "historyRows": 0,
+          "requestId": "54644.68",
+          "url": "http://127.0.0.1:53058/api/prs/48?include=checks",
+          "rawBody": "body-b8fee3a75cbdf8b0ddb78553abaadd395af861c528e62dbf58bf2451d688de3e.json.gz"
+        },
+        {
+          "method": "POST",
+          "status": 200,
+          "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee",
+          "path": "/api/demo/prs/48/rerun?include=checks",
+          "bytes": 488853,
+          "historyRows": 2052,
+          "requestId": "54644.69",
+          "url": "http://127.0.0.1:53058/api/demo/prs/48/rerun?include=checks",
+          "rawBody": "body-b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee.json.gz"
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "sha256": "41d6a5314dc94d5030426805c326fbfb089068bf843139b3c23407770870b59f",
+          "path": "/api/prs/48/handoff?include=checks",
+          "bytes": 1292,
+          "historyRows": 0,
+          "requestId": "54644.70",
+          "url": "http://127.0.0.1:53058/api/prs/48/handoff?include=checks",
+          "rawBody": "body-41d6a5314dc94d5030426805c326fbfb089068bf843139b3c23407770870b59f.json.gz"
+        }
+      ]
+    }
+  },
+  "checksFirst": {
+    "variant": "after",
+    "pr49": {
+      "view": {
+        "sha": "7777777777777777777777777777777777777777",
+        "checkedAt": "2026-01-12T11:00:00Z",
+        "review": "검토 가능",
+        "checks": [
+          "통과",
+          "통과",
+          "실패",
+          "건너뜀"
+        ]
+      },
+      "list": {
+        "path": "/api/prs",
+        "bytes": 595,
+        "historyRows": 0,
+        "requestId": "54644.111",
+        "url": "http://127.0.0.1:53058/api/prs",
+        "method": "GET",
+        "status": 200,
+        "sha256": "5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704",
+        "rawBody": "body-5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704.json.gz"
+      },
+      "board": {
+        "path": "/api/prs/49?include=checks",
+        "bytes": 1056,
+        "historyRows": 0,
+        "requestId": "54644.112",
+        "url": "http://127.0.0.1:53058/api/prs/49?include=checks",
+        "method": "GET",
+        "status": 200,
+        "sha256": "5b84fc6e3dce8a4a2071344abe8cace471409aa270045aac82ad4ebea644ad8f",
+        "rawBody": "body-5b84fc6e3dce8a4a2071344abe8cace471409aa270045aac82ad4ebea644ad8f.json.gz"
+      },
+      "eventIds": 4
+    },
+    "pr48": {
+      "view": {
+        "sha": "7777777777777777777777777777777777777777",
+        "checkedAt": "2026-01-12T11:00:00Z",
+        "review": "검토 가능",
+        "checks": [
+          "통과",
+          "통과",
+          "실패",
+          "건너뜀"
+        ]
+      },
+      "list": {
+        "path": "/api/prs",
+        "bytes": 595,
+        "historyRows": 0,
+        "requestId": "54644.133",
+        "url": "http://127.0.0.1:53058/api/prs",
+        "method": "GET",
+        "status": 200,
+        "sha256": "5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704",
+        "rawBody": "body-5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704.json.gz"
+      },
+      "board": {
+        "path": "/api/prs/48?include=checks",
+        "bytes": 38240,
+        "historyRows": 0,
+        "requestId": "54644.134",
+        "url": "http://127.0.0.1:53058/api/prs/48?include=checks",
+        "method": "GET",
+        "status": 200,
+        "sha256": "b8fee3a75cbdf8b0ddb78553abaadd395af861c528e62dbf58bf2451d688de3e",
+        "rawBody": "body-b8fee3a75cbdf8b0ddb78553abaadd395af861c528e62dbf58bf2451d688de3e.json.gz"
+      },
+      "eventIds": 2052
+    },
+    "rerun": {
+      "externalEvent": {
+        "schemaVersion": 1,
+        "eventId": "re39-previous-sha-after-open",
+        "prNumber": 48,
+        "headSha": "0000000000000000000000000000000000000001",
+        "checkId": "suite-0",
+        "attempt": 2,
+        "sequence": 1,
+        "observedAt": "2026-01-12T12:00:00Z",
+        "status": "pending",
+        "evidenceId": null
+      },
+      "externalReceipt": {
+        "schemaVersion": 1,
+        "eventId": "re39-previous-sha-after-open",
+        "result": "accepted"
+      },
+      "request": "{\"expectedHeadSha\":\"7777777777777777777777777777777777777777\"}",
+      "feedback": "이전 화면 이후 검사 이벤트 1건이 새로 보입니다. 현재 이력 2,053건입니다.",
+      "response": {
+        "path": "/api/demo/prs/48/rerun?include=checks",
+        "bytes": 489099,
+        "historyRows": 2053,
+        "requestId": "54644.136",
+        "url": "http://127.0.0.1:53058/api/demo/prs/48/rerun?include=checks",
+        "method": "POST",
+        "status": 200,
+        "sha256": "fc8c1c09bb56bcb4aaad1e9164d612a7ea66c71fbd530c559f329cf4a57367b2",
+        "rawBody": "body-fc8c1c09bb56bcb4aaad1e9164d612a7ea66c71fbd530c559f329cf4a57367b2.json.gz"
+      },
+      "shape": "Board",
+      "newEventIds": [
+        "re39-previous-sha-after-open"
+      ],
+      "eventIds": 2053,
+      "reviewState": "reviewable",
+      "reviewedAt": "2026-01-12T11:00:00Z"
+    },
+    "history": {
+      "response": {
+        "path": "/api/prs/48",
+        "bytes": 489099,
+        "historyRows": 2053,
+        "requestId": "54644.157",
+        "url": "http://127.0.0.1:53058/api/prs/48",
+        "method": "GET",
+        "status": 200,
+        "sha256": "fc8c1c09bb56bcb4aaad1e9164d612a7ea66c71fbd530c559f329cf4a57367b2",
+        "rawBody": "body-fc8c1c09bb56bcb4aaad1e9164d612a7ea66c71fbd530c559f329cf4a57367b2.json.gz"
+      },
+      "previousSource": "ev-48-1-0-2",
+      "sha": "0000000000000000000000000000000000000001",
+      "matchesRerun": true,
+      "sourceBytes": 293,
+      "original": {
+        "path": "/api/evidence/ev-48-1-0-2",
+        "bytes": 293,
+        "historyRows": 0,
+        "requestId": "54644.159",
+        "url": "http://127.0.0.1:53058/api/evidence/ev-48-1-0-2",
+        "method": "GET",
+        "status": 200,
+        "sha256": "6f561b0e6a3344a990790fa0794522a298d11e351cc10dc4af07687f41334e1a",
+        "rawBody": "body-6f561b0e6a3344a990790fa0794522a298d11e351cc10dc4af07687f41334e1a.json.gz",
+        "value": {
+          "schemaVersion": 1,
+          "prNumber": 48,
+          "headSha": "0000000000000000000000000000000000000001",
+          "checkId": "suite-0",
+          "attempt": 1,
+          "sequence": 2,
+          "status": "passed",
+          "observedAt": "2025-12-01T08:00:00Z",
+          "id": "ev-48-1-0-2",
+          "kind": "check_result",
+          "executed": true,
+          "message": "로컬 합성 관찰"
+        }
+      },
+      "rerun": {
+        "shape": "Board",
+        "feedback": "이전 화면 이후 새로 보이는 검사 이벤트가 없습니다. 현재 이력 2,053건입니다.",
+        "newEventIds": [],
+        "response": {
+          "path": "/api/demo/prs/48/rerun",
+          "bytes": 489099,
+          "historyRows": 2053,
+          "requestId": "54644.160",
+          "url": "http://127.0.0.1:53058/api/demo/prs/48/rerun",
+          "method": "POST",
+          "status": 200,
+          "sha256": "fc8c1c09bb56bcb4aaad1e9164d612a7ea66c71fbd530c559f329cf4a57367b2",
+          "rawBody": "body-fc8c1c09bb56bcb4aaad1e9164d612a7ea66c71fbd530c559f329cf4a57367b2.json.gz"
+        }
+      }
+    }
+  },
+  "chromeRequests": [
+    {
+      "method": "GET",
+      "path": "/api/prs",
+      "requestMs": 120.9,
+      "bytesReceived": 595,
+      "chunks": 1,
+      "requestId": "54644.20",
+      "url": "http://127.0.0.1:53058/api/prs",
+      "status": 200,
+      "headersMs": 130.7,
+      "lastChunkMs": 133.2,
+      "terminal": "loadingFinished",
+      "terminalMs": 133.3,
+      "error": null,
+      "sha256": "5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704",
+      "rawBody": "body-5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704.json.gz"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/49/handoff?include=checks",
+      "requestMs": 134.3,
+      "bytesReceived": 1292,
+      "chunks": 1,
+      "requestId": "54644.22",
+      "url": "http://127.0.0.1:53058/api/prs/49/handoff?include=checks",
+      "status": 200,
+      "headersMs": 212.2,
+      "lastChunkMs": 212.4,
+      "terminal": "loadingFinished",
+      "terminalMs": 212.5,
+      "error": null,
+      "sha256": "5303027b49c1afa75cbb96b77056d334eb50b0de98ad0c39f548f6af9cd35249",
+      "rawBody": "body-5303027b49c1afa75cbb96b77056d334eb50b0de98ad0c39f548f6af9cd35249.json.gz"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/49?include=checks",
+      "requestMs": 265.1,
+      "bytesReceived": 1056,
+      "chunks": 1,
+      "requestId": "54644.23",
+      "url": "http://127.0.0.1:53058/api/prs/49?include=checks",
+      "status": 200,
+      "headersMs": 330.5,
+      "lastChunkMs": 330.6,
+      "terminal": "loadingFinished",
+      "terminalMs": 330.8,
+      "error": null,
+      "sha256": "5b84fc6e3dce8a4a2071344abe8cace471409aa270045aac82ad4ebea644ad8f",
+      "rawBody": "body-5b84fc6e3dce8a4a2071344abe8cace471409aa270045aac82ad4ebea644ad8f.json.gz"
+    },
+    {
+      "method": "POST",
+      "path": "/api/demo/prs/49/rerun?include=checks",
+      "requestMs": 331.2,
+      "bytesReceived": 1973,
+      "chunks": 1,
+      "requestId": "54644.24",
+      "url": "http://127.0.0.1:53058/api/demo/prs/49/rerun?include=checks",
+      "requestBody": "{\"expectedHeadSha\":\"7777777777777777777777777777777777777777\"}",
+      "status": 200,
+      "headersMs": 355.7,
+      "lastChunkMs": 356,
+      "terminal": "loadingFinished",
+      "terminalMs": 357.4,
+      "error": null,
+      "sha256": "bd611d5511625b32a488b63a31e62d22786db36d093d975b35076a8c15ca4ec8",
+      "rawBody": "body-bd611d5511625b32a488b63a31e62d22786db36d093d975b35076a8c15ca4ec8.json.gz"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/49/handoff?include=checks",
+      "requestMs": 369.7,
+      "bytesReceived": 1292,
+      "chunks": 1,
+      "requestId": "54644.25",
+      "url": "http://127.0.0.1:53058/api/prs/49/handoff?include=checks",
+      "status": 200,
+      "headersMs": 432.9,
+      "lastChunkMs": 433,
+      "terminal": "loadingFinished",
+      "terminalMs": 433.1,
+      "error": null,
+      "sha256": "9ad210479530b864fc4df271bf778791f8198a57e7d2c984bdd89aa22bd91a04",
+      "rawBody": "body-9ad210479530b864fc4df271bf778791f8198a57e7d2c984bdd89aa22bd91a04.json.gz"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs",
+      "requestMs": 530.5,
+      "bytesReceived": 595,
+      "chunks": 1,
+      "requestId": "54644.45",
+      "url": "http://127.0.0.1:53058/api/prs",
+      "status": 200,
+      "headersMs": 546.6,
+      "lastChunkMs": 546.8,
+      "terminal": "loadingFinished",
+      "terminalMs": 548.8,
+      "error": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/49",
+      "requestMs": 549.5,
+      "bytesReceived": 1973,
+      "chunks": 1,
+      "requestId": "54644.46",
+      "url": "http://127.0.0.1:53058/api/prs/49",
+      "status": 200,
+      "headersMs": 566.1,
+      "lastChunkMs": 566.2,
+      "terminal": "loadingFinished",
+      "terminalMs": 567.8,
+      "error": null,
+      "sha256": "bd611d5511625b32a488b63a31e62d22786db36d093d975b35076a8c15ca4ec8",
+      "rawBody": "body-bd611d5511625b32a488b63a31e62d22786db36d093d975b35076a8c15ca4ec8.json.gz"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs",
+      "requestMs": 668.5,
+      "bytesReceived": 595,
+      "chunks": 1,
+      "requestId": "54644.66",
+      "url": "http://127.0.0.1:53058/api/prs",
+      "status": 200,
+      "headersMs": 683.4,
+      "lastChunkMs": 683.6,
+      "terminal": "loadingFinished",
+      "terminalMs": 685.2,
+      "error": null,
+      "sha256": "5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704",
+      "rawBody": "body-5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704.json.gz"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/48/handoff?include=checks",
+      "requestMs": 687.2,
+      "bytesReceived": 1292,
+      "chunks": 1,
+      "requestId": "54644.67",
+      "url": "http://127.0.0.1:53058/api/prs/48/handoff?include=checks",
+      "status": 200,
+      "headersMs": 701.1,
+      "lastChunkMs": 701.2,
+      "terminal": "loadingFinished",
+      "terminalMs": 702.4,
+      "error": null,
+      "sha256": "f56e99eb60dca9b6b012adba592071f33f2625a6ceb10f610e09c96629e72484",
+      "rawBody": "body-f56e99eb60dca9b6b012adba592071f33f2625a6ceb10f610e09c96629e72484.json.gz"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/48?include=checks",
+      "requestMs": 790.9,
+      "bytesReceived": 38240,
+      "chunks": 1,
+      "requestId": "54644.68",
+      "url": "http://127.0.0.1:53058/api/prs/48?include=checks",
+      "status": 200,
+      "headersMs": 844.6,
+      "lastChunkMs": 844.7,
+      "terminal": "loadingFinished",
+      "terminalMs": 844.8,
+      "error": null,
+      "sha256": "b8fee3a75cbdf8b0ddb78553abaadd395af861c528e62dbf58bf2451d688de3e",
+      "rawBody": "body-b8fee3a75cbdf8b0ddb78553abaadd395af861c528e62dbf58bf2451d688de3e.json.gz"
+    },
+    {
+      "method": "POST",
+      "path": "/api/demo/prs/48/rerun?include=checks",
+      "requestMs": 846.5,
+      "bytesReceived": 488853,
+      "chunks": 3,
+      "requestId": "54644.69",
+      "url": "http://127.0.0.1:53058/api/demo/prs/48/rerun?include=checks",
+      "requestBody": "{\"expectedHeadSha\":\"7777777777777777777777777777777777777777\"}",
+      "status": 200,
+      "headersMs": 897,
+      "lastChunkMs": 921.3,
+      "terminal": "loadingFinished",
+      "terminalMs": 921.4,
+      "error": null,
+      "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee",
+      "rawBody": "body-b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee.json.gz"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/48/handoff?include=checks",
+      "requestMs": 931.5,
+      "bytesReceived": 1292,
+      "chunks": 1,
+      "requestId": "54644.70",
+      "url": "http://127.0.0.1:53058/api/prs/48/handoff?include=checks",
+      "status": 200,
+      "headersMs": 949.7,
+      "lastChunkMs": 949.8,
+      "terminal": "loadingFinished",
+      "terminalMs": 951.1,
+      "error": null,
+      "sha256": "41d6a5314dc94d5030426805c326fbfb089068bf843139b3c23407770870b59f",
+      "rawBody": "body-41d6a5314dc94d5030426805c326fbfb089068bf843139b3c23407770870b59f.json.gz"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs",
+      "requestMs": 1062.3,
+      "bytesReceived": 595,
+      "chunks": 1,
+      "requestId": "54644.90",
+      "url": "http://127.0.0.1:53058/api/prs",
+      "status": 200,
+      "headersMs": 1079.1,
+      "lastChunkMs": 1079.2,
+      "terminal": "loadingFinished",
+      "terminalMs": 1080.3,
+      "error": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/48",
+      "requestMs": 1080.9,
+      "bytesReceived": 488853,
+      "chunks": 8,
+      "requestId": "54644.91",
+      "url": "http://127.0.0.1:53058/api/prs/48",
+      "status": 200,
+      "headersMs": 1117.3,
+      "lastChunkMs": 1165.5,
+      "terminal": "loadingFinished",
+      "terminalMs": 1165.6,
+      "error": null,
+      "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee",
+      "rawBody": "body-b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee.json.gz"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs",
+      "requestMs": 1291.6,
+      "bytesReceived": 595,
+      "chunks": 1,
+      "requestId": "54644.111",
+      "url": "http://127.0.0.1:53058/api/prs",
+      "status": 200,
+      "headersMs": 1304,
+      "lastChunkMs": 1304.1,
+      "terminal": "loadingFinished",
+      "terminalMs": 1305.3,
+      "error": null,
+      "sha256": "5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704",
+      "rawBody": "body-5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704.json.gz"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/49?include=checks",
+      "requestMs": 1305.9,
+      "bytesReceived": 1056,
+      "chunks": 1,
+      "requestId": "54644.112",
+      "url": "http://127.0.0.1:53058/api/prs/49?include=checks",
+      "status": 200,
+      "headersMs": 1326.7,
+      "lastChunkMs": 1326.8,
+      "terminal": "loadingFinished",
+      "terminalMs": 1328.1,
+      "error": null,
+      "sha256": "5b84fc6e3dce8a4a2071344abe8cace471409aa270045aac82ad4ebea644ad8f",
+      "rawBody": "body-5b84fc6e3dce8a4a2071344abe8cace471409aa270045aac82ad4ebea644ad8f.json.gz"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs",
+      "requestMs": 1432.9,
+      "bytesReceived": 595,
+      "chunks": 1,
+      "requestId": "54644.133",
+      "url": "http://127.0.0.1:53058/api/prs",
+      "status": 200,
+      "headersMs": 1452.4,
+      "lastChunkMs": 1452.4,
+      "terminal": "loadingFinished",
+      "terminalMs": 1454,
+      "error": null,
+      "sha256": "5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704",
+      "rawBody": "body-5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704.json.gz"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/48?include=checks",
+      "requestMs": 1454.4,
+      "bytesReceived": 38240,
+      "chunks": 2,
+      "requestId": "54644.134",
+      "url": "http://127.0.0.1:53058/api/prs/48?include=checks",
+      "status": 200,
+      "headersMs": 1478.1,
+      "lastChunkMs": 1483.6,
+      "terminal": "loadingFinished",
+      "terminalMs": 1483.7,
+      "error": null,
+      "sha256": "b8fee3a75cbdf8b0ddb78553abaadd395af861c528e62dbf58bf2451d688de3e",
+      "rawBody": "body-b8fee3a75cbdf8b0ddb78553abaadd395af861c528e62dbf58bf2451d688de3e.json.gz"
+    },
+    {
+      "method": "POST",
+      "path": "/api/demo/prs/48/rerun?include=checks",
+      "requestMs": 1531,
+      "bytesReceived": 489099,
+      "chunks": 5,
+      "requestId": "54644.136",
+      "url": "http://127.0.0.1:53058/api/demo/prs/48/rerun?include=checks",
+      "requestBody": "{\"expectedHeadSha\":\"7777777777777777777777777777777777777777\"}",
+      "status": 200,
+      "headersMs": 1582.3,
+      "lastChunkMs": 1603.8,
+      "terminal": "loadingFinished",
+      "terminalMs": 1603.9,
+      "error": null,
+      "sha256": "fc8c1c09bb56bcb4aaad1e9164d612a7ea66c71fbd530c559f329cf4a57367b2",
+      "rawBody": "body-fc8c1c09bb56bcb4aaad1e9164d612a7ea66c71fbd530c559f329cf4a57367b2.json.gz"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs",
+      "requestMs": 1727,
+      "bytesReceived": 595,
+      "chunks": 1,
+      "requestId": "54644.156",
+      "url": "http://127.0.0.1:53058/api/prs",
+      "status": 200,
+      "headersMs": 1740.7,
+      "lastChunkMs": 1740.8,
+      "terminal": "loadingFinished",
+      "terminalMs": 1743.8,
+      "error": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/48",
+      "requestMs": 1744.4,
+      "bytesReceived": 489099,
+      "chunks": 4,
+      "requestId": "54644.157",
+      "url": "http://127.0.0.1:53058/api/prs/48",
+      "status": 200,
+      "headersMs": 1794.6,
+      "lastChunkMs": 1819.8,
+      "terminal": "loadingFinished",
+      "terminalMs": 1819.9,
+      "error": null,
+      "sha256": "fc8c1c09bb56bcb4aaad1e9164d612a7ea66c71fbd530c559f329cf4a57367b2",
+      "rawBody": "body-fc8c1c09bb56bcb4aaad1e9164d612a7ea66c71fbd530c559f329cf4a57367b2.json.gz"
+    },
+    {
+      "method": "GET",
+      "path": "/api/evidence/ev-48-1-0-2",
+      "requestMs": 1885.9,
+      "bytesReceived": 293,
+      "chunks": 1,
+      "requestId": "54644.159",
+      "url": "http://127.0.0.1:53058/api/evidence/ev-48-1-0-2",
+      "status": 200,
+      "headersMs": 1897.9,
+      "lastChunkMs": 1898.1,
+      "terminal": "loadingFinished",
+      "terminalMs": 1899.5,
+      "error": null,
+      "sha256": "6f561b0e6a3344a990790fa0794522a298d11e351cc10dc4af07687f41334e1a",
+      "rawBody": "body-6f561b0e6a3344a990790fa0794522a298d11e351cc10dc4af07687f41334e1a.json.gz"
+    },
+    {
+      "method": "POST",
+      "path": "/api/demo/prs/48/rerun",
+      "requestMs": 1948.3,
+      "bytesReceived": 489099,
+      "chunks": 5,
+      "requestId": "54644.160",
+      "url": "http://127.0.0.1:53058/api/demo/prs/48/rerun",
+      "requestBody": "{\"expectedHeadSha\":\"7777777777777777777777777777777777777777\"}",
+      "status": 200,
+      "headersMs": 1994.1,
+      "lastChunkMs": 2039.6,
+      "terminal": "loadingFinished",
+      "terminalMs": 2039.7,
+      "error": null,
+      "sha256": "fc8c1c09bb56bcb4aaad1e9164d612a7ea66c71fbd530c559f329cf4a57367b2",
+      "rawBody": "body-fc8c1c09bb56bcb4aaad1e9164d612a7ea66c71fbd530c559f329cf4a57367b2.json.gz"
+    }
+  ],
+  "cleanup": {
+    "chromeExit": 0,
+    "releasedPorts": {
+      "frontend": 53058,
+      "backend": 53059,
+      "ai": 53060
+    },
+    "tempRemoved": true
+  },
+  "verified": true,
+  "finishedAt": "2026-12-02T08:14:35.810Z",
+  "elapsedMs": 7500.8,
+  "counts": {
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "not_run": 0
+  }
+}

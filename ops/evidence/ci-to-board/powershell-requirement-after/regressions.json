@@ -1,0 +1,47 @@
+{
+  "origin": "synthetic local",
+  "collectorCommit": "6f38d0a5b3c5f1a45664d704099540d317dff185",
+  "platform": "Win32NT 10.0.26200",
+  "python": "3.12.10",
+  "powershell": "7.7.0",
+  "finalCounts": { "passed": 18, "failed": 0, "skipped": 0, "notRun": 0 },
+  "runs": [
+    {
+      "module": "test_powershell_requirement",
+      "cases": [
+        "test_blocked_version_reaches_board_and_report",
+        "test_invalid_syntax_does_not_confirm_a_version_block",
+        "test_local_workflow_step_keeps_nonpassing_artifact",
+        "test_supported_requirement_and_body_without_counts"
+      ],
+      "passed": 4,
+      "elapsedSeconds": 13.869
+    },
+    { "module": "test_contract_evidence", "passed": 11, "elapsedSeconds": 6.672 },
+    {
+      "module": "test_fresh_attempts",
+      "cases": [
+        "test_hosted_inputs_remain_owned_by_workflow",
+        "test_older_success_finishes_and_arrives_after_newer_failure"
+      ],
+      "passed": 2,
+      "elapsedSeconds": 10.062
+    },
+    {
+      "module": "test_failure_location_handoff",
+      "cases": ["test_failed_contract_receipt_and_http_original"],
+      "passed": 1,
+      "elapsedSeconds": 8.518
+    }
+  ],
+  "initialWorkflowHarnessAttempt": {
+    "failed": 1,
+    "elapsedSeconds": 1.429,
+    "expectedStepExit": 1,
+    "observedStepExit": 0,
+    "stderrBytes": 0,
+    "defaultPythonResolvedByPowerShell": "C:\\Windows\\system32\\python",
+    "recovery": "모의 워크플로 자식의 PATH에서 테스트를 구동한 Python 3.12.10 디렉터리를 우선했다."
+  },
+  "externalRuns": { "hostedCI": 0, "modelCalls": 0 }
+}

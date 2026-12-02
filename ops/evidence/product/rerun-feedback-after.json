@@ -1,0 +1,65 @@
+{
+  "startedAt": "2026-12-01T19:54:36.205Z",
+  "platform": "Win32NT",
+  "baseline": false,
+  "cases": [
+    {
+      "name": "첫 재실행",
+      "pr": 42,
+      "expectedNew": 1,
+      "expectedTotal": 9,
+      "outcome": "passed",
+      "previousCount": 8,
+      "currentCount": 9,
+      "added": [
+        "event-checkout-pass"
+      ],
+      "requests": [
+        "POST /api/demo/prs/42/rerun"
+      ],
+      "message": "이전 화면 이후 검사 이벤트 1건이 새로 보입니다. 현재 이력 9건입니다.",
+      "role": "status",
+      "focused": "rerun",
+      "retry": false
+    },
+    {
+      "name": "같은 재실행 반복",
+      "pr": 42,
+      "expectedNew": 0,
+      "expectedTotal": 9,
+      "outcome": "passed",
+      "previousCount": 9,
+      "currentCount": 9,
+      "added": [],
+      "requests": [
+        "POST /api/demo/prs/42/rerun"
+      ],
+      "message": "이전 화면 이후 새로 보이는 검사 이벤트가 없습니다. 현재 이력 9건입니다.",
+      "role": "status",
+      "focused": "rerun",
+      "retry": false
+    },
+    {
+      "name": "재실행 이벤트가 없는 PR",
+      "pr": 44,
+      "expectedNew": 0,
+      "expectedTotal": 0,
+      "outcome": "passed",
+      "previousCount": 0,
+      "currentCount": 0,
+      "added": [],
+      "requests": [
+        "POST /api/demo/prs/44/rerun"
+      ],
+      "message": "이전 화면 이후 새로 보이는 검사 이벤트가 없습니다. 현재 이력 0건입니다.",
+      "role": "status",
+      "focused": "rerun",
+      "retry": false
+    }
+  ],
+  "codeSha": "b1904ff78e559e2fc369cac5659a06e4c7b5429e",
+  "browser": "Chrome/158.0.8127.37",
+  "distinctMessages": 3,
+  "verified": true,
+  "finishedAt": "2026-12-01T19:54:39.455Z"
+}

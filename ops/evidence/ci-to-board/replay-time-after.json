@@ -1,0 +1,49 @@
+{
+  "startedAt": "2026-12-01T20:16:34.267786+00:00",
+  "platform": "win32",
+  "productSha": "29da02762f60615880101371889f83faaa816c8e",
+  "receipts": [
+    {
+      "submission": 1,
+      "eventAt": "2026-12-01T19:27:49.544000Z",
+      "cliExit": 0,
+      "result": {
+        "publication": "accepted",
+        "eventId": "event-f172300443b0488fba1796ed1253d052",
+        "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+        "source": "installed",
+        "receipt": {
+          "schemaVersion": 1,
+          "eventId": "event-f172300443b0488fba1796ed1253d052",
+          "result": "accepted"
+        }
+      },
+      "history": 1,
+      "storedAt": "2026-12-01T19:27:49.544000Z",
+      "review": "reviewable"
+    },
+    {
+      "submission": 2,
+      "eventAt": "2026-12-01T19:27:49.544Z",
+      "cliExit": 0,
+      "result": {
+        "publication": "duplicate",
+        "eventId": "event-f172300443b0488fba1796ed1253d052",
+        "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+        "source": "reused",
+        "receipt": {
+          "schemaVersion": 1,
+          "eventId": "event-f172300443b0488fba1796ed1253d052",
+          "result": "duplicate"
+        }
+      },
+      "history": 1,
+      "storedAt": "2026-12-01T19:27:49.544000Z",
+      "review": "reviewable"
+    }
+  ],
+  "differentMicrosecondHttp": 409,
+  "originalSha256": "56917e22e75db3bbee0048758b2e216733fc9481e5f16e262e0e0bcb9c69b50b",
+  "finalHistory": 1,
+  "finishedAt": "2026-12-01T20:16:36.673712+00:00"
+}

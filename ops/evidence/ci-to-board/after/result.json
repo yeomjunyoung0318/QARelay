@@ -1,0 +1,535 @@
+{
+  "productCommit": "c0e81e11524074134f6cd1cce1ea7b2ea69ec151",
+  "trustedPr": {
+    "number": 44,
+    "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+    "requiredChecks": [
+      "contracts"
+    ]
+  },
+  "bundle": "ops/evidence/ci-to-board/before",
+  "collectorRun": {
+    "origin": "local",
+    "runId": "f172300443b0488fba1796ed1253d052",
+    "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+    "platform": "Windows",
+    "durationMs": 1010,
+    "counts": {
+      "passed": 170,
+      "failed": 0,
+      "skipped": 0
+    },
+    "status": "passed",
+    "eventId": "event-f172300443b0488fba1796ed1253d052",
+    "evidenceId": "ev-f172300443b0488fba1796ed1253d052"
+  },
+  "startedAt": "2026-12-01T19:44:17.601+00:00",
+  "finishedAt": "2026-12-01T19:44:58.110+00:00",
+  "windows": "10.0.26200",
+  "platform": "Windows",
+  "python": "3.12.10",
+  "powershell": "7.7.0",
+  "counts": {
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "notRun": 0
+  },
+  "cases": [
+    {
+      "test": "test_board_install_and_replay",
+      "status": "passed",
+      "elapsedMs": 2246.8,
+      "observed": {
+        "initial": {
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "review": "on_hold",
+          "history": 0,
+          "checkId": "contracts",
+          "required": true,
+          "status": "not_run",
+          "reason": "missing_event",
+          "attempt": null,
+          "evidenceId": null,
+          "sourceUrl": null
+        },
+        "first": {
+          "publication": "accepted",
+          "eventId": "event-f172300443b0488fba1796ed1253d052",
+          "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+          "source": "installed",
+          "receipt": {
+            "schemaVersion": 1,
+            "eventId": "event-f172300443b0488fba1796ed1253d052",
+            "result": "accepted"
+          },
+          "exitCode": 0,
+          "elapsedMs": 878.7
+        },
+        "board": {
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "review": "reviewable",
+          "history": 1,
+          "checkId": "contracts",
+          "required": true,
+          "status": "passed",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+          "sourceUrl": "/api/evidence/ev-f172300443b0488fba1796ed1253d052"
+        },
+        "replay": {
+          "publication": "duplicate",
+          "eventId": "event-f172300443b0488fba1796ed1253d052",
+          "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+          "source": "reused",
+          "receipt": {
+            "schemaVersion": 1,
+            "eventId": "event-f172300443b0488fba1796ed1253d052",
+            "result": "duplicate"
+          },
+          "exitCode": 0,
+          "elapsedMs": 796.1
+        },
+        "sourceResponse": {
+          "schemaVersion": 1,
+          "prNumber": 44,
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "checkId": "contracts",
+          "attempt": 1,
+          "sequence": 1,
+          "status": "passed",
+          "observedAt": "2026-12-01T19:27:49.544Z",
+          "id": "ev-f172300443b0488fba1796ed1253d052",
+          "kind": "check_result",
+          "executed": true,
+          "message": "개별 계약 검사 170개를 실행해 통과했다."
+        },
+        "installedSha256": "56917e22e75db3bbee0048758b2e216733fc9481e5f16e262e0e0bcb9c69b50b"
+      }
+    },
+    {
+      "test": "test_collector_only_attributes_contracts",
+      "status": "passed",
+      "elapsedMs": 2144.2,
+      "observed": {
+        "rejectedCheckId": "unit-tests",
+        "rejected": {
+          "publication": "unconfirmed",
+          "error": "이 로컬 수집기가 실행한 검사는 contracts입니다.",
+          "exitCode": 2,
+          "elapsedMs": 778.3
+        },
+        "installedAfterRejection": 0,
+        "before": {
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "review": "on_hold",
+          "history": 0,
+          "checkId": "contracts",
+          "required": true,
+          "status": "not_run",
+          "reason": "missing_event",
+          "attempt": null,
+          "evidenceId": null,
+          "sourceUrl": null
+        },
+        "original": {
+          "publication": "accepted",
+          "eventId": "event-f172300443b0488fba1796ed1253d052",
+          "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+          "source": "installed",
+          "receipt": {
+            "schemaVersion": 1,
+            "eventId": "event-f172300443b0488fba1796ed1253d052",
+            "result": "accepted"
+          },
+          "exitCode": 0,
+          "elapsedMs": 804.7
+        },
+        "after": {
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "review": "reviewable",
+          "history": 1,
+          "checkId": "contracts",
+          "required": true,
+          "status": "passed",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+          "sourceUrl": "/api/evidence/ev-f172300443b0488fba1796ed1253d052"
+        }
+      }
+    },
+    {
+      "test": "test_concurrent_imports_share_one_original_and_event",
+      "status": "passed",
+      "elapsedMs": 1426.6,
+      "observed": {
+        "receipts": [
+          {
+            "publication": "accepted",
+            "eventId": "event-f172300443b0488fba1796ed1253d052",
+            "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+            "source": "reused",
+            "receipt": {
+              "schemaVersion": 1,
+              "eventId": "event-f172300443b0488fba1796ed1253d052",
+              "result": "accepted"
+            },
+            "exitCode": 0,
+            "elapsedMs": 877.6
+          },
+          {
+            "publication": "duplicate",
+            "eventId": "event-f172300443b0488fba1796ed1253d052",
+            "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+            "source": "installed",
+            "receipt": {
+              "schemaVersion": 1,
+              "eventId": "event-f172300443b0488fba1796ed1253d052",
+              "result": "duplicate"
+            },
+            "exitCode": 0,
+            "elapsedMs": 889.6
+          }
+        ],
+        "board": {
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "review": "reviewable",
+          "history": 1,
+          "checkId": "contracts",
+          "required": true,
+          "status": "passed",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+          "sourceUrl": "/api/evidence/ev-f172300443b0488fba1796ed1253d052"
+        }
+      }
+    },
+    {
+      "test": "test_conflicting_original_is_preserved",
+      "status": "passed",
+      "elapsedMs": 1333.3,
+      "observed": {
+        "result": {
+          "publication": "unconfirmed",
+          "eventId": "event-f172300443b0488fba1796ed1253d052",
+          "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+          "error": "같은 ID의 기존 원본이 달라 보존했습니다.",
+          "exitCode": 3,
+          "elapsedMs": 784.5
+        },
+        "originalUnchanged": true,
+        "board": {
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "review": "on_hold",
+          "history": 0,
+          "checkId": "contracts",
+          "required": true,
+          "status": "not_run",
+          "reason": "missing_event",
+          "attempt": null,
+          "evidenceId": null,
+          "sourceUrl": null
+        }
+      }
+    },
+    {
+      "test": "test_http_status_result_and_id_must_match",
+      "status": "passed",
+      "elapsedMs": 2900.5,
+      "observed": {
+        "rejected": [
+          {
+            "publication": "unconfirmed",
+            "eventId": "event-f172300443b0488fba1796ed1253d052",
+            "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+            "source": "installed",
+            "error": "HTTP 상태·이벤트 ID와 일치하는 v1 영수증을 받지 못했습니다.",
+            "exitCode": 4,
+            "elapsedMs": 803.3
+          },
+          {
+            "publication": "unconfirmed",
+            "eventId": "event-f172300443b0488fba1796ed1253d052",
+            "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+            "source": "reused",
+            "error": "HTTP 상태·이벤트 ID와 일치하는 v1 영수증을 받지 못했습니다.",
+            "exitCode": 4,
+            "elapsedMs": 791.1
+          },
+          {
+            "publication": "unconfirmed",
+            "eventId": "event-f172300443b0488fba1796ed1253d052",
+            "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+            "source": "reused",
+            "error": "HTTP 상태·이벤트 ID와 일치하는 v1 영수증을 받지 못했습니다.",
+            "exitCode": 4,
+            "elapsedMs": 804.4
+          }
+        ]
+      }
+    },
+    {
+      "test": "test_lost_receipt_resumes_as_duplicate",
+      "status": "passed",
+      "elapsedMs": 2913.6,
+      "observed": {
+        "stopped": {
+          "publication": "unconfirmed",
+          "eventId": "event-f172300443b0488fba1796ed1253d052",
+          "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+          "source": "installed",
+          "error": "로컬 이벤트 응답을 확인할 수 없습니다.",
+          "exitCode": 4,
+          "elapsedMs": 959.7
+        },
+        "beforeRetry": {
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "review": "reviewable",
+          "history": 1,
+          "checkId": "contracts",
+          "required": true,
+          "status": "passed",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+          "sourceUrl": "/api/evidence/ev-f172300443b0488fba1796ed1253d052"
+        },
+        "retried": {
+          "publication": "duplicate",
+          "eventId": "event-f172300443b0488fba1796ed1253d052",
+          "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+          "source": "reused",
+          "receipt": {
+            "schemaVersion": 1,
+            "eventId": "event-f172300443b0488fba1796ed1253d052",
+            "result": "duplicate"
+          },
+          "exitCode": 0,
+          "elapsedMs": 924.6
+        },
+        "backendPostStatuses": [
+          201,
+          200
+        ]
+      }
+    },
+    {
+      "test": "test_misconfigured_source_directory_does_not_submit_event",
+      "status": "passed",
+      "elapsedMs": 1364.1,
+      "observed": {
+        "result": {
+          "publication": "unconfirmed",
+          "eventId": "event-f172300443b0488fba1796ed1253d052",
+          "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+          "source": "installed",
+          "error": "서비스 원본 조회 HTTP 404. QA_EVIDENCE_DIR를 확인하세요.",
+          "exitCode": 4,
+          "elapsedMs": 818.1
+        },
+        "board": {
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "review": "on_hold",
+          "history": 0,
+          "checkId": "contracts",
+          "required": true,
+          "status": "not_run",
+          "reason": "missing_event",
+          "attempt": null,
+          "evidenceId": null,
+          "sourceUrl": null
+        }
+      }
+    },
+    {
+      "test": "test_mismatched_documents_have_no_side_effect",
+      "status": "passed",
+      "elapsedMs": 13988.6,
+      "observed": {
+        "invalidInputs": 22,
+        "installed": 0,
+        "board": {
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "review": "on_hold",
+          "history": 0,
+          "checkId": "contracts",
+          "required": true,
+          "status": "not_run",
+          "reason": "missing_event",
+          "attempt": null,
+          "evidenceId": null,
+          "sourceUrl": null
+        }
+      }
+    },
+    {
+      "test": "test_nonpassing_observations_remain_distinct",
+      "status": "passed",
+      "elapsedMs": 5707.4,
+      "observed": {
+        "failed": {
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "review": "on_hold",
+          "history": 1,
+          "checkId": "contracts",
+          "required": true,
+          "status": "failed",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-1043df38ba644279ba943e85510153cb",
+          "sourceUrl": "/api/evidence/ev-1043df38ba644279ba943e85510153cb"
+        },
+        "skipped": {
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "review": "on_hold",
+          "history": 2,
+          "checkId": "contracts",
+          "required": true,
+          "status": "skipped",
+          "reason": "observed",
+          "attempt": 2,
+          "evidenceId": "ev-7ab54c71071b492798e69c46b8d04d74",
+          "sourceUrl": "/api/evidence/ev-7ab54c71071b492798e69c46b8d04d74"
+        },
+        "not_run": {
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "review": "on_hold",
+          "history": 3,
+          "checkId": "contracts",
+          "required": true,
+          "status": "not_run",
+          "reason": "observed",
+          "attempt": 3,
+          "evidenceId": "ev-e88a026b6c304715956e94a0779ba57c",
+          "sourceUrl": "/api/evidence/ev-e88a026b6c304715956e94a0779ba57c"
+        },
+        "environment_blocked": {
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "review": "on_hold",
+          "history": 4,
+          "checkId": "contracts",
+          "required": true,
+          "status": "environment_blocked",
+          "reason": "observed",
+          "attempt": 4,
+          "evidenceId": "ev-7dcd124b079c45ffa26ce55ea16abbb4",
+          "sourceUrl": "/api/evidence/ev-7dcd124b079c45ffa26ce55ea16abbb4"
+        },
+        "pending": {
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "review": "on_hold",
+          "history": 5,
+          "checkId": "contracts",
+          "required": true,
+          "status": "pending",
+          "reason": "observed",
+          "attempt": 5,
+          "evidenceId": "ev-8ac78a3a9bab4409bca6dc8da70e1a92",
+          "sourceUrl": "/api/evidence/ev-8ac78a3a9bab4409bca6dc8da70e1a92"
+        },
+        "unknown": {
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "review": "on_hold",
+          "history": 6,
+          "checkId": "contracts",
+          "required": true,
+          "status": "unknown",
+          "reason": "observed",
+          "attempt": 6,
+          "evidenceId": "ev-fcea45a7d2cb41f7a5f2b8d2ecc759f9",
+          "sourceUrl": "/api/evidence/ev-fcea45a7d2cb41f7a5f2b8d2ecc759f9"
+        }
+      }
+    },
+    {
+      "test": "test_previous_commit_stays_in_history",
+      "status": "passed",
+      "elapsedMs": 1459.5,
+      "observed": {
+        "receipt": {
+          "publication": "accepted",
+          "eventId": "event-f172300443b0488fba1796ed1253d052",
+          "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+          "source": "installed",
+          "receipt": {
+            "schemaVersion": 1,
+            "eventId": "event-f172300443b0488fba1796ed1253d052",
+            "result": "accepted"
+          },
+          "exitCode": 0,
+          "elapsedMs": 839.9
+        },
+        "board": {
+          "headSha": "c0e81e11524074134f6cd1cce1ea7b2ea69ec151",
+          "review": "on_hold",
+          "history": 1,
+          "checkId": "contracts",
+          "required": true,
+          "status": "not_run",
+          "reason": "missing_event",
+          "attempt": null,
+          "evidenceId": null,
+          "sourceUrl": null
+        },
+        "historicalSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98"
+      }
+    },
+    {
+      "test": "test_resume_same_command_after_http_failure",
+      "status": "passed",
+      "elapsedMs": 4963.6,
+      "observed": {
+        "stopped": {
+          "publication": "unconfirmed",
+          "eventId": "event-f172300443b0488fba1796ed1253d052",
+          "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+          "source": "installed",
+          "error": "로컬 이벤트 응답을 확인할 수 없습니다.",
+          "exitCode": 4,
+          "elapsedMs": 2921.5
+        },
+        "beforeRetry": {
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "review": "on_hold",
+          "history": 0,
+          "checkId": "contracts",
+          "required": true,
+          "status": "not_run",
+          "reason": "missing_event",
+          "attempt": null,
+          "evidenceId": null,
+          "sourceUrl": null
+        },
+        "retried": {
+          "publication": "accepted",
+          "eventId": "event-f172300443b0488fba1796ed1253d052",
+          "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+          "source": "reused",
+          "receipt": {
+            "schemaVersion": 1,
+            "eventId": "event-f172300443b0488fba1796ed1253d052",
+            "result": "accepted"
+          },
+          "exitCode": 0,
+          "elapsedMs": 962.8
+        },
+        "after": {
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "review": "reviewable",
+          "history": 1,
+          "checkId": "contracts",
+          "required": true,
+          "status": "passed",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+          "sourceUrl": "/api/evidence/ev-f172300443b0488fba1796ed1253d052"
+        }
+      }
+    }
+  ],
+  "failures": []
+}

@@ -1,0 +1,130 @@
+{
+  "startedAt": "2026-12-02T06:51:00.718Z",
+  "windows": "10.0.26200",
+  "viewport": [
+    390,
+    844
+  ],
+  "heading": "미해결 항목",
+  "sourceRequests": [
+    [
+      "GET",
+      "/api/evidence/ev-checkout-blocked"
+    ]
+  ],
+  "productSha": "33443d79df94e49b8a9e212917aa898d1367c045",
+  "browser": "Chrome/158.0.8127.107",
+  "items": [
+    {
+      "text": "필수 검사 checkout-flow · 환경 차단 [ev-checkout-blocked]",
+      "links": [
+        "/api/evidence/ev-checkout-blocked"
+      ]
+    },
+    {
+      "text": "선택 검사 report-format · 실패 [ev-report]",
+      "links": [
+        "/api/evidence/ev-report"
+      ]
+    },
+    {
+      "text": "선택 검사 accessibility · 건너뜀 [ev-keyboard]",
+      "links": [
+        "/api/evidence/ev-keyboard"
+      ]
+    },
+    {
+      "text": "선택 검사 browser-compat · 미실행 [ev-browser]",
+      "links": [
+        "/api/evidence/ev-browser"
+      ]
+    },
+    {
+      "text": "선택 검사 visual · 결과 대기 중 [ev-visual]",
+      "links": [
+        "/api/evidence/ev-visual"
+      ]
+    },
+    {
+      "text": "선택 검사 coverage · 결과를 알 수 없음 [ev-coverage]",
+      "links": [
+        "/api/evidence/ev-coverage"
+      ]
+    }
+  ],
+  "directLinks": 6,
+  "summaryLines": {
+    "phase": "after",
+    "sourceLines": [
+      "데모 요약 · PR #42 · SHA 2222222222222222222222222222222222222222 · 2026-01-12T10:06:00Z",
+      "백엔드 판정 · 검토 보류",
+      "필수 검사 2개, 선택 검사 5개.",
+      "필수 검사 unit-tests · 통과 [ev-unit]",
+      "필수 검사 checkout-flow · 환경 차단 [ev-checkout-blocked]"
+    ],
+    "screens": [
+      {
+        "width": 1440,
+        "visibleHeading": true,
+        "renderedLines": [
+          "데모 요약 · PR #42 · SHA 2222222222222222222222222222222222222222 · 2026-01-12T10:06:00Z",
+          "백엔드 판정 · 검토 보류",
+          "필수 검사 2개, 선택 검사 5개.",
+          "필수 검사 unit-tests · 통과 [ev-unit]",
+          "필수 검사 checkout-flow · 환경 차단 [ev-checkout-blocked]"
+        ],
+        "links": [
+          "/api/evidence/ev-unit",
+          "/api/evidence/ev-checkout-blocked"
+        ],
+        "overflow": 0
+      },
+      {
+        "width": 390,
+        "visibleHeading": true,
+        "renderedLines": [
+          "데모 요약 · PR #42 · SHA 2222222222222222222222222222222222222222 · 2026-01-12T10:06:00Z",
+          "백엔드 판정 · 검토 보류",
+          "필수 검사 2개, 선택 검사 5개.",
+          "필수 검사 unit-tests · 통과 [ev-unit]",
+          "필수 검사 checkout-flow · 환경 차단 [ev-checkout-blocked]"
+        ],
+        "links": [
+          "/api/evidence/ev-unit",
+          "/api/evidence/ev-checkout-blocked"
+        ],
+        "overflow": 0
+      }
+    ],
+    "savedLines": [
+      "데모 요약 · PR #42 · SHA 2222222222222222222222222222222222222222 · 2026-01-12T10:06:00Z",
+      "백엔드 판정 · 검토 보류",
+      "필수 검사 2개, 선택 검사 5개.",
+      "필수 검사 unit-tests · 통과 [ev-unit]",
+      "필수 검사 checkout-flow · 환경 차단 [ev-checkout-blocked]"
+    ],
+    "downloadBytes": 2693,
+    "sha256": "993ca10fe0c0b201984cc569b73f56b5a3c459647f65f4b8bc335c5731ccbb52"
+  },
+  "requestsBeforeSelection": 0,
+  "tabsToSource": 9,
+  "opened": {
+    "id": "ev-checkout-blocked",
+    "message": "로컬 결제 픽스처가 준비되지 않아 실제 결제 검사를 실행하지 못했다.",
+    "facts": {
+      "검사": "checkout-flow",
+      "원본 종류": "개별 검사",
+      "PR": "#42",
+      "SHA": "2222222222222222222222222222222222222222",
+      "시도 · 순번": "1차 · 순번 1",
+      "관찰 결과": "환경 차단",
+      "실제 실행": "실행하지 않음",
+      "관찰 시각": "2026-01-12 10:01:00 UTC"
+    },
+    "action": "원본 JSON 열기",
+    "href": "/api/evidence/ev-checkout-blocked"
+  },
+  "focusReturned": true,
+  "verified": true,
+  "finishedAt": "2026-12-02T06:51:06.081Z"
+}

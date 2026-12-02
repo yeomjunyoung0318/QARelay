@@ -1,0 +1,100 @@
+{
+  "startedAt": "2026-12-01T22:24:21.233Z",
+  "windows": "10.0.26200",
+  "priorEvidence": "ev-previous-checkout",
+  "provider": "로컬 결정론적 AI와 이전 회차의 인용이 섞인 합성 대역",
+  "preparedRequests": [
+    {
+      "path": "/v1/summaries",
+      "sha": "2222222222222222222222222222222222222222",
+      "allowedIds": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ]
+    },
+    {
+      "path": "/v1/summaries",
+      "sha": "2222222222222222222222222222222222222222",
+      "allowedIds": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ]
+    }
+  ],
+  "productSha": "07436a7650c3e906a0e99d68a352ea593d9b1c80",
+  "priorSha": "1111111111111111111111111111111111111111",
+  "browser": "Chrome/158.0.8127.107",
+  "healthy": {
+    "mode": "데모 요약",
+    "displaysPriorCitation": false,
+    "review": "검토 보류",
+    "sha": "2222222222222222222222222222222222222222",
+    "checks": 7,
+    "sources": [
+      "ev-browser",
+      "ev-checkout-blocked",
+      "ev-coverage",
+      "ev-keyboard",
+      "ev-report",
+      "ev-unit",
+      "ev-visual"
+    ]
+  },
+  "fixture": {
+    "summaryLine": "결제 흐름 관찰 [ev-previous-checkout]",
+    "unresolvedLine": "결제 흐름 원본 확인 [ev-previous-checkout]",
+    "nextStep": "결제 흐름의 관찰 시각 대조 [ev-previous-checkout]",
+    "declaredIds": [
+      "ev-unit",
+      "ev-checkout-blocked",
+      "ev-report",
+      "ev-keyboard",
+      "ev-browser",
+      "ev-visual",
+      "ev-coverage"
+    ]
+  },
+  "plainReport": {
+    "mode": "demo",
+    "linesWithPriorCitation": 3,
+    "review": "on_hold",
+    "sha": "2222222222222222222222222222222222222222",
+    "sources": [
+      "ev-browser",
+      "ev-checkout-blocked",
+      "ev-coverage",
+      "ev-keyboard",
+      "ev-report",
+      "ev-unit",
+      "ev-visual"
+    ]
+  },
+  "detailedWindow": {
+    "mode": "데모 요약",
+    "displaysPriorCitation": true,
+    "review": "검토 보류",
+    "sha": "2222222222222222222222222222222222222222",
+    "checks": 7,
+    "sources": [
+      "ev-browser",
+      "ev-checkout-blocked",
+      "ev-coverage",
+      "ev-keyboard",
+      "ev-report",
+      "ev-unit",
+      "ev-visual"
+    ]
+  },
+  "verified": true,
+  "finishedAt": "2026-12-01T22:24:25.153Z"
+}

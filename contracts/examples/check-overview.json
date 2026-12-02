@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "pr": {
+    "number": 42,
+    "title": "결제 완료 화면의 영수증 링크",
+    "headSha": "2222222222222222222222222222222222222222",
+    "requiredChecks": [
+      "unit-tests",
+      "checkout-flow"
+    ]
+  },
+  "reviewedAt": "2026-01-12T10:06:00Z",
+  "reviewState": "on_hold",
+  "checks": [
+    {
+      "checkId": "unit-tests",
+      "required": true,
+      "status": "passed",
+      "evidenceId": "ev-unit",
+      "reason": "observed",
+      "attempt": 1,
+      "sourceUrl": "/api/evidence/ev-unit"
+    },
+    {
+      "checkId": "checkout-flow",
+      "required": true,
+      "status": "environment_blocked",
+      "evidenceId": "ev-checkout-blocked",
+      "reason": "observed",
+      "attempt": 1,
+      "sourceUrl": "/api/evidence/ev-checkout-blocked"
+    },
+    {
+      "checkId": "report-format",
+      "required": false,
+      "status": "failed",
+      "evidenceId": "ev-report",
+      "reason": "observed",
+      "attempt": 1,
+      "sourceUrl": "/api/evidence/ev-report"
+    },
+    {
+      "checkId": "accessibility",
+      "required": false,
+      "status": "skipped",
+      "evidenceId": "ev-keyboard",
+      "reason": "observed",
+      "attempt": 1,
+      "sourceUrl": "/api/evidence/ev-keyboard"
+    },
+    {
+      "checkId": "browser-compat",
+      "required": false,
+      "status": "not_run",
+      "evidenceId": "ev-browser",
+      "reason": "observed",
+      "attempt": 1,
+      "sourceUrl": "/api/evidence/ev-browser"
+    },
+    {
+      "checkId": "visual",
+      "required": false,
+      "status": "pending",
+      "evidenceId": "ev-visual",
+      "reason": "observed",
+      "attempt": 1,
+      "sourceUrl": "/api/evidence/ev-visual"
+    },
+    {
+      "checkId": "coverage",
+      "required": false,
+      "status": "unknown",
+      "evidenceId": "ev-coverage",
+      "reason": "observed",
+      "attempt": 1,
+      "sourceUrl": "/api/evidence/ev-coverage"
+    }
+  ],
+  "historyEventIds": [
+    "event-previous-checkout",
+    "event-unit",
+    "event-checkout-blocked",
+    "event-report",
+    "event-keyboard",
+    "event-browser",
+    "event-visual",
+    "event-coverage"
+  ]
+}

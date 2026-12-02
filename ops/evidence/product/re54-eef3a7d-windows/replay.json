@@ -1,0 +1,15 @@
+{
+  "targetCommit": "eef3a7d45e5909dcd8df6a3658f32a80976cdc50",
+  "productRunStartedAt": "2026-12-02T08:15:04.824Z",
+  "productRunFinishedAt": "2026-12-02T08:16:23.074Z",
+  "startedAt": "2026-12-02T08:16:40.123Z",
+  "finishedAt": "2026-12-02T08:16:45.024Z",
+  "file": "windows-pr42.webm",
+  "sha256": "563bad13f1d04365a6eab3c95c34ed4ef877858bfb9c4938660347231e1394fd",
+  "browser": "Chrome/158.0.8127.107",
+  "platform": "Win32",
+  "width": 1152,
+  "height": 800,
+  "seconds": 60.2,
+  "decodedFrames": 167
+}

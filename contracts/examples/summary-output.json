@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "mode": "demo",
+  "summary": "필수 검사 2개 중 단위 검사가 통과했다. 결제 흐름 검사는 환경 차단 상태다.",
+  "unresolved": [
+    "결제 흐름 검사 환경이 차단됐다.",
+    "선택 검사인 보고서 형식 검사도 실패했다."
+  ],
+  "nextSteps": [
+    "필수 검사 checkout-flow · 검사에 필요한 환경 조건을 확인하세요. [ev-checkout-blocked]"
+  ],
+  "evidenceIds": [
+    "ev-unit",
+    "ev-checkout-blocked",
+    "ev-report"
+  ]
+}

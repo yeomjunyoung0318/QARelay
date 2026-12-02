@@ -1,0 +1,52 @@
+{
+  "windows": "10.0.26200",
+  "startedAt": "2026-12-01T20:15:56.779Z",
+  "checks": 12,
+  "attempts": 24,
+  "width": 390,
+  "productSha": "77918434aa8e73f1cacb71b6239c3583f58806c4",
+  "historyCount": 288,
+  "browser": "Chrome/158.0.8127.37",
+  "initial": {
+    "rendered": 60,
+    "perGroup": [
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+    ],
+    "openGroups": 12,
+    "pageHeight": 12808,
+    "width": 375,
+    "scrollWidth": 375
+  },
+  "expandedRowsByGroup": [
+    24,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+  ],
+  "rowsAfterCollapse": 60,
+  "keyboardFocusPreserved": true,
+  "requestsToToggle": 0,
+  "oldestSource": "ev-case-01-01",
+  "oldestSourceRequests": 1,
+  "verified": true,
+  "finishedAt": "2026-12-01T20:15:59.757Z"
+}

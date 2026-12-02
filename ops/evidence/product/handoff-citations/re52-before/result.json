@@ -1,0 +1,159 @@
+{
+  "startedAt": "2026-12-02T07:01:02.177Z",
+  "windows": "10.0.26200",
+  "priorEvidence": "ev-previous-checkout",
+  "provider": "올바른 결제 환경 차단 원본을 인용하며 통과로 표시한 루프백 합성 어댑터",
+  "preparedRequests": [
+    {
+      "path": "/v1/summaries",
+      "sha": "2222222222222222222222222222222222222222",
+      "allowedIds": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ]
+    },
+    {
+      "path": "/v1/summaries",
+      "sha": "2222222222222222222222222222222222222222",
+      "allowedIds": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ]
+    }
+  ],
+  "productSha": "33443d79df94e49b8a9e212917aa898d1367c045",
+  "backendSha": "33443d79df94e49b8a9e212917aa898d1367c045",
+  "priorSha": "1111111111111111111111111111111111111111",
+  "checkedOriginals": [
+    {
+      "id": "ev-checkout-blocked",
+      "checkId": "checkout-flow",
+      "status": "environment_blocked",
+      "executed": false
+    },
+    {
+      "id": "ev-unit",
+      "checkId": "unit-tests",
+      "status": "passed",
+      "executed": true
+    }
+  ],
+  "browser": "Chrome/158.0.8127.107",
+  "healthy": {
+    "mode": "데모 요약",
+    "displaysPriorCitation": false,
+    "review": "검토 보류",
+    "sha": "2222222222222222222222222222222222222222",
+    "reviewedAt": "2026-01-12T10:06:00Z",
+    "checks": 7,
+    "sources": [
+      "ev-browser",
+      "ev-checkout-blocked",
+      "ev-coverage",
+      "ev-keyboard",
+      "ev-report",
+      "ev-unit",
+      "ev-visual"
+    ]
+  },
+  "checkResultFixture": {
+    "correctLine": "필수 검사 checkout-flow · 환경 차단 [ev-checkout-blocked]",
+    "wrongLine": "필수 검사 checkout-flow · 통과 [ev-checkout-blocked]",
+    "citedCheck": "checkout-flow",
+    "citedStatus": "environment_blocked",
+    "declaredIds": [
+      "ev-unit",
+      "ev-checkout-blocked",
+      "ev-report",
+      "ev-keyboard",
+      "ev-browser",
+      "ev-visual",
+      "ev-coverage"
+    ]
+  },
+  "statement": {
+    "phase": "before",
+    "wrongLine": "필수 검사 checkout-flow · 통과 [ev-checkout-blocked]",
+    "plain": {
+      "prNumber": 42,
+      "mode": "demo",
+      "reviewState": "on_hold",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "sha": "2222222222222222222222222222222222222222",
+      "sources": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ],
+      "wrongLinePresent": true,
+      "wrongLineCount": 1
+    },
+    "window": {
+      "pr": "PR #42",
+      "review": "검토 보류",
+      "sha": "2222222222222222222222222222222222222222",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "mode": "데모 요약",
+      "wrongLinePresent": true,
+      "sources": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ]
+    },
+    "file": {
+      "name": "qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt",
+      "bytes": 2686,
+      "sha256": "98aae84f84bba905012dd96339204319975e0bda27974f341a5d3aea9106ef58",
+      "wrongLinePresent": true,
+      "currentSources": 7
+    }
+  },
+  "browserFetchesThroughSave": [
+    [
+      "GET",
+      "/api/prs"
+    ],
+    [
+      "GET",
+      "/api/prs/42/handoff?include=checks"
+    ]
+  ],
+  "restored": {
+    "mode": "데모 요약",
+    "displaysPriorCitation": false,
+    "review": "검토 보류",
+    "sha": "2222222222222222222222222222222222222222",
+    "reviewedAt": "2026-01-12T10:06:00Z",
+    "checks": 7,
+    "sources": [
+      "ev-browser",
+      "ev-checkout-blocked",
+      "ev-coverage",
+      "ev-keyboard",
+      "ev-report",
+      "ev-unit",
+      "ev-visual"
+    ]
+  },
+  "verified": true,
+  "finishedAt": "2026-12-02T07:01:07.749Z"
+}

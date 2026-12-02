@@ -1,0 +1,267 @@
+{
+  "initialCurrent": {
+    "startedAt": "2026-12-01T22:51:52.424Z",
+    "finishedAt": "2026-12-01T22:52:02.032Z",
+    "productCommit": "ec1e60b12c6fade297e3441b349ade30e9fc32d8",
+    "counts": {
+      "preparation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "not_run": 0
+      },
+      "product": {
+        "passed": 7,
+        "failed": 1,
+        "skipped": 0,
+        "not_run": 0
+      },
+      "cleanup": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "not_run": 0
+      }
+    },
+    "contractCounts": {
+      "passed": 188,
+      "failed": 0,
+      "skipped": 0
+    },
+    "environment": {
+      "windows": "10.0.26200",
+      "node": "v26.13.1",
+      "python": "Python 3.12.10",
+      "pwsh": "7.7.0",
+      "browser": "Chrome/158.0.8127.107"
+    },
+    "suite": [
+      "start",
+      "initial-board",
+      "collect",
+      "import",
+      "refresh",
+      "report",
+      "citation",
+      "raw-json",
+      "shutdown"
+    ],
+    "first": {
+      "publication": "accepted",
+      "eventId": "event-00d46ae78e844f22b0f3e609ded7405c",
+      "evidenceId": "ev-00d46ae78e844f22b0f3e609ded7405c",
+      "source": "installed",
+      "receipt": {
+        "schemaVersion": 1,
+        "eventId": "event-00d46ae78e844f22b0f3e609ded7405c",
+        "result": "accepted"
+      }
+    },
+    "replay": {
+      "publication": "duplicate",
+      "eventId": "event-00d46ae78e844f22b0f3e609ded7405c",
+      "evidenceId": "ev-00d46ae78e844f22b0f3e609ded7405c",
+      "source": "reused",
+      "receipt": {
+        "schemaVersion": 1,
+        "eventId": "event-00d46ae78e844f22b0f3e609ded7405c",
+        "result": "duplicate"
+      }
+    },
+    "neighbor": {
+      "error": "TypeError: Cannot read properties of null (reading 'scrollIntoView')\n    at <anonymous>:3:15\n    at <anonymous>:13:7"
+    }
+  },
+  "current": {
+    "startedAt": "2026-12-01T22:52:40.786Z",
+    "finishedAt": "2026-12-01T22:52:50.889Z",
+    "productCommit": "ec1e60b12c6fade297e3441b349ade30e9fc32d8",
+    "counts": {
+      "preparation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "not_run": 0
+      },
+      "product": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "not_run": 0
+      },
+      "cleanup": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "not_run": 0
+      }
+    },
+    "contractCounts": {
+      "passed": 188,
+      "failed": 0,
+      "skipped": 0
+    },
+    "environment": {
+      "windows": "10.0.26200",
+      "node": "v26.13.1",
+      "python": "Python 3.12.10",
+      "pwsh": "7.7.0",
+      "browser": "Chrome/158.0.8127.107"
+    },
+    "suite": [
+      "start",
+      "initial-board",
+      "collect",
+      "import",
+      "refresh",
+      "report",
+      "citation",
+      "raw-json",
+      "replay-and-neighbor",
+      "shutdown"
+    ],
+    "first": {
+      "publication": "accepted",
+      "eventId": "event-287d851459014c60bed07b1726d0de3c",
+      "evidenceId": "ev-287d851459014c60bed07b1726d0de3c",
+      "source": "installed",
+      "receipt": {
+        "schemaVersion": 1,
+        "eventId": "event-287d851459014c60bed07b1726d0de3c",
+        "result": "accepted"
+      }
+    },
+    "replay": {
+      "publication": "duplicate",
+      "eventId": "event-287d851459014c60bed07b1726d0de3c",
+      "evidenceId": "ev-287d851459014c60bed07b1726d0de3c",
+      "source": "reused",
+      "receipt": {
+        "schemaVersion": 1,
+        "eventId": "event-287d851459014c60bed07b1726d0de3c",
+        "result": "duplicate"
+      }
+    },
+    "neighbor": {
+      "publication": "duplicate",
+      "pr44History": "재실행 이력\n\n검사 1개 · 수신 이벤트 1건\n\ncontracts이벤트 1건\n1차 · 순번 1\n통과\n2026-12-01 22:52:46.144 UTC\n대상 SHA ec1e60b12c6fade297e3441b349ade30e9fc32d8\n이벤트 event-287d851459014c60bed07b1726d0de3c · 제출 원본 ev-287d851459014c60bed07b1726d0de3c",
+      "pr42Before": [
+        "event-previous-checkout",
+        "event-unit",
+        "event-checkout-blocked",
+        "event-report",
+        "event-keyboard",
+        "event-browser",
+        "event-visual",
+        "event-coverage"
+      ],
+      "pr42After": [
+        "event-previous-checkout",
+        "event-unit",
+        "event-checkout-blocked",
+        "event-report",
+        "event-keyboard",
+        "event-browser",
+        "event-visual",
+        "event-coverage"
+      ],
+      "pr42Review": "on_hold"
+    }
+  },
+  "previous": {
+    "startedAt": "2026-12-01T22:53:00.886Z",
+    "finishedAt": "2026-12-01T22:53:09.881Z",
+    "productCommit": "29da02762f60615880101371889f83faaa816c8e",
+    "counts": {
+      "preparation": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "not_run": 0
+      },
+      "product": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "not_run": 0
+      },
+      "cleanup": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "not_run": 0
+      }
+    },
+    "contractCounts": {
+      "passed": 172,
+      "failed": 0,
+      "skipped": 0
+    },
+    "environment": {
+      "windows": "10.0.26200",
+      "node": "v26.13.1",
+      "python": "Python 3.12.10",
+      "pwsh": "7.7.0",
+      "browser": "Chrome/158.0.8127.107"
+    },
+    "suite": [
+      "start",
+      "initial-board",
+      "collect",
+      "import",
+      "refresh",
+      "report",
+      "citation",
+      "raw-json",
+      "replay-and-neighbor",
+      "shutdown"
+    ],
+    "first": {
+      "publication": "accepted",
+      "eventId": "event-e875c9eba00c4abe94012c3a8b6c97e7",
+      "evidenceId": "ev-e875c9eba00c4abe94012c3a8b6c97e7",
+      "source": "installed",
+      "receipt": {
+        "schemaVersion": 1,
+        "eventId": "event-e875c9eba00c4abe94012c3a8b6c97e7",
+        "result": "accepted"
+      }
+    },
+    "replay": {
+      "publication": "duplicate",
+      "eventId": "event-e875c9eba00c4abe94012c3a8b6c97e7",
+      "evidenceId": "ev-e875c9eba00c4abe94012c3a8b6c97e7",
+      "source": "reused",
+      "receipt": {
+        "schemaVersion": 1,
+        "eventId": "event-e875c9eba00c4abe94012c3a8b6c97e7",
+        "result": "duplicate"
+      }
+    },
+    "neighbor": {
+      "publication": "duplicate",
+      "pr44History": "재실행 이력\n\n검사 1개 · 수신 이벤트 1건\n\ncontracts이벤트 1건\n1차 · 순번 1\n통과\n2026-12-01 22:53:05.474 UTC\n대상 SHA 29da02762f60615880101371889f83faaa816c8e\n이벤트 event-e875c9eba00c4abe94012c3a8b6c97e7 · 제출 원본 ev-e875c9eba00c4abe94012c3a8b6c97e7",
+      "pr42Before": [
+        "event-previous-checkout",
+        "event-unit",
+        "event-checkout-blocked",
+        "event-report",
+        "event-keyboard",
+        "event-browser",
+        "event-visual",
+        "event-coverage"
+      ],
+      "pr42After": [
+        "event-previous-checkout",
+        "event-unit",
+        "event-checkout-blocked",
+        "event-report",
+        "event-keyboard",
+        "event-browser",
+        "event-visual",
+        "event-coverage"
+      ],
+      "pr42Review": "on_hold"
+    }
+  }
+}

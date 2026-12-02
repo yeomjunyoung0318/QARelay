@@ -1,0 +1,130 @@
+{
+  "baselineCommit": "e2bd7283ec8e2d168ff9f63e93e5950e335a58e0",
+  "httpApiGitBlobs": {"baseline": "77d0e160c70aee6acf7b4274e60750da3e2b810a", "product": "4d97e9e6a31486a6fe3eabd8b3e57edae681aff8"},
+  "platform": {"os": "Win32NT 10.0.26200", "python": "3.12.10", "node": "26.13.1", "sqlite": "3.49.1"},
+  "fixture": {"path": "tests/e2e/report_history_fixture.py", "pr": 48, "rows": 2052, "bodyBytes": 488853, "bodySha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee", "oldEvidenceId": "ev-48-1-0-2", "oldSourceBytes": 293, "smallPr": 49, "smallRows": 4, "smallBodyBytes": 1973},
+  "settings": {"socketTimeoutMs": 5000, "nodeDeadlineMs": 5000, "pythonClientReceiveBuffer": 65536, "initialServerSendBuffer": 65536, "aiEnabled": false, "retries": 0},
+  "timing": {"python": "writeMs, shutdownMs, closeMs, lastDataMs, eofMs는 서버의 연결 수락 시점부터 Windows 성능 카운터로 잰 밀리초다. clientMs는 연결 시작 전부터 잰다.", "node": "lastDataMs와 clientMs는 Node 요청 시작이 기준이다. httpComplete는 HTTP 본문 완료이고 TCP EOF는 별도 측정하지 않았다."},
+  "cases": {"serial": "홀수는 GET /api/prs/48, 짝수는 POST /api/demo/prs/48/rerun이다. 재실행 이벤트 배열은 비어 있다.", "concurrent": "동시 GET 중 concurrent-2는 PR 49, 나머지는 PR 48이다.", "abort": "클라이언트가 최대 4096바이트를 한 번 읽고 닫는다. 완주 건수에서 제외한다.", "original": "GET /api/evidence/ev-48-1-0-2", "otherSmall": "GET /api/prs/49"},
+  "python": {
+    "columns": ["case", "status", "declared", "serverBodySendBuffer", "returnedWriteBytes", "writeError", "writeMs", "shutdownDirection", "shutdownMs", "handleClosed", "closeMs", "received", "rows", "lastDataMs", "eof", "eofMs", "terminal", "clientMs"],
+    "paired-baseline": [
+      ["small", 200, 1973, 65536, 1973, null, 4.12, 1, 4.22, true, 4.24, 1973, 4, 6.83, true, 6.86, "complete", 11.48],
+      ["serial-1", 200, 488853, 65536, 488853, null, 16.96, 1, 17.2, true, 17.23, 488853, 2052, 34.17, true, 34.19, "complete", 38.29],
+      ["serial-2", 200, 488853, 65536, 488853, null, 18.21, 1, 18.58, true, 18.64, 488853, 2052, 36.25, true, 36.27, "complete", 40.47],
+      ["serial-3", 200, 488853, 65536, 488853, null, 33.02, 1, 33.51, true, 33.54, 488853, 2052, 52.31, true, 52.32, "complete", 59.81],
+      ["serial-4", 200, 488853, 65536, 488853, null, 18.49, 1, 19.01, true, 19.05, 456960, null, 51.11, false, null, "TimeoutError", 5054.71],
+      ["serial-5", 200, 488853, 65536, 488853, null, 16.71, 1, 17.78, true, 17.83, 456960, null, 45.82, false, null, "TimeoutError", 5055.8],
+      ["serial-6", 200, 488853, 65536, 488853, null, 20.78, 1, 21.85, true, 21.91, 456960, null, 66.33, false, null, "TimeoutError", 5075.15],
+      ["serial-7", 200, 488853, 65536, 488853, null, 15.81, 1, 16.48, true, 16.51, 456960, null, 46.93, false, null, "TimeoutError", 5053.4],
+      ["serial-8", 200, 488853, 65536, 488853, null, 13.41, 1, 13.67, true, 13.7, 488853, 2052, 29.48, true, 29.5, "complete", 33.3],
+      ["concurrent-1", 200, 488853, 65536, 488853, null, 105.54, 1, 106.33, true, 106.36, 456960, null, 135.73, false, null, "TimeoutError", 5143.35],
+      ["concurrent-2", 200, 1973, 65536, 1973, null, 4.96, 1, 5.1, true, 5.14, 1973, 4, 7.76, true, 7.78, "complete", 8.78],
+      ["concurrent-3", 200, 488853, 65536, 488853, null, 105.67, 1, 107.4, true, 107.43, 488853, 2052, 123.58, true, 123.59, "complete", 127.86],
+      ["concurrent-4", 200, 488853, 65536, 488853, null, 96.46, 1, 97.15, true, 97.18, 488853, 2052, 113.12, true, 113.13, "complete", 117.23],
+      ["abort", 200, 488853, 65536, 488853, null, 13.83, 1, 14.37, true, 14.41, 4096, null, 31.3, false, null, "client_abort", 32.21],
+      ["after-abort", 200, 1973, 65536, 1973, null, 3.67, 1, 3.73, true, 3.75, 1973, 4, 6.16, true, 6.18, "complete", 6.88],
+      ["original", 200, 293, 65536, 293, null, 1.77, 1, 1.83, true, 1.85, 293, null, 4.2, true, 4.22, "complete", 4.8]
+    ],
+    "paired-product": [
+      ["small", 200, 1973, 65536, 1973, null, 4.67, 1, 4.77, true, 4.8, 1973, 4, 7.72, true, 7.75, "complete", 11.88],
+      ["serial-1", 200, 488853, 0, 488853, null, 15.04, 1, 15.29, true, 15.32, 488853, 2052, 33.26, true, 33.27, "complete", 37.22],
+      ["serial-2", 200, 488853, 0, 488853, null, 16.29, 1, 16.77, true, 16.82, 488853, 2052, 32.89, true, 32.9, "complete", 38.21],
+      ["serial-3", 200, 488853, 0, 488853, null, 13.39, 1, 13.74, true, 13.77, 488853, 2052, 30.11, true, 30.13, "complete", 36.45],
+      ["serial-4", 200, 488853, 0, 488853, null, 13.57, 1, 14.07, true, 14.09, 488853, 2052, 32.03, true, 32.04, "complete", 35.61],
+      ["serial-5", 200, 488853, 0, 488853, null, 15.27, 1, 15.78, true, 15.81, 488853, 2052, 34.77, true, 34.79, "complete", 38.33],
+      ["serial-6", 200, 488853, 0, 488853, null, 14.83, 1, 15.3, true, 15.35, 488853, 2052, 39.17, true, 39.19, "complete", 44.55],
+      ["serial-7", 200, 488853, 0, 488853, null, 33.92, 1, 34.52, true, 34.56, 488853, 2052, 55.3, true, 55.32, "complete", 58.96],
+      ["serial-8", 200, 488853, 0, 488853, null, 36.79, 1, 37.19, true, 37.21, 488853, 2052, 60.61, true, 60.63, "complete", 67.13],
+      ["concurrent-1", 200, 488853, 0, 488853, null, 118.87, 1, 119.96, true, 119.99, 488853, 2052, 144.18, true, 144.21, "complete", 151.55],
+      ["concurrent-2", 200, 1973, 65536, 1973, null, 21.72, 1, 22.86, true, 22.9, 1973, 4, 27.01, true, 27.04, "complete", 28.41],
+      ["concurrent-3", 200, 488853, 0, 488853, null, 121.77, 1, 122.74, true, 122.77, 488853, 2052, 148.41, true, 148.84, "complete", 154.34],
+      ["concurrent-4", 200, 488853, 0, 488853, null, 120.25, 1, 122.12, true, 122.16, 488853, 2052, 137.8, true, 137.82, "complete", 143.06],
+      ["abort", 200, 488853, 0, 0, "ConnectionResetError", null, 1, 23.64, true, 23.67, 4096, null, 22.41, false, null, "client_abort", 23.52],
+      ["after-abort", 200, 1973, 65536, 1973, null, 7.52, 1, 7.61, true, 7.63, 1973, 4, 10.83, true, 10.86, "complete", 11.94],
+      ["original", 200, 293, 65536, 293, null, 3.52, 1, 3.62, true, 3.64, 293, null, 7.39, true, 7.43, "complete", 8.27]
+    ]
+  },
+  "otherPythonReceivedBytes": {
+    "columns": ["profile", "small", "serial-1", "serial-2", "serial-3", "serial-4", "serial-5", "serial-6", "serial-7", "serial-8", "concurrent-1", "concurrent-2", "concurrent-3", "concurrent-4", "abort", "after-abort", "original"],
+    "measurements": [
+      ["original", 1973, 456960, 488853, 488853, 488853, 488853, 488853, 488853, 488853, 488853, 1973, 456960, 456960, 4096, 1973, 293],
+      ["readAfterShutdown", 1973, 456960, 488853, 488853, 488853, 488853, 456960, 488853, 488853, 456960, 1973, 488853, 488853, 4096, 1973, 293],
+      ["writes64KiB", 1973, 488853, 488853, 488853, 488853, 488853, 488853, 488853, 488853, 488853, 1973, 488853, 488853, 4096, 1973, 293],
+      ["writes64KiBSharedDeadline", 1973, 456960, 456960, 488853, 456960, 488853, 488853, 488853, 488853, 488853, 1973, 488853, 488853, 4096, 1973, 293],
+      ["originalRestored", 1973, 456960, 456960, 488853, 488853, 456960, 456960, 456960, 488853, 488853, 1973, 488853, 488853, 4096, 1973, 293],
+      ["sendBufferZero", 1973, 488853, 488853, 488853, 488853, 488853, 488853, 488853, 488853, 488853, 1973, 488853, 488853, 4096, 1973, 293],
+      ["windowsLargeSendBufferZero", 1973, 488853, 488853, 488853, 488853, 488853, 488853, 488853, 488853, 488853, 1973, 488853, 488853, 4096, 1973, 293]
+    ]
+  },
+  "earlierPythonTimeouts": {
+    "columns": ["profile", "case", "declared", "returnedWriteBytes", "writeMs", "shutdownMs", "closeMs", "handleClosed", "lastDataMs", "received", "eof", "clientMs"],
+    "samples": [
+      ["original", "serial-1", 488853, 488853, 13.64, 14.28, 14.31, true, null, 456960, false, 5057.21],
+      ["original", "concurrent-3", 488853, 488853, 98.53, 100.35, 100.46, true, null, 456960, false, 5161.72],
+      ["original", "concurrent-4", 488853, 488853, 99.19, 100.07, 100.1, true, null, 456960, false, 5161.26],
+      ["readAfterShutdown", "serial-1", 488853, 488853, 13.06, 13.6, 5019.93, true, null, 456960, false, 5036.08],
+      ["readAfterShutdown", "serial-6", 488853, 488853, 14.96, 15.61, 5026.56, true, null, 456960, false, 5061.57],
+      ["readAfterShutdown", "concurrent-1", 488853, 488853, 99.05, 99.81, 5099.18, true, null, 456960, false, 5131.63],
+      ["writes64KiBSharedDeadline", "serial-1", 488853, 488853, 13.96, 14.38, 14.4, true, 21.76, 456960, false, 5028.14],
+      ["writes64KiBSharedDeadline", "serial-2", 488853, 488853, 18.56, 18.98, 19.01, true, 47.56, 456960, false, 5061.86],
+      ["writes64KiBSharedDeadline", "serial-4", 488853, 488853, 18.31, 19.19, 19.21, true, 45.01, 456960, false, 5050.31],
+      ["originalRestored", "serial-1", 488853, 488853, 15.89, 16.55, 16.62, true, 58.69, 456960, false, 5063.36],
+      ["originalRestored", "serial-2", 488853, 488853, 25.31, 26.1, 26.17, true, 62.55, 456960, false, 5078.26],
+      ["originalRestored", "serial-5", 488853, 488853, 34.5, 35.19, 35.22, true, 66.25, 456960, false, 5077.13],
+      ["originalRestored", "serial-6", 488853, 488853, 24.15, 24.85, 24.89, true, 47.5, 456960, false, 5050.17],
+      ["originalRestored", "serial-7", 488853, 488853, 14.13, 14.62, 14.65, true, 62.0, 456960, false, 5074.67]
+    ]
+  },
+  "node": {
+    "columns": ["case", "status", "declared", "received", "rows", "lastDataMs", "httpComplete", "terminal", "clientMs"],
+    "sameDbBaseline": [
+      ["serial-1", 200, 488853, 488853, 2052, 36.84, true, "complete", 38.84],
+      ["serial-2", 200, 488853, 488853, 2052, 35.56, true, "complete", 36.71],
+      ["serial-3", 200, 488853, 488853, 2052, 33.38, true, "complete", 34.73],
+      ["serial-4", 200, 488853, 488853, 2052, 44.5, true, "complete", 45.65],
+      ["serial-5", 200, 488853, 488853, 2052, 33.36, true, "complete", 34.47],
+      ["serial-6", 200, 488853, 488853, 2052, 34.04, true, "complete", 35.27],
+      ["concurrent-1", 200, 488853, 456960, null, 81.05, null, "ABORT_ERR", 5002.06],
+      ["concurrent-2", 200, 1973, 1973, 4, 12.66, true, "complete", 12.79],
+      ["concurrent-3", 200, 488853, 456960, null, 64.67, null, "ABORT_ERR", 5001.97],
+      ["original", 200, 293, 293, null, 8.9, true, "complete", 9.04]
+    ],
+    "sameDbProduct": [
+      ["serial-1", 200, 488853, 488853, 2052, 53.15, true, "complete", 55.11],
+      ["serial-2", 200, 488853, 488853, 2052, 34.04, true, "complete", 35.21],
+      ["serial-3", 200, 488853, 488853, 2052, 33.27, true, "complete", 34.95],
+      ["serial-4", 200, 488853, 488853, 2052, 35.82, true, "complete", 37.06],
+      ["serial-5", 200, 488853, 488853, 2052, 33.53, true, "complete", 35.2],
+      ["serial-6", 200, 488853, 488853, 2052, 55.27, true, "complete", 56.7],
+      ["concurrent-1", 200, 488853, 488853, 2052, 52.71, true, "complete", 53.84],
+      ["concurrent-2", 200, 1973, 1973, 4, 12.43, true, "complete", 12.57],
+      ["concurrent-3", 200, 488853, 488853, 2052, 55.3, true, "complete", 56.41],
+      ["original", 200, 293, 293, null, 6, true, "complete", 6.13]
+    ],
+    "freshDbBaseline": [
+      ["serial-1", 200, 488853, 488853, 2052, 36.31, true, "complete", 38.21],
+      ["serial-2", 200, 488853, 488853, 2052, 34.74, true, "complete", 35.98],
+      ["serial-3", 200, 488853, 456960, null, 48.6, null, "ABORT_ERR", 5015.05],
+      ["serial-4", 200, 488853, 456960, null, 47.43, null, "ABORT_ERR", 5007.66],
+      ["serial-5", 200, 488853, 488853, 2052, 37.83, true, "complete", 39.2],
+      ["serial-6", 200, 488853, 488853, 2052, 37.07, true, "complete", 38.74],
+      ["concurrent-1", 200, 488853, 488853, 2052, 64.51, true, "complete", 66.29],
+      ["concurrent-2", 200, 1973, 1973, 4, 22.32, true, "complete", 22.5],
+      ["concurrent-3", 200, 488853, 488853, 2052, 68.11, true, "complete", 69.73],
+      ["original", 200, 293, 293, null, 8.05, true, "complete", 8.16]
+    ],
+    "freshDbProduct": [
+      ["serial-1", 200, 488853, 488853, 2052, 61.74, true, "complete", 64.48],
+      ["serial-2", 200, 488853, 488853, 2052, 69.9, true, "complete", 71.31],
+      ["serial-3", 200, 488853, 488853, 2052, 57.56, true, "complete", 59.69],
+      ["serial-4", 200, 488853, 488853, 2052, 52.64, true, "complete", 54.03],
+      ["serial-5", 200, 488853, 488853, 2052, 48.77, true, "complete", 50.32],
+      ["serial-6", 200, 488853, 488853, 2052, 60.7, true, "complete", 62.28],
+      ["concurrent-1", 200, 488853, 488853, 2052, 93.92, true, "complete", 95.86],
+      ["concurrent-2", 200, 1973, 1973, 4, 14.98, true, "complete", 15.2],
+      ["concurrent-3", 200, 488853, 488853, 2052, 76.6, true, "complete", 77.92],
+      ["original", 200, 293, 293, null, 9.6, true, "complete", 9.77]
+    ]
+  }
+}

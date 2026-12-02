@@ -19,6 +19,9 @@ ops/                  관측·대시보드 설정
 ```
 
 ## 폴더와 파일 책임
+
+현재 Windows 데모의 HTTP 처리 경로는 프론트 `frontend/server.mjs` → `frontend/transport/backend-proxy.mjs`, 백엔드 `backend/server.py` → `backend/src/http_api.py` → `backend/src/relay.py`다. 저장은 `backend/src/ingest/event_store.py`, 정책은 `backend/src/release_policy.py`, 보고서 조립은 `backend/src/handoff.py`에서 찾을 수 있다. AI 서버 진입점 `ai-server/server.py`는 `src/handoff_summary/contract.py`로 입출력을 검증하고 `src/providers/demo.py`로 데모 요약을 생성한다.
+
 - 수정 이유가 다른 코드만 분리한다. 이유가 같고 항상 같이 바뀌는 작은 코드는 한 파일에 둔다. 도메인 로직을 utils/common/helpers에 숨기거나 서비스 간 내부 모듈을 직접 가져오지 않는다.
 - 이름은 기능과 역할을 드러낸다. 예: ingest/normalize_ci_result는 CI 결과를 공통 검사 상태로 변환할 뿐 배포 판단을 하지 않는다. release_policy/evaluate_release는 검사 증빙과 정책으로 상태·사유만 반환하며 DB·HTTP·AI에 접근하지 않는다. handoff/build_handoff_report는 이미 계산된 판정을 근거와 조립한다. 최종 파일 확장자와 배치는 각 서비스의 언어·기존 관례를 따른다.
 - transport/저장소 어댑터와 정책을 분리한다. 프론트와 AI는 정책을 복제하지 않는다. 계약 변경 시 스키마, 소비자, 예제와 테스트를 같은 변경에서 갱신한다.

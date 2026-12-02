@@ -1,0 +1,101 @@
+{
+  "startedAt": "2026-12-01T21:44:56.047+00:00",
+  "productSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+  "windows": "10.0.26200",
+  "python": "3.12.10",
+  "prNumber": 52,
+  "runs": [
+    {
+      "name": "first",
+      "attempt": 1,
+      "sequence": 1,
+      "record": {
+        "origin": "local",
+        "runId": "ee1061ae87664488936f94dc661eaab0",
+        "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+        "platform": "Windows",
+        "durationMs": 1270,
+        "counts": {
+          "passed": 188,
+          "failed": 0,
+          "skipped": 0
+        },
+        "status": "passed",
+        "eventId": "event-ee1061ae87664488936f94dc661eaab0",
+        "evidenceId": "ev-ee1061ae87664488936f94dc661eaab0"
+      },
+      "firstSubmission": {
+        "publication": "accepted",
+        "eventId": "event-ee1061ae87664488936f94dc661eaab0",
+        "evidenceId": "ev-ee1061ae87664488936f94dc661eaab0",
+        "source": "installed",
+        "receipt": {
+          "schemaVersion": 1,
+          "eventId": "event-ee1061ae87664488936f94dc661eaab0",
+          "result": "accepted"
+        },
+        "exitCode": 0,
+        "elapsedMs": 1192.0
+      },
+      "sameBundleReplay": {
+        "publication": "duplicate",
+        "eventId": "event-ee1061ae87664488936f94dc661eaab0",
+        "evidenceId": "ev-ee1061ae87664488936f94dc661eaab0",
+        "source": "reused",
+        "receipt": {
+          "schemaVersion": 1,
+          "eventId": "event-ee1061ae87664488936f94dc661eaab0",
+          "result": "duplicate"
+        },
+        "exitCode": 0,
+        "elapsedMs": 880.2
+      },
+      "boardEvidenceId": "ev-ee1061ae87664488936f94dc661eaab0",
+      "history": 1,
+      "sourceSha256": "11fed8fde158ffa9962bb4d1ccf5e172dd682f3b01325f02bdded8fde6d0803a"
+    },
+    {
+      "name": "fresh",
+      "attempt": 1,
+      "sequence": 1,
+      "record": {
+        "origin": "local",
+        "runId": "f29de8b7f32f458f89bc4c062465673a",
+        "headSha": "f3453ed90daa31f25f7bbf44131065e687d12320",
+        "platform": "Windows",
+        "durationMs": 1402,
+        "counts": {
+          "passed": 188,
+          "failed": 0,
+          "skipped": 0
+        },
+        "status": "passed",
+        "eventId": "event-f29de8b7f32f458f89bc4c062465673a",
+        "evidenceId": "ev-f29de8b7f32f458f89bc4c062465673a"
+      },
+      "firstSubmission": {
+        "publication": "unconfirmed",
+        "eventId": "event-f29de8b7f32f458f89bc4c062465673a",
+        "evidenceId": "ev-f29de8b7f32f458f89bc4c062465673a",
+        "source": "installed",
+        "error": "이벤트 API가 HTTP 409로 응답했습니다.",
+        "exitCode": 4,
+        "elapsedMs": 867.7
+      },
+      "sameBundleReplay": {
+        "publication": "unconfirmed",
+        "eventId": "event-f29de8b7f32f458f89bc4c062465673a",
+        "evidenceId": "ev-f29de8b7f32f458f89bc4c062465673a",
+        "source": "reused",
+        "error": "이벤트 API가 HTTP 409로 응답했습니다.",
+        "exitCode": 4,
+        "elapsedMs": 883.7
+      },
+      "boardEvidenceId": "ev-ee1061ae87664488936f94dc661eaab0",
+      "history": 1,
+      "sourceSha256": "c24206c35b9753263b8bc2730d6d60b3a9e279091debf8f3c14089be8a7766af"
+    }
+  ],
+  "sourceFiles": 2,
+  "finishedAt": "2026-12-01T21:45:02.970+00:00"
+}

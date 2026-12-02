@@ -1,0 +1,87 @@
+{
+  "codeSha": "5e7ea7480d882767a010fe01b6c04c8c06937592",
+  "environment": {
+    "windows": "10.0.26200",
+    "node": "v26.13.1",
+    "python": "Python 3.12.10"
+  },
+  "source": "local-synthetic",
+  "startedAt": "2026-12-01T19:16:38.377Z",
+  "samples": 7,
+  "observations": [
+    {
+      "sample": 1,
+      "elapsedMs": 1016.5,
+      "review": "on_hold",
+      "originals": 7
+    },
+    {
+      "sample": 2,
+      "elapsedMs": 1023.3,
+      "review": "on_hold",
+      "originals": 7
+    },
+    {
+      "sample": 3,
+      "elapsedMs": 1028.5,
+      "review": "on_hold",
+      "originals": 7
+    },
+    {
+      "sample": 4,
+      "elapsedMs": 1030.1,
+      "review": "on_hold",
+      "originals": 7
+    },
+    {
+      "sample": 5,
+      "elapsedMs": 1016.3,
+      "review": "reviewable",
+      "originals": 7
+    },
+    {
+      "sample": 6,
+      "elapsedMs": 1027.2,
+      "review": "reviewable",
+      "originals": 7
+    },
+    {
+      "sample": 7,
+      "elapsedMs": 1015.7,
+      "review": "reviewable",
+      "originals": 7
+    }
+  ],
+  "baseline": {
+    "mode": "demo",
+    "review": "on_hold",
+    "originals": [
+      "ev-browser",
+      "ev-checkout-blocked",
+      "ev-coverage",
+      "ev-keyboard",
+      "ev-report",
+      "ev-unit",
+      "ev-visual"
+    ]
+  },
+  "firstRequestAfterRestart": {
+    "mode": "demo",
+    "review": "reviewable",
+    "originals": [
+      "ev-browser",
+      "ev-checkout-pass",
+      "ev-coverage",
+      "ev-keyboard",
+      "ev-report",
+      "ev-unit",
+      "ev-visual"
+    ]
+  },
+  "latencyMs": {
+    "p50": 1023.3,
+    "p95": 1030.1
+  },
+  "status": "passed",
+  "finishedAt": "2026-12-01T19:16:47.905Z"
+}

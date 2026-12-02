@@ -1,0 +1,320 @@
+{
+  "startedAt": "2026-12-02T07:41:29.577Z",
+  "windows": "10.0.26200",
+  "reports": {
+    "48": {
+      "view": {
+        "review": "검토 가능",
+        "checks": [
+          "통과",
+          "통과",
+          "실패",
+          "건너뜀"
+        ],
+        "sha": "7777777777777777777777777777777777777777"
+      },
+      "readyMs": 134.2,
+      "requests": [
+        {
+          "path": "/api/prs",
+          "bytes": 595,
+          "historyRows": 0
+        },
+        {
+          "path": "/api/prs/48/handoff?include=checks",
+          "bytes": 1292,
+          "historyRows": 0
+        }
+      ],
+      "historyRows": 0,
+      "boardGets": 0,
+      "bytes": 1887
+    },
+    "49": {
+      "view": {
+        "review": "검토 가능",
+        "checks": [
+          "통과",
+          "통과",
+          "실패",
+          "건너뜀"
+        ],
+        "sha": "7777777777777777777777777777777777777777"
+      },
+      "readyMs": 256.9,
+      "requests": [
+        {
+          "path": "/api/prs",
+          "bytes": 595,
+          "historyRows": 0
+        },
+        {
+          "path": "/api/prs/49/handoff?include=checks",
+          "bytes": 1292,
+          "historyRows": 0
+        }
+      ],
+      "historyRows": 0,
+      "boardGets": 0,
+      "bytes": 1887
+    }
+  },
+  "productSha": "36651876bd4a1ee79f7183c36d9d528f4c490f63",
+  "browser": "Chrome/158.0.8127.107",
+  "environment": {
+    "node": "v26.13.1",
+    "python": "Python 3.12.10",
+    "ports": {
+      "frontend": 53415,
+      "backend": 53416,
+      "ai": 53417
+    },
+    "pids": {
+      "backend": 58348,
+      "frontend": 55196,
+      "chrome": 45308
+    },
+    "isolatedProfile": true,
+    "freshDatabase": true
+  },
+  "reportRerunRead": {
+    "variant": "after",
+    "pr49": {
+      "view": {
+        "sha": "7777777777777777777777777777777777777777",
+        "review": "검토 가능",
+        "reviewedAt": "2026-01-12T11:00:00Z"
+      },
+      "feedback": "재실행 직전 조회 이후 새로 보이는 검사 이벤트가 없습니다. 현재 이력 4건입니다.",
+      "eventIds": 4,
+      "firstEventId": "event-49-current-0",
+      "lastEventId": "event-49-current-3",
+      "conditionalPost": {
+        "expectedHeadSha": "7777777777777777777777777777777777777777"
+      },
+      "preflightShape": "CheckOverview",
+      "requests": [
+        {
+          "method": "GET",
+          "status": 200,
+          "sha256": "5b84fc6e3dce8a4a2071344abe8cace471409aa270045aac82ad4ebea644ad8f",
+          "path": "/api/prs/49?include=checks",
+          "bytes": 1056,
+          "historyRows": 0
+        },
+        {
+          "method": "POST",
+          "status": 200,
+          "sha256": "bd611d5511625b32a488b63a31e62d22786db36d093d975b35076a8c15ca4ec8",
+          "path": "/api/demo/prs/49/rerun",
+          "bytes": 1973,
+          "historyRows": 4
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "sha256": "1b74b708658e220924a6567408e5bb03d2c33cc9ecb7ad0a1361cdd2374772aa",
+          "path": "/api/prs/49/handoff?include=checks",
+          "bytes": 1292,
+          "historyRows": 0
+        }
+      ]
+    },
+    "pr48": {
+      "view": {
+        "sha": "7777777777777777777777777777777777777777",
+        "review": "검토 가능",
+        "reviewedAt": "2026-01-12T11:00:00Z"
+      },
+      "feedback": "재실행 직전 조회 이후 새로 보이는 검사 이벤트가 없습니다. 현재 이력 2,052건입니다.",
+      "eventIds": 2052,
+      "firstEventId": "event-48-1-0-1",
+      "lastEventId": "event-48-current-3",
+      "conditionalPost": {
+        "expectedHeadSha": "7777777777777777777777777777777777777777"
+      },
+      "preflightShape": "CheckOverview",
+      "requests": [
+        {
+          "method": "GET",
+          "status": 200,
+          "sha256": "b8fee3a75cbdf8b0ddb78553abaadd395af861c528e62dbf58bf2451d688de3e",
+          "path": "/api/prs/48?include=checks",
+          "bytes": 38240,
+          "historyRows": 0
+        },
+        {
+          "method": "POST",
+          "status": 200,
+          "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee",
+          "path": "/api/demo/prs/48/rerun",
+          "bytes": 488853,
+          "historyRows": 2052
+        },
+        {
+          "method": "GET",
+          "status": 200,
+          "sha256": "b387d2d43c1b1cdcd4d19e881871110e2e3b2b84b537ea01af2bbf89bbd172f9",
+          "path": "/api/prs/48/handoff?include=checks",
+          "bytes": 1292,
+          "historyRows": 0
+        }
+      ]
+    }
+  },
+  "chromeRequests": [
+    {
+      "method": "GET",
+      "path": "/api/prs",
+      "requestMs": 178.7,
+      "bytesReceived": 595,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 192.8,
+      "lastChunkMs": 193,
+      "terminal": "loadingFinished",
+      "terminalMs": 194.4,
+      "error": null,
+      "sha256": "5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/49/handoff?include=checks",
+      "requestMs": 197.3,
+      "bytesReceived": 1292,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 214.9,
+      "lastChunkMs": 215,
+      "terminal": "loadingFinished",
+      "terminalMs": 216.1,
+      "error": null,
+      "sha256": "acfe515861ca3896d0365e31f3cf7a5d6a9777f523255a55b2cbf11bb6e0d193"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/49?include=checks",
+      "requestMs": 275.5,
+      "bytesReceived": 1056,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 359,
+      "lastChunkMs": 359.2,
+      "terminal": "loadingFinished",
+      "terminalMs": 359.4,
+      "error": null,
+      "sha256": "5b84fc6e3dce8a4a2071344abe8cace471409aa270045aac82ad4ebea644ad8f"
+    },
+    {
+      "method": "POST",
+      "path": "/api/demo/prs/49/rerun",
+      "requestMs": 359.6,
+      "bytesReceived": 1973,
+      "chunks": 1,
+      "requestBody": "{\"expectedHeadSha\":\"7777777777777777777777777777777777777777\"}",
+      "status": 200,
+      "headersMs": 383.2,
+      "lastChunkMs": 383.5,
+      "terminal": "loadingFinished",
+      "terminalMs": 384.6,
+      "error": null,
+      "sha256": "bd611d5511625b32a488b63a31e62d22786db36d093d975b35076a8c15ca4ec8"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/49/handoff?include=checks",
+      "requestMs": 395.4,
+      "bytesReceived": 1292,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 418.1,
+      "lastChunkMs": 418.6,
+      "terminal": "loadingFinished",
+      "terminalMs": 434.9,
+      "error": null,
+      "sha256": "1b74b708658e220924a6567408e5bb03d2c33cc9ecb7ad0a1361cdd2374772aa"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs",
+      "requestMs": 519.7,
+      "bytesReceived": 595,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 530,
+      "lastChunkMs": 530.1,
+      "terminal": "loadingFinished",
+      "terminalMs": 534.7,
+      "error": null,
+      "sha256": "5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/48/handoff?include=checks",
+      "requestMs": 536.9,
+      "bytesReceived": 1292,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 554.1,
+      "lastChunkMs": 554.2,
+      "terminal": "loadingFinished",
+      "terminalMs": 554.2,
+      "error": null,
+      "sha256": "ff11bf3ca019880cda6c2d51606a45b42241f24eddc506f8236271e52501bf32"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/48?include=checks",
+      "requestMs": 584.2,
+      "bytesReceived": 38240,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 638.1,
+      "lastChunkMs": 638.2,
+      "terminal": "loadingFinished",
+      "terminalMs": 638.3,
+      "error": null,
+      "sha256": "b8fee3a75cbdf8b0ddb78553abaadd395af861c528e62dbf58bf2451d688de3e"
+    },
+    {
+      "method": "POST",
+      "path": "/api/demo/prs/48/rerun",
+      "requestMs": 640.2,
+      "bytesReceived": 488853,
+      "chunks": 4,
+      "requestBody": "{\"expectedHeadSha\":\"7777777777777777777777777777777777777777\"}",
+      "status": 200,
+      "headersMs": 686.2,
+      "lastChunkMs": 707.2,
+      "terminal": "loadingFinished",
+      "terminalMs": 707.3,
+      "error": null,
+      "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/48/handoff?include=checks",
+      "requestMs": 716.4,
+      "bytesReceived": 1292,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 727.8,
+      "lastChunkMs": 727.9,
+      "terminal": "loadingFinished",
+      "terminalMs": 729.6,
+      "error": null,
+      "sha256": "b387d2d43c1b1cdcd4d19e881871110e2e3b2b84b537ea01af2bbf89bbd172f9"
+    }
+  ],
+  "cleanup": {
+    "chromeExit": 0,
+    "releasedPorts": {
+      "frontend": 53415,
+      "backend": 53416,
+      "ai": 53417
+    },
+    "tempRemoved": true
+  },
+  "verified": true,
+  "finishedAt": "2026-12-02T07:41:34.426Z"
+}

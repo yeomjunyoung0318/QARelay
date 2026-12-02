@@ -1,0 +1,28 @@
+{
+  "productSha": "64e5e1045da9fbe9e4f80693b7e808e4072963da",
+  "startedAt": "2026-12-01T20:06:12.469616+00:00",
+  "platform": "win32",
+  "cases": [
+    {
+      "scenario": "different-instant",
+      "eventAt": "2026-12-01T19:27:49.544001Z",
+      "originalAt": "2026-12-01T19:27:49.544Z",
+      "exitCode": 2,
+      "publication": "unconfirmed",
+      "originals": 0,
+      "history": 0,
+      "review": "on_hold"
+    },
+    {
+      "scenario": "same-instant",
+      "eventAt": "2026-12-01T19:27:49.544000Z",
+      "originalAt": "2026-12-01T19:27:49.544Z",
+      "exitCode": 0,
+      "publication": "accepted",
+      "originals": 1,
+      "history": 1,
+      "review": "reviewable"
+    }
+  ],
+  "finishedAt": "2026-12-01T20:06:14.770800+00:00"
+}

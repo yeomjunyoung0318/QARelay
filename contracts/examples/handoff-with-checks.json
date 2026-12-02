@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "report": {
+    "schemaVersion": 1,
+    "prNumber": 46,
+    "headSha": "6666666666666666666666666666666666666666",
+    "generatedAt": "2026-01-12T09:03:00Z",
+    "reviewState": "on_hold",
+    "scope": ["unit-tests", "checkout-flow", "report-format"],
+    "unverified": [],
+    "evidence": [
+      {"id": "ev-724f1", "sourceUrl": "/api/evidence/ev-724f1"},
+      {"id": "ev-1bd52", "sourceUrl": "/api/evidence/ev-1bd52"},
+      {"id": "ev-c8513", "sourceUrl": "/api/evidence/ev-c8513"}
+    ],
+    "summaryMode": "unavailable",
+    "summary": null
+  },
+  "checks": [
+    {"checkId": "unit-tests", "required": true, "status": "passed", "reason": "observed", "attempt": 1, "evidenceId": "ev-724f1", "sourceUrl": "/api/evidence/ev-724f1"},
+    {"checkId": "checkout-flow", "required": true, "status": "failed", "reason": "observed", "attempt": 1, "evidenceId": "ev-1bd52", "sourceUrl": "/api/evidence/ev-1bd52"},
+    {"checkId": "report-format", "required": false, "status": "failed", "reason": "observed", "attempt": 1, "evidenceId": "ev-c8513", "sourceUrl": "/api/evidence/ev-c8513"}
+  ]
+}

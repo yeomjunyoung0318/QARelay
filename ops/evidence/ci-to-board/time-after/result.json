@@ -1,0 +1,305 @@
+{
+  "productCommit": "b26ab88c29e07e423d5f7160f62f3bb6a316fc7e",
+  "trustedPr": {
+    "number": 44,
+    "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+    "requiredChecks": [
+      "contracts"
+    ]
+  },
+  "bundle": "ops/evidence/ci-to-board/before",
+  "collectorRun": {
+    "origin": "local",
+    "runId": "f172300443b0488fba1796ed1253d052",
+    "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+    "platform": "Windows",
+    "durationMs": 1010,
+    "counts": {
+      "passed": 170,
+      "failed": 0,
+      "skipped": 0
+    },
+    "status": "passed",
+    "eventId": "event-f172300443b0488fba1796ed1253d052",
+    "evidenceId": "ev-f172300443b0488fba1796ed1253d052"
+  },
+  "startedAt": "2026-12-01T20:03:11.241+00:00",
+  "finishedAt": "2026-12-01T20:03:23.550+00:00",
+  "windows": "10.0.26200",
+  "platform": "Windows",
+  "python": "3.12.10",
+  "powershell": "7.7.0",
+  "counts": {
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "notRun": 0
+  },
+  "cases": [
+    {
+      "test": "test_invalid_calendar_and_v1_utc_format",
+      "status": "passed",
+      "elapsedMs": 6132.2,
+      "observed": {
+        "inputs": [
+          {
+            "eventAt": "2026-02-29T19:27:49.544Z",
+            "originalAt": "2026-02-29T19:27:49.544Z",
+            "result": {
+              "publication": "unconfirmed",
+              "error": "실제 UTC 관찰 시각이 필요합니다.",
+              "exitCode": 2,
+              "elapsedMs": 942.0
+            }
+          },
+          {
+            "eventAt": "2026-02-29T19:27:49.544Z",
+            "originalAt": "2026-12-01T19:27:49.544Z",
+            "result": {
+              "publication": "unconfirmed",
+              "error": "실제 UTC 관찰 시각이 필요합니다.",
+              "exitCode": 2,
+              "elapsedMs": 878.5
+            }
+          },
+          {
+            "eventAt": "2026-12-01T19:27:49.544Z",
+            "originalAt": "2026-02-29T19:27:49.544Z",
+            "result": {
+              "publication": "unconfirmed",
+              "error": "실제 UTC 관찰 시각이 필요합니다.",
+              "exitCode": 2,
+              "elapsedMs": 1229.9
+            }
+          },
+          {
+            "eventAt": "2026-12-01T19:27:49.5440000Z",
+            "originalAt": "2026-12-01T19:27:49.544Z",
+            "result": {
+              "publication": "unconfirmed",
+              "error": "CheckEvent v1 스키마와 일치하지 않습니다.",
+              "exitCode": 2,
+              "elapsedMs": 856.2
+            }
+          },
+          {
+            "eventAt": "2026-12-01T19:27:49.544Z",
+            "originalAt": "2026-12-01T19:27:49.5440000Z",
+            "result": {
+              "publication": "unconfirmed",
+              "error": "Evidence v1 스키마와 일치하지 않습니다.",
+              "exitCode": 2,
+              "elapsedMs": 803.5
+            }
+          },
+          {
+            "eventAt": "2026-12-01T19:27:49.544+00:00",
+            "originalAt": "2026-12-01T19:27:49.544+00:00",
+            "result": {
+              "publication": "unconfirmed",
+              "error": "CheckEvent v1 스키마와 일치하지 않습니다.",
+              "exitCode": 2,
+              "elapsedMs": 792.7
+            }
+          }
+        ],
+        "originals": 0,
+        "postStatuses": [],
+        "board": {
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "review": "on_hold",
+          "history": 0,
+          "checkId": "contracts",
+          "required": true,
+          "status": "not_run",
+          "reason": "missing_event",
+          "attempt": null,
+          "evidenceId": null,
+          "sourceUrl": null
+        }
+      }
+    },
+    {
+      "test": "test_one_microsecond_difference",
+      "status": "passed",
+      "elapsedMs": 1431.6,
+      "observed": {
+        "eventAt": "2026-12-01T19:27:49.544001Z",
+        "originalAt": "2026-12-01T19:27:49.544Z",
+        "result": {
+          "publication": "unconfirmed",
+          "error": "이벤트와 원본의 observedAt이 다른 UTC 시각입니다.",
+          "exitCode": 2,
+          "elapsedMs": 867.4
+        },
+        "originals": 0,
+        "postStatuses": [],
+        "board": {
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "review": "on_hold",
+          "history": 0,
+          "checkId": "contracts",
+          "required": true,
+          "status": "not_run",
+          "reason": "missing_event",
+          "attempt": null,
+          "evidenceId": null,
+          "sourceUrl": null
+        }
+      }
+    },
+    {
+      "test": "test_replay_preserves_existing_original_and_one_event",
+      "status": "passed",
+      "elapsedMs": 3154.8,
+      "observed": {
+        "first": {
+          "publication": "accepted",
+          "eventId": "event-f172300443b0488fba1796ed1253d052",
+          "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+          "source": "reused",
+          "receipt": {
+            "schemaVersion": 1,
+            "eventId": "event-f172300443b0488fba1796ed1253d052",
+            "result": "accepted"
+          },
+          "exitCode": 0,
+          "elapsedMs": 929.1
+        },
+        "replay": {
+          "publication": "duplicate",
+          "eventId": "event-f172300443b0488fba1796ed1253d052",
+          "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+          "source": "reused",
+          "receipt": {
+            "schemaVersion": 1,
+            "eventId": "event-f172300443b0488fba1796ed1253d052",
+            "result": "duplicate"
+          },
+          "exitCode": 0,
+          "elapsedMs": 862.6
+        },
+        "conflict": {
+          "publication": "unconfirmed",
+          "eventId": "event-f172300443b0488fba1796ed1253d052",
+          "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+          "error": "같은 ID의 기존 원본이 달라 보존했습니다.",
+          "exitCode": 3,
+          "elapsedMs": 784.7
+        },
+        "board": {
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "review": "reviewable",
+          "history": 1,
+          "checkId": "contracts",
+          "required": true,
+          "status": "passed",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+          "sourceUrl": "/api/evidence/ev-f172300443b0488fba1796ed1253d052"
+        },
+        "history": [
+          {
+            "eventId": "event-f172300443b0488fba1796ed1253d052",
+            "prNumber": 44,
+            "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+            "checkId": "contracts",
+            "attempt": 1,
+            "sequence": 1,
+            "status": "passed",
+            "observedAt": "2024-02-29T08:15:20Z",
+            "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+            "schemaVersion": 1
+          }
+        ],
+        "source": {
+          "schemaVersion": 1,
+          "prNumber": 44,
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "checkId": "contracts",
+          "attempt": 1,
+          "sequence": 1,
+          "status": "passed",
+          "observedAt": "2024-02-29T08:15:20.000000Z",
+          "id": "ev-f172300443b0488fba1796ed1253d052",
+          "kind": "check_result",
+          "executed": true,
+          "message": "개별 계약 검사 170개를 실행해 통과했다."
+        },
+        "postStatuses": [
+          201,
+          200
+        ],
+        "existingSha256": "5612e986378783f3f8f1a1ae9ce8f872ac3a165da277300311fe54f1dd84a3f5",
+        "finalSha256": "5612e986378783f3f8f1a1ae9ce8f872ac3a165da277300311fe54f1dd84a3f5"
+      }
+    },
+    {
+      "test": "test_same_instant_keeps_both_spellings",
+      "status": "passed",
+      "elapsedMs": 1523.9,
+      "observed": {
+        "result": {
+          "publication": "accepted",
+          "eventId": "event-f172300443b0488fba1796ed1253d052",
+          "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+          "source": "installed",
+          "receipt": {
+            "schemaVersion": 1,
+            "eventId": "event-f172300443b0488fba1796ed1253d052",
+            "result": "accepted"
+          },
+          "exitCode": 0,
+          "elapsedMs": 941.3
+        },
+        "board": {
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "review": "reviewable",
+          "history": 1,
+          "checkId": "contracts",
+          "required": true,
+          "status": "passed",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+          "sourceUrl": "/api/evidence/ev-f172300443b0488fba1796ed1253d052"
+        },
+        "history": [
+          {
+            "eventId": "event-f172300443b0488fba1796ed1253d052",
+            "prNumber": 44,
+            "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+            "checkId": "contracts",
+            "attempt": 1,
+            "sequence": 1,
+            "status": "passed",
+            "observedAt": "2026-12-01T19:27:49.544000Z",
+            "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+            "schemaVersion": 1
+          }
+        ],
+        "source": {
+          "schemaVersion": 1,
+          "prNumber": 44,
+          "headSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+          "checkId": "contracts",
+          "attempt": 1,
+          "sequence": 1,
+          "status": "passed",
+          "observedAt": "2026-12-01T19:27:49.544Z",
+          "id": "ev-f172300443b0488fba1796ed1253d052",
+          "kind": "check_result",
+          "executed": true,
+          "message": "개별 계약 검사 170개를 실행해 통과했다."
+        },
+        "postStatuses": [
+          201
+        ],
+        "inputSha256": "56917e22e75db3bbee0048758b2e216733fc9481e5f16e262e0e0bcb9c69b50b",
+        "installedSha256": "56917e22e75db3bbee0048758b2e216733fc9481e5f16e262e0e0bcb9c69b50b"
+      }
+    }
+  ],
+  "failures": []
+}

@@ -1,0 +1,168 @@
+{
+  "startedAt": "2026-12-02T10:25:47.719Z",
+  "windows": "10.0.26200",
+  "priorEvidence": "ev-previous-checkout",
+  "provider": "현재 원본과 상태를 인용하고 필수·선택의 구분 또는 개수 한 줄을 바꾼 로컬 합성 어댑터",
+  "preparedRequests": [
+    {
+      "path": "/v1/summaries",
+      "prNumber": 42,
+      "sha": "2222222222222222222222222222222222222222",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "allowedIds": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ],
+      "requiredChecks": [
+        "checkout-flow",
+        "unit-tests"
+      ]
+    },
+    {
+      "path": "/v1/summaries",
+      "prNumber": 42,
+      "sha": "2222222222222222222222222222222222222222",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "allowedIds": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ],
+      "requiredChecks": [
+        "checkout-flow",
+        "unit-tests"
+      ]
+    }
+  ],
+  "productSha": "0855f48fca612058e4bdccafad4a7cc11a35345a",
+  "backendSha": "0855f48fca612058e4bdccafad4a7cc11a35345a",
+  "priorSha": "1111111111111111111111111111111111111111",
+  "checkedOriginals": [
+    {
+      "id": "ev-checkout-blocked",
+      "checkId": "checkout-flow",
+      "status": "environment_blocked",
+      "executed": false
+    },
+    {
+      "id": "ev-unit",
+      "checkId": "unit-tests",
+      "status": "passed",
+      "executed": true
+    }
+  ],
+  "browser": "Chrome/158.0.8127.107",
+  "healthy": {
+    "mode": "데모 요약",
+    "displaysPriorCitation": false,
+    "review": "검토 보류",
+    "sha": "2222222222222222222222222222222222222222",
+    "reviewedAt": "2026-01-12T10:06:00Z",
+    "checks": 7,
+    "sources": [
+      "ev-browser",
+      "ev-checkout-blocked",
+      "ev-coverage",
+      "ev-keyboard",
+      "ev-report",
+      "ev-unit",
+      "ev-visual"
+    ]
+  },
+  "scopeFixture": {
+    "correctLine": "필수 검사 2개, 선택 검사 5개.",
+    "wrongLine": "필수 검사 1개, 선택 검사 6개.",
+    "requiredChecks": [
+      "checkout-flow",
+      "unit-tests"
+    ],
+    "optionalCount": 5,
+    "checkId": "checkout-flow",
+    "status": "environment_blocked",
+    "source": "ev-checkout-blocked"
+  },
+  "statement": {
+    "phase": "before",
+    "wrongLine": "필수 검사 1개, 선택 검사 6개.",
+    "plain": {
+      "prNumber": 42,
+      "mode": "demo",
+      "reviewState": "on_hold",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "sha": "2222222222222222222222222222222222222222",
+      "sources": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ],
+      "wrongLinePresent": true,
+      "wrongLineCount": 1
+    },
+    "window": {
+      "pr": "PR #42",
+      "review": "검토 보류",
+      "sha": "2222222222222222222222222222222222222222",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "mode": "데모 요약",
+      "wrongLinePresent": true,
+      "sources": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ]
+    },
+    "file": {
+      "name": "qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt",
+      "bytes": 2693,
+      "sha256": "a2c57a5a86ab174fd359a3d2ce3419fb4fb055d71ad0fe469bfecde39b982ae7",
+      "wrongLinePresent": true,
+      "currentSources": 7
+    }
+  },
+  "browserFetchesThroughSave": [
+    [
+      "GET",
+      "/api/prs"
+    ],
+    [
+      "GET",
+      "/api/prs/42/handoff?include=checks"
+    ]
+  ],
+  "restored": {
+    "mode": "데모 요약",
+    "displaysPriorCitation": false,
+    "review": "검토 보류",
+    "sha": "2222222222222222222222222222222222222222",
+    "reviewedAt": "2026-01-12T10:06:00Z",
+    "checks": 7,
+    "sources": [
+      "ev-browser",
+      "ev-checkout-blocked",
+      "ev-coverage",
+      "ev-keyboard",
+      "ev-report",
+      "ev-unit",
+      "ev-visual"
+    ]
+  },
+  "verified": true,
+  "finishedAt": "2026-12-02T10:25:52.107Z"
+}

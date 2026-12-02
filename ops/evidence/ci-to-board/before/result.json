@@ -1,0 +1,36 @@
+{
+  "codeSha": "c47b154ddeb376a0ab928290c486e5772b3ccd98",
+  "origin": "local",
+  "counts": {
+    "passed": 170,
+    "failed": 0,
+    "skipped": 0
+  },
+  "eventId": "event-f172300443b0488fba1796ed1253d052",
+  "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+  "before": {
+    "status": "not_run",
+    "reason": "missing_event",
+    "evidenceId": null,
+    "review": "on_hold",
+    "history": 0
+  },
+  "submitted": "accepted",
+  "withEventOnly": {
+    "status": "unknown",
+    "reason": "evidence_missing",
+    "evidenceId": null,
+    "review": "on_hold",
+    "history": 1
+  },
+  "afterManualCopy": {
+    "status": "passed",
+    "reason": "observed",
+    "evidenceId": "ev-f172300443b0488fba1796ed1253d052",
+    "review": "reviewable",
+    "history": 1
+  },
+  "replay": "duplicate",
+  "reportMode": "demo",
+  "sourcePr": 44
+}

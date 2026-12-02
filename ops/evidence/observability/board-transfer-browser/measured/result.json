@@ -1,0 +1,564 @@
+{
+  "startedAt": "2026-12-01T22:36:26.999Z",
+  "windows": "10.0.26200",
+  "reports": {
+    "48": {
+      "view": {
+        "review": "검토 가능",
+        "checks": [
+          "통과",
+          "통과",
+          "실패",
+          "건너뜀"
+        ],
+        "sha": "7777777777777777777777777777777777777777"
+      },
+      "readyMs": 192.3,
+      "requests": [
+        {
+          "path": "/api/prs",
+          "bytes": 595,
+          "historyRows": 0
+        },
+        {
+          "path": "/api/prs/48/handoff?include=checks",
+          "bytes": 1292,
+          "historyRows": 0
+        }
+      ],
+      "historyRows": 0,
+      "boardGets": 0,
+      "bytes": 1887
+    },
+    "49": {
+      "view": {
+        "review": "검토 가능",
+        "checks": [
+          "통과",
+          "통과",
+          "실패",
+          "건너뜀"
+        ],
+        "sha": "7777777777777777777777777777777777777777"
+      },
+      "readyMs": 207.3,
+      "requests": [
+        {
+          "path": "/api/prs",
+          "bytes": 595,
+          "historyRows": 0
+        },
+        {
+          "path": "/api/prs/49/handoff?include=checks",
+          "bytes": 1292,
+          "historyRows": 0
+        }
+      ],
+      "historyRows": 0,
+      "boardGets": 0,
+      "bytes": 1887
+    }
+  },
+  "mode": "measured",
+  "instrumentation": {
+    "proxyObserver": true,
+    "chromeNetwork": true,
+    "backendTracing": false,
+    "aiEnabled": false,
+    "samples": 1,
+    "automaticRetries": 0
+  },
+  "steps": {
+    "preparation": {
+      "status": "passed",
+      "ms": 2962.4
+    },
+    "report49": {
+      "status": "passed",
+      "ms": 216.5
+    },
+    "report48": {
+      "status": "passed",
+      "ms": 193.7
+    },
+    "history": {
+      "status": "passed",
+      "ms": 228.6
+    },
+    "previousSource": {
+      "status": "passed",
+      "ms": 87.7
+    },
+    "rerun": {
+      "status": "passed",
+      "ms": 148
+    },
+    "compareBytes": {
+      "status": "passed",
+      "ms": 0.3
+    },
+    "cleanup": {
+      "status": "passed",
+      "ms": 1138
+    }
+  },
+  "productSha": "bc7cec1175db4123f8d721134f786ae66db286ca",
+  "browser": "Chrome/158.0.8127.107",
+  "environment": {
+    "node": "v26.13.1",
+    "python": "Python 3.12.10",
+    "ports": {
+      "frontend": 50473,
+      "backend": 50474,
+      "ai": 50475
+    },
+    "pids": {
+      "backend": 49672,
+      "frontend": 22700,
+      "chrome": 46456
+    },
+    "isolatedProfile": true,
+    "freshDatabase": true
+  },
+  "history": {
+    "view": {
+      "count": "검사 12개 · 수신 이벤트 2052건",
+      "groups": 12,
+      "sha": "7777777777777777777777777777777777777777",
+      "previousRow": "1차 · 순번 2\n통과\n2025-12-01 08:00:00 UTC\n이전 SHA 0000000000000000000000000000000000000001\n이벤트 event-48-1-0-2 · 제출 원본 ev-48-1-0-2"
+    },
+    "board": {
+      "sha": "7777777777777777777777777777777777777777",
+      "historyRows": 2052,
+      "previousRows": 2048,
+      "previousShas": 128,
+      "currentRows": 4,
+      "reviewState": "reviewable"
+    },
+    "requests": [
+      {
+        "path": "/api/prs",
+        "bytes": 595,
+        "historyRows": 0
+      },
+      {
+        "path": "/api/prs/48",
+        "bytes": 488853,
+        "historyRows": 2052
+      }
+    ],
+    "sourceId": "ev-48-1-0-2",
+    "sourceSha": "0000000000000000000000000000000000000001",
+    "displayedSource": {
+      "id": "ev-48-1-0-2",
+      "message": "로컬 합성 관찰",
+      "facts": {
+        "검사": "suite-0",
+        "원본 종류": "개별 검사",
+        "PR": "#48",
+        "SHA": "0000000000000000000000000000000000000001",
+        "시도 · 순번": "1차 · 순번 2",
+        "관찰 결과": "통과",
+        "실제 실행": "실행함",
+        "관찰 시각": "2025-12-01 08:00:00 UTC"
+      },
+      "action": "원본 JSON 열기",
+      "href": "/api/evidence/ev-48-1-0-2"
+    },
+    "originalResponse": {
+      "bytes": 293,
+      "sha256": "6f561b0e6a3344a990790fa0794522a298d11e351cc10dc4af07687f41334e1a",
+      "value": {
+        "schemaVersion": 1,
+        "prNumber": 48,
+        "headSha": "0000000000000000000000000000000000000001",
+        "checkId": "suite-0",
+        "attempt": 1,
+        "sequence": 2,
+        "status": "passed",
+        "observedAt": "2025-12-01T08:00:00Z",
+        "id": "ev-48-1-0-2",
+        "kind": "check_result",
+        "executed": true,
+        "message": "로컬 합성 관찰"
+      }
+    }
+  },
+  "historyTransfer": {
+    "method": "GET",
+    "path": "/api/prs/48",
+    "requestMs": 533.4,
+    "bytesReceived": 488853,
+    "chunks": 7,
+    "status": 200,
+    "headersMs": 573.1,
+    "lastChunkMs": 605.5,
+    "terminal": "loadingFinished",
+    "terminalMs": 605.6,
+    "error": null,
+    "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee"
+  },
+  "rerun": {
+    "view": {
+      "message": "이전 화면 이후 새로 보이는 검사 이벤트가 없습니다. 현재 이력 2,052건입니다.",
+      "sha": "7777777777777777777777777777777777777777",
+      "review": "검토 가능",
+      "count": "검사 12개 · 수신 이벤트 2052건",
+      "retryLink": false
+    },
+    "board": {
+      "sha": "7777777777777777777777777777777777777777",
+      "historyRows": 2052,
+      "previousRows": 2048,
+      "previousShas": 128,
+      "currentRows": 4,
+      "reviewState": "reviewable"
+    },
+    "request": {
+      "method": "POST",
+      "path": "/api/demo/prs/48/rerun",
+      "requestMs": 744.5,
+      "bytesReceived": 488853,
+      "chunks": 4,
+      "requestBody": "{\"expectedHeadSha\":\"7777777777777777777777777777777777777777\"}",
+      "status": 200,
+      "headersMs": 801.2,
+      "lastChunkMs": 810.2,
+      "terminal": "loadingFinished",
+      "terminalMs": 810.3,
+      "error": null,
+      "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee"
+    },
+    "rawBody": "pr48-board.json.gz",
+    "identicalToHistoryGet": true
+  },
+  "chromeRequests": [
+    {
+      "method": "GET",
+      "path": "/api/prs",
+      "requestMs": 129.4,
+      "bytesReceived": 595,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 130.9,
+      "lastChunkMs": 131.2,
+      "terminal": "loadingFinished",
+      "terminalMs": 132.4,
+      "error": null,
+      "sha256": "5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/49/handoff?include=checks",
+      "requestMs": 133.7,
+      "bytesReceived": 1292,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 153.7,
+      "lastChunkMs": 153.8,
+      "terminal": "loadingFinished",
+      "terminalMs": 155.7,
+      "error": null,
+      "sha256": "454aded3b4d5ef95147651249be82fae0d257407214bab8bae733c5c4b042eec"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs",
+      "requestMs": 345.3,
+      "bytesReceived": 595,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 356.4,
+      "lastChunkMs": 356.5,
+      "terminal": "loadingFinished",
+      "terminalMs": 357.9,
+      "error": null,
+      "sha256": "5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/48/handoff?include=checks",
+      "requestMs": 359.8,
+      "bytesReceived": 1292,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 382.4,
+      "lastChunkMs": 382.5,
+      "terminal": "loadingFinished",
+      "terminalMs": 382.6,
+      "error": null,
+      "sha256": "345f45f294397db03837a6d80a10819bc5ab430837921695fd6f54154afa39ef"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs",
+      "requestMs": 521.8,
+      "bytesReceived": 595,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 531.7,
+      "lastChunkMs": 531.8,
+      "terminal": "loadingFinished",
+      "terminalMs": 532.9,
+      "error": null,
+      "sha256": "5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/48",
+      "requestMs": 533.4,
+      "bytesReceived": 488853,
+      "chunks": 7,
+      "status": 200,
+      "headersMs": 573.1,
+      "lastChunkMs": 605.5,
+      "terminal": "loadingFinished",
+      "terminalMs": 605.6,
+      "error": null,
+      "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee"
+    },
+    {
+      "method": "GET",
+      "path": "/api/evidence/ev-48-1-0-2",
+      "requestMs": 660.7,
+      "bytesReceived": 293,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 721.9,
+      "lastChunkMs": 722,
+      "terminal": "loadingFinished",
+      "terminalMs": 722,
+      "error": null,
+      "sha256": "6f561b0e6a3344a990790fa0794522a298d11e351cc10dc4af07687f41334e1a"
+    },
+    {
+      "method": "POST",
+      "path": "/api/demo/prs/48/rerun",
+      "requestMs": 744.5,
+      "bytesReceived": 488853,
+      "chunks": 4,
+      "requestBody": "{\"expectedHeadSha\":\"7777777777777777777777777777777777777777\"}",
+      "status": 200,
+      "headersMs": 801.2,
+      "lastChunkMs": 810.2,
+      "terminal": "loadingFinished",
+      "terminalMs": 810.3,
+      "error": null,
+      "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee"
+    }
+  ],
+  "proxy": [
+    {
+      "ms": 1434.9,
+      "method": "GET",
+      "path": "/api/prs/48",
+      "direction": "backend-to-proxy",
+      "event": "headers",
+      "status": 200,
+      "length": "488853"
+    },
+    {
+      "ms": 1466.5,
+      "method": "GET",
+      "path": "/api/prs/48",
+      "direction": "backend-to-proxy",
+      "event": "end",
+      "bytes": 488853,
+      "chunks": 8,
+      "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee",
+      "complete": true
+    },
+    {
+      "ms": 1467.2,
+      "method": "GET",
+      "path": "/api/prs/48",
+      "direction": "proxy-to-browser",
+      "event": "finish",
+      "bytes": 488853,
+      "writes": 8,
+      "paused": 8,
+      "drains": 8,
+      "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee",
+      "status": 200,
+      "pendingBytes": 0,
+      "finished": true
+    },
+    {
+      "ms": 1468.1,
+      "method": "GET",
+      "path": "/api/prs/48",
+      "direction": "backend-to-proxy",
+      "event": "close",
+      "bytes": 488853,
+      "chunks": 8,
+      "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee",
+      "complete": true
+    },
+    {
+      "ms": 1469.3,
+      "method": "GET",
+      "path": "/api/prs/48",
+      "direction": "proxy-to-browser",
+      "event": "close",
+      "bytes": 488853,
+      "writes": 8,
+      "paused": 8,
+      "drains": 8,
+      "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee",
+      "status": 200,
+      "pendingBytes": 0,
+      "finished": true
+    },
+    {
+      "ms": 1642.7,
+      "method": "POST",
+      "path": "/api/demo/prs/48/rerun",
+      "direction": "backend-to-proxy",
+      "event": "headers",
+      "status": 200,
+      "length": "488853"
+    },
+    {
+      "ms": 1665.7,
+      "method": "POST",
+      "path": "/api/demo/prs/48/rerun",
+      "direction": "backend-to-proxy",
+      "event": "end",
+      "bytes": 488853,
+      "chunks": 8,
+      "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee",
+      "complete": true
+    },
+    {
+      "ms": 1666.3,
+      "method": "POST",
+      "path": "/api/demo/prs/48/rerun",
+      "direction": "proxy-to-browser",
+      "event": "finish",
+      "bytes": 488853,
+      "writes": 8,
+      "paused": 8,
+      "drains": 8,
+      "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee",
+      "status": 200,
+      "pendingBytes": 0,
+      "finished": true
+    },
+    {
+      "ms": 1666.7,
+      "method": "POST",
+      "path": "/api/demo/prs/48/rerun",
+      "direction": "backend-to-proxy",
+      "event": "close",
+      "bytes": 488853,
+      "chunks": 8,
+      "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee",
+      "complete": true
+    },
+    {
+      "ms": 1667,
+      "method": "POST",
+      "path": "/api/demo/prs/48/rerun",
+      "direction": "proxy-to-browser",
+      "event": "close",
+      "bytes": 488853,
+      "writes": 8,
+      "paused": 8,
+      "drains": 8,
+      "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee",
+      "status": 200,
+      "pendingBytes": 0,
+      "finished": true
+    }
+  ],
+  "cleanup": {
+    "chromeExit": 0,
+    "releasedPorts": {
+      "frontend": 50473,
+      "backend": 50474,
+      "ai": 50475
+    },
+    "tempRemoved": true
+  },
+  "comparisons": [
+    {
+      "method": "GET",
+      "path": "/api/prs/48",
+      "declared": 488853,
+      "upstreamEnd": {
+        "ms": 1466.5,
+        "method": "GET",
+        "path": "/api/prs/48",
+        "direction": "backend-to-proxy",
+        "event": "end",
+        "bytes": 488853,
+        "chunks": 8,
+        "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee",
+        "complete": true
+      },
+      "downstreamFinish": {
+        "ms": 1467.2,
+        "method": "GET",
+        "path": "/api/prs/48",
+        "direction": "proxy-to-browser",
+        "event": "finish",
+        "bytes": 488853,
+        "writes": 8,
+        "paused": 8,
+        "drains": 8,
+        "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee",
+        "status": 200,
+        "pendingBytes": 0,
+        "finished": true
+      },
+      "browserTerminal": "loadingFinished",
+      "browserBytes": 488853,
+      "browserSha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee",
+      "matchesRecordedDirectSha256": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/demo/prs/48/rerun",
+      "declared": 488853,
+      "upstreamEnd": {
+        "ms": 1665.7,
+        "method": "POST",
+        "path": "/api/demo/prs/48/rerun",
+        "direction": "backend-to-proxy",
+        "event": "end",
+        "bytes": 488853,
+        "chunks": 8,
+        "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee",
+        "complete": true
+      },
+      "downstreamFinish": {
+        "ms": 1666.3,
+        "method": "POST",
+        "path": "/api/demo/prs/48/rerun",
+        "direction": "proxy-to-browser",
+        "event": "finish",
+        "bytes": 488853,
+        "writes": 8,
+        "paused": 8,
+        "drains": 8,
+        "sha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee",
+        "status": 200,
+        "pendingBytes": 0,
+        "finished": true
+      },
+      "browserTerminal": "loadingFinished",
+      "browserBytes": 488853,
+      "browserSha256": "b2d09ee4c9f087ee3538ec2e0083048ffdf65eb34d8e441b17a0c5cd74133dee",
+      "matchesRecordedDirectSha256": true
+    }
+  ],
+  "verified": true,
+  "finishedAt": "2026-12-01T22:36:31.976Z",
+  "elapsedMs": 4976.9,
+  "counts": {
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "not_run": 0
+  }
+}

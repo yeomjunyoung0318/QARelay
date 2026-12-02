@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "prNumber": 43,
+  "headSha": "2222222222222222222222222222222222222222",
+  "checkId": "checkout-flow",
+  "attempt": 1,
+  "sequence": 1,
+  "status": "passed",
+  "observedAt": "2026-01-12T10:11:00Z",
+  "id": "ev-pr43-checkout-passed",
+  "kind": "check_result",
+  "executed": true,
+  "message": "합성 PR 43에서 결제 완료 후 키보드 이동 검사가 통과했다."
+}

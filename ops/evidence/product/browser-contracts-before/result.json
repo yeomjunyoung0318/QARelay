@@ -1,0 +1,164 @@
+{
+  "productSha": "359c52e28bd0517da9d6130b5ca06a4a3acdbefe",
+  "startedAt": "2026-12-02T06:45:25.928Z",
+  "finishedAt": "2026-12-02T06:45:36.534Z",
+  "environment": {
+    "platform": "Win32NT",
+    "windows": "10.0.26200",
+    "node": "v26.13.1",
+    "python": "Python 3.12.10",
+    "powershell": "7.7.0"
+  },
+  "command": "node tests/e2e/run_product.mjs --suite product --target 359c52e28bd0517da9d6130b5ca06a4a3acdbefe --output <new-folder>",
+  "counts": {
+    "passed": 17,
+    "failed": 0,
+    "skipped": 2,
+    "not_run": 0
+  },
+  "skippedCases": [
+    {
+      "id": "record-start",
+      "reason": "--record 생략"
+    },
+    {
+      "id": "record-playback",
+      "reason": "--record 생략"
+    }
+  ],
+  "checkedResponses": {
+    "checked": 33,
+    "shapes": {
+      "PrList": 1,
+      "Board": 5,
+      "Handoff": 4,
+      "Evidence": 22,
+      "SummaryOutput": 1
+    },
+    "failures": []
+  },
+  "firstBrowserScreen": {
+    "shape": "CheckOverview",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/prs",
+        "requestMs": 180.6,
+        "bytesReceived": 229,
+        "chunks": 1,
+        "status": 200,
+        "headersMs": 181.4,
+        "lastChunkMs": 181.8,
+        "terminal": "loadingFinished",
+        "terminalMs": 182,
+        "error": null,
+        "sha256": "ecb69b080ea9bac0e6472b84d35e29286d29544f3d0b78b0e449ebcc9d31c51d"
+      },
+      {
+        "method": "GET",
+        "path": "/api/prs/42?include=checks",
+        "requestMs": 182.2,
+        "bytesReceived": 1594,
+        "chunks": 1,
+        "status": 200,
+        "headersMs": 200.9,
+        "lastChunkMs": 201,
+        "terminal": "loadingFinished",
+        "terminalMs": 202.5,
+        "error": null,
+        "sha256": "1a01acc8573e01dcd889a6d12ea9baf7bab4a58a008dd8e2667e5125d570f95f"
+      }
+    ],
+    "response": {
+      "schemaVersion": 1,
+      "pr": {
+        "number": 42,
+        "title": "결제 완료 화면의 영수증 링크",
+        "headSha": "2222222222222222222222222222222222222222",
+        "requiredChecks": [
+          "unit-tests",
+          "checkout-flow"
+        ]
+      },
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "reviewState": "on_hold",
+      "checks": [
+        {
+          "checkId": "unit-tests",
+          "required": true,
+          "status": "passed",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-unit",
+          "sourceUrl": "/api/evidence/ev-unit"
+        },
+        {
+          "checkId": "checkout-flow",
+          "required": true,
+          "status": "environment_blocked",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-checkout-blocked",
+          "sourceUrl": "/api/evidence/ev-checkout-blocked"
+        },
+        {
+          "checkId": "report-format",
+          "required": false,
+          "status": "failed",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-report",
+          "sourceUrl": "/api/evidence/ev-report"
+        },
+        {
+          "checkId": "accessibility",
+          "required": false,
+          "status": "skipped",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-keyboard",
+          "sourceUrl": "/api/evidence/ev-keyboard"
+        },
+        {
+          "checkId": "browser-compat",
+          "required": false,
+          "status": "not_run",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-browser",
+          "sourceUrl": "/api/evidence/ev-browser"
+        },
+        {
+          "checkId": "visual",
+          "required": false,
+          "status": "pending",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-visual",
+          "sourceUrl": "/api/evidence/ev-visual"
+        },
+        {
+          "checkId": "coverage",
+          "required": false,
+          "status": "unknown",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-coverage",
+          "sourceUrl": "/api/evidence/ev-coverage"
+        }
+      ],
+      "historyEventIds": [
+        "event-previous-checkout",
+        "event-unit",
+        "event-checkout-blocked",
+        "event-report",
+        "event-keyboard",
+        "event-browser",
+        "event-visual",
+        "event-coverage"
+      ]
+    }
+  },
+  "traceFile": "http.jsonl",
+  "traceSha256": "de64874a912f17c0899929a501a7fdffbea43e2f5bad94a9ffbe359b4f8a4401"
+}
