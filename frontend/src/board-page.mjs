@@ -100,13 +100,17 @@ function showTarget(pr) {
   byId('board').hidden = false;
 }
 
-function showBoard(board, number, checksFirst = false) {
+function boardOverviewIds(board, number, allowOverview) {
   const overview = Object.hasOwn(board, 'historyEventIds');
-  const validHistory = overview ? checksFirst && !Object.hasOwn(board, 'history') : Array.isArray(board.history);
+  const validHistory = overview ? allowOverview && !Object.hasOwn(board, 'history') : Array.isArray(board.history);
   if (board.pr?.number !== number || !Array.isArray(board.checks) || !validHistory) {
     throw new Error('선택한 PR의 보드 응답을 확인할 수 없습니다.');
   }
-  const baseline = overview ? overviewEventIds(board.historyEventIds) : board;
+  return overview ? overviewEventIds(board.historyEventIds) : undefined;
+}
+
+function showBoard(board, number, checksFirst = false) {
+  const baseline = boardOverviewIds(board, number, checksFirst) ?? board;
   showTarget(board.pr);
   if (view === 'handoff') {
     loadReport(board.pr);
@@ -186,7 +190,7 @@ async function rerunDemo() {
     const checkedAtClick = baseline === undefined;
     if (checkedAtClick) {
       status.textContent = '재실행 전 대상과 이력을 확인하는 중입니다.';
-      const previous = await requestJson(`/api/prs/${number}`, { signal });
+      const previous = await requestJson(`/api/prs/${number}?include=checks`, { signal });
       if (signal.aborted) return;
       if (previous.pr?.number !== number || !isCommitSha(previous.pr.headSha)) {
         throw new Error('조회한 보드의 PR 또는 대상 SHA를 확인할 수 없습니다.');
@@ -195,7 +199,7 @@ async function rerunDemo() {
         requireBoardRefresh(number, '대상 커밋이 변경되어 재실행 요청을 보내지 않았습니다.', interrupted);
         return;
       }
-      baseline = historyEventIds(previous);
+      baseline = boardOverviewIds(previous, number, true) ?? historyEventIds(previous);
     }
     status.textContent = '로컬 데모 재실행을 요청하는 중입니다.';
     request.posted = true;
