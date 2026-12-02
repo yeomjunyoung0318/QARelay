@@ -5,6 +5,7 @@ import { observeBrowserRequests } from './board-transfer-observer.mjs';
 import { chromeResponse, firstViewContracts } from './browser-response-contracts.mjs';
 import { loadJson, roundMs } from './local-product.mjs';
 import { submitDemoRerun } from './rerun-control.mjs';
+import { checkRerunBody, matchFullBoard, rerunRequest } from './rerun-response-contract.mjs';
 
 const blocked = 'a[data-evidence-id="ev-checkout-blocked"]';
 const expectedLabels = {
@@ -38,9 +39,7 @@ export async function initialScreen(ctx, observer) {
   ctx.http?.push(chromeResponse(contract, items[1], checks));
   ctx.firstChecks = { shape: contract.shape, requestId: items[1].id, requests: requestDetails(items), response: checks.value };
   assert.deepEqual(selection.value.prs.find(pr => pr.number === 42), ctx.baseline.pr);
-  const { history, ...current } = ctx.baseline;
-  const expected = contract.shape === 'CheckOverview' ? { ...current, historyEventIds: history.map(event => event.eventId) } : ctx.baseline;
-  assert.deepEqual(checks.value, expected);
+  matchFullBoard(checks.value, ctx.baseline, contract.shape);
   await picture(ctx, 'initial');
   return rows;
 }
@@ -159,6 +158,18 @@ export async function initialReport(ctx) {
   return observed;
 }
 
+async function readProductRerun(ctx, start) {
+  const items = ctx.browserRequests.items.slice(start);
+  const contract = rerunRequest(ctx.baseline.pr.number, ctx.rerunContract, items[0]?.info.path);
+  assert.deepEqual(items.map(({ info }) => [info.method, info.path]), [['POST', contract.path]]);
+  const [item] = items;
+  const request = checkRerunBody(item.info.requestBody, ctx.baseline.pr.headSha, ctx.rerunContract);
+  const received = await ctx.browserRequests.body(item);
+  const row = { ...chromeResponse(contract, item, received), action: 'rerun', ...(request ? { request } : {}) };
+  ctx.http.push(row);
+  return row;
+}
+
 export async function firstRerun(ctx) {
   const page = ctx.browser.page;
   await page.click('#checks-nav');
@@ -180,11 +191,13 @@ export async function firstRerun(ctx) {
       sessionStorage.setItem('e2eReportClick', performance.timeOrigin + performance.now());
     }, { capture: true, once: true });
   });
+  const marker = ctx.browserRequests.items.length;
   await page.click('#rerun');
   const boardFrame = await page.waitFor(() => window.e2eBoardFrame);
   const start = await page.evaluate(() => Number(sessionStorage.getItem('e2eRerunClick')));
   ctx.timing = { n: 1, clickUtc: new Date(start).toISOString(), reviewFrameUtc: new Date(boardFrame).toISOString(),
     clickToReviewMs: roundMs(boardFrame - start) };
+  const post = await readProductRerun(ctx, marker);
   await page.click('#handoff-nav');
   const reportFrame = await page.waitFor(async () => {
     const header = [...document.querySelectorAll('#view h3')].find(item => item.innerText === '데모 요약');
@@ -195,6 +208,7 @@ export async function firstRerun(ctx) {
   const reportClick = await page.evaluate(() => Number(sessionStorage.getItem('e2eReportClick')));
   assert.ok(start > 0 && start <= boardFrame && boardFrame <= reportClick && reportClick <= reportFrame);
   const board = await ctx.stack.board();
+  matchFullBoard(post.body, board, post.shape);
   assert.equal(board.reviewState, 'reviewable');
   assert.equal(board.history.length, 9);
   assert.equal(board.pr.headSha, ctx.baseline.pr.headSha);
@@ -220,8 +234,11 @@ export async function repeatedRerun(ctx) {
   assert.ok(await page.evaluate(() => document.querySelector('a[data-evidence-id="ev-checkout-pass"]').closest('tr').innerText.includes('2차')));
   await picture(ctx, 'reviewable');
   await hold(ctx, 4500);
+  const marker = ctx.browserRequests.items.length;
   await submitDemoRerun(page);
+  const post = await readProductRerun(ctx, marker);
   const twice = await ctx.stack.board();
+  matchFullBoard(post.body, twice, post.shape);
   assert.deepEqual(twice, ctx.rerunBoard);
   await page.click('#history-nav');
   await page.waitFor(viewText, '수신 이벤트 9건');

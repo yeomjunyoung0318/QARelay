@@ -9,6 +9,7 @@ import { boardPath, checkBoard, compareProxyAndChrome, observeBrowserRequests, o
   rerunPath, targetSha } from './board-transfer-observer.mjs';
 import { measureChecksFirst } from './checks-first-screen.mjs';
 import { measureReportRerunRead } from './report-rerun-read.mjs';
+import { readRerunContract } from './rerun-response-contract.mjs';
 import { sourceDialog } from './ci-handoff-screen.mjs';
 import { command, exportProduct, loadJson, LocalProduct, roundMs, within } from './local-product.mjs';
 import { WindowsBrowser } from './windows-browser.mjs';
@@ -16,7 +17,8 @@ import { WindowsBrowser } from './windows-browser.mjs';
 const { values } = parseArgs({ options: {
   target: { type: 'string' }, baseline: { type: 'boolean', default: false },
   'trace-proxy': { type: 'boolean', default: false }, transfer: { type: 'string' }, output: { type: 'string' },
-  'checks-first': { type: 'string' }, 'report-rerun-read': { type: 'string' }, 'backend-target': { type: 'string' },
+  'checks-first': { type: 'string' }, 'report-rerun-read': { type: 'string' }, 'rerun-response': { type: 'string' },
+  'backend-target': { type: 'string' },
 } });
 assert.equal(process.platform, 'win32');
 assert.match(values.target ?? '', /^[a-f0-9]{7,40}$/);
@@ -25,9 +27,10 @@ assert.ok(mode === undefined || ['measured', 'screen'].includes(mode), '--transf
 assert.ok(!mode || (!values.baseline && !values['trace-proxy']), '전송 인수 모드가 계측 설정을 결정합니다.');
 const checksFirst = values['checks-first'];
 const reportRerunRead = values['report-rerun-read'];
-const variant = checksFirst ?? reportRerunRead;
+const rerunResponse = values['rerun-response'];
+const variant = checksFirst ?? reportRerunRead ?? rerunResponse;
 if (variant !== undefined) {
-  assert.ok(!(checksFirst && reportRerunRead));
+  assert.equal([checksFirst, reportRerunRead, rerunResponse].filter(value => value !== undefined).length, 1);
   assert.ok(['before', 'after', 'previous-server'].includes(variant));
   assert.ok(!mode && !values.baseline && !values['trace-proxy']);
 }
@@ -42,19 +45,20 @@ if (values.output) await mkdir(output);
 const scratch = await mkdtemp(join(temp, 'qa-relay-report-open-'));
 const started = performance.now();
 const result = { startedAt: new Date().toISOString(), windows: release(), reports: {} };
-let stack, browser, network, fixture, getBytes, historyStartedMs;
+let stack, browser, network, fixture, getBytes, historyStartedMs, rerunContract;
 const proxyTrace = mode === 'measured' || values['trace-proxy'];
-const expectedSteps = ['preparation', 'report49', 'report48', 'history', 'previousSource', 'rerun',
+const expectedSteps = rerunResponse ? ['preparation', 'report49', 'report48', 'checks48-and-history', 'cleanup']
+  : ['preparation', 'report49', 'report48', 'history', 'previousSource', 'rerun',
   ...(mode === 'measured' ? ['compareBytes'] : []), 'cleanup'];
-if (mode) {
-  result.mode = mode;
-  result.instrumentation = { proxyObserver: proxyTrace, chromeNetwork: mode === 'measured', backendTracing: false,
+if (mode || rerunResponse) {
+  result.mode = mode ?? 'rerun-response';
+  result.instrumentation = { proxyObserver: proxyTrace, chromeNetwork: Boolean(rerunResponse) || mode === 'measured', backendTracing: false,
     aiEnabled: false, samples: 1, automaticRetries: 0 };
   result.steps = Object.fromEntries(expectedSteps.map(name => [name, { status: 'not_run' }]));
 }
 
 async function step(name, work) {
-  if (!mode) return work();
+  if (!mode && !rerunResponse) return work();
   const start = performance.now();
   try {
     const observed = await work();
@@ -69,6 +73,7 @@ async function step(name, work) {
 async function prepare() {
   const { source, sha } = await exportProduct(repo, scratch, values.target);
   result.productSha = sha;
+  result.backendSha = sha;
   const python = command('py', ['-3', '-c', 'import sys; print(sys.executable)']);
   stack = new LocalProduct({ scratch, source, python, http: [] }, 'product');
   if (values['backend-target']) {
@@ -77,6 +82,10 @@ async function prepare() {
     const backend = await exportProduct(repo, previous, values['backend-target']);
     stack.backendSource = backend.source;
     result.backendSha = backend.sha;
+  }
+  if (variant) rerunContract = await readRerunContract(source, stack.backendSource, rerunResponse ?? 'before');
+  if (rerunResponse) {
+    assert.ok(rerunContract.frontendChecks && rerunContract.backendChecks && rerunContract.frontendConditional && rerunContract.backendConditional);
   }
   await stack.prepare();
   const configs = join(scratch, 'prs');
@@ -101,7 +110,8 @@ async function prepare() {
   result.browser = (await browser.open()).browser;
   if (mode || variant) result.environment = { node: process.version, python: command(python, ['--version']), ports: stack.ports,
     pids: { backend, frontend, chrome: browser.child.processHandle.pid }, isolatedProfile: true, freshDatabase: true };
-  if (mode !== 'screen') network = await observeBrowserRequests(browser.page, stack.origin.frontend, mode === 'measured');
+  if (mode !== 'screen') network = await observeBrowserRequests(browser.page, stack.origin.frontend,
+    mode === 'measured' || Boolean(rerunResponse), rerunResponse ? output : undefined);
 }
 
 async function openReport(number) {
@@ -128,7 +138,7 @@ async function openReport(number) {
   assert.equal(historyRows, values.baseline ? (number === 48 ? 2052 : 4) : 0);
   const path = '/api/prs/' + number + '/handoff?include=checks';
   assert.ok(requests.some(row => row.path === path));
-  if (mode === 'measured' || reportRerunRead) assert.deepEqual(items.map(({ info }) => [info.method, info.path]), [['GET', '/api/prs'], ['GET', path]]);
+  if (mode === 'measured' || reportRerunRead || rerunResponse) assert.deepEqual(items.map(({ info }) => [info.method, info.path]), [['GET', '/api/prs'], ['GET', path]]);
 }
 
 function historySample(info) {
@@ -257,7 +267,7 @@ try {
   await step('preparation', prepare);
   if (checksFirst) {
     result.checksFirst = { variant: checksFirst };
-    await measureChecksFirst(stack, browser.page, network, result.checksFirst);
+    await measureChecksFirst(stack, browser.page, network, result.checksFirst, rerunContract);
     if (checksFirst === 'after') {
       const ctx = { browser, stack, source: stack.run.source, output, baseline: await stack.board() };
       const demo = await loadJson(join(ctx.source, 'contracts/examples/demo.json'));
@@ -267,11 +277,18 @@ try {
       assert.equal(ctx.firstChecks.shape, 'CheckOverview');
       result.checksFirst.pr42 = { rows, ...ctx.firstChecks };
     }
-  } else if (reportRerunRead) {
-    result.reportRerunRead = { variant: reportRerunRead };
+  } else if (reportRerunRead || rerunResponse) {
+    result.reportRerunRead = { variant };
     for (const number of [49, 48]) {
-      await openReport(number);
-      result.reportRerunRead['pr' + number] = await measureReportRerunRead(browser.page, network, number, reportRerunRead);
+      await step('report' + number, async () => {
+        await openReport(number);
+        result.reportRerunRead['pr' + number] = await measureReportRerunRead(stack, browser.page, network, number,
+          reportRerunRead ?? 'after', rerunContract, Boolean(rerunResponse));
+      });
+    }
+    if (rerunResponse) {
+      result.checksFirst = { variant: 'after' };
+      await step('checks48-and-history', () => measureChecksFirst(stack, browser.page, network, result.checksFirst, rerunContract, true));
     }
   } else {
     for (const number of [49, 48]) await step('report' + number, () => openReport(number));
@@ -282,7 +299,7 @@ try {
 } catch (error) {
   result.error = error.message;
   // 화면의 7초 실패를 보존한 뒤 이미 보낸 요청의 종결만 관찰한다.
-  const large = network?.items.findLast(item => [boardPath, rerunPath].includes(item.info.path));
+  const large = network?.items.findLast(item => [boardPath, rerunPath].includes(item.info.path.split('?')[0]));
   if (large && !large.info.terminal) {
     if (large.info.path === boardPath) result.historyAtDeadline = historySample(large.info);
     else result.rerunAtDeadline = { ...large.info };
@@ -309,7 +326,7 @@ try {
   }
   result.verified = !result.error && !result.cleanupError;
   result.finishedAt = new Date().toISOString();
-  if (mode) {
+  if (mode || rerunResponse) {
     result.elapsedMs = roundMs(performance.now() - started);
     result.counts = Object.fromEntries(['passed', 'failed', 'skipped', 'not_run']
       .map(status => [status, Object.values(result.steps).filter(item => item.status === status).length]));

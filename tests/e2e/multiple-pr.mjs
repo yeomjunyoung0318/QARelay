@@ -7,6 +7,7 @@ import { parseArgs } from 'node:util';
 import { command, exportProduct, loadJson, LocalProduct, roundMs } from './local-product.mjs';
 import { WindowsBrowser } from './windows-browser.mjs';
 import { submitDemoRerun } from './rerun-control.mjs';
+import { readRerunContract, rerunRequest } from './rerun-response-contract.mjs';
 import { inspectViewSwitch } from './pr-view-switch.mjs';
 import { inspectFilterLink, inspectFilterReset } from './check-filter-link.mjs';
 
@@ -91,12 +92,16 @@ async function inspectPr(stack, page, demo, reran, review, capture) {
   const reportScreen = await page.evaluate(() => {
     const [basis, summary] = document.querySelectorAll('#view section');
     const facts = Object.fromEntries([...basis.querySelectorAll('dt')].map(dt => [dt.innerText, dt.nextElementSibling.textContent]));
-    const links = section => [...section.querySelectorAll('a')].map(a => a.getAttribute('href')).sort();
+    const links = (section, selector) => [...section.querySelectorAll(selector)].map(a => a.getAttribute('href')).sort();
+    const sourceLinks = 'a[data-evidence-id]';
+    const citations = links(summary, 'h4:last-of-type + ul ' + sourceLinks);
     return { number: facts['대상 PR'], sha: facts['결과 기준 SHA'], review: facts['검토 상태'],
-      sources: links(basis), citations: links(summary) };
+      sources: links(basis, sourceLinks), citations,
+      undeclared: links(summary, sourceLinks).filter(path => !citations.includes(path)) };
   });
   assert.deepEqual(reportScreen, { number: '#' + number, sha: headSha, review: reviewLabel[review],
-    sources: sourceIds.map(id => '/api/evidence/' + id), citations: report.summary.evidenceIds.map(id => '/api/evidence/' + id).sort() });
+    sources: sourceIds.map(id => '/api/evidence/' + id), citations: report.summary.evidenceIds.map(id => '/api/evidence/' + id).sort(),
+    undeclared: [] });
   for (const id of report.summary.evidenceIds) {
     assert.ok(sourceIds.includes(id));
     const source = await stack.request('/api/evidence/' + id, 'Evidence');
@@ -144,10 +149,11 @@ async function main() {
   const browser = new WindowsBrowser(multi);
   const record = { startedAt: new Date().toISOString(), platform: 'Win32NT', windows: release(), node: process.version, cases: [] };
   const posts = [];
-  let page, pr42, pr43, initial42, failed43, first42, checksQuery = '';
+  let page, pr42, pr43, initial42, failed43, first42, contract, checksQuery = '';
   const cases = [
     ['multi-start', async () => {
       Object.assign(run, await exportProduct(repo, scratch, values.target));
+      contract = await readRerunContract(run.source);
       record.targetCommit = run.sha;
       run.python = command('py', ['-3', '-c', 'import sys; print(sys.executable)']);
       record.python = command(run.python, ['--version']);
@@ -166,7 +172,7 @@ async function main() {
       page = browser.page;
       page.events.on('Network.requestWillBeSent', ({ request }) => {
         const url = new URL(request.url);
-        if (url.origin === multi.origin.frontend && request.method === 'POST') posts.push(url.pathname);
+        if (url.origin === multi.origin.frontend && request.method === 'POST') posts.push(url.pathname + url.search);
       });
       await page.send('Network.enable');
       await page.send('Page.navigate', { url: multi.origin.frontend + '/' });
@@ -209,7 +215,7 @@ async function main() {
       await rerun(page, 42);
       assert.deepEqual(await multi.board(), first42);
       assert.deepEqual(await multi.request(boardPath(43), 'Board'), failed43);
-      assert.deepEqual(posts, [43, 42, 42].map(n => '/api/demo/prs/' + n + '/rerun'));
+      assert.deepEqual(posts, [43, 42, 42].map((n, i) => rerunRequest(n, contract, posts[i]).path));
       await page.click('#pr-links a[href="/?pr=43"], #pr-links a[href^="/?pr=43&"]');
       return { pr42History: first42.history.length, browserPosts: posts,
         pr43: await inspectPr(multi, page, pr43, true, 'on_hold') };

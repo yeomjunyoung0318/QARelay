@@ -8,6 +8,7 @@ import { observeRerunPosts } from './pr-rerun-requests.mjs';
 import { displayedTab } from './pr-target-stale-tab.mjs';
 import { boardPath, openSource, publish, save } from './pr-target-state.mjs';
 import { submitDemoRerun } from './rerun-control.mjs';
+import { checkRerunBody, matchFullBoard, rerunRequest } from './rerun-response-contract.mjs';
 
 const idleMs = 1000;
 
@@ -39,11 +40,13 @@ function checkB(board, pr, cases, reran) {
   })));
 }
 
-function checkPost(post, origin, sha, status) {
+function checkPost(post, origin, sha, status, contract) {
+  const url = new URL(post.address);
+  const expected = rerunRequest(50, contract, url.pathname + url.search);
   for (const field of ['networkError', 'readError', 'continueError']) assert.equal(post[field], undefined, post[field]);
-  assert.deepEqual([post.method, post.address, post.status], ['POST', origin + '/api/demo/prs/50/rerun', status]);
-  assert.match(post.contentType ?? '', /^application\/json\b/i);
-  assert.deepEqual(JSON.parse(post.body), { expectedHeadSha: sha });
+  assert.deepEqual([post.method, post.address, post.status], ['POST', origin + expected.path, status]);
+  if (contract.frontendConditional) assert.match(post.contentType ?? '', /^application\/json\b/i);
+  checkRerunBody(post.body, sha, contract);
   assert.match(post.responseType ?? '', /^application\/json\b/i);
   if (status !== 200) {
     assert.deepEqual(Object.keys(post.response).sort(), ['error', 'schemaVersion']);
@@ -51,6 +54,7 @@ function checkPost(post, origin, sha, status) {
     assert.equal(typeof post.response.error, 'string');
     assert.ok(post.response.error.length > 0);
   }
+  return expected;
 }
 
 async function currentBoardScreen(page, sha, sourceId, review, time) {
@@ -64,8 +68,9 @@ async function currentBoardScreen(page, sha, sourceId, review, time) {
   }, sha, sourceId, review, time);
 }
 
-export async function verifyRerunGuard({ step, page, stack, prA, prB, cases, output, legacy, record }) {
+export async function verifyRerunGuard({ step, page, stack, prA, prB, cases, output, contract, record }) {
   const requests = { frontendSha: record.productSha, backendSha: record.backendSha, idleAfterFeedbackMs: idleMs, checkpoints: [] };
+  const legacy = contract?.frontendConditional && !contract.backendConditional;
   let before, trace, api;
   async function checkpoint(name) {
     requests.posts = await trace.read();
@@ -94,7 +99,7 @@ export async function verifyRerunGuard({ step, page, stack, prA, prB, cases, out
       const after = await readB(stack, cases);
       const posts = await checkpoint('after-a-feedback-and-board-read');
       assert.equal(posts.length, 1);
-      checkPost(posts[0], stack.origin.frontend, prA.headSha, status);
+      checkPost(posts[0], stack.origin.frontend, prA.headSha, status, contract);
       assert.deepEqual(after, before);
       if (!legacy) {
         assert.match(feedback.message, /대상|커밋|SHA/i);
@@ -111,7 +116,7 @@ export async function verifyRerunGuard({ step, page, stack, prA, prB, cases, out
       const screen = await currentBoardScreen(page, prB.headSha, cases.bSecond.source.id, '검토 가능', cases.bSecond.event.observedAt);
       assert.deepEqual([screen.pr, screen.url, screen.sources], ['PR #50', stack.origin.frontend + '/?pr=50',
         [cases.bFirst.source.id, cases.bSecond.source.id]]);
-      assert.deepEqual((await api(boardPath)).value, before.board);
+      matchFullBoard((await api(boardPath)).value, before.board, contract.frontendChecks && contract.backendChecks ? 'CheckOverview' : 'Board');
       assert.equal((await checkpoint('b-open-before-explicit-click')).length, 1);
       return screen;
     });
@@ -131,8 +136,8 @@ export async function verifyRerunGuard({ step, page, stack, prA, prB, cases, out
       await pause(idleMs);
       const posts = await checkpoint('after-explicit-b-click-and-original');
       assert.equal(posts.length, 2);
-      checkPost(posts[1], stack.origin.frontend, prB.headSha, 200);
-      assert.deepEqual(posts[1].response, after.board);
+      const expected = checkPost(posts[1], stack.origin.frontend, prB.headSha, 200, contract);
+      matchFullBoard(posts[1].response, after.board, expected.shape);
       return { feedback, screen, status: posts[1].status, after, original, jsonPath: raw.path };
     });
   } finally {

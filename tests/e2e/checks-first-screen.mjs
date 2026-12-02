@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { boardPath, oldSource, rerunPath, targetSha } from './board-transfer-observer.mjs';
 import { sourceDialog } from './ci-handoff-screen.mjs';
 import { loadJson } from './local-product.mjs';
+import { submitDemoRerun } from './rerun-control.mjs';
+import { boardEventIds, matchFullBoard, rerunRequest } from './rerun-response-contract.mjs';
 
 const expectedChecks = ['통과', '통과', '실패', '건너뜀'];
 const reviewedAt = '2026-01-12T11:00:00Z';
@@ -36,8 +38,8 @@ async function openChecks(stack, page, network, number, record) {
   return ids;
 }
 
-export async function measureChecksFirst(stack, page, network, record) {
-  await openChecks(stack, page, network, 49, record);
+export async function measureChecksFirst(stack, page, network, record, contract, checkHistoryRerun = false) {
+  if (!checkHistoryRerun) await openChecks(stack, page, network, 49, record);
   const ids = await openChecks(stack, page, network, 48, record);
   const event = { schemaVersion: 1, eventId: 're39-previous-sha-after-open', prNumber: 48,
     headSha: '1'.padStart(40, '0'), checkId: 'suite-0', attempt: 2, sequence: 1,
@@ -46,20 +48,18 @@ export async function measureChecksFirst(stack, page, network, record) {
   const receipt = await stack.request('/api/events', 'EventReceipt', { service: 'backend', method: 'POST', body: event, status: 201 });
   assert.deepEqual(receipt, { schemaVersion: 1, eventId: event.eventId, result: 'accepted' });
   const marker = network.items.length;
-  await page.click('#rerun');
-  const feedback = await page.waitFor(() => {
-    if (document.querySelector('#rerun').getAttribute('aria-disabled') === 'true') return false;
-    return document.querySelector('#rerun-feedback').innerText.trim();
-  });
+  const { message: feedback } = await submitDemoRerun(page);
   assert.equal(feedback, '이전 화면 이후 검사 이벤트 1건이 새로 보입니다. 현재 이력 2,053건입니다.');
   const items = network.items.slice(marker);
-  assert.deepEqual(items.map(({ info }) => [info.method, info.path]), [['POST', rerunPath]]);
+  const post = rerunRequest(48, contract, items[0]?.info.path);
+  assert.deepEqual(items.map(({ info }) => [info.method, info.path]), [['POST', post.path]]);
   assert.deepEqual(JSON.parse(items[0].info.requestBody), { expectedHeadSha: targetSha });
   const response = await network.body(items[0]);
-  assert.deepEqual(response.value.history.map(row => row.eventId), [...ids, event.eventId]);
-  assert.deepEqual(response.value.history.at(-1), event);
+  assert.deepEqual(boardEventIds(response.value, post.shape), [...ids, event.eventId]);
   assert.deepEqual([response.value.reviewState, response.value.reviewedAt], ['reviewable', reviewedAt]);
-  record.rerun = { externalEvent: event, externalReceipt: receipt, request: items[0].info.requestBody, feedback, response: response.summary };
+  record.rerun = { externalEvent: event, externalReceipt: receipt, request: items[0].info.requestBody, feedback,
+    response: response.summary, shape: post.shape, newEventIds: [event.eventId], eventIds: ids.length + 1,
+    reviewState: response.value.reviewState, reviewedAt: response.value.reviewedAt };
 
   const historyStart = network.items.length;
   await page.click('#history-nav');
@@ -68,7 +68,9 @@ export async function measureChecksFirst(stack, page, network, record) {
   const historyRequests = network.items.slice(historyStart);
   assert.deepEqual(historyRequests.map(({ info }) => [info.method, info.path]), [['GET', '/api/prs'], ['GET', boardPath]]);
   const history = await network.body(historyRequests[1]);
-  assert.deepEqual(history.value.history, response.value.history);
+  assert.deepEqual(history.value.history.at(-1), event);
+  matchFullBoard(response.value, history.value, post.shape);
+  assert.match(await page.evaluate(() => document.querySelector('#view > p').innerText), /수신 이벤트 2053건/);
   const sourceStart = network.items.length;
   await page.click(selector);
   const original = await sourceDialog(page);
@@ -79,5 +81,18 @@ export async function measureChecksFirst(stack, page, network, record) {
   assert.deepEqual(source.value, await loadJson(join(stack.evidence, oldSource + '.json')));
   assert.deepEqual([source.value.id, source.value.prNumber, source.value.headSha], [original.id, 48, original.facts.SHA]);
   record.history = { response: history.summary, previousSource: original.id, sha: original.facts.SHA,
-    sourceBytes: source.bytes.length, original: { path: source.summary.path, value: source.value } };
+    matchesRerun: true, sourceBytes: source.bytes.length, original: { ...source.summary, value: source.value } };
+  if (checkHistoryRerun) {
+    await page.key('Escape');
+    await page.waitFor(() => !document.querySelector('dialog[open]'));
+    const start = network.items.length;
+    const { message } = await submitDemoRerun(page);
+    assert.equal(message, '이전 화면 이후 새로 보이는 검사 이벤트가 없습니다. 현재 이력 2,053건입니다.');
+    const posts = network.items.slice(start);
+    assert.deepEqual(posts.map(({ info }) => [info.method, info.path]), [['POST', rerunPath]]);
+    assert.deepEqual(JSON.parse(posts[0].info.requestBody), { expectedHeadSha: targetSha });
+    const full = await network.body(posts[0]);
+    assert.deepEqual(full.value, history.value);
+    record.history.rerun = { shape: 'Board', feedback: message, newEventIds: [], response: full.summary };
+  }
 }

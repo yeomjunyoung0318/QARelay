@@ -14,14 +14,14 @@ export function firstViewContracts(schema, prNumber) {
 
 export function chromeResponse(contract, { id, info }, { value, bytes }) {
   assert.ok(typeof id === 'string' && id.length > 0);
-  assert.deepEqual([info.method, info.path, info.status, info.terminal], ['GET', contract.path, 200, 'loadingFinished']);
+  assert.deepEqual([info.method, info.path, info.status, info.terminal], [contract.method ?? 'GET', contract.path, 200, 'loadingFinished']);
   return { group: 'product', service: 'frontend', client: 'chrome', requestId: id,
     method: info.method, path: info.path, status: info.status, ms: roundMs(info.terminalMs - info.requestMs),
     bytes: bytes.length, sha256: info.sha256, shape: contract.shape, body: value };
 }
 
 export function firstBrowserResponses(trace, contracts) {
-  const rows = trace.filter(row => row.client === 'chrome');
+  const rows = trace.filter(row => row.client === 'chrome' && row.action !== 'rerun');
   assert.deepEqual(rows.map(row => [row.method, row.path, row.status, row.shape]),
     [contracts.checks, contracts.report].map(({ path, shape }) => ['GET', path, 200, shape]));
   assert.ok(rows.every(row => typeof row.requestId === 'string' && row.requestId.length > 0));
