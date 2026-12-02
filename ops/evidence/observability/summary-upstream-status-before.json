@@ -1,0 +1,114 @@
+{
+  "startedAt": "2026-12-02T05:16:59.867Z",
+  "windows": "10.0.26200",
+  "phase": "before",
+  "observations": [
+    {
+      "name": "adapter-503",
+      "traceId": "dc35506e2df8429049c30972055e146d",
+      "adapterStatus": 503,
+      "reportStatus": 200,
+      "reviewState": "on_hold",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "originals": [
+        "ev-unit",
+        "ev-checkout-blocked",
+        "ev-report",
+        "ev-keyboard",
+        "ev-browser",
+        "ev-visual",
+        "ev-coverage"
+      ],
+      "summaryMode": "unavailable",
+      "clientStatus": 2,
+      "clientAttributes": {
+        "qa.summary.mode": "unavailable"
+      },
+      "reportedUpstreamStatus": null
+    },
+    {
+      "name": "invalid-citation-200",
+      "traceId": "6161fb1498828b2d1a28d11f4ebefaf6",
+      "adapterStatus": 200,
+      "reportStatus": 200,
+      "reviewState": "on_hold",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "originals": [
+        "ev-unit",
+        "ev-checkout-blocked",
+        "ev-report",
+        "ev-keyboard",
+        "ev-browser",
+        "ev-visual",
+        "ev-coverage"
+      ],
+      "summaryMode": "unavailable",
+      "clientStatus": 2,
+      "clientAttributes": {
+        "qa.summary.mode": "unavailable"
+      },
+      "reportedUpstreamStatus": null
+    },
+    {
+      "name": "adapter-stopped",
+      "traceId": "cc4637b6d8fcfb60f603660b7800a58c",
+      "adapterStatus": null,
+      "reportStatus": 200,
+      "reviewState": "on_hold",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "originals": [
+        "ev-unit",
+        "ev-checkout-blocked",
+        "ev-report",
+        "ev-keyboard",
+        "ev-browser",
+        "ev-visual",
+        "ev-coverage"
+      ],
+      "summaryMode": "unavailable",
+      "clientStatus": 2,
+      "clientAttributes": {
+        "qa.summary.mode": "unavailable"
+      },
+      "reportedUpstreamStatus": null
+    },
+    {
+      "name": "demo-recovered",
+      "traceId": "ff18d7c2dee58c8f618bbf1d25dc84cf",
+      "adapterStatus": 200,
+      "reportStatus": 200,
+      "reviewState": "on_hold",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "originals": [
+        "ev-unit",
+        "ev-checkout-blocked",
+        "ev-report",
+        "ev-keyboard",
+        "ev-browser",
+        "ev-visual",
+        "ev-coverage"
+      ],
+      "summaryMode": "demo",
+      "clientStatus": 1,
+      "clientAttributes": {
+        "qa.summary.mode": "demo"
+      },
+      "reportedUpstreamStatus": null
+    }
+  ],
+  "product": "c043bcdd199c83f1a6bc69aef84d754f967121d7",
+  "controlledRequests": [
+    [
+      "POST",
+      "/v1/summaries",
+      503
+    ],
+    [
+      "POST",
+      "/v1/summaries",
+      200
+    ]
+  ],
+  "verified": true,
+  "finishedAt": "2026-12-02T05:17:02.979Z"
+}
