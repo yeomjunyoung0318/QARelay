@@ -1,8 +1,10 @@
+import { CheckRankFormatError, isPositiveRank, reviveCheckRank } from './check-rank.mjs';
+
 export async function requestJson(path, options, reviver) {
   return (await requestJsonResponse(path, options, reviver)).value;
 }
 
-export async function requestJsonResponse(path, options, reviver) {
+export async function requestJsonResponse(path, options, reviver = reviveCheckRank) {
   let response;
   try {
     response = await fetch(path, { cache: 'no-store', ...options });
@@ -23,7 +25,8 @@ export async function requestJsonResponse(path, options, reviver) {
   let value;
   try {
     value = reviver ? JSON.parse(await response.text(), reviver) : await response.json();
-  } catch {
+  } catch (error) {
+    if (error instanceof CheckRankFormatError) throw error;
     throw new Error('서버의 JSON 응답을 읽을 수 없습니다.');
   }
   if (value?.schemaVersion !== 1) throw new Error('지원하는 v1 응답 형식을 확인할 수 없습니다.');
@@ -42,7 +45,7 @@ export function boardUrl(number, view = 'checks', { scope = 'all', status = 'all
 }
 
 function validSubmittedAttempt(headSha, checkId, attempt) {
-  return isCommitSha(headSha) && isIdentifier(checkId) && Number.isSafeInteger(attempt) && attempt > 0;
+  return isCommitSha(headSha) && isIdentifier(checkId) && isPositiveRank(attempt);
 }
 
 export function submittedHistoryUrl(pr, checkId, attempt) {
@@ -55,9 +58,9 @@ export function readSubmittedAttempt(params, prNumber) {
   // 불완전한 주소에서 다른 시도를 보여 주지 않도록 전체 이력(undefined)과 잘못된 대상(null)을 구분한다.
   if (!keys.some(key => params.has(key))) return undefined;
   const headSha = params.get('headSha'), checkId = params.get('checkId');
-  const attempt = Number(params.get('attempt'));
+  const attempt = params.get('attempt');
   if (['pr', ...keys].some(key => params.getAll(key).length !== 1) || params.get('pr') !== String(prNumber) ||
-      params.get('attempt') !== String(attempt) || !validSubmittedAttempt(headSha, checkId, attempt)) return null;
+      !validSubmittedAttempt(headSha, checkId, attempt)) return null;
   return { headSha, checkId, attempt };
 }
 

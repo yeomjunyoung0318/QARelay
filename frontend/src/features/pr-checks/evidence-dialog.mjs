@@ -1,4 +1,5 @@
 import { evidencePath, isCommitSha, isIdentifier, requestJson } from '../../api.mjs';
+import { positiveIntegerText } from '../../check-rank.mjs';
 import { checkBadge, checkStates, commitSha, element, facts, formatUtc } from '../../presentation.mjs';
 import { isReviewedAt } from '../../reviewed-at.mjs';
 
@@ -6,19 +7,7 @@ const evidenceKinds = new Map([['check_result', '개별 검사'], ['workflow_res
 const evidenceIntegerFields = ['prNumber', 'attempt', 'sequence'];
 
 function reviveEvidenceInteger(key, value, context) {
-  if (!evidenceIntegerFields.includes(key)) return value;
-  if (typeof value !== 'number') return null;
-  const source = context?.source;
-  if (!source) return Number.isSafeInteger(value) && value > 0 ? String(value) : null;
-  if (/^[1-9]\d*$/.test(source)) return source;
-
-  // 소수·지수 표기에서는 마지막 유효 숫자가 소수점 오른쪽에 남는지 원문에서 확인한다.
-  const [coefficient, exponent = '0'] = source.toLowerCase().split('e');
-  const [whole, fraction = ''] = coefficient.split('.');
-  const digits = whole + fraction;
-  const decimalPoint = Math.max(0, whole.length + Number(exponent));
-  if (whole.startsWith('-') || !/[1-9]/.test(digits) || /[1-9]/.test(digits.slice(decimalPoint))) return null;
-  return Number.isSafeInteger(value) ? String(value) : source;
+  return evidenceIntegerFields.includes(key) ? positiveIntegerText(value, context, { keepNotation: true }) : value;
 }
 
 export function enableEvidenceDialog(dialog) {

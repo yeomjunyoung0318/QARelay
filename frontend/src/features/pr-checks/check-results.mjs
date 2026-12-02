@@ -1,4 +1,5 @@
 import { submittedHistoryUrl } from '../../api.mjs';
+import { isPositiveRank } from '../../check-rank.mjs';
 import { checkBadge, checkReasons, checkStates, element, evidenceLink, viewTitle } from '../../presentation.mjs';
 
 const checkScopes = new Map([['required', '필수만'], ['optional', '선택만']]);
@@ -69,7 +70,7 @@ export function createCheckTable(label, checks = [], pr) {
 
 export function checkRowLabels(row) {
   const recordedWithoutSource = row.evidenceId === null && row.sourceUrl === null && row.reason !== 'missing_event' &&
-    Number.isSafeInteger(row.attempt) && row.attempt > 0;
+    isPositiveRank(row.attempt);
   return {
     scope: row.required ? '필수' : '선택',
     reason: row.reason === 'observed' ? '' : (checkReasons.get(row.reason) ?? '사유 미확인'),
