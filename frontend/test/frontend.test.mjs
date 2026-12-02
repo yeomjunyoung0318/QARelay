@@ -126,6 +126,19 @@ test('요약 미제공일 때도 Handoff에 비 AI 메타데이터와 원본이 
   }
 });
 
+test('합성 백엔드는 두 POST 경로의 잘못된 조건과 다른 SHA를 거절하고 이전 보드를 유지', async () => {
+  const board = await (await fetch(origin + '/api/prs/42')).json();
+  for (const query of ['', '?include=checks']) {
+    for (const [body, status] of [['[]', 400], ['{', 400], [JSON.stringify({ expectedHeadSha: 'f'.repeat(40) }), 412]]) {
+      const result = await fetch(origin + '/api/demo/prs/42/rerun' + query, { method: 'POST',
+        headers: { 'Content-Type': 'application/json' }, body });
+      assert.equal(result.status, status);
+      assert.equal((await result.json()).schemaVersion, 1);
+    }
+  }
+  assert.deepEqual(await (await fetch(origin + '/api/prs/42')).json(), board);
+});
+
 test('직접 호출자의 본문 생략·빈 JSON 객체 POST와 반복 조회 호환', async () => {
   const rerun = options => fetch(origin + '/api/demo/prs/42/rerun', { method: 'POST', ...options }).then(r => r.json());
   const first = await rerun();
@@ -135,6 +148,21 @@ test('직접 호출자의 본문 생략·빈 JSON 객체 POST와 반복 조회 �
   assert.deepEqual(await rerun(), first);
   assert.deepEqual(await rerun({ headers: { 'Content-Type': 'application/json' }, body: '{}' }), first);
   assert.deepEqual(await (await fetch(origin + '/api/prs/42')).json(), first);
+});
+
+test('조건부 POST는 include=checks 한 개에만 수집 후 검사 개요를 반환', async () => {
+  const { prs } = await (await fetch(origin + '/api/prs')).json();
+  const { number, headSha } = prs[0];
+  const request = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ expectedHeadSha: headSha }) };
+  const path = origin + '/api/demo/prs/' + number + '/rerun';
+  const overview = await (await fetch(path + '?include=checks', request)).json();
+  const full = await (await fetch(path, request)).json();
+  const { history, ...current } = full;
+  assert.equal(history.length, 9);
+  assert.deepEqual(overview, { ...current, historyEventIds: history.map(event => event.eventId) });
+  for (const query of ['?include=other', '?include=checks&include=checks']) {
+    assert.deepEqual(await (await fetch(path + query, request)).json(), full);
+  }
 });
 
 test('일반 API 프록시가 경로·쿼리·UTF-8 JSON POST 본문과 상류 상태를 전달한다', async t => {

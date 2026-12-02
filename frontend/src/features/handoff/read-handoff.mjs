@@ -1,6 +1,5 @@
-import { isCommitSha, isIdentifier, requestJson, requestJsonResponse, verifiedEvidencePath } from '../../api.mjs';
-import { isPositiveRank } from '../../check-rank.mjs';
-import { checkReasons, checkStates } from '../../presentation.mjs';
+import { hasExactFields, isCommitSha, requestJson, requestJsonResponse, verifiedEvidencePath } from '../../api.mjs';
+import { validCheckRow } from '../../check-row.mjs';
 import { isReviewedAt } from '../../reviewed-at.mjs';
 
 export async function readHandoff(pr, signal) {
@@ -43,21 +42,6 @@ function validReportChecks(details) {
       !report.unverified.every(id => scope.has(id))) return false;
   if (!report.evidence.every(source => hasExactFields(source, ['id', 'sourceUrl']))) return false;
   return checks.every(validCheckRow);
-}
-
-function validCheckRow(check) {
-  if (!hasExactFields(check, ['checkId', 'required', 'status', 'reason', 'attempt', 'evidenceId', 'sourceUrl']) ||
-      !isIdentifier(check.checkId) || typeof check.required !== 'boolean' ||
-      !checkStates.has(check.status) || !checkReasons.has(check.reason)) return false;
-  if (check.attempt !== null && !isPositiveRank(check.attempt)) return false;
-  if (check.status === 'passed' || check.status === 'failed') {
-    return check.reason === 'observed' && check.attempt !== null && check.evidenceId !== null;
-  }
-  return true;
-}
-
-function hasExactFields(record, fields) {
-  return Object.keys(record).length === fields.length && fields.every(field => Object.hasOwn(record, field));
 }
 
 function sameChecksAndSources(checks, report) {

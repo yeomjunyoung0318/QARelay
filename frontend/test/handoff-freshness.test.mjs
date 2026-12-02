@@ -68,10 +68,11 @@ async function serve(req, res) {
       body = req.url.endsWith('?include=checks') && !scenario.legacy ?
         { schemaVersion: 1, report: scenario.report, checks: scenario.board.checks } : scenario.report;
     }
-  } else if (req.url === '/api/demo/prs/' + initial.pr.number + '/rerun' && req.method === 'POST') {
+  } else if (req.url === '/api/demo/prs/' + initial.pr.number + '/rerun?include=checks' && req.method === 'POST') {
     counts.rerun++;
     status = scenario.rerunStatus ?? 200;
-    body = status === 412 ? { schemaVersion: 1, error: '대상 커밋 변경' } : scenario.board;
+    body = status === 412 ? { schemaVersion: 1, error: '대상 커밋 변경' } :
+      (scenario.legacy ? scenario.board : checkOverviewFixture(scenario.board));
   } else {
     status = 404;
     body = { schemaVersion: 1, error: '합성 자료 없음' };

@@ -92,7 +92,7 @@ test('Windows Chrome 검사별 재실행 이력', async t => {
   const upstream = createServer(async (req, res) => {
     requests.push(req.method + ' ' + req.url);
     let body = req.method === 'GET' && resources.get(req.url);
-    if (req.method === 'POST' && req.url === '/api/demo/prs/42/rerun') {
+    if (req.method === 'POST' && req.url === '/api/demo/prs/42/rerun?include=checks') {
       const chunks = [];
       for await (const chunk of req) chunks.push(chunk);
       posts.push({ type: req.headers['content-type'], body: Buffer.concat(chunks).toString('utf8') });

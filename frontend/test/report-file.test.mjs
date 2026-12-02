@@ -85,7 +85,7 @@ test('Windows Chrome에서 화면에 표시한 인수인계 보고서 저장', a
     } else if (req.method === 'GET' && fixture.submission && req.url === '/api/evidence/' + fixture.submission.id) {
       status = fixture.submissionStatus ?? 200;
       value = status === 200 ? fixture.submission : { schemaVersion: 1, error: '합성 원본을 읽을 수 없습니다.' };
-    } else if (req.method === 'POST' && req.url === '/api/demo/prs/42/rerun') value = fixture.board;
+    } else if (req.method === 'POST' && req.url === '/api/demo/prs/42/rerun?include=checks') value = checkOverviewFixture(fixture.board);
     else { status = 404; value = { schemaVersion: 1, error: '합성 경로 없음' }; }
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify(value));
@@ -351,7 +351,7 @@ test('Windows Chrome에서 화면에 표시한 인수인계 보고서 저장', a
     await page.waitFor(() => document.querySelector('#view')?.innerText.includes('보고서 조회 실패'));
     assert.ok(await page.evaluate(() => !document.querySelector('#save-report') && document.querySelector('#review-state').innerText === '판정 미확인'));
     assert.deepEqual(await readdir(directory), []);
-    assert.deepEqual(requests, [...initialRequests, 'GET ' + checksPath, 'POST /api/demo/prs/42/rerun', 'GET ' + reportPath]);
+    assert.deepEqual(requests, [...initialRequests, 'GET ' + checksPath, 'POST /api/demo/prs/42/rerun?include=checks', 'GET ' + reportPath]);
     fixture = firstReport();
     fixture.header = '2026-01-12T10:13:00Z';
     fixture.report.generatedAt = '2026-01-12T10:14:00Z';

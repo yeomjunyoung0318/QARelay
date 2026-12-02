@@ -47,7 +47,7 @@ export async function testHistoryRanks(t, { page, origin, resources, statuses, r
   const targetLink = '#view tbody a[href="' + unitTarget + '"]';
   const sourceLink = event => '#view a[data-evidence-id="' + event.evidenceId + '"]';
   const historyGets = ['GET /api/prs', 'GET ' + prPath];
-  const rerun = 'POST /api/demo/prs/42/rerun';
+  const rerun = 'POST /api/demo/prs/42/rerun?include=checks';
 
   async function visit(path, selector, apiPath) {
     const start = requests.length;

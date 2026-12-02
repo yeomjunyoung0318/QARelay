@@ -1,7 +1,9 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { text } from 'node:stream/consumers';
 import { pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
+import { hasExactFields, isCommitSha } from '../src/api.mjs';
 
 const examples = new URL('../../contracts/examples/', import.meta.url);
 const readExample = async name => JSON.parse(await readFile(new URL(name, examples), 'utf8'));
@@ -52,6 +54,18 @@ export async function readRecordedPr48Board() {
   return { raw, board: JSON.parse(raw) };
 }
 
+async function rerunStatus(request, headSha) {
+  let condition;
+  try {
+    const body = await text(request);
+    if (!body) return 200;
+    condition = JSON.parse(body);
+  } catch { return 400; }
+  if (hasExactFields(condition, [])) return 200;
+  if (!hasExactFields(condition, ['expectedHeadSha']) || !isCommitSha(condition.expectedHeadSha)) return 400;
+  return condition.expectedHeadSha === headSha ? 200 : 412;
+}
+
 export async function createFixtureBackend({ noSummary = false, missingEvidence, sampleText, requiredSkip = false } = {}) {
   const { initial, after, initialReport, afterReport } = await readFixtureRounds({ sampleText, requiredSkip });
   let rerunApplied = false;
@@ -62,14 +76,16 @@ export async function createFixtureBackend({ noSummary = false, missingEvidence,
       response.end(JSON.stringify(body));
     };
     const { pathname: path, searchParams } = new URL(request.url, 'http://127.0.0.1');
+    const include = searchParams.getAll('include');
+    const withChecks = include.length === 1 && include[0] === 'checks';
     if (request.method === 'POST' && path === `/api/demo/prs/${initial.pr.number}/rerun`) {
+      const status = await rerunStatus(request, initial.pr.headSha);
+      if (status !== 200) return send(status, { schemaVersion: 1, error: status === 412 ? '대상 커밋 변경' : '잘못된 재실행 조건' });
       rerunApplied = true;
-      return send(200, after);
+      return send(200, withChecks ? checkOverviewFixture(after) : after);
     }
     if (request.method === 'GET') {
       if (path === '/api/prs') return send(200, { schemaVersion: 1, prs: [initial.pr] });
-      const include = searchParams.getAll('include');
-      const withChecks = include.length === 1 && include[0] === 'checks';
       if (path === prPath) {
         const board = rerunApplied ? after : initial;
         return send(200, withChecks ? checkOverviewFixture(board) : board);

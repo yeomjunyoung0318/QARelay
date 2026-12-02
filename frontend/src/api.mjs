@@ -77,6 +77,11 @@ export function isIdentifier(id) {
   return typeof id === 'string' && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(id);
 }
 
+export function hasExactFields(record, fields) {
+  return record !== null && typeof record === 'object' && !Array.isArray(record) &&
+    Object.keys(record).length === fields.length && fields.every(field => Object.hasOwn(record, field));
+}
+
 export function isCommitSha(value) {
   return typeof value === 'string' && /^[0-9a-f]{40}$/.test(value);
 }

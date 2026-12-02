@@ -14,7 +14,7 @@ const samples = await readFixtureRounds();
 const number = samples.initial.pr.number;
 const boardPath = '/api/prs/' + number;
 const reportPath = boardPath + '/handoff?include=checks';
-const postPath = '/api/demo/prs/' + number + '/rerun';
+const postPath = '/api/demo/prs/' + number + '/rerun?include=checks';
 const boardGet = 'GET ' + boardPath, reportGet = 'GET ' + reportPath, rerunPost = 'POST ' + postPath;
 const overviewGet = boardGet + '?include=checks';
 const firstRequests = ['GET /api/prs', reportGet];
@@ -67,7 +67,7 @@ test('Windows Chrome에서 보고서를 직접 열고 표시된 대상으로 재
       if (fixture.boardStatus) return send(fixture.boardStatus, { schemaVersion: 1, error: '합성 보드 조회 오류' });
       return send(200, fixture.readChecks(fixture.board));
     }
-    if (req.method === 'POST' && req.url === '/api/demo/prs/' + pr + '/rerun') {
+    if (req.method === 'POST' && req.url === '/api/demo/prs/' + pr + '/rerun?include=checks') {
       const chunks = [];
       for await (const chunk of req) chunks.push(chunk);
       const raw = Buffer.concat(chunks).toString('utf8');
@@ -80,7 +80,7 @@ test('Windows Chrome에서 보고서를 직접 열고 표시된 대상으로 재
       }
       fixture.board = fixture.after;
       fixture.report = fixture.afterReport;
-      return send(200, fixture.rerunBody ?? fixture.board);
+      return send(200, fixture.rerunBody ?? fixture.readChecks(fixture.board));
     }
     if (req.method === 'GET' && req.url === '/api/evidence/' + oldSource.id) return send(200, oldSource);
     send(404, { schemaVersion: 1, error: '합성 경로 없음' });
@@ -214,10 +214,10 @@ test('Windows Chrome에서 보고서를 직접 열고 표시된 대상으로 재
     unverified: ['keyboard'], evidence: recorded.checks.map(row => ({ id: row.evidenceId, sourceUrl: row.sourceUrl })),
     summaryMode: 'unavailable', summary: null };
   for (const [shape, readChecks, expectedBytes] of [
-    ['CheckOverview', checkOverviewFixture, 38213], ['이전 Board', () => raw, 488853],
+    ['CheckOverview', checkOverviewFixture, 38213], ['이전 Board', board => board === recorded ? raw : board, 488853],
   ]) {
-    await t.test('PR 48 보고서에서 ' + shape + ' 한 건으로 2,052개 ID 대조 후 전체 Board 수신', async () => {
-      reset({ board: recorded, report: pr48Report, after: recorded, afterReport: pr48Report, readChecks, rerunBody: raw });
+    await t.test('PR 48 보고서에서 ' + shape + '의 2,052개 ID를 대조하고 다음 클릭의 기준으로 사용', async () => {
+      reset({ board: recorded, report: pr48Report, after: recorded, afterReport: pr48Report, readChecks });
       assert.equal(recorded.history.length, 2052);
       assert.equal(recorded.history.filter(event => event.headSha === recorded.pr.headSha).length, 4);
       await open();
@@ -225,7 +225,7 @@ test('Windows Chrome에서 보고서를 직접 열고 표시된 대상으로 재
       await page.key('Space');
       assert.equal((await feedback()).message, '재실행 직전 조회 이후 새로 보이는 검사 이벤트가 없습니다. 현재 이력 2,052건입니다.');
       expectPosts(recorded.pr.headSha);
-      const paths = ['/api/prs/48?include=checks', '/api/demo/prs/48/rerun', '/api/prs/48/handoff?include=checks'];
+      const paths = ['/api/prs/48?include=checks', '/api/demo/prs/48/rerun?include=checks', '/api/prs/48/handoff?include=checks'];
       assert.deepEqual(requests.slice(start), ['GET ' + paths[0], 'POST ' + paths[1], 'GET ' + paths[2]]);
       const screen = await page.evaluate(() => ({
         sizes: performance.getEntriesByType('resource').filter(entry => entry.initiatorType === 'fetch').map(entry => {
@@ -237,14 +237,13 @@ test('Windows Chrome에서 보고서를 직접 열고 표시된 대상으로 재
         sources: [...document.querySelectorAll('#view tbody a')].map(link => link.getAttribute('href')),
       }));
       assert.deepEqual(screen.sizes.map(([path]) => path), ['/api/prs', paths[2], ...paths]);
-      assert.deepEqual(screen.sizes.slice(start, start + 2), [[paths[0], expectedBytes], [paths[1], raw.length]]);
+      assert.deepEqual(screen.sizes.slice(start, start + 2), [[paths[0], expectedBytes], [paths[1], expectedBytes]]);
       assert.deepEqual(screen.target, ['PR #48', recorded.pr.headSha, '검토 가능', recorded.reviewedAt]);
       assert.deepEqual(screen.sources, recorded.checks.map(row => row.sourceUrl));
-      t.diagnostic('PR 48 ' + shape + ' 비교 GET ' + expectedBytes + 'B · 조건부 POST 응답 ' + raw.length + 'B · 현재 SHA 4건과 이전 SHA 2,048건');
+      t.diagnostic('PR 48 ' + shape + ' 비교 GET과 조건부 POST 응답 각 ' + expectedBytes + 'B · 현재 SHA 4건과 이전 SHA 2,048건');
 
       const previousShaEvent = { ...recorded.history[0], eventId: 'event-collected-for-previous-sha', sequence: 3 };
       fixture.after = { ...recorded, history: [...recorded.history, previousShaEvent] };
-      delete fixture.rerunBody;
       const secondClick = requests.length;
       await page.key('Space');
       assert.equal((await feedback()).message, '이전 화면 이후 검사 이벤트 1건이 새로 보입니다. 현재 이력 2,053건입니다.');
@@ -362,6 +361,18 @@ test('Windows Chrome에서 보고서를 직접 열고 표시된 대상으로 재
     assert.deepEqual(await page.evaluate(() => [document.querySelector('#head-sha').textContent,
       document.querySelector('#reviewed-at').dateTime, document.querySelector('#rerun-feedback a').getAttribute('href')]),
     [samples.initial.pr.headSha, samples.initial.reviewedAt, '/?pr=42&view=handoff']);
+    assert.deepEqual(requests, [...firstRequests, overviewGet, rerunPost]);
+    expectPosts(samples.initial.pr.headSha);
+  });
+
+  await t.test('재실행 응답에 이력 행과 ID가 섞이면 원래 보고서 유지, 추가 POST와 보고서 조회 0회', async () => {
+    reset({ rerunBody: { ...samples.after, historyEventIds: [] } });
+    await open();
+    await page.key('Space');
+    assert.match((await feedback()).message, /재실행 결과 미확인.*보드 응답/);
+    assert.deepEqual(await page.evaluate(() => [document.querySelector('#review-state').innerText,
+      document.querySelector('#reviewed-at').dateTime, document.querySelector('#rerun-feedback a').getAttribute('href')]),
+    ['검토 보류', samples.initial.reviewedAt, '/?pr=42&view=handoff']);
     assert.deepEqual(requests, [...firstRequests, overviewGet, rerunPost]);
     expectPosts(samples.initial.pr.headSha);
   });
