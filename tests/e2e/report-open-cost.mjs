@@ -47,7 +47,7 @@ const started = performance.now();
 const result = { startedAt: new Date().toISOString(), windows: release(), reports: {} };
 let stack, browser, network, fixture, getBytes, historyStartedMs, rerunContract;
 const proxyTrace = mode === 'measured' || values['trace-proxy'];
-const expectedSteps = rerunResponse ? ['preparation', 'report49', 'report48', 'checks48-and-history', 'cleanup']
+const expectedSteps = rerunResponse ? ['preparation', 'report49', 'report48', 'checks49-48-and-history', 'cleanup']
   : ['preparation', 'report49', 'report48', 'history', 'previousSource', 'rerun',
   ...(mode === 'measured' ? ['compareBytes'] : []), 'cleanup'];
 if (mode || rerunResponse) {
@@ -288,7 +288,7 @@ try {
     }
     if (rerunResponse) {
       result.checksFirst = { variant: 'after' };
-      await step('checks48-and-history', () => measureChecksFirst(stack, browser.page, network, result.checksFirst, rerunContract, true));
+      await step('checks49-48-and-history', () => measureChecksFirst(stack, browser.page, network, result.checksFirst, rerunContract, true));
     }
   } else {
     for (const number of [49, 48]) await step('report' + number, () => openReport(number));
