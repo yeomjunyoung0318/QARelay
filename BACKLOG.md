@@ -69,7 +69,7 @@
 
 - [ ] RE-42 PR 42에서 진행 중 다음에 도착한 통과 순번이 9007199254740993인데, 전체·제출 이력은 두 건 모두 9007199254740992로 쓰고 진행 중을 위에 표시했다. 인접한 큰 시도에서도 상위 작업 원본의 제출 이력 링크가 사라졌다. 같은 SHA에서 정확한 시도·순번으로 정렬·표시하고, 보류된 시도의 원본 한 건을 해당 주소에서 연다. [Windows 실측](ops/evidence/product/history-ranks-before.json)
 
-- [ ] RE-43 합성 PR 56의 PowerShell 검사에서 경고와 진행 메시지를 출력하자 1차 199개 통과와 2차 198개 통과·1개 실패가 보드에서 모두 미확인으로 보였다. 같은 검사를 각각 한 번 실행하여 개별 집계와 종료 코드를 반영하고, 실패 회차는 원본에서 검사한 SHA의 첫 실패 위치를 확인한다. [수집부터 원본까지 두 회차](ops/evidence/ci-to-board/diagnostic-streams-before.json)
+- [x] RE-43 Windows에서 PowerShell 경고와 안내를 출력한 PR 56의 같은 SHA를 두 번 검사했다. 1차 199개 통과는 검토 가능, 2차 198개 통과·1개 실패는 검토 보류였고 원본에 첫 실패 173행이 남았다. 한 회차에 검사 본문을 한 번 실행했다. 여러 줄로 반환한 집계 한 문서도 읽었다. [변경 전](ops/evidence/ci-to-board/diagnostic-streams-before.json) · [수집·보드·원본](ops/evidence/ci-to-board/diagnostic-streams-after.json)
 
 - [ ] RE-44 PR 42의 환경 차단이 해소된 후 공유 주소의 빈 목록에서 전체 7개 검사로 돌아가려면 범위와 상태를 각각 해제해야 했다. 현재 탭을 한 번 더 누르면 목록과 보드를 다시 GET했다. 한 번의 동작으로 받은 행 7개를 다시 보여 주고, SHA·판정·키보드 초점을 보존하며 추가 API·방문 기록 0건을 확인한다. [Windows 두 복귀 경로](ops/evidence/product/check-filter-reset-before.json)
 
