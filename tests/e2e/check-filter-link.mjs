@@ -1,98 +1,149 @@
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { mkdir, realpath } from 'node:fs/promises';
+import { join, relative } from 'node:path';
+import { observeApi } from './ci-handoff-screen.mjs';
 import { WindowsBrowser } from './windows-browser.mjs';
 
 function readFilterScreen() {
   const scope = document.querySelector('select[aria-label="검사 범위"]');
   const status = document.querySelector('select[aria-label="검사 상태"]');
-  if (!scope || !status) return null;
+  const table = document.querySelector('#view table');
+  if (!scope || !status || !table) return null;
   return { url: location.pathname + location.search, pr: document.querySelector('#pr-number').innerText,
     sha: document.querySelector('#head-sha').textContent, review: document.querySelector('#review-state').innerText,
     scope: scope.value, status: status.value, historyLength: history.length,
     rows: [...document.querySelectorAll('#view tbody tr')].map(row => [row.cells[0].firstElementChild.textContent,
-      row.cells[1].querySelector('.badge').innerText]), empty: document.querySelector('#view table').hidden };
+      row.cells[1].querySelector('.badge').innerText]), empty: table.hidden,
+    emptyMessage: table.hidden && !table.getClientRects().length ? table.parentElement.innerText.trim() : null };
 }
 
 async function selectByKeyboard(page, label, value) {
   const selector = 'select[aria-label="' + label + '"]';
-  await page.tabTo(selector);
+  const tabs = await page.tabTo(selector);
   const index = await page.evaluate((s, v) => [...document.querySelector(s).options].findIndex(o => o.value === v), selector, value);
   assert.ok(index >= 0);
-  for (const key of ['Home', ...Array(index).fill('ArrowDown')]) {
+  const keys = ['Home', ...Array(index).fill('ArrowDown')];
+  for (const key of keys) {
     for (const type of ['rawKeyDown', 'keyUp']) {
       await page.send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: key === 'Home' ? 36 : 40 });
     }
   }
   assert.equal(await page.evaluate(s => document.querySelector(s).value, selector), value);
+  return { label, value, tabs, keys };
 }
 
-function recordApi(page, origin) {
+function recordRequests(page, origin) {
   const items = [];
   const observe = ({ request }) => {
     const url = new URL(request.url);
-    if (url.origin === origin && url.pathname.startsWith('/api/')) items.push([request.method, url.pathname + url.search]);
+    if (url.origin === origin) items.push([request.method, url.pathname + url.search]);
   };
   page.events.on('Network.requestWillBeSent', observe);
   return { items, stop: () => page.events.off('Network.requestWillBeSent', observe) };
 }
 
-export async function inspectFilterLink(stack, sender, demo, phase) {
+export async function inspectFilterLink(stack, browser, demo, phase, output) {
+  const sender = browser.page;
   const origin = stack.origin.frontend;
-  await sender.waitFor(readFilterScreen);
-  const initial = await sender.evaluate(readFilterScreen);
+  await sender.waitFor(() => document.readyState === 'complete');
+  const initial = await sender.waitFor(readFilterScreen);
   assert.equal(initial.rows.length, 7);
-  const senderApi = recordApi(sender, origin);
   const dir = join(stack.dir, 'recipient');
   await mkdir(dir);
   const recipient = new WindowsBrowser({ dir });
+  const senderRequests = recordRequests(sender, origin);
+  const profiles = { senderPid: browser.child.processHandle.pid };
+  let observed;
   try {
-    await selectByKeyboard(sender, '검사 범위', 'required');
-    await selectByKeyboard(sender, '검사 상태', 'environment_blocked');
+    const keyboard = [await selectByKeyboard(sender, '검사 범위', 'required'),
+      await selectByKeyboard(sender, '검사 상태', 'environment_blocked')];
     const selected = await sender.evaluate(readFilterScreen);
     assert.deepEqual(selected.rows, [['checkout-flow', '환경 차단']]);
-    assert.deepEqual([selected.pr, selected.sha, selected.historyLength], ['PR #42', demo.pr.headSha, initial.historyLength]);
-    assert.deepEqual(senderApi.items, []);
+    assert.deepEqual([selected.pr, selected.sha, selected.review, selected.historyLength],
+      ['PR #42', demo.pr.headSha, '검토 보류', initial.historyLength]);
     const shared = new URL(selected.url, origin);
     if (phase === 'after') assert.deepEqual(['pr', 'scope', 'status'].map(k => shared.searchParams.get(k)),
       ['42', 'required', 'environment_blocked']);
     else assert.equal(shared.searchParams.has('scope') || shared.searchParams.has('status'), false);
 
-    await recipient.open();
+    if (phase === 'after') await sender.capture(join(output, 'windows-sender-selected.png'));
+    const filterRequests = senderRequests.items.slice();
+    assert.deepEqual(filterRequests, []);
+    const version = await recipient.open();
+    profiles.recipientPid = recipient.child.processHandle.pid;
+    assert.notEqual(profiles.senderPid, profiles.recipientPid);
+    assert.match(version.browser, /^Chrome\//);
+    profiles.senderDirectory = relative(stack.dir, await realpath(join(stack.dir, 'browser-profile')));
+    profiles.recipientDirectory = relative(stack.dir, await realpath(join(dir, 'browser-profile')));
+    assert.notEqual(profiles.senderDirectory.toLowerCase(), profiles.recipientDirectory.toLowerCase());
     const page = recipient.page;
     await page.viewport(390, 844);
-    const recipientApi = recordApi(page, origin);
-    await page.send('Network.enable');
+    const recipientRequests = recordRequests(page, origin);
+    const received = await observeApi(page, origin);
     await page.send('Page.navigate', { url: shared.href });
     const opened = await page.waitFor(readFilterScreen);
     assert.deepEqual([opened.pr, opened.sha, opened.review], ['PR #42', demo.pr.headSha, '검토 보류']);
     assert.deepEqual([opened.scope, opened.status, opened.rows], phase === 'after'
       ? [selected.scope, selected.status, selected.rows] : ['all', 'all', initial.rows]);
-    const firstRequests = recipientApi.items.splice(0);
+    assert.equal(opened.url, selected.url);
+    const firstVisit = recipientRequests.items.splice(0);
+    const { value: firstBoard } = await received('/api/prs/42');
     const event = demo.rerunEvents[0];
     const receipt = await stack.request('/api/events', 'EventReceipt', { method: 'POST', service: 'backend', body: event, status: 201 });
-    assert.equal(receipt.result, 'accepted');
+    assert.deepEqual(receipt, { schemaVersion: 1, eventId: event.eventId, result: 'accepted' });
     await page.send('Page.reload', { ignoreCache: true });
     await page.waitFor(() => document.querySelector('#review-state')?.innerText === '검토 가능');
     const reloaded = await page.waitFor(readFilterScreen);
     assert.deepEqual([reloaded.scope, reloaded.status, reloaded.rows.length, reloaded.empty], phase === 'after'
       ? ['required', 'environment_blocked', 0, true] : ['all', 'all', 7, false]);
-    assert.equal(reloaded.sha, selected.sha);
+    assert.deepEqual([reloaded.url, reloaded.pr, reloaded.sha, reloaded.review], [opened.url, opened.pr, selected.sha, '검토 가능']);
+    if (phase === 'after') {
+      assert.ok(reloaded.emptyMessage, '현재 조건의 빈 목록 안내가 표시되어야 합니다.');
+      await page.capture(join(output, 'windows-recipient-refreshed.png'), true);
+    }
+    const { value: refreshedBoard } = await received('/api/prs/42');
     const board = await stack.board();
     const checkout = board.checks.find(row => row.checkId === 'checkout-flow');
-    assert.deepEqual([checkout.status, checkout.attempt, board.reviewState, board.history.length], ['passed', 2, 'reviewable', 9]);
+    assert.deepEqual([checkout.status, checkout.attempt, checkout.evidenceId, board.reviewState, board.history.length],
+      ['passed', 2, event.evidenceId, 'reviewable', 9]);
+    assert.deepEqual(board.history, [...demo.initialEvents, event]);
+    assert.deepEqual(firstBoard.pr, demo.pr);
+    assert.equal(firstBoard.reviewState, 'on_hold');
+    const blocked = firstBoard.checks.find(row => row.checkId === checkout.checkId);
+    assert.deepEqual([blocked.required, blocked.status, blocked.evidenceId], [true, 'environment_blocked', 'ev-checkout-blocked']);
+    const { history, ...current } = board;
+    if (phase === 'after') {
+      assert.deepEqual(firstBoard.historyEventIds, demo.initialEvents.map(item => item.eventId));
+      assert.deepEqual(refreshedBoard, { ...current, historyEventIds: history.map(item => item.eventId) });
+    } else {
+      assert.deepEqual(firstBoard.history, demo.initialEvents);
+      assert.deepEqual(refreshedBoard, board);
+    }
     const boardPath = phase === 'after' ? '/api/prs/42?include=checks' : '/api/prs/42';
     const expectedRequests = [['GET', '/api/prs'], ['GET', boardPath]];
+    const isApi = ([, path]) => path.startsWith('/api/');
+    const firstRequests = firstVisit.filter(isApi);
+    const reloadRequests = recipientRequests.items.filter(isApi);
     assert.deepEqual(firstRequests, expectedRequests);
-    assert.deepEqual(recipientApi.items, expectedRequests);
-    return { phase, initialRows: initial.rows.length, selected, opened, reloaded, senderRequests: senderApi.items,
-      recipientFirstRequests: firstRequests, recipientReloadRequests: recipientApi.items,
+    assert.deepEqual(reloadRequests, expectedRequests);
+    const browserWrites = [...senderRequests.items, ...firstVisit, ...recipientRequests.items]
+      .filter(([method]) => !['GET', 'HEAD', 'OPTIONS'].includes(method));
+    assert.deepEqual(browserWrites, []);
+    recipientRequests.stop();
+    observed = { phase, origin: 'synthetic local', profiles, keyboard, sharedAddress: shared.href,
+      initialRows: initial.rows.length, initialHistoryLength: initial.historyLength,
+      selected, opened, reloaded, senderRequests: filterRequests,
+      recipientFirstRequests: firstRequests, recipientReloadRequests: reloadRequests, browserWrites,
+      recipientBoards: { opened: firstBoard, reloaded: refreshedBoard },
       externalReceipt: receipt, latestEvidence: checkout.evidenceId, historySize: board.history.length };
   } finally {
-    senderApi.stop();
+    senderRequests.stop();
     const child = recipient.child;
     try { await recipient.close(); } catch (error) {
       if (error.message !== '브라우저 연결 종료' || !child || await child.closed !== 0) throw error;
     }
+    if (child) profiles.recipientExit = await child.closed;
   }
+  assert.equal(profiles.recipientExit, 0, '수신자의 Chrome 종료 코드');
+  return observed;
 }

@@ -230,7 +230,7 @@ async function main() {
   try {
     let blockedBy;
     let selectedCases = cases;
-    if (filterMode) selectedCases = [cases[0], ['shared-filter', () => inspectFilterLink(multi, page, pr42, filterMode)]];
+    if (filterMode) selectedCases = [cases[0], ['shared-filter', () => inspectFilterLink(multi, browser, pr42, filterMode, output)]];
     if (switchMode) selectedCases = [cases[0], ...[
       ['handoff', 1440, 42, 43], ['handoff', 320, 43, 42],
       ['history', 1440, 42, 43], ['checks', 320, 43, 42],
@@ -263,7 +263,8 @@ async function main() {
     assert.match(basename(actual), /^qa-relay-prs-[a-z0-9]+$/i);
     await rm(actual, { recursive: true, maxRetries: 6, retryDelay: 250 });
     record.cases.push({ id: 'cleanup', status: cleanupErrors.length ? 'failed' : 'passed', errors: cleanupErrors,
-      browserExit: chrome ? await chrome.closed : null });
+      browserExit: chrome ? await chrome.closed : null,
+      ...(filterMode ? { releasedPorts: multi.closed ? multi.ports : null, tempRemoved: true } : {}) });
     record.counts = Object.fromEntries(['passed', 'failed', 'skipped', 'not_run'].map(status =>
       [status, record.cases.filter(item => item.status === status).length]));
     record.finishedAt = new Date().toISOString();
