@@ -411,3 +411,26 @@ Windows Chrome 158의 390px 화면에서 세 로컬 서비스를 기동해 PR 42
 ```powershell
 node tests/e2e/multiple-pr.mjs --target be05e3ff7712999401c49619e5f21709d06415be --filter-reset after
 ```
+
+## RE-46 데모 기동 안내의 PR과 보고서 판정
+
+일반 기동과 `--smoke`는 프론트 경유 `GET /api/prs`로 PR 42의 대상 SHA를 확인하고 `GET /api/prs/42/handoff`로 일반 보고서를 읽는다. 실행기는 보고서의 PR 번호와 전체 SHA를 대조하고, 그 응답의 `reviewState`와 `summaryMode`로 콘솔 한 줄을 만든다. 변경 전 제품 `1864e262bb06a05a107ca954537cc544bd9f8baa`에서 첫 조회는 새 DB에서 3,429바이트, 과거 관찰 2,048건을 더한 DB에서 491,173바이트였다. 두 GET 사이 결제 통과가 수집된 경우 콘솔은 `on_hold`, 실제 보고서는 `reviewable`이었다. [변경 전 세 사례](evidence/product/launcher-review-before.json) · [실행기](run_demo.py)
+
+기준 커밋은 `d556a9cfe5fabae7bd0b2558d9993a01753b0e10`, 집중 검사 대상은 `53ced3bca7576f95aa7369d53efba73d6c6e28fc`다. 2026-12-02 14:52:16–14:52:23 KST, Win32NT 10.0.26200 x64, PowerShell 7.7.0, Python 3.12.10에서 아래 명령을 실행했다. **집중 검사 4개 통과, 실패 0, 스킵 0, 미실행 0**이다. 각 입력은 별도 Python 프로세스에서 실행기 CLI에 전달했다. 합성 루프백 HTTP 프론트에서 19회 모두 목록 GET 1회와 보고서 GET 1회를 관찰하고, 프로세스의 표준 출력·표준 오류·종료 코드를 대조했다. [집중 검사](test_run_demo.py)
+
+```powershell
+py -3 -m unittest -v ops.test_run_demo
+```
+
+| 입력 | 횟수 | 관찰 결과 |
+| --- | ---: | --- |
+| 일반 기동, 기본 smoke, `--without-ai` 또는 `QA_AI_ENABLED=0` smoke | 4 | 같은 SHA를 쓰는 PR 43 뒤의 PR 42를 찾았다. 보고서에 맞춰 `reviewable` 또는 `on_hold`와 ‘데모 요약’ 또는 ‘요약 미제공’을 표시했다. 일반 기동에서 ‘종료는 Ctrl+C’까지 확인했고 네 프로세스 모두 종료 코드 0이었다. |
+| PR 42 누락, 보고서 PR·SHA 불일치나 누락, 짧은 SHA, 한 PR 번호의 상충하는 SHA, 잘못된 응답 형식 | 9 | 성공 안내 출력 없이 보고서 형식·대상 SHA 오류와 로그 경로를 표준 오류로 남기고 종료 코드 1을 반환했다. |
+| 판정 또는 모드가 없거나 허용된 값에 속하지 않음 | 4 | 일반 기동과 smoke에서 형식 오류로 종료했다. 4건 모두 표준 출력이 비었고 종료 코드는 1이었다. |
+| smoke에서 요청한 AI 설정과 유효한 보고서 모드가 서로 다름 | 2 | ‘요약 검증 실패’에 실제 모드와 로그 경로가 표시됐다. 두 프로세스 모두 종료 코드 1이었다. |
+
+집중 검사에서는 서비스 기동을 합성 프론트로 대체했다. 새 DB·이력이 누적된 DB·기동 중 수집의 실제 응답량과 보존 이력은 총괄의 통합 제품 인수 1회(3개 사례)에 남아 있다. 총괄은 통합 제품 커밋에서 아래 명령을 실행하고 새 파일에 결과를 보존한다. 실 CI와 실제 모델 호출은 미실행이다.
+
+```powershell
+py -3 tests/e2e/launcher-review.py --target (git rev-parse HEAD) --phase after --output ops/evidence/product/launcher-review-after.json
+```

@@ -5,6 +5,7 @@ from contextlib import ExitStack, contextmanager
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import socket
 import subprocess
@@ -17,6 +18,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL_HTTP = build_opener(ProxyHandler({}))
+DEMO_PR = 42
 
 
 def read_json(port, path, timeout=1):
@@ -116,18 +118,34 @@ def running_demo(frontend_port, backend_port, ai_port, db_path, without_ai=False
         yield children, logs
 
 
+def read_startup_status(frontend_port, logs):
+    listing = read_json(frontend_port, "/api/prs")
+    report = read_json(frontend_port, f"/api/prs/{DEMO_PR}/handoff", timeout=6)
+    invalid_report = f"보고서 형식 또는 대상 SHA를 확인할 수 없습니다. 로그 {logs}"
+    prs = listing.get("prs") if isinstance(listing, dict) else None
+    if not isinstance(prs, list) or not isinstance(report, dict):
+        raise RuntimeError(invalid_report)
+
+    target_shas = [pr.get("headSha") for pr in prs if isinstance(pr, dict) and pr.get("number") == DEMO_PR]
+    sha = report.get("headSha")
+    if (report.get("prNumber") != DEMO_PR or target_shas != [sha]
+            or not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha)):
+        raise RuntimeError(invalid_report)
+    review_state = report.get("reviewState")
+    mode = report.get("summaryMode")
+    if review_state not in ("on_hold", "reviewable") or mode not in ("demo", "unavailable"):
+        raise RuntimeError(invalid_report)
+    return review_state, mode
+
+
 def run(args):
     with running_demo(args.frontend_port, args.backend_port, args.ai_port, args.db_path, args.without_ai) as (children, logs):
-        board = read_json(args.frontend_port, "/api/prs/42")
-        report = read_json(args.frontend_port, "/api/prs/42/handoff", timeout=6)
-        mode = report.get("summaryMode")
-        if mode not in ("demo", "unavailable") or board["pr"]["headSha"] != report.get("headSha"):
-            raise RuntimeError(f"보고서 형식 또는 대상 SHA를 확인할 수 없습니다. 로그 {logs}")
+        review_state, mode = read_startup_status(args.frontend_port, logs)
         expected_mode = "unavailable" if args.without_ai else "demo"
         if args.smoke and mode != expected_mode:
             raise RuntimeError(f"요약 검증 실패: {mode}. 로그 {logs}")
         label = "데모 요약" if mode == "demo" else "요약 미제공"
-        print(f"http://127.0.0.1:{args.frontend_port}/  PR 42 · {board['reviewState']} · {label}", flush=True)
+        print(f"http://127.0.0.1:{args.frontend_port}/  PR {DEMO_PR} · {review_state} · {label}", flush=True)
         if not args.smoke:
             print("종료는 Ctrl+C", flush=True)
             while True:
@@ -135,7 +153,7 @@ def run(args):
                 check_services(children, logs)
 
 
-if __name__ == "__main__":
+def main():
     # Windows 파이프로 수집하는 한국어 실행 증빙도 UTF-8로 보존한다.
     for stream in (sys.stdout, sys.stderr):
         if not stream.isatty():
@@ -160,3 +178,7 @@ if __name__ == "__main__":
         pass
     except (OSError, RuntimeError, ValueError, KeyError) as error:
         sys.exit(str(error))
+
+
+if __name__ == "__main__":
+    main()
