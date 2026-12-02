@@ -1,0 +1,81 @@
+{
+  "codeSha": "78b7727637b5e126ef448098f7010b0c94c0a4ee",
+  "fixtureSha": "2222222222222222222222222222222222222222",
+  "environment": "Windows / Python 3.12.10",
+  "origin": "local-synthetic",
+  "path": "HTTP event POST -> board GET -> handoff GET via frontend",
+  "summaryMode": "demo",
+  "traceRequested": false,
+  "samples": 3,
+  "passed": 3,
+  "failed": 0,
+  "skipped": 0,
+  "unmeasuredLatencies": 0,
+  "latencyMs": {
+    "ackMs": {
+      "n": 3,
+      "p50": 29.824,
+      "p95": 32.321
+    },
+    "boardMs": {
+      "n": 3,
+      "p50": 55.225,
+      "p95": 102.882
+    },
+    "reportMs": {
+      "n": 3,
+      "p50": 92.823,
+      "p95": 136.241
+    }
+  },
+  "results": [
+    {
+      "traceId": "e95c967fe74f4a9b9705ae7eb762709d",
+      "attempt": 2,
+      "status": "passed",
+      "ackMs": 32.321,
+      "boardMs": 55.225,
+      "reportMs": 92.823,
+      "checks": {
+        "eventAccepted": true,
+        "latestVisible": true,
+        "reviewCorrect": true,
+        "reportHasSource": true,
+        "summaryModeCorrect": true
+      },
+      "passed": true
+    },
+    {
+      "traceId": "0d9f135ef03f4930b0f2fdbf4ca8201f",
+      "attempt": 3,
+      "status": "failed",
+      "ackMs": 29.824,
+      "boardMs": 102.882,
+      "reportMs": 136.241,
+      "checks": {
+        "eventAccepted": true,
+        "latestVisible": true,
+        "reviewCorrect": true,
+        "reportHasSource": true,
+        "summaryModeCorrect": true
+      },
+      "passed": true
+    },
+    {
+      "traceId": "dddf1427c8714366bc9d35ea0665fcd0",
+      "attempt": 4,
+      "status": "skipped",
+      "ackMs": 27.954,
+      "boardMs": 49.453,
+      "reportMs": 80.603,
+      "checks": {
+        "eventAccepted": true,
+        "latestVisible": true,
+        "reviewCorrect": true,
+        "reportHasSource": true,
+        "summaryModeCorrect": true
+      },
+      "passed": true
+    }
+  ]
+}

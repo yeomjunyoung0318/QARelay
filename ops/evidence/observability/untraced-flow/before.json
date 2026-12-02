@@ -1,0 +1,42 @@
+{
+  "productSha": "78b7727637b5e126ef448098f7010b0c94c0a4ee",
+  "measurementSha": "78b7727637b5e126ef448098f7010b0c94c0a4ee",
+  "phase": "before",
+  "windows": "10.0.26200",
+  "python": "3.12.10",
+  "startedAt": "2026-12-02T10:33:45.670987+00:00",
+  "inputSha256": "178f0e8e550ce736ad900595c52506dd867deeed3528cd79910ced16cb56b21a",
+  "traceRequested": false,
+  "samples": 3,
+  "latencyMs": {
+    "ackMs": {
+      "n": 3,
+      "p50": 29.824,
+      "p95": 32.321
+    },
+    "boardMs": {
+      "n": 3,
+      "p50": 55.225,
+      "p95": 102.882
+    },
+    "reportMs": {
+      "n": 3,
+      "p50": 92.823,
+      "p95": 136.241
+    }
+  },
+  "commandExit": {
+    "json": 1,
+    "prometheus": 1,
+    "html": 1
+  },
+  "dashboardCreated": false,
+  "error": "추적 파일 또는 디렉터리를 찾을 수 없습니다: <측정 폴더>\\traces.jsonl",
+  "finishedAt": "2026-12-02T10:33:46.234006+00:00",
+  "verification": {
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "notRun": 0
+  }
+}

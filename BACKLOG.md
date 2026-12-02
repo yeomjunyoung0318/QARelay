@@ -109,6 +109,7 @@
 
 - [ ] RE-62 PR 46의 보고서에서 필수 결제 검사 2차의 제출 이력을 열자 390px 창에 순번 120행이 모두 만들어졌고 문서 높이는 22,724px였다. 최신 다섯 행과 수신 건수를 먼저 보여 주고, 같은 시도의 과거 순번과 원본은 키보드로 펼쳐 확인할 수 있게 한다. [변경 전 화면](ops/evidence/product/long-submitted-history-before-windows/submitted-history-390.png) · [실제 HTTP·화면·순서](ops/evidence/product/long-submitted-history-before-windows/result.json)
 - [ ] RE-63 PR 42의 필수 결제 검사가 선택으로 적힌 데모 요약, 필수 2·선택 5를 1·6으로 적은 요약이 각각 일반 응답·Windows 화면·인계 파일에 실렸다. 검사별 구분과 개수를 확인해 잘못된 요약만 제외하고 같은 보고서의 판정·원본과 다음 정상 요청의 복구를 대조한다. [검사 구분](ops/evidence/product/handoff-citations/re63-before-role/result.json) · [검사 개수](ops/evidence/product/handoff-citations/re63-before-counts/result.json)
+- [ ] RE-64 추적을 켜지 않은 기본 측정에서 세 HTTP 흐름이 모두 성공했지만 JSON 요약, Prometheus 텍스트, 오프라인 HTML 비교가 없는 추적 파일을 요구해 종료 코드 1이 됐다. 이 폴더에서 성공 수와 지연을 읽게 하고, 추적으로만 알 수 있는 값은 미측정으로 둔다. [실제 측정 입력](ops/evidence/observability/untraced-flow/input/measurements.json) · [세 명령의 종료 코드](ops/evidence/observability/untraced-flow/before.json)
 
 ## 측정할 항목
 - 합성 검증 세트에서 필수 검사 스킵·미실행·이전 SHA를 잘못 통과시킨 건수 / 대상 건수

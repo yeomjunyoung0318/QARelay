@@ -195,3 +195,14 @@ py -3 -B tests/e2e/flow-interruption.py --target 03a71a603c59f218c7c10fd93f9b5d7
 $result = Join-Path ([IO.Directory]::CreateTempSubdirectory('qa-relay-flow-').FullName) 'after.json'
 py -3 -B tests/e2e/flow-interruption.py --target 0855f48fca612058e4bdccafad4a7cc11a35345a --phase after --output $result
 ```
+
+## RE-64 추적을 선택하지 않은 기본 측정 읽기
+
+Windows에서 `py -3 -B -m ops.observability.measure_flow --samples 3`을 실행했다. 세 회차 모두 수집·보드·보고서를 통해 완료됐고 시간 표본도 단계마다 3건이었다. `measurements.json`의 `traceRequested`는 false였으며 추적 파일과 디렉터리는 생성되지 않았다. 이 측정 폴더를 JSON 요약, Prometheus 텍스트 출력, HTML 비교 명령에 넣자 세 명령 모두 `traces.jsonl`을 찾다가 종료 코드 1을 반환했다. [원래 측정 파일](untraced-flow/input/measurements.json) · [세 명령의 실측](untraced-flow/before.json)
+
+추적을 선택하지 않은 측정 파일은 원래의 성공 수와 p50·p95만으로도 열 수 있어야 한다. 이때 span과 확인된 연결은 0건이며 요약 호출·오류·환경 차단 표본은 미측정이다. 추적을 요청했는데 파일을 분실했거나 읽기에 실패한 경우에는 오류를 알려야 원본 누락을 구분할 수 있다. 이전 형식의 추적 파일과 독립 추적 조회 명령도 인수에 포함한다.
+
+```powershell
+$result = Join-Path ([IO.Directory]::CreateTempSubdirectory('qa-relay-snapshot-').FullName) 'before.json'
+py -3 -B tests/e2e/untraced-snapshot.py --target 78b7727637b5e126ef448098f7010b0c94c0a4ee --phase before --output $result
+```
