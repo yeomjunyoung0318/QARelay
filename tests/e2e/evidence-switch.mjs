@@ -8,6 +8,7 @@ import { setTimeout as pause } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 import { command, exportProduct, LocalProduct } from './local-product.mjs';
 import { inspectBusySource, inspectLargeSequence } from './evidence-read-recovery.mjs';
+import { inspectHistoryRanks } from './history-ranks.mjs';
 import { WindowsBrowser } from './windows-browser.mjs';
 
 const initialId = 'ev-unit';
@@ -15,13 +16,16 @@ const nextId = 'ev-checkout-blocked';
 const link = id => '#view a[data-evidence-id="' + id + '"]';
 const { values } = parseArgs({ options: {
   target: { type: 'string' }, baseline: { type: 'boolean' }, 'busy-file': { type: 'string' },
-  'large-sequence': { type: 'string' },
+  'large-sequence': { type: 'string' }, 'history-ranks': { type: 'string' },
 } });
 assert.equal(process.platform, 'win32');
 if (values.target) assert.match(values.target, /^[a-f0-9]{7,40}$/);
 if (values['busy-file']) assert.ok(['before', 'after'].includes(values['busy-file']) && !values.baseline);
 if (values['large-sequence']) {
   assert.ok(['before', 'candidate', 'after'].includes(values['large-sequence']) && !values.baseline && !values['busy-file']);
+}
+if (values['history-ranks']) {
+  assert.ok(['before', 'after'].includes(values['history-ranks']) && !values.baseline && !values['busy-file'] && !values['large-sequence']);
 }
 
 async function delaySecondSource(stack, requests) {
@@ -97,7 +101,7 @@ try {
   await stack.prepare();
   stack.env.QA_AI_ENABLED = '0';
   await stack.start('backend');
-  if (!values['busy-file'] && !values['large-sequence']) {
+  if (!values['busy-file'] && !values['large-sequence'] && !values['history-ranks']) {
     Object.assign(result, { secondResponseDelayMs: 100, observationWindowMs: 1200, cases: [], upstream: [] });
     proxy = await delaySecondSource(stack, result.upstream);
     stack.env.QA_BACKEND_URL = 'http://127.0.0.1:' + proxy.address().port;
@@ -109,6 +113,8 @@ try {
     result.observation = await inspectBusySource(stack, browser.page, values['busy-file']);
   } else if (values['large-sequence']) {
     result.observation = await inspectLargeSequence(stack, browser.page, values['large-sequence']);
+  } else if (values['history-ranks']) {
+    result.observation = await inspectHistoryRanks(stack, browser.page, values['history-ranks']);
   } else {
     for (const [caseNumber, sameTask] of [false, true].entries()) {
       result.cases.push(await switchSource(browser.page, { caseNumber, sameTask, url: stack.origin.frontend }));

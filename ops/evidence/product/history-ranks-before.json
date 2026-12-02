@@ -1,0 +1,126 @@
+{
+  "startedAt": "2026-12-02T00:12:31.739Z",
+  "windows": "10.0.26200",
+  "productSha": "c28554c5e060608d47ca53ea05d2a37ab91eddf8",
+  "browser": "Chrome/158.0.8127.107",
+  "observation": {
+    "mode": "before",
+    "pr": 42,
+    "headSha": "2222222222222222222222222222222222222222",
+    "firstReview": "reviewable",
+    "sequenceWire": [
+      "9007199254740992",
+      "9007199254740993"
+    ],
+    "fullRows": [
+      {
+        "id": "ev-rank-seq-pending",
+        "rank": "2차 · 순번 9007199254740992",
+        "status": "진행 중"
+      },
+      {
+        "id": "ev-rank-seq-passed",
+        "rank": "2차 · 순번 9007199254740992",
+        "status": "통과"
+      }
+    ],
+    "attemptRows": [
+      {
+        "id": "ev-rank-seq-pending",
+        "rank": "2차 · 순번 9007199254740992",
+        "status": "진행 중"
+      },
+      {
+        "id": "ev-rank-seq-passed",
+        "rank": "2차 · 순번 9007199254740992",
+        "status": "통과"
+      }
+    ],
+    "selectedSequence": "2차 · 순번 9007199254740993",
+    "finalReview": "on_hold",
+    "historyCount": 12,
+    "authoritativeAttempt": {
+      "checkId": "unit-tests",
+      "required": true,
+      "status": "unknown",
+      "reason": "not_check_result",
+      "attempt": "9007199254740993",
+      "evidenceId": null,
+      "sourceUrl": null
+    },
+    "unitRows": [
+      {
+        "id": "ev-rank-attempt-earlier",
+        "rank": "9007199254740992차 · 순번 1",
+        "status": "통과"
+      },
+      {
+        "id": "ev-rank-attempt-latest",
+        "rank": "9007199254740992차 · 순번 1",
+        "status": "통과"
+      }
+    ],
+    "views": {
+      "checks": {
+        "rank": "9007199254740992차",
+        "target": null
+      },
+      "handoff": {
+        "rank": "9007199254740992차",
+        "target": null
+      }
+    },
+    "selected": null,
+    "originalGets": [
+      "/api/evidence/ev-rank-seq-passed"
+    ],
+    "browserRequests": [
+      {
+        "method": "GET",
+        "path": "/api/prs"
+      },
+      {
+        "method": "GET",
+        "path": "/api/prs/42"
+      },
+      {
+        "method": "GET",
+        "path": "/api/prs"
+      },
+      {
+        "method": "GET",
+        "path": "/api/prs/42"
+      },
+      {
+        "method": "GET",
+        "path": "/api/evidence/ev-rank-seq-passed"
+      },
+      {
+        "method": "GET",
+        "path": "/api/prs"
+      },
+      {
+        "method": "GET",
+        "path": "/api/prs/42"
+      },
+      {
+        "method": "GET",
+        "path": "/api/prs"
+      },
+      {
+        "method": "GET",
+        "path": "/api/prs/42?include=checks"
+      },
+      {
+        "method": "GET",
+        "path": "/api/prs"
+      },
+      {
+        "method": "GET",
+        "path": "/api/prs/42/handoff?include=checks"
+      }
+    ]
+  },
+  "verified": true,
+  "finishedAt": "2026-12-02T00:12:35.576Z"
+}
