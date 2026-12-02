@@ -1,6 +1,6 @@
 import { boardUrl, isCommitSha, requestJson } from './api.mjs';
 import { commitSha, element, formatUtc, reviewBadge, viewTitle } from './presentation.mjs';
-import { renderChecks } from './features/pr-checks/check-results.mjs';
+import { readCheckFilters, renderChecks } from './features/pr-checks/check-results.mjs';
 import { renderHistory } from './features/pr-checks/run-history.mjs';
 import { describeRerun, historyEventIds, overviewEventIds } from './features/pr-checks/rerun-feedback.mjs';
 import { enableEvidenceDialog } from './features/pr-checks/evidence-dialog.mjs';
@@ -10,7 +10,7 @@ import { readHandoff } from './features/handoff/read-handoff.mjs';
 const byId = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const view = ['history', 'handoff'].includes(params.get('view')) ? params.get('view') : 'checks';
-const filters = { scope: 'all', status: 'all' };
+let filters = view === 'checks' ? readCheckFilters(params) : undefined;
 let displayedPr;
 let rerunBaseline;
 let reportRequest;
@@ -114,9 +114,17 @@ function showBoard(board, number, checksFirst = false) {
     showReview(board.reviewState, board.reviewedAt);
     const panel = byId('view');
     if (view === 'history') renderHistory(panel, board, params);
-    else renderChecks(panel, board.checks, filters, board.pr);
+    else renderChecks(panel, board.checks, filters, board.pr, changeCheckFilters);
   }
   rerunBaseline = baseline;
+}
+
+function changeCheckFilters(selected) {
+  filters = selected;
+  const url = boardUrl(displayedPr.number, 'checks', filters);
+  history.replaceState(history.state, '', url);
+  const refresh = byId('rerun-feedback').querySelector('a');
+  if (refresh) refresh.href = url;
 }
 
 function showReview(state, reviewedAt) {
@@ -216,7 +224,7 @@ async function rerunDemo() {
 
 function showRerunRecovery(number, message) {
   const refresh = element('a', 'ms-2', '현재 보드 다시 조회');
-  refresh.href = boardUrl(number, view);
+  refresh.href = boardUrl(number, view, filters);
   byId('rerun-feedback').replaceChildren(message + ' ', refresh);
   return refresh;
 }

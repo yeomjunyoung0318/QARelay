@@ -1,13 +1,23 @@
 import { submittedHistoryUrl } from '../../api.mjs';
 import { checkBadge, checkReasons, checkStates, element, evidenceLink, viewTitle } from '../../presentation.mjs';
 
-export function renderChecks(container, checks, filters, pr) {
+const checkScopes = new Map([['required', '필수만'], ['optional', '선택만']]);
+
+export function readCheckFilters(params) {
+  function selection(key, choices) {
+    const values = params.getAll(key);
+    return values.length === 1 && choices.has(values[0]) ? values[0] : 'all';
+  }
+  return { scope: selection('scope', checkScopes), status: selection('status', checkStates) };
+}
+
+export function renderChecks(container, checks, filters, pr, onFilterChange) {
   const requiredCount = checks.filter(row => row.required === true).length;
   const heading = element('div', '', viewTitle('대상 커밋의 검사'),
     element('p', 'text-body-secondary small mt-1 mb-0',
       `필수 ${requiredCount}개 · 선택 ${checks.length - requiredCount}개`));
 
-  const scope = filterSelect('검사 범위', [['all', '전체 검사'], ['required', '필수만'], ['optional', '선택만']], filters.scope);
+  const scope = filterSelect('검사 범위', [['all', '전체 검사'], ...checkScopes], filters.scope);
   const status = filterSelect('검사 상태', [['all', '모든 상태'],
     ...Array.from(checkStates, ([value, [label]]) => [value, label])], filters.status);
   const controls = element('div', 'd-flex gap-2', scope, status);
@@ -16,8 +26,6 @@ export function renderChecks(container, checks, filters, pr) {
   const table = createCheckTable('현재 검사 결과');
   const empty = element('p', 'p-3 mb-0 text-body-secondary', '조건에 맞는 검사가 없습니다.');
   const redraw = () => {
-    filters.scope = scope.value;
-    filters.status = status.value;
     const visible = checks.filter(row =>
       (scope.value === 'all' || row.required === (scope.value === 'required')) &&
       (status.value === 'all' || status.value === row.status));
@@ -26,8 +34,12 @@ export function renderChecks(container, checks, filters, pr) {
     table.hidden = visible.length === 0;
     count.textContent = `검사 ${visible.length}개 표시`;
   };
-  scope.addEventListener('change', redraw);
-  status.addEventListener('change', redraw);
+  function changeFilters() {
+    redraw();
+    onFilterChange({ scope: scope.value, status: status.value });
+  }
+  scope.addEventListener('change', changeFilters);
+  status.addEventListener('change', changeFilters);
   container.replaceChildren(
     element('div', 'd-flex flex-wrap align-items-center justify-content-between gap-3 mb-3', heading, controls),
     count, element('div', 'card overflow-hidden', table, empty));
