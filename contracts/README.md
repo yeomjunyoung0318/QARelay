@@ -49,6 +49,8 @@ Windows에서 세 프로세스를 각각 루프백에 바인딩한다. 기본 �
 
 운영자는 기존 `py -3 ops/observability/trace_report.py <로컬 추적 경로> --trace-id <ID>`로 한 보고서의 수신과 요약 호출을 함께 읽는다. 시간순 목록에서 HTTP 상태가 있는 span만 `httpStatus`에 수신한 정수를 표시한다. 상태가 없던 이전 추적도 계속 열 수 있다. [PR 42에서 비교한 네 가지 호출](../ops/evidence/observability/summary-upstream-status-before.json)
 
+로컬 추적에서 PR 조회의 404와 제출 원본 조회의 404를 구분할 수 있어야 한다. 백엔드가 공개 경로에 요청을 연결하면 SERVER span의 문자열 `http.route`에 위 HTTP 표의 경로 패턴을 기록한다. 예를 들어 검사 조회는 `/api/prs/{number}`, 원본 조회는 `/api/evidence/{id}`다. 리소스가 없어도 해당 경로에 연결했다면 패턴을 알 수 있다. 일치하는 경로가 없으면 속성을 생략한다. PR 번호·원본 ID·쿼리·요청 본문은 이 값에 넣지 않는다. 운영 CLI는 해당 서버 span의 시간순 행에서 확인된 패턴만 `httpRoute`로 제공한다. 이전 기록과 기존 지연 집계는 그대로 읽는다. [Windows의 세 가지 404](../ops/evidence/observability/http-route-before.json) · [OpenTelemetry의 서버 경로 속성](https://opentelemetry.io/docs/specs/semconv/http/http-spans/)
+
 ## 이벤트와 판정
 
 - [demo.json](examples/demo.json)의 `pr`은 신뢰된 로컬 설정이다. 시작 시 `initialEvents`만 적재하고, `rerunEvents`는 사용자가 로컬 재실행을 선택할 때 적용한다. 요청에서 PR의 대상 SHA나 필수 검사 목록을 바꿀 수 없다.
