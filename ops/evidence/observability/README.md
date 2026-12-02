@@ -149,3 +149,18 @@ node tests/e2e/pr-target-change.mjs --target 36651876bd4a1ee79f7183c36d9d528f4c4
 ## RE-54 검사·보고서의 조건부 POST
 
 PR 48 보고서의 첫 재실행에서 최신 서버가 반환한 본문은 38,240바이트였고, 같은 프론트에 이전 서버를 연결했을 때는 488,853바이트였다. 두 조합에서 모든 SHA의 이력 ID 2,052개와 현재 검사 행이 실제 이력 탭의 전체 보드와 일치했다. PR 49, PR 48의 과거 이벤트 수집, PR 50 대상 변경, 기본 여정 녹화와 Windows 재현 명령도 함께 보존했다. [인수 결과와 명령](../../VERIFY.md#re-54-검사와-보고서-재실행의-http-응답과-이력) · [최신 서버의 CDP 본문 목록](re54-eef3a7d-current/result.json) · [이전 서버의 CDP 본문 목록](re54-eef3a7d-previous-backend/result.json)
+
+## RE-60 보고서 첫 행까지의 SQLite 작업
+
+Windows 11, CPython 3.12.10, SQLite 3.49.1에서 일반·상세 HTTP 보고서가 실행한 SELECT를 기록하고 같은 시험 DB의 읽기 전용 연결에서 다시 실행했다. 각 SQL 명령의 진행 콜백 간격은 1이다. 첫 행 준비는 Python의 `execute` 반환 시점, 전체는 커서를 끝까지 읽은 시점이다. 별도 HTTP 7회에는 진행 콜백을 설치하지 않았다. [실제 SQL과 측정 결과](report-query-order-before.json)
+
+| 합성 PR | 같은 SHA의 행 | 첫 행까지 호출 | 전체 호출 | 상세 HTTP p50 / p95 |
+| --- | ---: | ---: | ---: | ---: |
+| 54 | 2,052 | 30,809 | 55,423 | 19.746 / 31.814 ms |
+| 55 | 4 | 88 | 126 | 9.825 / 10.608 ms |
+
+변경 전 두 조회 계획은 수신 순서로 정렬하기 위해 임시 B-tree를 사용했다. DB는 4,096바이트 페이지 114개였다. 변경 후에도 현재 SHA에 한해 수신 순서로 한 번 읽고 전체 이력의 대상 SHA별 ID 순서·판정·원본이 일치하는지 확인한다. 이 환경의 PR 54에서 첫 행까지 호출 ≤ 7,702회, 전체 < 55,423회, PR 55에서 전체 ≤ 252회가 인수 기준이다. HTTP 표본, SQLite 페이지 수와 수집 시간은 함께 기록한다. SQLite가 정렬에 할당한 네이티브 메모리는 이 측정에서 수집하지 않았다. [SQLite의 임시 정렬 설명](https://www.sqlite.org/eqp.html#temporary_sorting_b_trees)
+
+```powershell
+py -3 -B tests/e2e/report-history-cost.py --target ee574a57d4a5041a36ebbf36d148c7bcf285d051 --sqlite-order --baseline
+```

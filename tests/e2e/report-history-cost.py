@@ -22,6 +22,7 @@ from zipfile import ZipFile
 
 from report_attempt_memory import EARLIER_ATTEMPTS, measure_current_attempts, prepare_current_attempts
 from report_history_fixture import HEAD, OLD_CHECKS, OLD_COMMITS, prepare_reports, save
+from report_query_order import measure_report_query_order
 
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLES = 7
@@ -102,7 +103,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", required=True)
     parser.add_argument("--baseline", action="store_true")
-    parser.add_argument("--current-attempts", action="store_true", help="PR 54·55의 같은 SHA 관찰과 보고서 최대 할당을 비교한다.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--current-attempts", action="store_true", help="PR 54·55의 같은 SHA 관찰과 보고서 최대 할당을 비교한다.")
+    mode.add_argument("--sqlite-order", action="store_true", help="PR 54·55의 보고서 조회 순서와 SQLite 진행 콜백 수를 측정한다.")
     args = parser.parse_args()
     assert platform.system() == "Windows" and re.fullmatch("[a-f0-9]{7,40}", args.target)
     sha = subprocess.check_output(["git", "rev-parse", "--verify", args.target + "^{commit}"], cwd=ROOT, text=True).strip()
@@ -122,7 +125,7 @@ def main():
         store = importlib.import_module("backend.src.ingest.event_store")
         originals, configs = work / "originals", work / "prs"
         shutil.copytree(work / "contracts/examples/evidence", originals)
-        if args.current_attempts:
+        if args.current_attempts or args.sqlite_order:
             prepare_current_attempts(originals, configs)
         else:
             prepare_reports(originals, configs)
@@ -133,7 +136,11 @@ def main():
             thread = Thread(target=http.serve_forever, daemon=True)
             thread.start()
             try:
-                if args.current_attempts:
+                if args.sqlite_order:
+                    baseline_path = ROOT / "ops/evidence/observability/report-query-order-before.json"
+                    before = None if args.baseline else json.loads(baseline_path.read_bytes())
+                    stats, storage = measure_report_query_order(http.server_port, service, get, SAMPLES, before)
+                elif args.current_attempts:
                     baseline_path = ROOT / "ops/evidence/observability/report-current-attempts-before.json"
                     baseline_peak = json.loads(baseline_path.read_bytes())["prs"]["54"]["reportPythonPeakBytes"]
                     limit = None if args.baseline else baseline_peak // 4
@@ -145,7 +152,10 @@ def main():
                 thread.join()
     result = dict(productSha=sha, platform=platform.platform(), python=platform.python_version(), aiEnabled=False,
                   startedAt=started_at, finishedAt=datetime.now(UTC).isoformat(), samplesPerPr=SAMPLES, prs=stats)
-    if args.current_attempts:
+    if args.sqlite_order:
+        result.update(storage=storage, olderAttemptsPerCheck=EARLIER_ATTEMPTS,
+                      verification=dict(passed=1, failed=0, skipped=0, notRun=0))
+    elif args.current_attempts:
         result.update(olderAttemptsPerCheck=EARLIER_ATTEMPTS, baselinePeakBytes=baseline_peak, maximumPeakBytes=limit)
     else:
         result.update(olderCommits=OLD_COMMITS, checksPerOlderCommit=OLD_CHECKS)
