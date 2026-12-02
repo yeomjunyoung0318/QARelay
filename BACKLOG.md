@@ -93,6 +93,8 @@
 
 - [ ] RE-54 검사 결과와 보고서에서 명시적으로 재실행하면 현재 조건부 POST 응답이 PR 48의 전체 이력 2,052~2,053행을 보낸다. 두 탭이 비교와 판정 표시에 사용하는 검사 개요를 같은 POST에서 선택하고, 구형 서버 응답·기존 전체 보드 호출·이력 탭·SHA 변경·반복 클릭의 동작을 Windows에서 대조한다. [검사 탭에서 뒤늦게 수집된 이전 SHA](ops/evidence/observability/checks-rerun-response-before/result.json) · [보고서 탭](ops/evidence/observability/report-rerun-read-after/result.json)
 
+- [ ] RE-55 PR 58의 영수증 검사에서 PowerShell 필수 모듈이 없어 본문을 시작하지 못했다. 제출 원본은 이미 본문에 들어갔다가 집계를 남기지 못한 다음 회차와 똑같이 `unknown`이었다. 진입 전 환경 차단을 구분하고, 같은 SHA에서 모듈이 준비된 뒤의 실제 통과, 첫 묶음 재전송과 이전 원본을 대조한다. [Windows 수집·보드·보고서의 세 회차](ops/evidence/ci-to-board/module-requirement-before.json)
+
 ## 측정할 항목
 - 합성 검증 세트에서 필수 검사 스킵·미실행·이전 SHA를 잘못 통과시킨 건수 / 대상 건수
 - 같은 CI 이벤트를 중복 전달했을 때 중복 반영 건수 / 이벤트 건수

@@ -1,0 +1,211 @@
+{
+  "startedAt": "2026-12-02T07:56:04.316559+00:00",
+  "finishedAt": "2026-12-02T07:56:13.880987+00:00",
+  "windows": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.10",
+  "powershell": "7.7.0",
+  "productSha": "36651876bd4a1ee79f7183c36d9d528f4c490f63",
+  "fixtureSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+  "phase": "before",
+  "pr": 58,
+  "requiredModule": "QARelayFixtureReceipt58",
+  "initialBoard": {
+    "headSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+    "review": "on_hold",
+    "history": 0,
+    "checkId": "contracts",
+    "required": true,
+    "status": "not_run",
+    "reason": "missing_event",
+    "attempt": null,
+    "evidenceId": null,
+    "sourceUrl": null
+  },
+  "missingModule": {
+    "bodyEntriesToDate": 0,
+    "collectorExit": 1,
+    "counts": null,
+    "receipt": {
+      "schemaVersion": 1,
+      "eventId": "event-f0f5a030a0be420c95c5d85a5b7b9847",
+      "result": "accepted"
+    },
+    "sourceSha256": "5b5ff336eac23e06345375f4ac4e95b741409c2df8ce792ca75857fa2d4f7055",
+    "current": {
+      "headSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+      "review": "on_hold",
+      "history": 1,
+      "checkId": "contracts",
+      "required": true,
+      "status": "unknown",
+      "reason": "observed",
+      "attempt": 1,
+      "evidenceId": "ev-f0f5a030a0be420c95c5d85a5b7b9847",
+      "sourceUrl": "/api/evidence/ev-f0f5a030a0be420c95c5d85a5b7b9847"
+    },
+    "report": {
+      "schemaVersion": 1,
+      "prNumber": 58,
+      "headSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+      "generatedAt": "2026-12-02T07:56:08.404947Z",
+      "reviewState": "on_hold",
+      "scope": [
+        "contracts"
+      ],
+      "unverified": [
+        "contracts"
+      ],
+      "evidence": [
+        {
+          "id": "ev-f0f5a030a0be420c95c5d85a5b7b9847",
+          "sourceUrl": "/api/evidence/ev-f0f5a030a0be420c95c5d85a5b7b9847"
+        }
+      ],
+      "summaryMode": "unavailable",
+      "summary": null
+    },
+    "source": {
+      "schemaVersion": 1,
+      "prNumber": 58,
+      "headSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+      "checkId": "contracts",
+      "attempt": 1,
+      "sequence": 1,
+      "status": "unknown",
+      "observedAt": "2026-12-02T07:56:07.378Z",
+      "id": "ev-f0f5a030a0be420c95c5d85a5b7b9847",
+      "kind": "check_result",
+      "executed": null,
+      "message": "개별 검사 집계가 반환되지 않았다."
+    }
+  },
+  "startedWithoutCounts": {
+    "bodyEntriesToDate": 1,
+    "collectorExit": 1,
+    "counts": null,
+    "receipt": {
+      "schemaVersion": 1,
+      "eventId": "event-03c65b39ea844840bb5ca1f896c86864",
+      "result": "accepted"
+    },
+    "sourceSha256": "c5b2d0316ec0dd4e20b27ff297b5ab2ae71b1b037957074df7bb4bc1b7d2b54b",
+    "current": {
+      "headSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+      "review": "on_hold",
+      "history": 2,
+      "checkId": "contracts",
+      "required": true,
+      "status": "unknown",
+      "reason": "observed",
+      "attempt": 2,
+      "evidenceId": "ev-03c65b39ea844840bb5ca1f896c86864",
+      "sourceUrl": "/api/evidence/ev-03c65b39ea844840bb5ca1f896c86864"
+    },
+    "report": {
+      "schemaVersion": 1,
+      "prNumber": 58,
+      "headSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+      "generatedAt": "2026-12-02T07:56:10.911020Z",
+      "reviewState": "on_hold",
+      "scope": [
+        "contracts"
+      ],
+      "unverified": [
+        "contracts"
+      ],
+      "evidence": [
+        {
+          "id": "ev-03c65b39ea844840bb5ca1f896c86864",
+          "sourceUrl": "/api/evidence/ev-03c65b39ea844840bb5ca1f896c86864"
+        }
+      ],
+      "summaryMode": "unavailable",
+      "summary": null
+    },
+    "source": {
+      "schemaVersion": 1,
+      "prNumber": 58,
+      "headSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+      "checkId": "contracts",
+      "attempt": 2,
+      "sequence": 1,
+      "status": "unknown",
+      "observedAt": "2026-12-02T07:56:09.825Z",
+      "id": "ev-03c65b39ea844840bb5ca1f896c86864",
+      "kind": "check_result",
+      "executed": null,
+      "message": "개별 검사 집계가 반환되지 않았다."
+    }
+  },
+  "restored": {
+    "bodyEntriesToDate": 2,
+    "collectorExit": 0,
+    "counts": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "receipt": {
+      "schemaVersion": 1,
+      "eventId": "event-353be3dc2b1d4603bbde930112c80704",
+      "result": "accepted"
+    },
+    "sourceSha256": "24b3dca831d1ba110bdbbbc82a26f01c6f71325de06433bad70104461a9bb4ce",
+    "current": {
+      "headSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+      "review": "reviewable",
+      "history": 3,
+      "checkId": "contracts",
+      "required": true,
+      "status": "passed",
+      "reason": "observed",
+      "attempt": 3,
+      "evidenceId": "ev-353be3dc2b1d4603bbde930112c80704",
+      "sourceUrl": "/api/evidence/ev-353be3dc2b1d4603bbde930112c80704"
+    },
+    "report": {
+      "schemaVersion": 1,
+      "prNumber": 58,
+      "headSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+      "generatedAt": "2026-12-02T07:56:12.911721Z",
+      "reviewState": "reviewable",
+      "scope": [
+        "contracts"
+      ],
+      "unverified": [],
+      "evidence": [
+        {
+          "id": "ev-353be3dc2b1d4603bbde930112c80704",
+          "sourceUrl": "/api/evidence/ev-353be3dc2b1d4603bbde930112c80704"
+        }
+      ],
+      "summaryMode": "unavailable",
+      "summary": null
+    },
+    "source": {
+      "schemaVersion": 1,
+      "prNumber": 58,
+      "headSha": "60b0fbe231a0fa3c656e596e1971575a2c2d175c",
+      "checkId": "contracts",
+      "attempt": 3,
+      "sequence": 1,
+      "status": "passed",
+      "observedAt": "2026-12-02T07:56:11.915Z",
+      "id": "ev-353be3dc2b1d4603bbde930112c80704",
+      "kind": "check_result",
+      "executed": true,
+      "message": "개별 계약 검사 1개를 실행해 통과했다."
+    }
+  },
+  "replayedFirst": {
+    "schemaVersion": 1,
+    "eventId": "event-f0f5a030a0be420c95c5d85a5b7b9847",
+    "result": "duplicate"
+  },
+  "verification": {
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "notRun": 0
+  }
+}
