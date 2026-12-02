@@ -5,13 +5,17 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { sourceDialog } from './ci-handoff-screen.mjs';
 import { command, exportProduct, LocalProduct } from './local-product.mjs';
+import { inspectSummaryLines } from './report-summary-lines.mjs';
 import { WindowsBrowser } from './windows-browser.mjs';
 
 const { values } = parseArgs({ options: {
   target: { type: 'string' }, baseline: { type: 'boolean' }, 'next-steps': { type: 'boolean' }, output: { type: 'string' },
+  'summary-lines': { type: 'string' },
 } });
 assert.equal(process.platform, 'win32');
 assert.match(values.target ?? '', /^[0-9a-f]{7,40}$/);
+const linesPhase = values['summary-lines'];
+if (linesPhase !== undefined) assert.ok(['before', 'after'].includes(linesPhase) && !values.baseline && !values['next-steps']);
 const repo = resolve('.');
 const root = await realpath(tmpdir());
 const measurements = join(repo, '.qa-relay/measurements');
@@ -60,6 +64,7 @@ try {
   assert.equal(result.items.length, 6);
   assert.deepEqual(result.items.map(item => item.links), values.baseline ? result.items.map(() => []) : expectedLinks);
   result.directLinks = result.items.reduce((n, item) => n + item.links.length, 0);
+  if (linesPhase) result.summaryLines = await inspectSummaryLines(page, stack, report, linesPhase, output);
   if (nextSteps) {
     const board = await stack.board();
     assert.equal(board.pr.headSha, report.headSha);
@@ -91,7 +96,8 @@ try {
   // 기존 화면에서는 인용 목록으로 이동해야 같은 원본을 선택할 수 있다.
   const choice = values.baseline ? 'last-of-type' : (nextSteps ? 'nth-of-type(2)' : 'first-of-type');
   const list = '#view section:last-child h4:' + choice + ' + ul';
-  const selector = list + ' a[data-evidence-id="' + chosen + '"]';
+  const origin = linesPhase ? '#view section:last-child > h3 + *' : list;
+  const selector = origin + ' a[data-evidence-id="' + chosen + '"]';
   result.tabsToSource = await page.tabTo(selector);
   await page.key('Enter');
   result.opened = await sourceDialog(page);

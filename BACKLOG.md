@@ -83,6 +83,8 @@
 
 - [ ] RE-49 PR 42의 데모 보고서에서 ‘다음 단계’ 여섯 줄에 해당 검사 원본으로 가는 링크가 0개여서 담당자는 별도 인용 목록에서 결제 원본을 다시 찾아야 했다. 다음 단계에서 해당 검사 원본을 키보드로 바로 열고, 원본이 없는 안내와 검토 판정·현재 증빙 ID 목록을 보존하는지 확인한다. [Windows 화면과 요청](ops/evidence/product/next-step-sources-before/result.json)
 
+- [ ] RE-50 PR 42의 응답·저장 파일에는 대상, 판정, 범위와 필수 검사 두 건이 다섯 줄로 나뉘지만 Windows 화면에서는 문장 사이의 모든 줄바꿈이 공백으로 바뀌었다. 데스크톱·모바일에서 원래 구분과 인용 링크를 유지하고 파일 및 네트워크 동작을 대조한다. [변경 전 화면](ops/evidence/product/summary-lines-before/summary-390.png) · [응답·화면·파일 대조](ops/evidence/product/summary-lines-before/result.json)
+
 ## 측정할 항목
 - 합성 검증 세트에서 필수 검사 스킵·미실행·이전 SHA를 잘못 통과시킨 건수 / 대상 건수
 - 같은 CI 이벤트를 중복 전달했을 때 중복 반영 건수 / 이벤트 건수
