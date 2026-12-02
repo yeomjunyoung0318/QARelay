@@ -1,4 +1,4 @@
-import { boardUrl, isCommitSha, isIdentifier, verifiedEvidencePath } from '../../api.mjs';
+import { boardUrl, isIdentifier, verifiedEvidencePath } from '../../api.mjs';
 import { commitSha, element, evidenceLink, facts, formatUtc, reviewBadge, reviewStates, viewTitle } from '../../presentation.mjs';
 import { canonicalReviewedAt } from '../../reviewed-at.mjs';
 import { createCheckTable } from '../pr-checks/check-results.mjs';
@@ -6,7 +6,7 @@ import { saveReportFile } from './save-report.mjs';
 
 const citationPattern = /\[([^\[\]]+)\]/g;
 const reviewLinePrefix = '백엔드 판정 · ';
-const targetLinePattern = /^데모 요약 · PR #([1-9]\d*) · SHA (\S+) · (\S+)$/;
+const targetLinePattern = /^데모 요약 · PR #(\S+) · SHA (\S+) · (\S+)$/;
 const checkLinePattern = /^(?:필수|선택) 검사 (\S+) · (.*)$/s;
 const demoStatusByLabel = new Map([
   ['통과', 'passed'],
@@ -118,9 +118,8 @@ function matchesReportTarget(line, report, reviewInstant) {
   const target = targetLinePattern.exec(line);
   if (!target) return true;
   const [, number, sha, time] = target;
-  const instant = canonicalReviewedAt(time);
-  if (!isCommitSha(sha) || instant === null) return true;
-  return number === String(report.prNumber) && sha === report.headSha && instant === reviewInstant;
+  return number.replace(/^0+/, '') === String(report.prNumber) && sha === report.headSha &&
+    reviewInstant !== null && canonicalReviewedAt(time) === reviewInstant;
 }
 
 function statedCheckStatus(description) {

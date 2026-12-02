@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { copyFile, mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { sourceDialog } from '../../tests/e2e/ci-handoff-screen.mjs';
+import { canonicalReviewedAt } from '../src/reviewed-at.mjs';
 
 function targetLine(number, sha, reviewedAt) {
   return `데모 요약 · PR #${number} · SHA ${sha} · ${reviewedAt}`;
@@ -19,10 +20,17 @@ export async function testReportTargetStatements(t, checkSummaryFile, { board, p
   assert.notEqual(template.generatedAt, board.reviewedAt);
   const restored = { ...recorded, summary: recorded.summary.replace(stale, current) };
 
-  const preciseBoard = { ...board, reviewedAt: '2026-01-12T10:06:00.1234Z' };
+  await t.test('대상 줄의 UTC 연도는 0001부터 시작', () => {
+    assert.equal(canonicalReviewedAt('0000-01-01T00:00:00Z'), null);
+    assert.equal(canonicalReviewedAt('0001-01-01T00:00:00Z'), '0001-01-01T00:00:00.000000Z');
+  });
+
+  const preciseSha = 'ab'.repeat(20);
+  const preciseBoard = { ...board, pr: { ...board.pr, headSha: preciseSha }, reviewedAt: '2026-01-12T10:06:00.1234Z',
+    history: board.history.map(event => event.headSha === headSha ? { ...event, headSha: preciseSha } : event) };
   const generatedAt = '2026-01-12T10:06:00.123401Z';
   const equivalentTime = '2026-01-12T10:06:00.123400Z';
-  const preciseLine = targetLine(prNumber, headSha, equivalentTime);
+  const preciseLine = targetLine(prNumber, preciseSha, equivalentTime);
   const preciseSummary = { ...restored, summary: restored.summary.replace(current, preciseLine) };
   const output = process.env.QA_SUMMARY_TARGET_CAPTURE_DIR;
   for (const [shape, options] of [
@@ -60,13 +68,22 @@ export async function testReportTargetStatements(t, checkSummaryFile, { board, p
       });
     }
 
-    const preciseOptions = { ...options, board: preciseBoard, template: { ...template, generatedAt } };
-    for (const [problem, wrong] of [
-      ['다른 PR', targetLine(prNumber + 1, headSha, equivalentTime)],
+    const preciseOptions = { ...options, board: preciseBoard, template: { ...template, headSha: preciseSha, generatedAt } };
+    for (const [problem, wrong, sections = ['summary', 'unresolved', 'nextSteps']] of [
+      ['다른 PR', targetLine(prNumber + 1, preciseSha, equivalentTime)],
       ['이전 SHA', targetLine(prNumber, priorSha, equivalentTime)],
-      ['판정 기준보다 1µs 뒤인 생성 시각', targetLine(prNumber, headSha, generatedAt)],
+      ['판정 기준보다 1µs 뒤인 생성 시각', targetLine(prNumber, preciseSha, generatedAt)],
+      ['PR 0', targetLine('0', preciseSha, equivalentTime), ['summary']],
+      ['선행 0이 붙은 다른 PR', targetLine('00043', preciseSha, equivalentTime), ['unresolved']],
+      ['42로 반올림되는 소수 PR', targetLine('42.0000000000000000001', preciseSha, equivalentTime), ['nextSteps']],
+      ['축약 SHA', targetLine(prNumber, preciseSha.slice(0, 7), equivalentTime), ['summary']],
+      ['대문자 SHA', targetLine(prNumber, preciseSha.toUpperCase(), equivalentTime), ['unresolved']],
+      ['2월 30일', targetLine(prNumber, preciseSha, '2026-02-30T10:06:00Z'), ['summary']],
+      ['일곱 자리 소수', targetLine(prNumber, preciseSha, '2026-01-12T10:06:00.1234000Z'), ['nextSteps']],
+      ['UTC 오프셋', targetLine(prNumber, preciseSha, '2026-01-12T10:06:00.123400+00:00'), ['unresolved']],
+      ['연도 0000', targetLine(prNumber, preciseSha, '0000-01-12T10:06:00Z'), ['nextSteps']],
     ]) {
-      for (const section of ['summary', 'unresolved', 'nextSteps']) {
+      for (const section of sections) {
         await t.test(shape + ' 보고서 대상 줄 · ' + section + '의 ' + problem, async () => {
           const summary = { ...preciseSummary, [section]: section === 'summary'
             ? preciseSummary.summary + '\r\n  ' + wrong + '\t' : [...preciseSummary[section], '인계 메모\n  ' + wrong + '\t'] };
@@ -75,9 +92,9 @@ export async function testReportTargetStatements(t, checkSummaryFile, { board, p
         });
       }
     }
-    await t.test(shape + ' 보고서 대상 줄 · 같은 순간을 네 자리와 여섯 자리로 반복 표기', async () => {
-      const summary = { ...preciseSummary, unresolved: [...restored.unresolved, targetLine(prNumber, headSha, preciseBoard.reviewedAt)],
-        nextSteps: [...restored.nextSteps, preciseLine] };
+    await t.test(shape + ' 보고서 대상 줄 · PR의 선행 0과 같은 순간의 네 자리·여섯 자리 소수', async () => {
+      const padded = targetLine('00042', preciseSha, preciseBoard.reviewedAt);
+      const summary = { ...preciseSummary, unresolved: [...restored.unresolved, padded], nextSteps: [...restored.nextSteps, preciseLine] };
       await checkSummaryFile(summary, true, preciseOptions);
     });
     await t.test(shape + ' 보고서 대상 줄 · 정각의 0 마이크로초 표기', async () => {
@@ -85,8 +102,10 @@ export async function testReportTargetStatements(t, checkSummaryFile, { board, p
       await checkSummaryFile({ ...restored, nextSteps: [zeroFraction] }, true, { ...options, board, template });
     });
     await t.test(shape + ' 보고서 대상 줄 · 독립된 대상 줄이 없는 이전 인계 메모', async () => {
+      const impossible = targetLine(prNumber, headSha, '2026-02-30T10:06:00Z');
       const summary = { ...recorded, summary: '이전 메모에 적힌 예시 ' + stale,
-        unresolved: [stale + ' 이후 결제 원본을 다시 읽었다.'], nextSteps: ['현재 단위 검사 원본을 확인한다. [ev-unit]'] };
+        unresolved: [stale + ' 이후 결제 원본을 다시 읽었다.', impossible + ' 표기의 날짜를 정정했다.'],
+        nextSteps: ['현재 단위 검사 원본을 확인한다. [ev-unit]'] };
       await checkSummaryFile(summary, true, { ...options, board, template });
     });
   }

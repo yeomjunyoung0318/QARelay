@@ -9,7 +9,7 @@ export function isReviewedAt(value) {
 }
 
 export function canonicalReviewedAt(value) {
-  if (!isReviewedAt(value)) return null;
+  if (!isReviewedAt(value) || value.startsWith('0000-')) return null;
   const [seconds, fraction = ''] = value.slice(0, -1).split('.');
   // Date는 밀리초까지만 보존하므로 비교할 때만 소수부를 여섯 자리로 맞춘다.
   return `${seconds}.${fraction.padEnd(6, '0')}Z`;
