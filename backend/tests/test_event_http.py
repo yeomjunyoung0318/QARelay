@@ -107,7 +107,9 @@ class EventHTTPTests(BackendProcessTest):
         self.start_backend()
         self.request("POST", "/api/events", dict(last, eventId="other-id-for-existing-slot"), status=201)
         before = self.board()
-        self.request("POST", self.rerun_url, status=409)
+        conflict = self.request("POST", self.rerun_url, status=409)
+        self.assertEqual(self.request("POST", self.rerun_url + "?include=checks",
+                                      {"expectedHeadSha": self.pr["headSha"]}, status=409), conflict)
         self.assertEqual(self.board(), before)
         self.stop_backend()
         self.entry = BACKEND / "server.py"

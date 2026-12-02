@@ -139,9 +139,12 @@ class BackendProcessTest(unittest.TestCase):
         document, stamps, _ = self.response_with_size(path, method, status, headers=headers)
         return document, stamps
 
-    def response_with_size(self, path, method="GET", status=200, *, headers=None):
+    def response_with_size(self, path, method="GET", status=200, *, headers=None, body=None):
+        if body is not None:
+            body = json.dumps(body).encode("utf-8")
+            headers = {"Content-Type": "application/json", **(headers or {})}
         with closing(HTTPConnection("127.0.0.1", self.port, timeout=5)) as connection:
-            connection.request(method, path, headers=headers or {})
+            connection.request(method, path, body, headers or {})
             with connection.getresponse() as reply:
                 raw = bytearray()
                 while chunk := reply.read1(65536):

@@ -95,15 +95,18 @@ class RerunTargetTests(BackendProcessTest):
             patch.object(relay, "collect_events", wraps=relay.collect_events) as collect,
         ):
             before = self.board()
-            for body in invalid:
-                with self.subTest(body=body):
-                    self.request("POST", self.rerun_url, body, status=400)
             prior_sha = before["history"][0]["headSha"]
-            stale = self.request("POST", self.rerun_url, {"expectedHeadSha": prior_sha}, status=412)
-            self.assertEqual(self.simultaneous_reruns(self.rerun_url, [prior_sha] * 4), [(412, stale)] * 4)
-            for body in (None, {}, valid, {"expectedHeadSha": prior_sha}):
-                self.request("POST", "/api/demo/prs/999/rerun", body, status=404)
-            self.request("POST", "/api/demo/prs/999/rerun", {"expectedHeadSha": None}, status=400)
+            for suffix in ("", "?include=checks"):
+                path = self.rerun_url + suffix
+                for body in invalid:
+                    with self.subTest(suffix=suffix, body=body):
+                        self.request("POST", path, body, status=400)
+                stale = self.request("POST", path, {"expectedHeadSha": prior_sha}, status=412)
+                self.assertEqual(self.simultaneous_reruns(path, [prior_sha] * 4), [(412, stale)] * 4)
+                missing = "/api/demo/prs/999/rerun" + suffix
+                for body in (None, {}, valid, {"expectedHeadSha": prior_sha}):
+                    self.request("POST", missing, body, status=404)
+                self.request("POST", missing, {"expectedHeadSha": None}, status=400)
             collect.assert_not_called()
             self.assertEqual(self.board(), before)
             updated = self.request("POST", self.rerun_url, valid)

@@ -48,11 +48,13 @@ class Relay:
         self.registered_demo(event["prNumber"])
         return self.collect_events([event], "event")[0]
 
-    def rerun(self, number, *, expected_head_sha=None):
+    def rerun(self, number, *, expected_head_sha=None, include_checks=False):
         demo = self.registered_demo(number)
         if expected_head_sha is not None and demo["pr"]["headSha"] != expected_head_sha:
             raise RerunTargetChanged("PR의 대상 커밋이 변경되어 재실행하지 않았습니다. 현재 보드를 확인하세요.")
         self.collect_events(demo["rerunEvents"], "demo_rerun")
+        if include_checks:
+            return self.check_overview(number)
         return self.board(number)
 
     def collect_events(self, events, source):
