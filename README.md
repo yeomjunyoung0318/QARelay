@@ -42,7 +42,7 @@ py -3 ops/run_demo.py --db-path .qa-relay/pr42-fresh.sqlite3
 3. 검증에서는 별도 수집기가 결제 2차 통과 이벤트를 보냈다. 수신자가 새로고침하자 두 필터는 유지되고 **환경 차단 1행 → 0행**, 전체 검사 이력은 **8건 → 9건**이 됐다. [RE-40 수신자 화면](docs/readme-assets/windows-recipient-refreshed.png) · [두 프로필의 실행 기록](ops/evidence/product/check-filter-link-after/result.json)
 4. 빈 목록에서 **필터 해제**에 초점을 두고 Space를 한 번 누르면 `/?pr=42`에 전체 검사 7행이 다시 보인다. 이 동작이 추가한 HTTP 요청과 방문 기록은 각각 0건이었고, 대상 SHA·검토 가능 판정·검사 이력 9건은 그대로였다. [390px 해제 전 화면](frontend/evidence/filters/empty-reset-390.png) · [해제 후 전체 검사](frontend/evidence/filters/cleared-focus-390.png)
 
-보고서를 읽을 때는 데모 요약의 증빙 ID를 눌러 원본을 연다. 키보드로는 Enter로 열고 Esc로 인용 위치에 돌아온다. [요약 인용 화면](frontend/evidence/handoff/inline-citations/unresolved-citation-320.png)
+재실행 전 PR 42의 **데모 요약**은 기준 SHA·시각, 검토 보류 판정, 검사 범위(필수 2개·선택 5개), `unit-tests` 통과, `checkout-flow` 환경 차단을 다섯 줄로 구분한다. 제품 `33443d7`에서는 요약 응답의 줄 구분이 Windows Chrome의 1440px·390px 화면과 같은 세션의 저장 파일(2,693바이트)에도 그대로 남았다. 결제 줄의 `ev-checkout-blocked`를 Enter로 선택했을 때만 원본을 한 번 조회했고, Esc를 누르자 같은 링크에 초점이 돌아왔다. [390px 요약 화면](ops/evidence/product/summary-lines-after/summary-390.png) · [응답·화면·저장 파일 대조 기록](ops/evidence/product/summary-lines-after/result.json) · [Windows 재현 명령](ops/VERIFY.md#re-50-화면과-저장-파일의-요약-줄-구분)
 
 재실행 전 PR 42의 합성 요약에 판정이 ‘검토 가능’으로 잘못 적히자, 보고서 화면과 저장 파일 모두 **요약 미제공**을 표시했다. 두 곳에서 실제 판정인 **검토 보류**, 기준 시각(10:06 UTC), 현재 원본 7개를 확인할 수 있었고, 다음 정상 응답에서 데모 요약이 다시 보였다.
 
