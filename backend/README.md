@@ -531,3 +531,27 @@ pwsh -NoProfile -File contracts/Test-Contracts.ps1
 ```
 
 집중 회귀 16개(검사 조회 신규 5개 포함), 이를 포함한 전체 백엔드 회귀 79개, 공통 계약 198개가 통과했다. 실패·스킵은 모두 0개였다. 집중 회귀에서 PR 54의 현재 SHA 관찰 2,052건으로 보고서를 만들 때 Python 최대 할당은 일반 응답 20,601바이트, 상세 응답 20,483바이트였다. 프론트·Chrome 통합은 별도 배정이며 실 CI와 실제 모델 호출은 미실행이다.
+
+## RE-41 요약이 인용한 백엔드 판정
+
+`GET /api/prs/{number}/handoff`와 상세 요청 `?include=checks`는 보드에서 계산한 `reviewState`를 로컬 요약 요청에 보낸다. 백엔드는 요약 본문·미해결 항목·다음 단계에서 바깥 공백을 제거한 줄이 `백엔드 판정 · `으로 시작하면 요청의 판정과 대조한다. `on_hold`의 정식 문구는 `백엔드 판정 · 검토 보류`, `reviewable`은 `백엔드 판정 · 검토 가능`이다. 한 줄이라도 다르면 HTTP 200 보고서의 `summaryMode`는 `unavailable`, `summary`는 `null`이 된다. 판정 줄은 생략할 수 있고 본문에 적은 일반 설명은 그대로 제공한다. [변경 전 보류 PR의 일반 보고서·화면·저장 파일 관찰](../ops/evidence/product/summary-review-statement-before.json)
+
+`src/summary_client.py`의 `request_summary`가 로컬 `POST /v1/summaries`의 응답, 입력의 증빙 ID와 판정을 `src/wire_format.py`의 `validate_summary`로 전달한다. 이 함수가 대괄호 인용과 판정 줄을 검증한다. 형식이 맞으면 줄바꿈과 공백을 포함한 원문을 보고서에 사용한다.
+
+Windows 11 빌드 26200, Python 3.12.10, SQLite 3.49.1에서 백엔드 프로세스와 루프백 요약 대역을 실행했다. PR 42의 대상 SHA는 `2222222222222222222222222222222222222222`다. 초기 보드의 기준 시각은 `2026-01-12T10:06:00Z`(검토 보류), 같은 SHA로 재실행한 뒤에는 `2026-01-12T10:10:00Z`(검토 가능)였다.
+
+| 일반·상세 보고서에 보낸 요약 | HTTP 결과 |
+| --- | --- |
+| 세 구역 중 하나에 반대 판정 줄을 넣은 12건, 맞는 판정 줄에 다른 문구를 덧붙인 4건 | 변경 전 16건 모두 데모 요약으로 노출됐다. 수정 후 16건 모두 요약 미제공이었다. 각 보고서의 PR·SHA·판정·기준 시각·현재 원본 7개가 일치했다. |
+| 판정 줄 없이 본문 중간에서 판정 문구를 언급한 4건 | 4건 모두 원문 그대로 데모 요약을 반환했다. |
+| 거절 직후 LF·CRLF, 바깥 공백과 반복된 정식 판정 줄을 보낸 4건 | 다음 요청 4건 모두 데모 요약이 복구됐다. |
+
+보고서 24건에서 요약 대역이 받은 연결·POST는 각각 24건이었다. 초기·재실행 후 보드의 원본 링크를 각각 7개씩 열어 PR 번호와 대상 SHA를 확인했다. 저장소 루트에서 판정 줄·증빙 인용·상세 보고서 회귀를 함께 실행한다.
+
+```powershell
+py -3 -m unittest discover -s backend/tests -k summary_review_statement -k citation -k detailed_handoff -v
+py -3 -m unittest discover -s backend/tests -v
+pwsh -NoProfile -File contracts/Test-Contracts.ps1
+```
+
+집중 회귀 12개를 포함해 백엔드 전체 80개와 공통 계약 198개가 통과했다. 수정 후 실패·스킵은 0개다. 이번 백엔드 검증에서 Chrome 화면과 파일 저장, 실 CI, 실제 모델 호출은 미실행이다.
