@@ -77,7 +77,9 @@
 
 - [x] RE-46 PR 42의 기동 중 결제 통과가 수집되자 콘솔과 보고서에 모두 검토 가능이 표시됐다. 새 DB 8건과 기존 이력 2,056건에서 실행기의 최초 GET은 각각 3,429·491,173바이트에서 모두 229바이트로 줄었다. 두 DB의 기존 이력은 유지됐고 독립 수집을 한 DB만 8건에서 9건이 됐다. [변경 전](ops/evidence/product/launcher-review-before.json) · [Windows 제품 검증 세 사례](ops/evidence/product/launcher-review-after.json)
 
-- [ ] RE-47 같은 PR·SHA에 실제로 존재하는 결제 환경 차단 원본을 단위 검사 통과 줄에 붙인 합성 요약이 HTTP, Windows 화면, 저장 파일에 그대로 표시됐다. 표준 검사 줄의 인용을 검사별 원본과 대조하고 이전 서버의 상세 보고서에서도 잘못된 연결을 표시하지 않는다. 정상 요약의 복구, 판정과 원본 7개의 보존을 확인한다. [변경 전 실제 응답과 다운로드](ops/evidence/product/handoff-citations/re47-before/result.json)
+- [x] RE-47 단위 검사 통과 줄에 결제 환경 차단 원본을 인용한 보고서를 두 Windows 제품 조합에서 확인했다. 잘못된 줄은 일반 응답에서 새 서버 0줄·이전 서버 1줄, 두 화면과 다운로드에서 각각 0줄이었다. 검토 보류와 현재 원본 7개가 유지됐고 다음 정상 요약이 표시됐다. [변경 전](ops/evidence/product/handoff-citations/re47-before/result.json) · [새 제품](ops/evidence/product/handoff-citations/re47-177e73d-current/result.json) · [이전 백엔드 조합](ops/evidence/product/handoff-citations/re47-177e73d-previous-backend/result.json)
+
+- [ ] RE-48 합성 PR 57에서 개별 계약 검사 3개를 모두 스킵했다는 PowerShell 집계가 있는데도 필수 행·보고서·원본에 미확인이 표시됐다. 명시적 전부 스킵을 보존하고, 같은 SHA의 다음 회차에서 실제로 3개가 통과한 결과와 첫 묶음 재전송 후의 이력 2건을 확인한다. [변경 전 Windows 수집기·보드·원본](ops/evidence/ci-to-board/explicit-skip-before.json)
 
 ## 측정할 항목
 - 합성 검증 세트에서 필수 검사 스킵·미실행·이전 SHA를 잘못 통과시킨 건수 / 대상 건수

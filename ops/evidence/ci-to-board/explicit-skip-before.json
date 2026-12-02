@@ -1,0 +1,180 @@
+{
+  "startedAt": "2026-12-02T06:11:59.125946+00:00",
+  "finishedAt": "2026-12-02T06:12:06.039939+00:00",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.10",
+  "powershell": "7.7.0",
+  "productSha": "177e73d62fd83fb3df9d11ffbe60374e52af35dd",
+  "fixtureSha": "9f631e88c1b23f627aa69caf11a4ce7b2985dedc",
+  "phase": "before",
+  "pr": 57,
+  "attempts": [
+    {
+      "attempt": 1,
+      "suite": {
+        "executedCases": [],
+        "summary": {
+          "checkId": "contracts",
+          "status": "skipped",
+          "passed": 0,
+          "failed": 0,
+          "skipped": 3
+        }
+      },
+      "collectorExit": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 3
+      },
+      "receipt": {
+        "schemaVersion": 1,
+        "eventId": "event-776aeda2b7784ebd8b40e6ad559b769e",
+        "result": "accepted"
+      },
+      "board": {
+        "headSha": "9f631e88c1b23f627aa69caf11a4ce7b2985dedc",
+        "review": "on_hold",
+        "history": 1,
+        "checkId": "contracts",
+        "required": true,
+        "status": "unknown",
+        "reason": "observed",
+        "attempt": 1,
+        "evidenceId": "ev-776aeda2b7784ebd8b40e6ad559b769e",
+        "sourceUrl": "/api/evidence/ev-776aeda2b7784ebd8b40e6ad559b769e"
+      },
+      "report": {
+        "schemaVersion": 1,
+        "prNumber": 57,
+        "headSha": "9f631e88c1b23f627aa69caf11a4ce7b2985dedc",
+        "generatedAt": "2026-12-02T06:12:03.010989Z",
+        "reviewState": "on_hold",
+        "scope": [
+          "contracts"
+        ],
+        "unverified": [
+          "contracts"
+        ],
+        "evidence": [
+          {
+            "id": "ev-776aeda2b7784ebd8b40e6ad559b769e",
+            "sourceUrl": "/api/evidence/ev-776aeda2b7784ebd8b40e6ad559b769e"
+          }
+        ],
+        "summaryMode": "unavailable",
+        "summary": null
+      },
+      "source": {
+        "schemaVersion": 1,
+        "prNumber": 57,
+        "headSha": "9f631e88c1b23f627aa69caf11a4ce7b2985dedc",
+        "checkId": "contracts",
+        "attempt": 1,
+        "sequence": 1,
+        "status": "unknown",
+        "observedAt": "2026-12-02T06:12:01.979Z",
+        "id": "ev-776aeda2b7784ebd8b40e6ad559b769e",
+        "kind": "check_result",
+        "executed": null,
+        "message": "완전한 계약 검사 결과를 확인할 수 없다."
+      }
+    },
+    {
+      "attempt": 2,
+      "suite": {
+        "summary": {
+          "checkId": "contracts",
+          "status": "passed",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        "executedCases": [
+          "version",
+          "check",
+          "state"
+        ]
+      },
+      "collectorExit": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "receipt": {
+        "schemaVersion": 1,
+        "eventId": "event-ce88bdfcacb142fd932ab89ac08d06eb",
+        "result": "accepted"
+      },
+      "board": {
+        "headSha": "9f631e88c1b23f627aa69caf11a4ce7b2985dedc",
+        "review": "reviewable",
+        "history": 2,
+        "checkId": "contracts",
+        "required": true,
+        "status": "passed",
+        "reason": "observed",
+        "attempt": 2,
+        "evidenceId": "ev-ce88bdfcacb142fd932ab89ac08d06eb",
+        "sourceUrl": "/api/evidence/ev-ce88bdfcacb142fd932ab89ac08d06eb"
+      },
+      "report": {
+        "schemaVersion": 1,
+        "prNumber": 57,
+        "headSha": "9f631e88c1b23f627aa69caf11a4ce7b2985dedc",
+        "generatedAt": "2026-12-02T06:12:05.042976Z",
+        "reviewState": "reviewable",
+        "scope": [
+          "contracts"
+        ],
+        "unverified": [],
+        "evidence": [
+          {
+            "id": "ev-ce88bdfcacb142fd932ab89ac08d06eb",
+            "sourceUrl": "/api/evidence/ev-ce88bdfcacb142fd932ab89ac08d06eb"
+          }
+        ],
+        "summaryMode": "unavailable",
+        "summary": null
+      },
+      "source": {
+        "schemaVersion": 1,
+        "prNumber": 57,
+        "headSha": "9f631e88c1b23f627aa69caf11a4ce7b2985dedc",
+        "checkId": "contracts",
+        "attempt": 2,
+        "sequence": 1,
+        "status": "passed",
+        "observedAt": "2026-12-02T06:12:04.032Z",
+        "id": "ev-ce88bdfcacb142fd932ab89ac08d06eb",
+        "kind": "check_result",
+        "executed": true,
+        "message": "개별 계약 검사 3개를 실행해 통과했다."
+      }
+    }
+  ],
+  "repeated": {
+    "schemaVersion": 1,
+    "eventId": "event-776aeda2b7784ebd8b40e6ad559b769e",
+    "result": "duplicate"
+  },
+  "final": {
+    "headSha": "9f631e88c1b23f627aa69caf11a4ce7b2985dedc",
+    "review": "reviewable",
+    "history": 2,
+    "checkId": "contracts",
+    "required": true,
+    "status": "passed",
+    "reason": "observed",
+    "attempt": 2,
+    "evidenceId": "ev-ce88bdfcacb142fd932ab89ac08d06eb",
+    "sourceUrl": "/api/evidence/ev-ce88bdfcacb142fd932ab89ac08d06eb"
+  },
+  "verification": {
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "notRun": 0
+  }
+}
