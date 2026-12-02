@@ -66,7 +66,7 @@ node --test --test-concurrency=1 frontend/test/*.test.mjs
 | 필수 결제 검사가 환경 차단됐을 때 | `checkout-flow` 1행 | 검토 보류 | [환경 차단](evidence/filters/required-blocked-320.png) |
 | 결제 검사가 통과한 뒤 새로고침 | 0행, ‘조건에 맞는 검사가 없습니다.’ | 검토 가능 | [최신 결과](evidence/filters/latest-empty-320.png) |
 
-재실행은 `CheckOverview`와 구형 `Board` 모두 같은 SHA의 조건부 POST 1회로 선택을 유지했다. 대상 변경으로 412를 받은 뒤 필터를 바꾸면 ‘현재 보드 다시 조회’도 바뀐 조건으로 열린다. 아래 PowerShell 명령은 저장소 루트에서 실행한다. 첫 줄을 지정하면 320px 캡처 두 장과 주소·요청 기록을 저장한다. [필터 회귀](test/check-filters.test.mjs)
+재실행은 `CheckOverview`와 구형 `Board` 모두 같은 SHA의 조건부 POST 1회로 선택을 유지했다. 대상 변경으로 412를 받은 뒤 필터를 바꾸면 ‘현재 보드 다시 조회’도 바뀐 조건으로 열린다. 아래 PowerShell 명령은 저장소 루트에서 실행한다. 첫 줄을 지정하면 320px 공유 주소와 390px 필터 해제의 화면 캡처, 주소·요청 기록을 저장한다. [필터 회귀](test/check-filters.test.mjs)
 
 ```powershell
 $env:QA_CHECK_FILTER_CAPTURE_DIR = Join-Path $PWD 'frontend/.qa-relay/filter-captures'
@@ -76,6 +76,20 @@ node --test --test-concurrency=1 frontend/test/*.test.mjs
 ```
 
 계약 `9cbb901`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.107에서 집중 회귀 49개와 이를 포함한 프론트 전체 회귀 181개가 통과했다. 두 실행 모두 실패·스킵·취소 0개였다. 실제 세 서비스의 두 프로필 인수는 별도 통합 검사에서 실행한다. [제품 인수 경로](../tests/e2e/check-filter-link.mjs)
+
+#### 빈 결과에서 전체 검사로 돌아가기
+
+검사가 있는 PR에서 선택한 조건에 맞는 행이 0개이면 빈 결과 안내에 **필터 해제** 버튼이 나타난다. 한 번 누르면 범위와 상태가 모두 전체로 돌아가고, 현재 보드에서 받아 둔 검사들이 같은 순서로 표시된다. 키보드 초점은 **검사 범위** 선택기로 이동하고 기존 상태 영역에는 표시된 검사 수가 갱신된다. 실제 검사 목록이 비어 있으면 안내만 표시한다.
+
+`renderChecks`는 현재 두 선택값을 함께 바꾸고 기존 `changeCheckFilters`를 한 번 호출한다. 이 경로는 현재 PR의 주소에서 `scope`와 `status`를 제거한다. 빈 결과 안내에는 The Bootstrap Authors의 Bootstrap 5.3.8 작은 테두리 버튼을 적용하며 배포 CSS와 MIT 고지를 유지한다. [공식 버튼 소스](https://github.com/twbs/bootstrap/blob/v5.3.8/scss/_buttons.scss) · [화면별 출처](../docs/frontend-design.md) · [MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
+
+직접 확인하려면 저장소 루트의 별도 PowerShell 창에서 `node frontend/test/fixture-backend.mjs`와 `node frontend/server.mjs`를 실행한다. `http://127.0.0.1:4173/?pr=42&scope=required&status=environment_blocked`에서 **로컬 데모 재실행**을 누르면 결제 검사가 통과해 표가 빈다. **필터 해제**를 클릭하거나 Tab으로 이동해 Space를 누르면 주소는 `/?pr=42`가 된다.
+
+Windows Chrome에서 390px 너비로 확인한 결과, 두 조건을 Space 한 번으로 해제하자 0행에서 7행으로 돌아왔다. 결제는 통과, 보고서 형식은 실패였고 같은 PR·SHA·검토 가능 판정과 수신 이력 9건이 유지됐다. 가로 넘침은 0px였고, 키보드 초점은 화면 안의 **검사 범위 · 전체 검사**에 표시됐다. 상태 하나 또는 범위 하나만 적용한 빈 결과도 클릭 한 번으로 복원됐다. 해제 중 브라우저 및 합성 백엔드 요청과 추가 방문 기록은 모두 0건이었다. [빈 결과에서 버튼에 둔 초점](evidence/filters/empty-reset-390.png) · [해제 후 초점과 일곱 검사](evidence/filters/cleared-focus-390.png)
+
+검사 표만 재현하는 명령은 `node --test --test-concurrency=1 frontend/test/check-filters.test.mjs`다. 정상 목록, 실제 검사 0개, HTTP 오류, 뒤로 가기, 현재·이전 서버 응답의 조건부 재실행도 같은 테스트에서 검증한다. [Windows Chrome 회귀](test/check-filters.test.mjs)
+
+계약 `c043bcd`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.107에서 필터·PR 이동·재실행 집중 회귀 52개와 이를 포함한 프론트 전체 회귀 226개가 통과했다. 두 실행 모두 실패·스킵·취소 0개였다. 세 서비스의 제품 인수는 총괄이 통합 후 실행한다. [변경 전 측정](../ops/evidence/product/check-filter-reset-before.json) · [제품 인수 경로](../tests/e2e/check-filter-link.mjs)
 
 ### 같은 화면에서 다른 PR 열기
 
