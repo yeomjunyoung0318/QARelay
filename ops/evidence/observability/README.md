@@ -90,3 +90,37 @@ Windows 통합 제품 `a26048d`에서 PR 54의 Python 최대 할당은 28,892바
 py -3 tests/e2e/report-history-cost.py --target a26048da79ed36089f06cc0fbe281e789be97b31 --current-attempts
 py -3 tests/e2e/report-history-cost.py --target a26048da79ed36089f06cc0fbe281e789be97b31
 ```
+
+## RE-39 검사 결과 탭의 첫 응답
+
+최종 제품 `9cbb901145324bd95c5ef36a0832c7058d92a8c5`의 Windows Chrome에서 PR 48의 첫 검사 응답은 **38,240바이트**였다. 변경 전 488,853바이트에서 450,613바이트(92.18%) 줄었고 계약 상한 48,885바이트를 충족했다. 새 프론트에 이전 백엔드 `2463038282c7ecfbc153409e982f7f2a171f1cad`를 연결해도 추가 GET 없이 같은 네 검사와 검토 가능 판정을 표시했다. [새 제품의 Chrome 요청과 응답](checks-first-after/result.json) · [이전 백엔드 조합](checks-first-previous-server/result.json) · [변경 전 실측](checks-first-before.json)
+
+| 검사 탭을 연 제품 | 목록 다음의 GET | PR 48 본문 / 이력 행 / 이벤트 ID | PR 49 본문 / 이력 행 / 이벤트 ID |
+| --- | --- | ---: | ---: |
+| 변경 전 `2463038` | `/api/prs/{number}` | 488,853 B / 2,052 / 2,052 | 1,973 B / 4 / 4 |
+| 통합 제품 `9cbb901` | `/api/prs/{number}?include=checks` | 38,240 B / 0 / 2,052 | 1,056 B / 0 / 4 |
+| 통합 프론트 + 이전 백엔드 | `/api/prs/{number}?include=checks` | 488,853 B / 2,052 / 2,052 | 1,973 B / 4 / 4 |
+
+각 화면은 목록 `GET /api/prs` 595바이트와 표에 표시한 검사 요청을 한 번씩 보냈다. 새 응답의 `historyEventIds`와 이전 서버가 보낸 전체 Board의 이력 ID를 각각 재실행 직전 화면의 기준으로 사용했다.
+
+PR 48 화면을 연 뒤 버튼을 누르기 전에 이전 SHA의 `re39-previous-sha-after-open` 한 건을 별도의 `POST /api/events`로 수집했다(HTTP 201, `accepted`). 재실행용 데모 묶음은 비어 있었다. 두 조합에서 버튼은 표시 중인 SHA `7777777777777777777777777777777777777777`를 `expectedHeadSha`에 담아 한 번 POST했고, 화면은 “이전 화면 이후 검사 이벤트 1건이 새로 보입니다. 현재 이력 2,053건입니다.”를 표시했다. 검토 가능 판정과 기준 시각 `2026-01-12T11:00:00Z`는 유지됐다.
+
+이어 연 이력 탭의 전체 Board GET과 조건부 POST의 응답은 두 조합 모두 HTTP 200, 489,099바이트였다. 이력 ID는 처음의 2,052개에 수집한 ID 하나가 붙은 순서였고 두 응답의 SHA-256은 `fc8c1c09bb56bcb4aaad1e9164d612a7ea66c71fbd530c559f329cf4a57367b2`였다. 이력에서 연 293바이트 원본 `ev-48-1-0-2`는 PR 48, 이전 SHA `0000000000000000000000000000000000000001`, `suite-0` 1차·순번 2의 실제 통과였다. Chrome이 받은 JSON 전체가 해당 원본 파일과 일치했다.
+
+통합 제품 세션에서는 기본 Windows 제품 검증의 `initialScreen`으로 사이트 루트도 열었다. PR 42는 검토 보류, 일곱 가지 상태, 현재 원본 링크 7개를 표시했다. Chrome의 검사 GET은 `/api/prs/42?include=checks` 한 번, 1,594바이트였다. PR·전체 SHA·기준 시각·판정·검사 행·원본 경로 및 수신 순서의 이벤트 ID 8개가 같은 DB의 전체 보드와 일치했다. 이 ID에는 이전 SHA의 `event-previous-checkout`도 포함된다. [PR 42 실제 화면](checks-first-after/windows-initial.png) · [Chrome 수신 본문과 일곱 상태](checks-first-after/result.json)
+
+기본 화면 검증은 대상 커밋의 스키마에 `CheckOverview`가 있으면 검사 전용 경로와 응답을 요구한다. 이전 스키마에서는 쿼리 없는 GET과 전체 Board 본문을 대조한다. 보관된 PR 42 검사 응답 1개, 두 조합의 영수증 2개·원본 2개 및 수집 입력 2개도 통합 제품 스키마로 확인했다.
+
+### 재현과 측정 범위
+
+준비 커밋 `3845b7f`에서는 구문과 계약 예제를 확인했다. 최종 제품 실행은 2026-12-02 09:02:47–09:02:53 KST(새 백엔드), 09:02:58–09:03:03 KST(이전 백엔드)에 각각 한 번 수행했다. 두 명령 모두 통과했고 실패·스킵·미실행은 0개였다. PR 42 관찰은 첫 번째 실행에 포함된다. Windows NT 10.0.26200, Chrome 158.0.8127.107, Node 26.13.1, Python 3.12.10에서 각 실행에 새 SQLite·루프백 포트·격리 프로필을 사용했다. 두 번 모두 Chrome은 코드 0으로 종료했고 배정 포트와 임시 데이터 정리를 확인했다.
+
+표의 수치는 로컬 합성 데이터(`synthetic local`)를 프론트 프록시를 통해 Chrome이 수신한 JSON 본문 크기다. AI는 비활성이고 표본은 각 조합 N=1이다. 변경 전 수치는 보관된 측정값을 사용했다.
+
+```powershell
+$product = '9cbb901145324bd95c5ef36a0832c7058d92a8c5'
+node tests/e2e/report-open-cost.mjs --target $product --checks-first after
+node tests/e2e/report-open-cost.mjs --target $product --checks-first previous-server --backend-target 2463038
+```
+
+보관된 명령에는 각각 `--output ops/evidence/observability/checks-first-after`와 `--output ops/evidence/observability/checks-first-previous-server`를 붙였다. 다음 실행은 위 명령처럼 출력 경로를 생략하면 새 폴더를 만든다. 이전 제품의 변경 전 경로는 `node tests/e2e/report-open-cost.mjs --target 2463038 --checks-first before`로 재현한다.

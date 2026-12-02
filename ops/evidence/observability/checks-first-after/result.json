@@ -1,0 +1,411 @@
+{
+  "startedAt": "2026-12-02T00:02:47.492Z",
+  "windows": "10.0.26200",
+  "reports": {},
+  "productSha": "9cbb901145324bd95c5ef36a0832c7058d92a8c5",
+  "browser": "Chrome/158.0.8127.107",
+  "environment": {
+    "node": "v26.13.1",
+    "python": "Python 3.12.10",
+    "ports": {
+      "frontend": 63605,
+      "backend": 63606,
+      "ai": 63607
+    },
+    "pids": {
+      "backend": 7128,
+      "frontend": 39604,
+      "chrome": 40592
+    },
+    "isolatedProfile": true,
+    "freshDatabase": true
+  },
+  "checksFirst": {
+    "variant": "after",
+    "pr49": {
+      "view": {
+        "sha": "7777777777777777777777777777777777777777",
+        "checkedAt": "2026-01-12T11:00:00Z",
+        "review": "검토 가능",
+        "checks": [
+          "통과",
+          "통과",
+          "실패",
+          "건너뜀"
+        ]
+      },
+      "list": {
+        "path": "/api/prs",
+        "bytes": 595,
+        "historyRows": 0
+      },
+      "board": {
+        "path": "/api/prs/49?include=checks",
+        "bytes": 1056,
+        "historyRows": 0
+      },
+      "eventIds": 4
+    },
+    "pr48": {
+      "view": {
+        "sha": "7777777777777777777777777777777777777777",
+        "checkedAt": "2026-01-12T11:00:00Z",
+        "review": "검토 가능",
+        "checks": [
+          "통과",
+          "통과",
+          "실패",
+          "건너뜀"
+        ]
+      },
+      "list": {
+        "path": "/api/prs",
+        "bytes": 595,
+        "historyRows": 0
+      },
+      "board": {
+        "path": "/api/prs/48?include=checks",
+        "bytes": 38240,
+        "historyRows": 0
+      },
+      "eventIds": 2052
+    },
+    "rerun": {
+      "externalEvent": {
+        "schemaVersion": 1,
+        "eventId": "re39-previous-sha-after-open",
+        "prNumber": 48,
+        "headSha": "0000000000000000000000000000000000000001",
+        "checkId": "suite-0",
+        "attempt": 2,
+        "sequence": 1,
+        "observedAt": "2026-01-12T12:00:00Z",
+        "status": "pending",
+        "evidenceId": null
+      },
+      "externalReceipt": {
+        "schemaVersion": 1,
+        "eventId": "re39-previous-sha-after-open",
+        "result": "accepted"
+      },
+      "request": "{\"expectedHeadSha\":\"7777777777777777777777777777777777777777\"}",
+      "feedback": "이전 화면 이후 검사 이벤트 1건이 새로 보입니다. 현재 이력 2,053건입니다.",
+      "response": {
+        "path": "/api/demo/prs/48/rerun",
+        "bytes": 489099,
+        "historyRows": 2053
+      }
+    },
+    "history": {
+      "response": {
+        "path": "/api/prs/48",
+        "bytes": 489099,
+        "historyRows": 2053
+      },
+      "previousSource": "ev-48-1-0-2",
+      "sha": "0000000000000000000000000000000000000001",
+      "sourceBytes": 293,
+      "original": {
+        "path": "/api/evidence/ev-48-1-0-2",
+        "value": {
+          "schemaVersion": 1,
+          "prNumber": 48,
+          "headSha": "0000000000000000000000000000000000000001",
+          "checkId": "suite-0",
+          "attempt": 1,
+          "sequence": 2,
+          "status": "passed",
+          "observedAt": "2025-12-01T08:00:00Z",
+          "id": "ev-48-1-0-2",
+          "kind": "check_result",
+          "executed": true,
+          "message": "로컬 합성 관찰"
+        }
+      }
+    },
+    "pr42": {
+      "rows": {
+        "unit-tests": "통과",
+        "checkout-flow": "환경 차단",
+        "report-format": "실패",
+        "accessibility": "건너뜀",
+        "browser-compat": "미실행",
+        "visual": "진행 중",
+        "coverage": "미확인"
+      },
+      "shape": "CheckOverview",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/prs",
+          "requestMs": 1153.5,
+          "bytesReceived": 595,
+          "chunks": 1,
+          "status": 200,
+          "headersMs": 1164.5,
+          "lastChunkMs": 1167.5,
+          "terminal": "loadingFinished",
+          "terminalMs": 1169.8,
+          "error": null,
+          "sha256": "5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704"
+        },
+        {
+          "method": "GET",
+          "path": "/api/prs/42?include=checks",
+          "requestMs": 1170.5,
+          "bytesReceived": 1594,
+          "chunks": 1,
+          "status": 200,
+          "headersMs": 1192.4,
+          "lastChunkMs": 1192.7,
+          "terminal": "loadingFinished",
+          "terminalMs": 1192.8,
+          "error": null,
+          "sha256": "1a01acc8573e01dcd889a6d12ea9baf7bab4a58a008dd8e2667e5125d570f95f"
+        }
+      ],
+      "response": {
+        "schemaVersion": 1,
+        "pr": {
+          "number": 42,
+          "title": "결제 완료 화면의 영수증 링크",
+          "headSha": "2222222222222222222222222222222222222222",
+          "requiredChecks": [
+            "unit-tests",
+            "checkout-flow"
+          ]
+        },
+        "reviewedAt": "2026-01-12T10:06:00Z",
+        "reviewState": "on_hold",
+        "checks": [
+          {
+            "checkId": "unit-tests",
+            "required": true,
+            "status": "passed",
+            "reason": "observed",
+            "attempt": 1,
+            "evidenceId": "ev-unit",
+            "sourceUrl": "/api/evidence/ev-unit"
+          },
+          {
+            "checkId": "checkout-flow",
+            "required": true,
+            "status": "environment_blocked",
+            "reason": "observed",
+            "attempt": 1,
+            "evidenceId": "ev-checkout-blocked",
+            "sourceUrl": "/api/evidence/ev-checkout-blocked"
+          },
+          {
+            "checkId": "report-format",
+            "required": false,
+            "status": "failed",
+            "reason": "observed",
+            "attempt": 1,
+            "evidenceId": "ev-report",
+            "sourceUrl": "/api/evidence/ev-report"
+          },
+          {
+            "checkId": "accessibility",
+            "required": false,
+            "status": "skipped",
+            "reason": "observed",
+            "attempt": 1,
+            "evidenceId": "ev-keyboard",
+            "sourceUrl": "/api/evidence/ev-keyboard"
+          },
+          {
+            "checkId": "browser-compat",
+            "required": false,
+            "status": "not_run",
+            "reason": "observed",
+            "attempt": 1,
+            "evidenceId": "ev-browser",
+            "sourceUrl": "/api/evidence/ev-browser"
+          },
+          {
+            "checkId": "visual",
+            "required": false,
+            "status": "pending",
+            "reason": "observed",
+            "attempt": 1,
+            "evidenceId": "ev-visual",
+            "sourceUrl": "/api/evidence/ev-visual"
+          },
+          {
+            "checkId": "coverage",
+            "required": false,
+            "status": "unknown",
+            "reason": "observed",
+            "attempt": 1,
+            "evidenceId": "ev-coverage",
+            "sourceUrl": "/api/evidence/ev-coverage"
+          }
+        ],
+        "historyEventIds": [
+          "event-previous-checkout",
+          "event-unit",
+          "event-checkout-blocked",
+          "event-report",
+          "event-keyboard",
+          "event-browser",
+          "event-visual",
+          "event-coverage"
+        ]
+      }
+    }
+  },
+  "chromeRequests": [
+    {
+      "method": "GET",
+      "path": "/api/prs",
+      "requestMs": 153,
+      "bytesReceived": 595,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 183.4,
+      "lastChunkMs": 183.5,
+      "terminal": "loadingFinished",
+      "terminalMs": 183.8,
+      "error": null,
+      "sha256": "5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/49?include=checks",
+      "requestMs": 184,
+      "bytesReceived": 1056,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 218.6,
+      "lastChunkMs": 218.8,
+      "terminal": "loadingFinished",
+      "terminalMs": 223.9,
+      "error": null,
+      "sha256": "5b84fc6e3dce8a4a2071344abe8cace471409aa270045aac82ad4ebea644ad8f"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs",
+      "requestMs": 355.3,
+      "bytesReceived": 595,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 372.2,
+      "lastChunkMs": 372.3,
+      "terminal": "loadingFinished",
+      "terminalMs": 373.8,
+      "error": null,
+      "sha256": "5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/48?include=checks",
+      "requestMs": 374.4,
+      "bytesReceived": 38240,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 404.1,
+      "lastChunkMs": 404.4,
+      "terminal": "loadingFinished",
+      "terminalMs": 406.1,
+      "error": null,
+      "sha256": "b8fee3a75cbdf8b0ddb78553abaadd395af861c528e62dbf58bf2451d688de3e"
+    },
+    {
+      "method": "POST",
+      "path": "/api/demo/prs/48/rerun",
+      "requestMs": 479.6,
+      "bytesReceived": 489099,
+      "chunks": 4,
+      "requestBody": "{\"expectedHeadSha\":\"7777777777777777777777777777777777777777\"}",
+      "status": 200,
+      "headersMs": 546.6,
+      "lastChunkMs": 569.2,
+      "terminal": "loadingFinished",
+      "terminalMs": 572.4,
+      "error": null,
+      "sha256": "fc8c1c09bb56bcb4aaad1e9164d612a7ea66c71fbd530c559f329cf4a57367b2"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs",
+      "requestMs": 739.7,
+      "bytesReceived": 595,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 761.1,
+      "lastChunkMs": 761.3,
+      "terminal": "loadingFinished",
+      "terminalMs": 761.4,
+      "error": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/48",
+      "requestMs": 762.1,
+      "bytesReceived": 489099,
+      "chunks": 6,
+      "status": 200,
+      "headersMs": 812,
+      "lastChunkMs": 864.6,
+      "terminal": "loadingFinished",
+      "terminalMs": 867,
+      "error": null,
+      "sha256": "fc8c1c09bb56bcb4aaad1e9164d612a7ea66c71fbd530c559f329cf4a57367b2"
+    },
+    {
+      "method": "GET",
+      "path": "/api/evidence/ev-48-1-0-2",
+      "requestMs": 968.5,
+      "bytesReceived": 293,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 1022.8,
+      "lastChunkMs": 1023,
+      "terminal": "loadingFinished",
+      "terminalMs": 1023.1,
+      "error": null,
+      "sha256": "6f561b0e6a3344a990790fa0794522a298d11e351cc10dc4af07687f41334e1a"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs",
+      "requestMs": 1153.5,
+      "bytesReceived": 595,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 1164.5,
+      "lastChunkMs": 1167.5,
+      "terminal": "loadingFinished",
+      "terminalMs": 1169.8,
+      "error": null,
+      "sha256": "5d2fadb3a19991aa945504ba437c985f993d7081528dd30d71ad2cfabff16704"
+    },
+    {
+      "method": "GET",
+      "path": "/api/prs/42?include=checks",
+      "requestMs": 1170.5,
+      "bytesReceived": 1594,
+      "chunks": 1,
+      "status": 200,
+      "headersMs": 1192.4,
+      "lastChunkMs": 1192.7,
+      "terminal": "loadingFinished",
+      "terminalMs": 1192.8,
+      "error": null,
+      "sha256": "1a01acc8573e01dcd889a6d12ea9baf7bab4a58a008dd8e2667e5125d570f95f"
+    }
+  ],
+  "cleanup": {
+    "chromeExit": 0,
+    "releasedPorts": {
+      "frontend": 63605,
+      "backend": 63606,
+      "ai": 63607
+    },
+    "tempRemoved": true
+  },
+  "verified": true,
+  "finishedAt": "2026-12-02T00:02:53.168Z"
+}

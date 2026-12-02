@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
-import { roundMs } from './local-product.mjs';
+import { observeBrowserRequests } from './board-transfer-observer.mjs';
+import { loadJson, roundMs } from './local-product.mjs';
 import { submitDemoRerun } from './rerun-control.mjs';
 
 const blocked = 'a[data-evidence-id="ev-checkout-blocked"]';
@@ -15,8 +16,10 @@ const readRows = () => Object.fromEntries([...document.querySelectorAll('tbody t
 const hold = (ctx, ms) => ctx.clip?.active ? pause(ms) : Promise.resolve();
 const picture = (ctx, name, full = false) => ctx.browser.page.capture(join(ctx.output, 'windows-' + name + '.png'), full);
 
-export async function initialScreen(ctx) {
+export async function initialScreen(ctx, observer) {
   const page = ctx.browser.page;
+  const network = observer ?? await observeBrowserRequests(page, ctx.stack.origin.frontend, false);
+  const start = network.items.length;
   await page.send('Page.navigate', { url: ctx.stack.origin.frontend + '/' });
   await page.waitFor(() => document.querySelectorAll('tbody tr').length === 7);
   const rows = await page.evaluate(readRows);
@@ -24,6 +27,19 @@ export async function initialScreen(ctx) {
   assert.equal(await page.evaluate(() => document.querySelector('#review-state').innerText), '검토 보류');
   assert.equal(await page.evaluate(() => document.querySelector('#head-sha').textContent), ctx.baseline.pr.headSha);
   assert.match(await page.evaluate(() => document.title), /PR #42/);
+  // 기대 경로와 응답 형식은 대상 커밋의 계약에서 정한다. 잘못된 새 응답을 예전 서버로 해석하지 않는다.
+  const schema = await loadJson(join(ctx.source, 'contracts/v1.schema.json'));
+  const compact = Object.hasOwn(schema.$defs, 'CheckOverview');
+  const path = '/api/prs/42' + (compact ? '?include=checks' : '');
+  const items = network.items.slice(start);
+  assert.deepEqual(items.map(({ info }) => [info.method, info.path]), [['GET', '/api/prs'], ['GET', path]]);
+  const [selection, checks] = await Promise.all(items.map(item => network.body(item)));
+  assert.deepEqual(selection.value.prs.find(pr => pr.number === 42), ctx.baseline.pr);
+  const { history, ...current } = ctx.baseline;
+  const expected = compact ? { ...current, historyEventIds: history.map(event => event.eventId) } : ctx.baseline;
+  assert.deepEqual(checks.value, expected);
+  ctx.firstChecks = { shape: compact ? 'CheckOverview' : 'Board', requests: items.map(({ info }) => info),
+    response: checks.value };
   await picture(ctx, 'initial');
   return rows;
 }

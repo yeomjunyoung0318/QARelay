@@ -46,7 +46,7 @@ async function main() {
   async function checkpoint() {
     const counts = { passed: 0, failed: 0, skipped: 0, not_run: 0 };
     for (const step of results) counts[step.status]++;
-    Object.assign(record, { counts, nonpassingReviewCases: ctx.holds, firstRerunTiming: ctx.timing });
+    Object.assign(record, { counts, nonpassingReviewCases: ctx.holds, firstRerunTiming: ctx.timing, firstChecks: ctx.firstChecks });
     await writeFile(join(output, 'result.json'), JSON.stringify(record, null, 2) + '\n');
     await writeFile(join(output, 'http.jsonl'), ctx.http.map(row => JSON.stringify(row) + '\n').join(''));
   }

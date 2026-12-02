@@ -4,11 +4,12 @@ import { release, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { gzipSync } from 'node:zlib';
+import { initialScreen } from './board-journey.mjs';
 import { boardPath, checkBoard, compareProxyAndChrome, observeBrowserRequests, oldSource,
   rerunPath, targetSha } from './board-transfer-observer.mjs';
 import { measureChecksFirst } from './checks-first-screen.mjs';
 import { sourceDialog } from './ci-handoff-screen.mjs';
-import { command, exportProduct, LocalProduct, roundMs, within } from './local-product.mjs';
+import { command, exportProduct, loadJson, LocalProduct, roundMs, within } from './local-product.mjs';
 import { WindowsBrowser } from './windows-browser.mjs';
 
 const { values } = parseArgs({ options: {
@@ -77,7 +78,7 @@ async function prepare() {
   const configs = join(scratch, 'prs');
   command(python, ['tests/e2e/report_history_fixture.py', stack.evidence, configs], repo);
   Object.assign(stack.env, { QA_AI_ENABLED: '0', QA_ADDITIONAL_DEMOS_DIR: configs });
-  if (mode) {
+  if (mode || checksFirst) {
     delete stack.env.NODE_OPTIONS;
     delete stack.env.QA_TEST_PROXY_TRACE;
     stack.env.QA_OTLP_DIR = '';
@@ -94,7 +95,7 @@ async function prepare() {
   const frontend = await stack.start('frontend');
   browser = new WindowsBrowser(stack);
   result.browser = (await browser.open()).browser;
-  if (mode) result.environment = { node: process.version, python: command(python, ['--version']), ports: stack.ports,
+  if (mode || checksFirst) result.environment = { node: process.version, python: command(python, ['--version']), ports: stack.ports,
     pids: { backend, frontend, chrome: browser.child.processHandle.pid }, isolatedProfile: true, freshDatabase: true };
   if (mode !== 'screen') network = await observeBrowserRequests(browser.page, stack.origin.frontend, mode === 'measured');
 }
@@ -245,7 +246,7 @@ async function cleanup() {
   assert.ok(basename(path).startsWith('qa-relay-report-open-'));
   await rm(path, { recursive: true, maxRetries: 5, retryDelay: 200 });
   if (errors.length) throw new Error(errors.map(error => error.message).join(' / '));
-  if (mode) result.cleanup = { chromeExit: child ? await child.closed : null, releasedPorts: stack?.ports, tempRemoved: true };
+  if (mode || checksFirst) result.cleanup = { chromeExit: child ? await child.closed : null, releasedPorts: stack?.ports, tempRemoved: true };
 }
 
 try {
@@ -253,6 +254,15 @@ try {
   if (checksFirst) {
     result.checksFirst = { variant: checksFirst };
     await measureChecksFirst(stack, browser.page, network, result.checksFirst);
+    if (checksFirst === 'after') {
+      const ctx = { browser, stack, source: stack.run.source, output, baseline: await stack.board() };
+      const demo = await loadJson(join(ctx.source, 'contracts/examples/demo.json'));
+      assert.deepEqual(ctx.baseline.pr, demo.pr);
+      assert.deepEqual(ctx.baseline.history, demo.initialEvents);
+      const rows = await initialScreen(ctx, network);
+      assert.equal(ctx.firstChecks.shape, 'CheckOverview');
+      result.checksFirst.pr42 = { rows, ...ctx.firstChecks };
+    }
   } else {
     for (const number of [49, 48]) await step('report' + number, () => openReport(number));
     await step('history', openHistory);
@@ -280,7 +290,7 @@ try {
     } catch (reason) { result.lastViewError = reason.message; }
   }
 } finally {
-  if (mode === 'measured' && network) result.chromeRequests = network.items.map(item => item.info);
+  if ((mode === 'measured' || checksFirst) && network) result.chromeRequests = network.items.map(item => item.info);
   try { await step('cleanup', cleanup); } catch (error) { result.cleanupError = error.message; }
   if (!result.error && !result.cleanupError && mode === 'measured') {
     try {
