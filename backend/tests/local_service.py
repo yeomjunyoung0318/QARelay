@@ -163,6 +163,24 @@ class BackendProcessTest(unittest.TestCase):
     def handoff(self):
         return self.request("GET", self.board_url + "/handoff")
 
+    def fetch_stub_report(self, stub, board, query, output):
+        stub.body = json.dumps(output).encode("utf-8")
+        before = len(stub.received)
+        document, reviewed_at = self.response(self.board_url + "/handoff" + query)
+        self.assertEqual((len(stub.received), stub.connections), (before + 1, before + 1))
+        path, prepared = stub.received[-1]
+        self.assertEqual(path, "/v1/summaries")
+        self.assertEqual((prepared["prNumber"], prepared["headSha"], prepared["reviewState"], prepared["reviewedAt"]),
+                         (board["pr"]["number"], board["pr"]["headSha"], board["reviewState"], board["reviewedAt"]))
+        self.assertCountEqual(prepared["checks"], [
+            {key: row[key] for key in ("checkId", "required", "status", "evidenceId")} for row in board["checks"]
+        ])
+        self.assertEqual(reviewed_at, [board["reviewedAt"]])
+        if query:
+            self.assertEqual(document["checks"], board["checks"])
+            return document["report"]
+        return document
+
     def write_source(self, source, file_id=None):
         path = self.evidence_dir / ((file_id or source["id"]) + ".json")
         path.write_text(json.dumps(source, ensure_ascii=False), encoding="utf-8")
