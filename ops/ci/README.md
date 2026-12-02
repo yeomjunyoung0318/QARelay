@@ -315,3 +315,26 @@ $product = (git rev-parse HEAD).Trim()
 $result = Join-Path ([IO.Directory]::CreateTempSubdirectory('qa-relay-pr58-').FullName) 'after.json'
 py -3 -B tests/e2e/ci-module-requirement.py --target $product --phase after --output $result
 ```
+
+### RE-58 일부를 건너뛴 계약 검사의 원본
+
+`pwsh -File`이 종료 코드 0으로 끝나고 성공 스트림의 단일 `contracts` 집계가 `status=passed`, 통과 1개 이상·실패 0개·스킵 1개 이상이면, 수집기는 이벤트와 원본에 `unknown`, 원본에 `executed=null`을 기록하고 종료 코드 1을 반환한다. 원본을 연 담당자는 통과·실패·스킵 수를 확인하고, 건너뛴 검사를 포함하도록 검사 대상을 선택한 뒤 같은 커밋에서 원래 PR 번호와 출력 폴더로 수집기를 다시 실행한다. 같은 출력 폴더에서는 새 시도 번호가 발급된다.
+
+변경 전 합성 PR 57의 두 번째 회차는 통과 2개·실패 0개·스킵 1개였다. 실행 기록에는 세 개수가 있었고, 보드가 연결한 원본에는 “완전한 계약 검사 결과를 확인할 수 없다.”는 문장만 있었다. [변경 전 세 회차의 원본과 집계](../evidence/ci-to-board/partial-skip-before.json)
+
+저장소 루트의 Windows PowerShell에서 다음 명령으로 부분 스킵의 집계와 개별 원본, 종료 코드 불일치, 첫 실패 위치 및 기존 묶음 재전송을 확인한다.
+
+```powershell
+Push-Location ops/ci
+try {
+    py -3 -B -m unittest -v test_contract_evidence test_diagnostic_streams test_failure_location_handoff test_import_ci_bundle.ImportTests.test_board_install_and_replay
+} finally {
+    Pop-Location
+}
+```
+
+수집기 커밋 `3d87771e7b68e15b66e77d154f8118e0d9216b46`에서 2026-12-02 18:25:04–18:25:33 KST에 위 명령을 실행했다. Win32NT 10.0.26200, PowerShell 7.7.0, Python 3.12.10에서 **24건 통과, 실패 0건, 스킵 0건, 미실행 0건**이었다. 수집기·CLI 16건, 성공·진단 스트림 6건, 첫 실패 위치와 HTTP 원본 1건, 기존 묶음 재전송 1건이다.
+
+합성 PR 57의 `-File` 본문은 1회 실행돼 통과 2개·실패 0개·스킵 1개를 보고하고 종료 0을 반환했다. 수집기는 종료 1이었고, `run.json`의 집계와 v1 이벤트·원본의 `unknown`, 원본의 `executed=null`을 확인했다. 원본 문장은 “개별 계약 검사 집계는 통과 2개, 실패 0개, 스킵 1개다. 건너뛴 검사를 포함해 같은 커밋에서 수집기를 다시 실행한다.”였다. 분류 회귀에서는 통과 7개·실패 0개·스킵 3개에도 실제 개수가 표시됐고, 합성 입력의 검사명과 스킵 사유가 원본에 들어간 횟수는 0건이었다. [분류·CLI 회귀](test_contract_evidence.py)
+
+최종 제품에서 PR 57의 세 회차와 부분 스킵 묶음 재전송을 확인하는 `tests/e2e/ci-skipped-contracts.py --partial` 인수 1건은 총괄이 별도로 실행한다. 호스팅 CI·실제 모델·원격 게시는 이번 검증에서 미실행이다.
