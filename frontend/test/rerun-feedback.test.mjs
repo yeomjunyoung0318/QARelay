@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { LocalProduct, within } from '../../tests/e2e/local-product.mjs';
 import { fixture as targetEvents } from '../../tests/e2e/pr-target-state.mjs';
 import { WindowsBrowser } from '../../tests/e2e/windows-browser.mjs';
-import { readFixtureRounds } from './fixture-backend.mjs';
+import { testChecksFirst } from './checks-first-cases.mjs';
+import { checkOverviewFixture, readFixtureRounds } from './fixture-backend.mjs';
 
 const { initial, after } = await readFixtureRounds();
 const empty = {
@@ -41,8 +42,9 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
   const source = fileURLToPath(new URL('../../', import.meta.url));
   const stack = new LocalProduct({ scratch, source }, 'frontend');
   const browser = new WindowsBrowser(stack);
-  let displayed, reply, pausePost;
+  let displayed, reply, pausePost, checksReply;
   const requests = [];
+  const originals = new Map();
   const upstreamPosts = [];
   const browserPosts = new Map();
   const upstream = createServer(async (req, res) => {
@@ -50,7 +52,9 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
     const number = displayed.pr.number;
     let status = 200, body;
     if (req.method === 'GET' && req.url === '/api/prs') body = { schemaVersion: 1, prs: [displayed.pr] };
+    else if (req.method === 'GET' && req.url === '/api/prs/' + number + '?include=checks') body = checksReply(displayed);
     else if (req.method === 'GET' && req.url === '/api/prs/' + number) body = displayed;
+    else if (req.method === 'GET' && originals.has(req.url)) body = originals.get(req.url);
     else if (req.method === 'POST' && req.url === '/api/demo/prs/' + number + '/rerun') {
       const chunks = [];
       for await (const chunk of req) chunks.push(chunk);
@@ -71,7 +75,7 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
       body = { schemaVersion: 1, error: '합성 자료 없음' };
     }
     res.writeHead(status, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify(body));
+    res.end(Buffer.isBuffer(body) ? body : JSON.stringify(body));
   });
 
   t.after(async () => {
@@ -103,16 +107,24 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
     if (post) post.status = response.status;
   });
 
-  async function openBoard(board, view = 'checks') {
+  async function visitBoard(board, view, readChecks) {
     displayed = board;
+    checksReply = readChecks;
     await page.send('Page.navigate', { url: 'about:blank' });
     await page.waitFor(() => location.href === 'about:blank');
+    const start = requests.length;
     const url = new URL('/', stack.origin.frontend);
     url.searchParams.set('pr', board.pr.number);
     if (view !== 'checks') url.searchParams.set('view', view);
     await page.send('Page.navigate', { url: url.href });
+    return start;
+  }
+
+  async function openBoard(board, view = 'checks', readChecks = checkOverviewFixture) {
+    const start = await visitBoard(board, view, readChecks);
     await page.waitFor(n => !document.querySelector('#board')?.hidden &&
       document.querySelector('#pr-number')?.textContent === 'PR #' + n, board.pr.number);
+    assert.deepEqual(requests.slice(start), ['GET /api/prs', 'GET /api/prs/' + board.pr.number + (view === 'checks' ? '?include=checks' : '')]);
     await page.tabTo('#rerun');
   }
 
@@ -156,6 +168,8 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
       await page.send('Input.dispatchKeyEvent', { type, key: ' ', code: 'Space', windowsVirtualKeyCode: 32 });
     }
   }
+
+  await testChecksFirst(t, { page, openBoard, visitBoard, pressRerun, requests, originals });
 
   await t.test('첫 재실행과 반복은 각각 신규 1건·0건, 현재 이력 9건', async () => {
     await openBoard(initial);
@@ -315,6 +329,10 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
     ['이벤트 ID 누락', board => { delete board.history[0].eventId; }],
     ['중복 이벤트 ID', board => { board.history.push(board.history[0]); }],
     ['다른 PR의 이력', board => { board.history[0].prNumber++; }],
+    ['전체 이력 대신 검사 요약', board => {
+      board.historyEventIds = board.history.map(event => event.eventId);
+      delete board.history;
+    }],
   ]) {
     await t.test(name + ' 응답에서 성공 건수를 지우고 보드 재조회 제공', async () => {
       await openBoard(initial);
@@ -333,7 +351,7 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
   await t.test('직전 화면 이력의 식별자도 대조해야 새 건수를 알릴 수 있음', async () => {
     const invalid = structuredClone(initial);
     invalid.history[0].eventId = '';
-    await openBoard(invalid);
+    await openBoard(invalid, 'checks', board => board);
     const feedback = await pressRerun(after);
     assert.match(feedback.message, /식별자를 대조할 수 없습니다/);
     assert.doesNotMatch(feedback.message, /\d+건/);

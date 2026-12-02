@@ -41,6 +41,10 @@ export async function readFixtureRounds({ sampleText, requiredSkip = false } = {
   return { initial, after, initialReport, afterReport };
 }
 
+export function checkOverviewFixture({ history, ...board }) {
+  return { ...board, historyEventIds: history.map(event => event.eventId) };
+}
+
 export async function createFixtureBackend({ noSummary = false, missingEvidence, sampleText, requiredSkip = false } = {}) {
   const { initial, after, initialReport, afterReport } = await readFixtureRounds({ sampleText, requiredSkip });
   let rerunApplied = false;
@@ -57,14 +61,18 @@ export async function createFixtureBackend({ noSummary = false, missingEvidence,
     }
     if (request.method === 'GET') {
       if (path === '/api/prs') return send(200, { schemaVersion: 1, prs: [initial.pr] });
-      if (path === prPath) return send(200, rerunApplied ? after : initial);
+      const include = searchParams.getAll('include');
+      const withChecks = include.length === 1 && include[0] === 'checks';
+      if (path === prPath) {
+        const board = rerunApplied ? after : initial;
+        return send(200, withChecks ? checkOverviewFixture(board) : board);
+      }
       if (path === prPath + '/handoff') {
         const board = rerunApplied ? after : initial;
         const currentReport = rerunApplied ? afterReport : initialReport;
         const report = noSummary ? { ...currentReport, summaryMode: 'unavailable', summary: null } : currentReport;
-        const include = searchParams.getAll('include');
         response.setHeader('QA-Reviewed-At', board.reviewedAt);
-        return send(200, include.length === 1 && include[0] === 'checks' ?
+        return send(200, withChecks ?
           { schemaVersion: 1, report, checks: board.checks } : report);
       }
       const match = /^\/api\/evidence\/([a-z0-9][a-z0-9_-]{0,63})$/.exec(path);

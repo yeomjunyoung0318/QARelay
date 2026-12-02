@@ -10,7 +10,7 @@ import { loadJson, LocalProduct, within } from '../../tests/e2e/local-product.mj
 import { WindowsBrowser } from '../../tests/e2e/windows-browser.mjs';
 
 const examples = new URL('../../contracts/examples/', import.meta.url);
-const [board, first, second] = await Promise.all(['board.json', 'evidence/ev-unit.json', 'evidence/ev-checkout-blocked.json']
+const [board, first, second] = await Promise.all(['check-overview.json', 'evidence/ev-unit.json', 'evidence/ev-checkout-blocked.json']
   .map(name => loadJson(new URL(name, examples))));
 const sourcePath = item => '/api/evidence/' + item.id;
 const link = item => '#view a[data-evidence-id="' + item.id + '"]';
@@ -112,7 +112,7 @@ test('Windows Chrome 원본 대화상자 요청 전환', async t => {
       sourceResponses.push([url.pathname, response.status]);
     }
   });
-  const prPath = '/api/prs/' + board.pr.number;
+  const prPath = '/api/prs/' + board.pr.number + '?include=checks';
   responses.set('/api/prs', JSON.stringify({ schemaVersion: 1, prs: [board.pr] }));
   responses.set(prPath, JSON.stringify(board));
 

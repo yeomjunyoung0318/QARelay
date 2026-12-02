@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { after, before, test } from 'node:test';
 import { launch, stopTree, within } from '../../tests/e2e/local-product.mjs';
 import { WindowsBrowser } from '../../tests/e2e/windows-browser.mjs';
+import { checkOverviewFixture } from './fixture-backend.mjs';
 
 const examples = new URL('../../contracts/examples/', import.meta.url);
 const readExample = async name => JSON.parse(await readFile(new URL(name, examples), 'utf8'));
@@ -38,13 +39,16 @@ function createScenario({ pass = false, noSummary = false, header = latestTime, 
 
 function reset(settings) {
   scenario = createScenario(settings);
-  counts = { board: 0, report: 0, rerun: 0 };
+  counts = { board: 0, overview: 0, report: 0, rerun: 0 };
 }
 
 async function serve(req, res) {
   let body, status = 200;
   if (req.url === '/api/prs') body = { schemaVersion: 1, prs: [initial.pr] };
-  else if (req.url === prPath) {
+  else if (req.method === 'GET' && req.url === prPath + '?include=checks') {
+    counts.overview++;
+    body = checkOverviewFixture(scenario.board);
+  } else if (req.url === prPath) {
     counts.board++;
     body = scenario.board;
     if (scenario.pauseBoard) {
@@ -167,7 +171,7 @@ async function expectReport(boardReads, { reruns = 0, reports = 1 } = {}) {
     assert.deepEqual(display.checkout, [{ passed: '통과', skipped: '건너뜀' }[checkout.status], checkout.evidenceId]);
   }
   assert.ok(display.report.includes(scenario.report.summaryMode === 'unavailable' ? '요약 미제공' : '데모 요약'));
-  assert.deepEqual(counts, { board: boardReads, report: reports, rerun: reruns });
+  assert.deepEqual(counts, { board: boardReads, overview: 0, report: reports, rerun: reruns });
 }
 
 test('Windows 브라우저의 보고서 근거·판정 기준 시각과 요청 횟수', async t => {
@@ -208,7 +212,7 @@ test('Windows 브라우저의 보고서 근거·판정 기준 시각과 요청 �
       assert.deepEqual(await page.evaluate(() => [document.querySelector('#review-state').innerText,
         document.querySelector('#reviewed-at').innerText, document.querySelector('#reviewed-at').dateTime]),
       ['판정 미확인', '미확인', '']);
-      assert.deepEqual(counts, { board: reads, report: 1, rerun: 0 });
+      assert.deepEqual(counts, { board: reads, overview: 0, report: 1, rerun: 0 });
     });
   }
   for (const action of ['재실행', '대상 변경 후 재실행', '검사 화면 이동']) {
@@ -232,10 +236,10 @@ test('Windows 브라우저의 보고서 근거·판정 기준 시각과 요청 �
         await page.waitFor(() => document.querySelector('#view')?.innerText.includes('새 대상의 보고서를 볼 수 있습니다.'));
         assert.ok(await page.evaluate(() => document.querySelector('#rerun').disabled &&
           document.activeElement.matches('#rerun-feedback a[href="/?pr=42&view=handoff"]')));
-        assert.deepEqual(counts, { board: 2, report: 1, rerun: 1 });
+        assert.deepEqual(counts, { board: 2, overview: 0, report: 1, rerun: 1 });
       } else {
         await page.waitFor(() => !!document.querySelector('#view tbody tr'));
-        assert.deepEqual(counts, { board: 2, report: 1, rerun: 0 });
+        assert.deepEqual(counts, { board: 1, overview: 1, report: 1, rerun: 0 });
         assert.equal(await page.evaluate(() => document.querySelector('#view-title').textContent), '대상 커밋의 검사');
       }
     });

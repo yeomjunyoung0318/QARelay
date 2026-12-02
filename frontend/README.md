@@ -23,11 +23,33 @@ node frontend/server.mjs
 
 ## 요청과 수정 위치
 
-1. 프론트 서버가 `GET /`에 보드를 제공한다. 화면은 같은 출처의 `GET /api/prs`에서 PR을 선택한다. 검사·이력 탭은 그 PR의 전체 보드를, 인수인계 탭은 상세 보고서를 요청한다. 프록시가 설정한 백엔드에 메서드·경로·쿼리·본문을 전달한다. [서버](server.mjs) · [화면 진입점](src/board-page.mjs) · [프록시](transport/backend-proxy.mjs)
-2. [check-results.mjs](src/features/pr-checks/check-results.mjs)가 Board의 현재 행을 표시하고 필터링한다. 검토 라벨은 [presentation.mjs](src/presentation.mjs)의 `reviewBadge`가 Board.reviewState에 대응시킨다. 검토 정책은 백엔드에서 관리한다.
+1. 프론트 서버가 `GET /`에 보드를 제공한다. 화면은 같은 출처의 `GET /api/prs`에서 PR을 선택한다. 검사 탭은 현재 검사와 이력 ID, 이력 탭은 전체 보드, 인수인계 탭은 상세 보고서를 요청한다. 프록시가 설정한 백엔드에 메서드·경로·쿼리·본문을 전달한다. [서버](server.mjs) · [화면 진입점](src/board-page.mjs) · [프록시](transport/backend-proxy.mjs)
+2. 검사 결과 화면은 응답의 `checks`를 표시하고 필터링한다. 검토 라벨은 백엔드가 계산한 `reviewState`에 대응한다. [검사 표](src/features/pr-checks/check-results.mjs) · [상태 표시](src/presentation.mjs)
 3. 원본 링크를 열면 [evidence-dialog.mjs](src/features/pr-checks/evidence-dialog.mjs)가 `GET /api/evidence/{id}`를 호출한다. 원본 종류·실제 실행 여부·결과·메시지를 확인하고 같은 출처의 JSON으로 이동할 수 있다.
-4. 로컬 데모 재실행은 화면에 표시한 PR의 번호와 전체 SHA로 조건부 POST를 한 번 보낸다. 검사·이력 탭에서는 직전 보드와 응답 이력을 비교한다. 보고서에 이력이 없으면 버튼을 누른 시점에 보드를 한 번 조회한다. 대상이 같을 때만 POST하고 ‘재실행 직전 조회 이후’ 새로 보이는 검사 이벤트를 알린다. 대상이 바뀌었으면 현재 보드를 열 수 있는 링크를 제공한다. [재실행 알림](src/features/pr-checks/rerun-feedback.mjs) · [재실행 대상 계약](../contracts/README.md#화면에서-재실행할-대상-확인)
+4. 로컬 데모 재실행은 화면에 표시한 PR의 번호와 전체 SHA로 조건부 POST를 한 번 보낸다. 검사·이력 탭에서는 직전 화면에 해당하는 이벤트 ID와 응답 이력을 비교한다. 보고서에 이력이 없으면 버튼을 누른 시점에 보드를 한 번 조회한다. 대상이 같을 때만 POST하고 ‘재실행 직전 조회 이후’ 새로 보이는 검사 이벤트를 알린다. 대상이 바뀌었으면 현재 보드를 열 수 있는 링크를 제공한다. [재실행 알림](src/features/pr-checks/rerun-feedback.mjs) · [재실행 대상 계약](../contracts/README.md#화면에서-재실행할-대상-확인)
 5. 보고서 탭은 선택한 PR의 `GET /api/prs/{number}/handoff?include=checks`를 요청한다. PR과 SHA, 판정·근거·기준 시각을 확인하면 상단과 보고서 본문을 함께 표시한다. 이전 일반 보고서에 유효한 시각 헤더가 없을 때만 전체 보드를 한 번 읽어 대조한다. 이때 확인한 보드는 다음 재실행의 비교에도 사용한다. [보고서 조회](src/features/handoff/read-handoff.mjs) · [보고서 표시](src/features/handoff/report.mjs)
+
+### 검사 결과 탭의 첫 조회
+
+검사 탭은 `GET /api/prs/{number}?include=checks` 한 건에서 현재 행, 서버 판정·기준 시각, 해당 PR의 전체 이벤트 ID를 받는다. 구형 백엔드가 같은 요청에 전체 `Board`를 반환해도 그 응답으로 검사 표를 연다. 재실행은 화면을 연 시점의 ID와 POST 응답의 전체 이력을 대조하므로 그 사이 이전 SHA로 도착한 수집도 신규 건수에 포함된다. 확인할 수 없는 ID로는 신규 건수를 표시하지 않는다. 이 화면은 The Bootstrap Authors의 Dashboard 5.3.8 표·필터·버튼을 사용한다. [계약과 예제](../contracts/README.md#검사-결과-탭의-첫-조회) · [변경 전 Windows 측정](../ops/evidence/observability/checks-first-before.json) · [디자인 출처](../docs/frontend-design.md) · [MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
+
+계약 `e96125e`의 프론트와 루프백 합성 백엔드에서 PR 48의 같은 검사 네 행을 열었다. 두 경우 모두 Chrome에서 PR 목록과 검사 결과를 각 한 번 GET했다. 검사 결과는 통과 2건·실패 1건·건너뜀 1건이었다. [측정에 사용한 전체 보드](../ops/evidence/observability/board-transfer-browser/measured/pr48-board.json.gz) · [Chrome 회귀](test/checks-first-cases.mjs)
+
+| 첫 검사 응답 | Chrome이 읽은 본문 | 본문의 전체 이력 행 | 재실행 비교에 사용한 ID |
+| --- | ---: | ---: | ---: |
+| `CheckOverview` | 38,213바이트 | 0 | 2,052개 |
+| 구형 `Board` | 488,853바이트 | 2,052 | 2,052개 |
+
+화면을 연 뒤 이전 SHA의 이벤트를 한 건 추가했다. 첫 재실행은 신규 1건·현재 이력 2,053건, 반복은 신규 0건이었다. 두 번 모두 조건부 POST 한 건으로 끝났다. 이후 이력 탭을 열었을 때 전체 보드를 한 번 조회했고, `ev-48-1-0-2`를 눌렀을 때 해당 원본만 한 번 조회했다. [Windows Chrome 재실행 화면](evidence/rerun/checks-first.png)
+
+Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.107에서 집중 회귀 47개와 이를 포함한 프론트 전체 회귀 168개가 통과했다. 두 실행 모두 실패·스킵·취소 0개였다. 아래 PowerShell 명령으로 두 응답, 잘못된 ID, 320px 키보드 PR 전환을 재현한다. 첫 줄은 캡처를 저장할 위치다.
+
+```powershell
+$env:QA_CHECKS_FIRST_CAPTURE = Join-Path $env:TEMP 'qa-relay-checks-first.png'
+node --test --test-concurrency=1 frontend/test/rerun-feedback.test.mjs frontend/test/pr-navigation.test.mjs frontend/test/frontend.test.mjs
+$env:QA_CHECKS_FIRST_CAPTURE = $null
+node --test --test-concurrency=1 frontend/test/*.test.mjs
+```
 
 ### 같은 화면에서 다른 PR 열기
 
@@ -42,7 +64,7 @@ $env:QA_ADDITIONAL_DEMOS_DIR = (Resolve-Path contracts/examples/additional-pr).P
 py -3 ops/run_demo.py --frontend-port 4174 --backend-port 4320 --ai-port 4321 --db-path .qa-relay/multiple-demo.sqlite3
 ```
 
-`renderPrList`가 만드는 링크의 `href`와 선택기의 `change` 처리는 `boardUrl`에 새 PR 번호와 현재 탭을 전달한다. 새 페이지의 `openBoard`는 `GET /api/prs`로 대상을 찾는다. 보고서는 `GET /api/prs/{number}/handoff?include=checks`, 이력과 검사 결과는 `GET /api/prs/{number}`를 한 번 더 호출한다. [주소 생성](src/api.mjs) · [PR 전환과 조회](src/board-page.mjs)
+`renderPrList`가 만드는 링크의 `href`와 선택기의 `change` 처리는 `boardUrl`에 새 PR 번호와 현재 탭을 전달한다. 새 페이지의 `openBoard`는 `GET /api/prs`로 대상을 찾는다. 이어서 보고서는 `GET /api/prs/{number}/handoff?include=checks`, 이력은 `GET /api/prs/{number}`, 검사 결과는 `GET /api/prs/{number}?include=checks`를 한 번 호출한다. [주소 생성](src/api.mjs) · [PR 전환과 조회](src/board-page.mjs)
 
 Windows Chrome에서 같은 SHA의 PR 42와 43을 1440px 링크와 320px 키보드 선택기로 전환했다. 세 탭 모두 추가 탭 클릭 0회, 브라우저와 합성 백엔드 양쪽에서 GET 2회·POST 0회였다. 보고서의 원본을 열면 해당 원본만 한 번 GET했다. PR 42는 검토 보류와 `ev-checkout-blocked`의 환경 차단을, PR 43은 검토 가능과 `ev-pr43-checkout-passed`의 통과를 표시했다. 뒤로·앞으로 이동해도 PR 선택, 판정, 원본이 주소와 일치했다. [320px에서 PR 42로 전환한 보고서](evidence/navigation/pr-switch-handoff-320.png)
 
