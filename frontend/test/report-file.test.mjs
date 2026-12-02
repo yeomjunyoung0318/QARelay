@@ -14,6 +14,7 @@ import { testCheckCitations } from './report-check-citations.mjs';
 import { testCheckStatusStatements } from './report-check-status.mjs';
 import { focusUnresolvedCitation, inspectDemoSummaryWidths, openFocusedCitation } from './report-inline-citations.mjs';
 import { assertSummaryDownload, testReviewStatements } from './report-summary-files.mjs';
+import { testReportTargetStatements } from './report-target-statement.mjs';
 
 const { initial, initialReport, after, afterReport } = await readFixtureRounds();
 const other = JSON.parse(await readFile(new URL('../../contracts/examples/handoff-with-checks.json', import.meta.url), 'utf8'));
@@ -452,9 +453,9 @@ test('Windows Chrome에서 화면에 표시한 인수인계 보고서 저장', a
     ['선언한 ID와 공백이 다른 인용', { ...demo, nextSteps: ['원본 확인 [ ev-unit ]'] }, false],
   ];
 
-  async function checkSummaryFile(summary, available, { plain, board = initial, template = initialReport, header = board.reviewedAt, reload = false }) {
+  async function checkSummaryFile(summary, available, { plain, board = initial, template = initialReport, header = board.reviewedAt, submission, reload = false }) {
     const report = { ...template, summaryMode: summary ? 'demo' : 'unavailable', summary };
-    await visit({ board, report, plain, header }, '#save-report', reload);
+    await visit({ board, report, plain, header, submission }, '#save-report', reload);
     const file = await save(await downloadDirectory(), 'Space');
     const screen = await assertSummaryDownload(page, file, { board, report, plain, available });
     const expected = header ? initialRequests : [...initialRequests, 'GET ' + boardPath];
@@ -493,4 +494,5 @@ test('Windows Chrome에서 화면에 표시한 인수인계 보고서 저장', a
   ]);
   await testCheckCitations(t, page, checkSummaryFile, { demo, board: initial, report: initialReport });
   await testCheckStatusStatements(t, checkSummaryFile, initial);
+  await testReportTargetStatements(t, checkSummaryFile, { board: initial, page, source, requests, browserRequests });
 });

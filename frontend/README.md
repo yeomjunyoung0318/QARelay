@@ -276,6 +276,39 @@ node --test --test-concurrency=1 frontend/test/*.test.mjs
 
 기준 커밋 `33089dc`, Windows 10.0.26200, Chrome 158.0.8127.107, Node 26.13.1에서 저장 집중 검사 91개와 이를 포함한 프론트 전체 250개가 통과했다. 두 실행 모두 실패·스킵·취소는 0개였다. HTTP에는 로컬 프론트와 합성 백엔드를 사용했다. 세 서비스 조합의 제품 인수는 총괄의 별도 검증 범위다.
 
+#### 요약이 가리키는 PR·SHA·시각 확인
+
+요약 본문·미해결 항목·다음 단계에 `데모 요약 · PR #42 · SHA <전체 SHA> · <UTC>` 형식의 줄이 있으면 보고서의 PR, 전체 SHA, 판정 기준 시각과 대조한다. 한 줄이라도 다른 대상을 가리키면 화면과 UTF-8 저장 파일에 ‘요약 미제공’을 표시한다. 담당자는 서버 판정과 기준 시각을 확인하고 현재 원본을 열 수 있다. 표준 줄이 없는 인계 메모도 읽고 저장할 수 있다. [보고서 계약](../contracts/README.md#보고서와-ai-입력) · [이전 SHA가 표시된 Windows 기록](../ops/evidence/product/handoff-citations/re59-before/result.json)
+
+`readHandoff`가 상세·일반 응답의 `QA-Reviewed-At`을 확인한다. 헤더를 확인할 수 없는 구형 일반 응답은 기존 보드 대조에서 얻은 `reviewedAt`을 쓴다. `renderHandoff`는 이 시각을 요약 검증에 전달하고 그 결과 하나를 기존 보고서 카드와 저장 버튼에 사용한다. The Bootstrap Authors의 Dashboard 5.3.8 카드·버튼과 MIT 고지를 유지한다. [보고서 조회](src/features/handoff/read-handoff.mjs) · [화면과 저장](src/features/handoff/report.mjs) · [공식 카드](https://getbootstrap.com/docs/5.3/components/card/) · [디자인 출처와 Figma 후보](../docs/frontend-design.md) · [MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
+
+예를 들어 보고서의 기준 시각이 `10:06:00.1234Z`이면 같은 날의 `10:06:00.123400Z`는 일치한다. `10:06:00.123401Z`는 보고서가 실제로 생성된 시각이어도 다른 기준으로 처리한다. 시각의 소수부는 비교할 때만 여섯 자리로 맞춘다. 저장 파일에는 표시한 기준 시각과 생성 시각이 각각 남는다. [UTC 비교](src/reviewed-at.mjs) · [일반·상세 서버 응답의 Chrome 회귀](test/report-target-statement.mjs)
+
+세 필드가 한 줄을 이루면 각 값을 검증한다. PR 번호는 선행 0을 지운 십진 문자열로 대조하므로 `#00042`는 `#42`와 일치한다. 축약하거나 대문자로 쓴 SHA, 달력에 없는 2월 30일, 연도 0000, 일곱 자리 소수와 UTC 오프셋 표기는 ‘요약 미제공’으로 처리한다. 문장 안에 예시를 인용하거나 대상 줄 뒤에 설명을 이어 쓴 기존 메모는 그대로 읽고 저장할 수 있다.
+
+Windows Chrome에서 PR 42의 기록된 이전 SHA가 섞인 응답을 열고, 같은 주소에서 정상 응답을 다시 받았다. 두 번 모두 화면과 UTF-8 파일에서 검토 보류, 현재 SHA, 기준 시각 `2026-01-12T10:06:00Z`와 원본 7개를 확인했다. 이전 SHA를 가리킨 대상 줄은 양쪽에서 0건이었다.
+
+| 루프백에서 받은 보고서 | 보고서 열기 중 추가 보드 GET | 요약 미제공 시 저장 파일 | 정상 응답 복구 후 저장 파일 |
+| --- | ---: | ---: | ---: |
+| 검사 행과 UTC 헤더가 있는 상세 응답 | 0회 | [1,080바이트](evidence/handoff/target-statement/unavailable/qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt) | [2,693바이트](evidence/handoff/target-statement/restored/qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt) |
+| UTC 헤더가 있는 일반 응답 | 0회 | 804바이트 | 2,417바이트 |
+| UTC 헤더가 없는 일반 응답 | 1회 | 804바이트 | 2,417바이트 |
+
+각 화면을 열 때 PR 목록과 `/api/prs/42/handoff?include=checks`를 한 번씩 조회했다. Space로 파일을 저장할 때 추가 API 요청은 0회였다. 요약 미제공 화면에서도 Enter로 결제 원본을 열면 `GET /api/evidence/ev-checkout-blocked` 한 건으로 같은 PR·SHA의 원본이 열리고, Escape로 닫으면 그 링크로 초점이 돌아온다.
+
+```powershell
+$env:QA_SUMMARY_TARGET_CAPTURE_DIR = Join-Path $PWD 'frontend/.qa-relay/re59-downloads'
+node --test --test-concurrency=1 frontend/test/handoff-freshness.test.mjs frontend/test/report-file.test.mjs
+$env:QA_SUMMARY_TARGET_CAPTURE_DIR = $null
+node --test --test-concurrency=1 frontend/test/*.test.mjs
+```
+
+기준 커밋은 `7c0005cabd126ce15944c0fcc43a320d6816d901`, 검증한 `frontend/src` 트리는 `062e68c896390939bd7a3469bfd20b74e9ce8597`이다. Windows 10.0.26200, PowerShell 7.7.0, Node 26.13.1, Chrome 158.0.8127.107에서 대상 줄 42개를 포함한 집중 회귀 190개와 프론트 전체 364개가 통과했다. 두 실행 모두 실패·스킵·취소 0개였다. Orca 브라우저에서는 기본 데모 9개와 필수 검사 스킵 시나리오 10개가 추가로 통과했다. 실제 두 제품 조합의 인수는 총괄이 진행한다. [기본 시나리오 재현](#재현)
+
+`842a76c`에서 구형 서버의 `2026-02-30T10:06:00Z`가 화면과 다운로드에 남은 기록은 `git show 5412a6b:ops/evidence/product/handoff-citations/re59-date-before/result.json`으로 읽을 수 있다. 수정 후 같은 자료를 Windows Chrome에서 열자 화면과 1,080바이트 UTF-8 파일에 ‘요약 미제공’이 표시됐다. 같은 주소의 다음 정상 응답에서는 데모 요약과 2,693바이트 파일이 복구됐다. 두 경우 모두 PR 42의 검토 보류, 기준 시각 `2026-01-12T10:06:00Z`, 원본 7개가 유지됐고 저장 시 추가 요청은 0회였다.
+
+같은 Windows 환경에서 위 두 명령으로 검증한 `frontend/src` 트리는 `ff04d3c30171a7752cbcb36c1aff73d187a02154`다. 대상 줄 검증 70개를 포함해 집중 회귀 218개, 프론트 전체 392개가 통과했다. 두 실행 모두 실패·스킵·취소 0개였다.
+
 #### 요약이 서술한 검사 결과 확인
 
 인수인계 보고서에서 `필수 검사 checkout-flow · 통과 [ev-checkout-blocked]`처럼 특정 검사의 상태를 단정한 줄은 같은 검사의 서버 결과와 일치해야 한다. 수정 전 PR 42의 본문에는 이 통과 줄이 있었고, 같은 응답의 미해결 항목과 검사행에는 환경 차단이 적혀 있었다. 이 응답은 화면과 저장 파일 모두 **요약 미제공**으로 표시한다. 담당자는 같은 PR의 판정 기준 시각과 검사 원본을 계속 확인할 수 있다. [보고서 계약](../contracts/README.md#보고서와-ai-입력) · [수정 전 PR 42의 화면·다운로드 기록](../ops/evidence/product/handoff-citations/re52-before/result.json)
