@@ -21,6 +21,8 @@ Python 3.12와 Node.js가 설치된 Windows에서 PowerShell로 **전체 제품 
 py -3 ops/run_demo.py
 ```
 
+기동할 때 실행기는 프론트를 통해 PR 목록(`GET /api/prs`)과 PR 42의 일반 보고서(`GET /api/prs/42/handoff`)를 한 번씩 읽는다. 목록과 보고서의 PR 번호·전체 SHA를 대조한 뒤, 콘솔 한 줄에 주소와 보고서의 판정·요약 상태를 표시한다. 새 DB의 기본 데모에서는 `PR 42 · on_hold · 데모 요약`이 보인다.
+
 1. 콘솔의 주소(기본 `http://127.0.0.1:4173/`)에서 **검사 결과**를 연다. 새 DB에서는 `ev-checkout-blocked`에 실제 실행 여부가 `false`로 기록돼 있다.
 2. **로컬 데모 재실행**을 누른 뒤 `ev-checkout-pass`를 연다. 결제 2차의 실행 여부는 `true`다. **재실행 이력**에서 결제 검사를 펼치면 이전 SHA의 통과, 현재 SHA의 1차 환경 차단과 2차 통과가 보인다. 같은 버튼을 다시 눌러도 이력은 9건이다.
 3. **인수인계 보고서**에서 결과 SHA, 기준 시각, 검사 범위, 미확인 항목과 원본을 확인한다. **보고서 저장**은 현재 보고서를 UTF-8 텍스트로 보관한다. [Windows에서 저장한 보고서 예시](ops/evidence/product/saved-handoff/verified/qa-relay-pr-50-b80f06cd6c76b96ed8ec8650eacb9d43983ff96a-20260112T100000Z.txt)
@@ -84,7 +86,7 @@ py -3 ops/observability/trace_report.py backend/examples/re06-trace.jsonl --trac
 
 ## Windows 테스트와 검증 범위
 
-루트에서 PowerShell 7.5 이상으로 변경한 경로의 명령을 실행한다. 브라우저 검증에는 설치된 Windows Chrome 또는 Edge가 필요하다. `--smoke`는 로컬 서비스 기동과 프론트를 통한 보드·보고서 조회를 확인하고 종료한다.
+루트에서 PowerShell 7.5 이상으로 변경한 경로의 명령을 실행한다. 브라우저 검증에는 설치된 Windows Chrome 또는 Edge가 필요하다. `--smoke`도 기동 때와 같은 목록·보고서를 대조하고, 보고서의 요약 모드가 요청한 AI 설정과 일치하는지 확인한 뒤 종료한다.
 
 ```powershell
 pwsh -NoProfile -File contracts/Test-Contracts.ps1
@@ -94,6 +96,8 @@ py -3 -m unittest discover -s ai-server/tests -v
 py -3 ops/run_demo.py --smoke
 py -3 ops/run_demo.py --without-ai --smoke
 ```
+
+제품 `be0f0f9`의 Windows 기동 검증에서 이력 2,056건을 저장한 DB의 첫 PR 목록 응답은 229바이트였다. 별도 DB에서 두 GET 사이에 결제 통과가 수집되자 콘솔과 보고서는 모두 `reviewable`을 표시했고 이력은 9건이었다. 재현할 때는 `launcher-review.py`의 `--output`에 새 파일 경로를 지정한다. [기동 검증 재현 명령](ops/VERIFY.md#re-46-데모-기동-안내의-pr과-보고서-판정) · [요청·콘솔 원본](ops/evidence/product/launcher-review-after.json)
 
 아래는 각 **제품 커밋**의 Windows 기록이다. 화면의 `2222222…`는 검사 대상인 합성 PR의 SHA다.
 
