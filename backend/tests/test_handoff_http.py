@@ -2,8 +2,9 @@ import json
 import time
 from datetime import UTC, datetime
 
+from backend.src.wire_format import validate_summary
 from local_ai import running_ai_process, start_demo_ai
-from local_service import BackendProcessTest, example
+from local_service import BackendProcessTest, check_row, example
 
 
 class HandoffHTTPTests(BackendProcessTest):
@@ -24,8 +25,8 @@ class HandoffHTTPTests(BackendProcessTest):
         self.assertEqual(path, "/v1/summaries")
         self.assertEqual((prepared["prNumber"], prepared["headSha"], prepared["reviewState"], prepared["reviewedAt"]),
                          (board["pr"]["number"], board["pr"]["headSha"], board["reviewState"], board["reviewedAt"]))
-        self.assertCountEqual([row["evidenceId"] for row in prepared["checks"]],
-                              [row["evidenceId"] for row in board["checks"]])
+        self.assertCountEqual([(row["checkId"], row["evidenceId"]) for row in prepared["checks"]],
+                              [(row["checkId"], row["evidenceId"]) for row in board["checks"]])
         self.assertEqual(reviewed_at, [board["reviewedAt"]])
         if query:
             self.assertEqual(document["checks"], board["checks"])
@@ -123,6 +124,83 @@ class HandoffHTTPTests(BackendProcessTest):
             source = self.request("GET", item["sourceUrl"])
             self.assertEqual((source["id"], source["prNumber"], source["headSha"]),
                              (item["id"], self.pr["number"], self.pr["headSha"]))
+
+    def test_check_line_citations_in_all_sections_of_both_reports(self):
+        stub = start_demo_ai(self)
+        self.start_backend()
+        board = self.board()
+        unit = check_row(board, "unit-tests")
+        checkout = check_row(board, "checkout-flow")
+        self.assertEqual((unit["status"], unit["evidenceId"]), ("passed", "ev-unit"))
+        self.assertEqual((checkout["status"], checkout["evidenceId"]), ("environment_blocked", "ev-checkout-blocked"))
+        evidence = [{"id": row["evidenceId"], "sourceUrl": row["sourceUrl"]} for row in board["checks"]]
+        self.assertEqual(len(evidence), 7)
+        for row in board["checks"]:
+            source = self.request("GET", row["sourceUrl"])
+            self.assertEqual((source["checkId"], source["id"], source["headSha"]),
+                             (row["checkId"], row["evidenceId"], self.pr["headSha"]))
+
+        legacy = example("summary-output.json")
+        general = "메모에 나온 필수 검사 unit-tests · 원본 [ev-unit]과 [ev-checkout-blocked]를 함께 확인."
+        correct = dict(legacy, evidenceIds=[item["id"] for item in evidence],
+                       summary=f"\t필수 검사 unit-tests · 통과 [ev-unit] [ev-unit]  \r\n{general}",
+                       unresolved=["다시 볼 항목\n  선택 검사 report-format · 실패 [ev-report]  "],
+                       nextSteps=["필수 검사 unit-tests · 확인 [ev-unit]\r\n선택 검사 not-in-scope · 인용 없음"])
+        cases = (
+            ("summary", "필수 검사 unit-tests · 통과 [ev-checkout-blocked]"),
+            ("unresolved", "선택 검사 report-format · 확인 [ev-report] [ev-unit]"),
+            ("nextSteps", "필수\t검사   unit-tests  ·  확인 [ev-checkout-blocked]"),
+            ("summary", "선택 검사 not-in-scope · 확인 [ev-unit]"),
+        )
+        for query in ("", "?include=checks"):
+            baseline = self.fetch_stub_report(stub, board, query, legacy)
+            self.assertEqual((baseline["summaryMode"], baseline["summary"]), ("demo", legacy))
+            self.assertCountEqual(baseline["evidence"], evidence)
+            for field, line in cases:
+                with self.subTest(query=query, field=field, line=line):
+                    text = f"{general}\r\n\t{line}  \n일반 설명 [ev-report]."
+                    value = text if field == "summary" else [general, text]
+                    report = self.fetch_stub_report(stub, board, query, dict(correct, **{field: value}))
+                    self.assert_unavailable(report)
+                    self.assertEqual(report, dict(baseline, generatedAt=report["generatedAt"],
+                                                  summaryMode="unavailable", summary=None))
+            restored = self.fetch_stub_report(stub, board, query, correct)
+            self.assertEqual(restored, dict(baseline, generatedAt=restored["generatedAt"], summary=correct))
+        self.assertEqual(len(stub.received), 12)
+
+    def test_check_line_citation_when_a_check_loses_its_evidence(self):
+        stub = start_demo_ai(self)
+        self.start_backend()
+        board = self.board()
+        legacy = example("summary-output.json")
+        initial = dict(legacy, summary="선택 검사 visual · 대기 [ev-visual]", evidenceIds=["ev-visual"])
+        for query in ("", "?include=checks"):
+            report = self.fetch_stub_report(stub, board, query, initial)
+            self.assertEqual((report["summaryMode"], report["summary"]), ("demo", initial))
+
+        event = next(event for event in self.demo["initialEvents"] if event["checkId"] == "visual")
+        self.request("POST", "/api/events", dict(event, eventId="event-visual-no-original", attempt=2,
+                                                evidenceId=None), status=201)
+        updated = self.board()
+        self.assertEqual(updated["pr"]["headSha"], board["pr"]["headSha"])
+        self.assertIsNone(check_row(updated, "visual")["evidenceId"])
+        uncited = dict(legacy, nextSteps=["선택 검사 visual · 현재 원본 없음"])
+        for query in ("", "?include=checks"):
+            with self.subTest(query=query):
+                wrong = dict(legacy, nextSteps=["선택 검사 visual · 원본 [ev-unit]"])
+                report = self.fetch_stub_report(stub, updated, query, wrong)
+                restored = self.fetch_stub_report(stub, updated, query, uncited)
+                self.assertEqual((restored["summaryMode"], restored["summary"]), ("demo", uncited))
+                self.assertEqual(report, dict(restored, generatedAt=report["generatedAt"],
+                                              summaryMode="unavailable", summary=None))
+                self.assertCountEqual([item["id"] for item in report["evidence"]],
+                                      [row["evidenceId"] for row in updated["checks"] if row["evidenceId"]])
+                self.assertEqual(len(report["evidence"]), 6)
+        self.assertEqual(len(stub.received), 6)
+
+    def test_check_line_citation_legacy_python_arguments(self):
+        summary = dict(example("summary-output.json"), summary="필수 검사 unit-tests · 통과 [ev-unit]")
+        self.assertEqual(validate_summary(summary, set(summary["evidenceIds"]), "on_hold"), summary)
 
     def test_summary_review_statements_on_hold_then_reviewable_in_both_reports(self):
         stub = start_demo_ai(self)

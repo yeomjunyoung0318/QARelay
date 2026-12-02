@@ -13,7 +13,7 @@ MAX_SUMMARY_BYTES = 65536
 
 
 def request_summary(settings, prepared, *, traceparent=None, span_attributes=None):
-    allowed_ids = {row["evidenceId"] for row in prepared["checks"] if row["evidenceId"]}
+    evidence_by_check = {row["checkId"]: row["evidenceId"] for row in prepared["checks"] if row["evidenceId"]}
     body = json.dumps(prepared, ensure_ascii=False).encode("utf-8")
     headers = {"Content-Type": "application/json"}
     if traceparent is not None:
@@ -42,7 +42,8 @@ def request_summary(settings, prepared, *, traceparent=None, span_attributes=Non
                     raw = response.read(MAX_SUMMARY_BYTES + 1)
                     if len(raw) > MAX_SUMMARY_BYTES or response.length not in (0, None):
                         raise InvalidDocument("데모 AI 응답 크기 오류")
-                    result = validate_summary(decode_json(raw), allowed_ids, prepared["reviewState"])
+                    result = validate_summary(decode_json(raw), set(evidence_by_check.values()),
+                                              prepared["reviewState"], evidence_by_check=evidence_by_check)
                     if time.perf_counter() >= deadline:
                         raise TimeoutError("데모 AI 응답 기한 초과")
                     return result

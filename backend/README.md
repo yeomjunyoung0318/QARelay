@@ -600,3 +600,24 @@ pwsh -NoProfile -File contracts/Test-Contracts.ps1
 ```
 
 집중 회귀 35개(OTLP 13개 포함), 이를 포함한 백엔드 전체 81개, 공통 계약 198개가 통과했다. 수정 후 실패·스킵은 모두 0개였다. 프론트 경유 `tests/e2e/summary-upstream-status.mjs`는 독립 인수 대상이다. 이번 백엔드 검증에서 통합 인수·실 CI·실제 모델 호출·원격 게시는 미실행이다.
+
+## RE-47 검사별 요약 인용
+
+일반·상세 인수인계 보고서는 요약 본문, 미해결 항목과 다음 단계의 각 줄을 검사한다. `필수 검사 unit-tests · 통과 [ev-unit]`처럼 검사를 명시한 표준 줄에서는 모든 대괄호 인용이 그 검사의 현재 원본 ID와 같아야 한다. 요청에 없거나 현재 원본이 없는 검사에 원본을 귀속해도 요약은 미제공이 된다. 일반 설명은 응답에 선언된 현재 원본 여러 개를 함께 인용할 수 있고, 인용이 없는 문구도 허용한다. [같은 SHA의 결제 원본이 단위 검사 줄에 표시된 변경 전 관찰](../ops/evidence/product/handoff-citations/re47-before/result.json)
+
+`GET /api/prs/42/handoff`와 `GET /api/prs/42/handoff?include=checks`는 `Relay.handoff_with_reviewed_at`에서 보드를 한 번 평가한다. `src/summary_client.py`의 `request_summary`는 그 평가로 만든 `SummaryInput.checks`의 검사 ID와 원본 ID를 `src/wire_format.py`의 `validate_summary`에 전달한다. 인용이 잘못되면 기존 보고서에 `summaryMode: "unavailable"`, `summary: null`을 쓴다. 다음 보고서 요청은 그때의 검사 행으로 새 응답을 검증한다.
+
+Windows 네이티브 빌드 26200, Python 3.12.10, SQLite 3.49.1에서 계약 커밋 `f68900b`과 합성 PR 42로 검증했다. 저장소 루트에서 다음 명령을 실행한다. HTTP 테스트는 임시 DB와 복사한 원본, 독립 `backend/server.py` 프로세스와 루프백 요약 대역을 사용한다.
+
+```powershell
+py -3 -m unittest discover -s backend/tests -k check_line_citation -v
+py -3 -m unittest discover -s backend/tests -k citation -k summary_review_statement -k detailed_handoff -v
+py -3 -m unittest discover -s backend/tests -v
+pwsh -NoProfile -File contracts/Test-Contracts.ps1
+```
+
+변경 전 일반·상세 HTTP에서 잘못된 인용 10건 모두 데모 요약으로 표시됐다. 변경 후 두 형식을 각각 9회 조회해 HTTP 200과 요약 호출 1회씩을 확인했다. 잘못된 검사·현재 범위 밖 검사·원본이 없는 검사에 귀속한 10건은 모두 요약 미제공이었다. 나머지 8건은 LF·CRLF와 공백, 같은 원본의 반복, 일반 문장의 복수 인용, 무인용 문구를 원문대로 반환했다. 두 형식 모두 다음 정상 요청에서 요약을 복구했다.
+
+PR 42의 대상 SHA `2222222222222222222222222222222222222222`, 판정 `on_hold`, `QA-Reviewed-At` 값 `2026-01-12T10:06:00Z`와 원본 링크 7개가 유지됐다. 별도 사례에서 같은 SHA의 `visual` 2차 관찰을 원본 없이 수집하자 현재 원본은 6개가 됐다. 이때 `visual`에 다른 원본을 인용한 요약은 미제공이었고, 원본이 없다고 적은 무인용 요약은 정상 표시됐다.
+
+신규 회귀 3개가 통과했다. 이를 포함한 인용·판정·상세 보고서 집중 회귀 15개, 백엔드 전체 84개, 공통 계약 198개가 통과했고 실패·스킵은 각 0개였다. 백엔드 전체 회귀에는 실제 로컬 데모 어댑터의 두 보고서 형식도 포함된다. 브라우저 표시와 다운로드는 총괄의 별도 인수 대상이며, 이 검증에서 실 CI·실제 모델·원격 게시는 미실행이다.
