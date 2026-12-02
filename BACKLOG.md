@@ -75,7 +75,7 @@
 
 - [x] RE-45 운영 CLI에서 PR 42 보고서를 만들 때 요약 서버가 반환한 503, 잘못된 인용을 담은 200, 응답 전 연결 종료, 복구 후 정상 200을 확인했다. 연결이 끝난 경우 HTTP 상태는 비어 있었다. 보고서 4건은 모두 HTTP 200·검토 보류·현재 원본 7개였고 이전 파일의 추적 15개도 열렸다. [변경 전](ops/evidence/observability/summary-upstream-status-before.json) · [Windows 네 사례의 실제 추적](ops/evidence/observability/summary-upstream-status-after.json)
 
-- [ ] RE-46 실행기가 PR 42를 조회하는 사이 결제 통과가 들어오자 보고서는 검토 가능이었지만 콘솔에 검토 보류가 남았다. 기존 이력 2,056건이면 최초 상태 안내에 491,173바이트가 전송됐다. PR 목록과 같은 SHA의 보고서로 기동을 확인하고, 현재 판정·요약을 그 보고서에서 표시한다. 새 DB·이력이 누적된 DB·기동 중 수집에서 콘솔, 실제 응답량과 원래 이력을 대조한다. [Windows 변경 전 세 사례](ops/evidence/product/launcher-review-before.json)
+- [x] RE-46 PR 42의 기동 중 결제 통과가 수집되자 콘솔과 보고서에 모두 검토 가능이 표시됐다. 새 DB 8건과 기존 이력 2,056건에서 실행기의 최초 GET은 각각 3,429·491,173바이트에서 모두 229바이트로 줄었다. 두 DB의 기존 이력은 유지됐고 독립 수집을 한 DB만 8건에서 9건이 됐다. [변경 전](ops/evidence/product/launcher-review-before.json) · [Windows 제품 검증 세 사례](ops/evidence/product/launcher-review-after.json)
 
 - [ ] RE-47 같은 PR·SHA에 실제로 존재하는 결제 환경 차단 원본을 단위 검사 통과 줄에 붙인 합성 요약이 HTTP, Windows 화면, 저장 파일에 그대로 표시됐다. 표준 검사 줄의 인용을 검사별 원본과 대조하고 이전 서버의 상세 보고서에서도 잘못된 연결을 표시하지 않는다. 정상 요약의 복구, 판정과 원본 7개의 보존을 확인한다. [변경 전 실제 응답과 다운로드](ops/evidence/product/handoff-citations/re47-before/result.json)
 

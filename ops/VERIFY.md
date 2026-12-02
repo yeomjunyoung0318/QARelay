@@ -429,8 +429,8 @@ py -3 -m unittest -v ops.test_run_demo
 | 판정 또는 모드가 없거나 허용된 값에 속하지 않음 | 4 | 일반 기동과 smoke에서 형식 오류로 종료했다. 4건 모두 표준 출력이 비었고 종료 코드는 1이었다. |
 | smoke에서 요청한 AI 설정과 유효한 보고서 모드가 서로 다름 | 2 | ‘요약 검증 실패’에 실제 모드와 로그 경로가 표시됐다. 두 프로세스 모두 종료 코드 1이었다. |
 
-집중 검사에서는 서비스 기동을 합성 프론트로 대체했다. 새 DB·이력이 누적된 DB·기동 중 수집의 실제 응답량과 보존 이력은 총괄의 통합 제품 인수 1회(3개 사례)에 남아 있다. 총괄은 통합 제품 커밋에서 아래 명령을 실행하고 새 파일에 결과를 보존한다. 실 CI와 실제 모델 호출은 미실행이다.
+집중 검사에서는 서비스 기동을 합성 프론트로 대체했다. 총괄은 제품 `be0f0f9d3b3452186340e3fb16673035907b4812`에서 실제 실행기와 서비스를 사용해 2026-12-02 14:55 KST에 세 사례를 각 한 번 확인했다. 새 DB 8건과 기존 DB 2,056건에서 처음 읽는 PR 목록은 모두 229바이트였고, 두 번째 GET은 같은 SHA의 보고서였다. 두 경우 모두 이력 수와 검토 보류 판정이 유지됐다. AI를 끈 세 번째 DB에서는 두 GET 사이 별도 수집기의 결제 통과 1건이 HTTP 201을 받았다. 이력은 9건이 됐고 콘솔과 보고서는 모두 `reviewable`이었다. Windows 제품 인수는 3개 통과, 실패·스킵·미실행 0개다. 기동 소요 시간의 분포, 실 CI와 실제 모델은 미측정·미실행이다. [실제 응답 크기·콘솔·수집 영수증](evidence/product/launcher-review-after.json)
 
 ```powershell
-py -3 tests/e2e/launcher-review.py --target (git rev-parse HEAD) --phase after --output ops/evidence/product/launcher-review-after.json
+py -3 tests/e2e/launcher-review.py --target be0f0f9d3b3452186340e3fb16673035907b4812 --phase after --output .qa-relay/launcher-review-repeat.json
 ```
