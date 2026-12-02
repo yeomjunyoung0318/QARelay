@@ -7,12 +7,11 @@ import { basename, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { sourceDialog } from '../../tests/e2e/ci-handoff-screen.mjs';
 import { LocalProduct, within } from '../../tests/e2e/local-product.mjs';
 import { WindowsBrowser } from '../../tests/e2e/windows-browser.mjs';
 import { checkOverviewFixture, readFixtureRounds } from './fixture-backend.mjs';
 import { testCheckCitations } from './report-check-citations.mjs';
-import { focusUnresolvedCitation } from './report-inline-citations.mjs';
+import { focusUnresolvedCitation, inspectDemoSummaryWidths, openFocusedCitation } from './report-inline-citations.mjs';
 import { assertSummaryDownload, testReviewStatements } from './report-summary-files.mjs';
 
 const { initial, initialReport, after, afterReport } = await readFixtureRounds();
@@ -390,8 +389,27 @@ test('Windows Chrome에서 화면에 표시한 인수인계 보고서 저장', a
   });
 
   const demo = JSON.parse(await readFile(new URL('fixtures/pr42-demo-summary.json', import.meta.url), 'utf8'));
+  const source = JSON.parse(await readFile(new URL('../../contracts/examples/evidence/ev-checkout-blocked.json', import.meta.url), 'utf8'));
+  const linesCapture = process.env.QA_SUMMARY_LINES_CAPTURE_DIR;
+  await t.test('1440px와 390px 요약 본문 다섯 줄, 표준 줄 인용의 초점과 실제 다운로드', async () => {
+    const report = { ...initialReport, summary: demo };
+    await visit({ board: initial, report, header: initial.reviewedAt, submission: source });
+    const citation = '#view h3 + p a[data-evidence-id="ev-checkout-blocked"]';
+    await page.tabTo(citation);
+    const layouts = await inspectDemoSummaryWidths(page, report, linesCapture);
+    assert.deepEqual(requests, initialRequests);
+    assert.deepEqual(browserRequests, initialRequests);
+    await openFocusedCitation(page, citation, report, source);
+    const afterOpen = [...initialRequests, 'GET /api/evidence/' + source.id];
+    assert.deepEqual(requests, afterOpen);
+    assert.deepEqual(browserRequests, afterOpen);
+    const file = await save(await downloadDirectory(), 'Space');
+    const savedBody = file.text.split('\r\n데모 요약\r\n')[1].split('\r\n\r\n미해결 항목\r\n')[0];
+    assert.deepEqual(savedBody.split('\r\n'), demo.summary.split('\n'));
+    if (linesCapture) await copyFile(file.path, join(linesCapture, file.name));
+    t.diagnostic('PR 42 요약 ' + JSON.stringify(layouts) + ' · 다운로드 ' + file.bytes.length + 'B SHA-256 ' + file.hash);
+  });
   await t.test('320px 미해결 여섯 행의 인용에서 결제 원본 한 건 열고 같은 링크로 복귀·저장', async () => {
-    const source = JSON.parse(await readFile(new URL('../../contracts/examples/evidence/ev-checkout-blocked.json', import.meta.url), 'utf8'));
     const report = { ...initialReport, summary: demo };
     const capture = process.env.QA_INLINE_CITATIONS_CAPTURE_DIR;
     await page.viewport(320, 800);
@@ -399,12 +417,7 @@ test('Windows Chrome에서 화면에 표시한 인수인계 보고서 저장', a
     const citation = await focusUnresolvedCitation(page, source.id, capture);
     assert.deepEqual(requests, initialRequests);
     assert.deepEqual(browserRequests, initialRequests);
-    await page.key('Enter');
-    const opened = await sourceDialog(page);
-    assert.deepEqual([opened.id, opened.facts.PR, opened.facts.SHA, opened.facts['검사'], opened.message, opened.href],
-      [source.id, '#' + report.prNumber, report.headSha, source.checkId, source.message, '/api/evidence/' + source.id]);
-    await page.key('Escape');
-    await page.waitFor(s => !document.querySelector('dialog').open && document.activeElement.matches(s), citation);
+    await openFocusedCitation(page, citation, report, source);
     const afterOpen = [...initialRequests, 'GET /api/evidence/' + source.id];
     assert.deepEqual(requests, afterOpen);
     assert.deepEqual(browserRequests, afterOpen);
@@ -417,8 +430,13 @@ test('Windows Chrome에서 화면에 표시한 인수인계 보고서 저장', a
   const priorId = 'ev-previous-checkout';
   const oldLine = `이전 회차 결제 기록 [${priorId}]`;
   const staleNext = { ...demo, nextSteps: [...demo.nextSteps, oldLine] };
+  const multiline = { ...demo,
+    summary: '백엔드 판정 · 검토 보류\r\n\r\n필수 검사 unit-tests · 통과 [ev-unit]\n결제 원본 [ev-checkout-blocked]',
+    unresolved: ['필수 검사 checkout-flow · 환경 차단 [ev-checkout-blocked]\n\n다음 회차에 확인한다.', '한 줄 미해결 항목'],
+    nextSteps: ['먼저 [ev-unit]\r\n\r\n이어서 [ev-checkout-blocked]\n', '한 줄 인계 메모'] };
   const cases = [
     ['기본 데모 응답', demo, true],
+    ['본문과 목록 항목 내부의 LF·CRLF와 빈 줄', multiline, true],
     ['대괄호 인용 없는 구형 문장', initialReport.summary, true],
     ['같은 ID의 반복 인용', { ...demo, nextSteps: ['시도 확인 [ev-unit], 원본 확인 [ev-unit]'] }, true],
     ['한 문장에 원본 두 개와 일반 텍스트', { ...demo, nextSteps: [
@@ -448,6 +466,11 @@ test('Windows Chrome에서 화면에 표시한 인수인계 보고서 저장', a
     for (const [name, summary, available] of cases) {
       await t.test(`${plain ? '일반' : '상세'} 보고서와 파일의 인용 대조 · ${name}`, async () => {
         const { file } = await checkSummaryFile(summary, available, { plain });
+        if (linesCapture && !plain && summary === multiline) {
+          const dir = join(linesCapture, 'multiline');
+          await mkdir(dir, { recursive: true });
+          await copyFile(file.path, join(dir, file.name));
+        }
         const output = process.env.QA_CITATIONS_CAPTURE_DIR;
         if (!plain && summary === staleNext && output) {
           await mkdir(output, { recursive: true });

@@ -28,7 +28,7 @@ export function renderHandoff(container, report, reviewedAt, checks, fallbackChe
   const summaryMode = summary ? '데모 요약' : '요약 미제공';
   summaryCard.append(element('h3', 'h6 fw-semibold mb-3', summaryMode));
   if (summary) {
-    summaryCard.append(element('p', '', textWithCitations(summary.summary, sources)),
+    summaryCard.append(element('p', 'summary-text', textWithCitations(summary.summary, sources)),
       element('h4', 'h6 mb-1', '미해결 항목'), summaryList(summary.unresolved, '미해결 항목 없음', sources),
       element('h4', 'h6 mb-1', '다음 단계'), summaryList(summary.nextSteps, '제시된 다음 단계 없음', sources),
       element('h4', 'h6 mb-2', '인용 근거'), sourceList(summary.evidenceIds, sources));
@@ -107,7 +107,7 @@ function textWithCitations(text, sources) {
 
 function summaryList(items, empty, sources) {
   if (!items.length) return element('p', 'small text-body-secondary', empty);
-  return element('ul', 'small ps-3', ...items.map(text => element('li', '', textWithCitations(text, sources))));
+  return element('ul', 'small ps-3', ...items.map(text => element('li', 'summary-text', textWithCitations(text, sources))));
 }
 
 function sourceList(ids, sources) {

@@ -1,0 +1,46 @@
+﻿QA Relay 인수인계 보고서
+
+대상 PR #42
+결과 기준 SHA 2222222222222222222222222222222222222222
+판정 기준 시각 2026-01-12 10:06:00 UTC
+생성 시각 2026-01-12 10:06:00 UTC
+검토 상태 검토 보류
+검사 범위 unit-tests, checkout-flow, report-format, accessibility, browser-compat, visual, coverage
+미확인 검사 checkout-flow, accessibility, browser-compat, visual, coverage
+
+검사별 결과
+- unit-tests · 필수 · 통과 · 1차 · ev-unit (/api/evidence/ev-unit)
+- checkout-flow · 필수 · 환경 차단 · 1차 · ev-checkout-blocked (/api/evidence/ev-checkout-blocked)
+- report-format · 선택 · 실패 · 1차 · ev-report (/api/evidence/ev-report)
+- accessibility · 선택 · 건너뜀 · 1차 · ev-keyboard (/api/evidence/ev-keyboard)
+- browser-compat · 선택 · 미실행 · 1차 · ev-browser (/api/evidence/ev-browser)
+- visual · 선택 · 진행 중 · 1차 · ev-visual (/api/evidence/ev-visual)
+- coverage · 선택 · 미확인 · 1차 · ev-coverage (/api/evidence/ev-coverage)
+
+데모 요약
+백엔드 판정 · 검토 보류
+
+필수 검사 unit-tests · 통과 [ev-unit]
+결제 원본 [ev-checkout-blocked]
+
+미해결 항목
+- 필수 검사 checkout-flow · 환경 차단 [ev-checkout-blocked]
+
+다음 회차에 확인한다.
+- 한 줄 미해결 항목
+
+다음 단계
+- 먼저 [ev-unit]
+
+이어서 [ev-checkout-blocked]
+
+- 한 줄 인계 메모
+
+인용 근거
+- ev-unit (/api/evidence/ev-unit)
+- ev-checkout-blocked (/api/evidence/ev-checkout-blocked)
+- ev-report (/api/evidence/ev-report)
+- ev-keyboard (/api/evidence/ev-keyboard)
+- ev-browser (/api/evidence/ev-browser)
+- ev-visual (/api/evidence/ev-visual)
+- ev-coverage (/api/evidence/ev-coverage)
