@@ -11,6 +11,7 @@ import { sourceDialog } from '../../tests/e2e/ci-handoff-screen.mjs';
 import { LocalProduct, within } from '../../tests/e2e/local-product.mjs';
 import { WindowsBrowser } from '../../tests/e2e/windows-browser.mjs';
 import { checkOverviewFixture, readFixtureRounds } from './fixture-backend.mjs';
+import { testCheckCitations } from './report-check-citations.mjs';
 import { focusUnresolvedCitation } from './report-inline-citations.mjs';
 import { assertSummaryDownload, testReviewStatements } from './report-summary-files.mjs';
 
@@ -466,4 +467,5 @@ test('Windows Chrome에서 화면에 표시한 인수인계 보고서 저장', a
   await testReviewStatements(t, page, checkSummaryFile, [
     { board: initial, template: initialReport }, { board: after, template: afterReport },
   ]);
+  await testCheckCitations(t, page, checkSummaryFile, { demo, board: initial, report: initialReport });
 });

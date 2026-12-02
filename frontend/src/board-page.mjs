@@ -149,7 +149,7 @@ async function loadReport(pr) {
   try {
     const { report, reviewedAt, checks, board } = await readHandoff(pr, request.signal);
     if (request.signal.aborted) return;
-    renderHandoff(panel, report, reviewedAt, checks);
+    renderHandoff(panel, report, reviewedAt, checks, board?.checks);
     showReview(report.reviewState, reviewedAt);
     if (Array.isArray(board?.history)) rerunBaseline = board;
   } catch (error) {

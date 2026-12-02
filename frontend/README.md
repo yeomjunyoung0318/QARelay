@@ -224,6 +224,35 @@ node --test --test-concurrency=1 frontend/test/*.test.mjs
 
 계약 커밋 `8544516`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.107에서 인용 대조 21건이 각각 실제 파일을 내려받아 통과했다. 저장 집중 검사는 이를 포함해 29개, 프론트 전체는 133개 통과였고 실패·스킵·취소는 0개였다.
 
+#### 표준 검사 줄에서 인용한 원본 확인
+
+요약 본문·미해결 항목·다음 단계에서 `필수 검사 unit-tests · 통과 [ev-unit]`처럼 검사 ID를 명시한 줄은 그 검사의 현재 원본을 인용해야 한다. 상세 보고서는 검사행의 원본을 사용하고, 기준 시각 헤더가 없어 보드를 대조한 일반 보고서는 이미 확인한 보드의 검사행을 사용한다. 일반 보고서 화면에는 원본 목록과 같은 PR의 검사 보드 링크가 보이고, 파일에는 ‘검사별 상세 미제공’과 원본 목록이 담긴다. [보고서 계약](../contracts/README.md#보고서와-ai-입력) · [단위 검사 줄이 결제 원본을 인용했던 Windows 기록](../ops/evidence/product/handoff-citations/re47-before/result.json)
+
+기준 시각 헤더가 있는 구형 일반 보고서는 검사별 자료 없이도 범위 밖 검사나 서로 다른 검사에 같은 원본을 붙인 줄을 확인할 수 있다. 이 경우 화면과 저장 파일에 함께 **요약 미제공**이 표시된다. 비교할 줄이 하나뿐이면 원본 이름이나 목록 순서에서 소유 검사를 추측하지 않는다. 요약 카드·검사 표·저장 버튼에는 기존 The Bootstrap Authors의 Dashboard 5.3.8을 적용한다. [공식 Dashboard](https://getbootstrap.com/docs/5.3/examples/dashboard/) · [화면별 출처와 Figma 후보 기록](../docs/frontend-design.md) · [MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
+
+PR 42의 보고서를 열면 `GET /api/prs`와 `GET /api/prs/42/handoff?include=checks`를 순서대로 한 번씩 요청한다. `readHandoff`가 선택한 PR과 SHA를 대조하면 `loadReport`가 그 응답의 검사행 또는 기존 호환 조회에서 확인한 검사행을 `renderHandoff`에 전달한다. `displayableSummary`가 확인한 요약 하나를 화면과 `saveReportFile`에서 함께 쓴다. [응답 대조](src/features/handoff/read-handoff.mjs) · [보고서 진입점](src/board-page.mjs) · [요약 검증](src/features/handoff/report.mjs)
+
+| PR 42의 응답 | 추가 보드 GET | 서로 다른 두 검사 줄이 같은 원본 인용 | 표준 줄 하나만 다른 검사의 원본 인용 |
+| --- | ---: | --- | --- |
+| 상세 보고서 | 0회 | 요약 미제공 | 검사행과 달라 요약 미제공 |
+| 일반 보고서, 유효한 시각 헤더 | 0회 | 요약 미제공 | 보고서에서 모순을 확인할 수 없어 표시 |
+| 일반 보고서, 시각 헤더 없음 | 1회 | 요약 미제공 | 대조한 보드의 검사행과 달라 요약 미제공 |
+
+PR 42의 단위 검사와 결제 검사가 모두 `ev-checkout-blocked`를 인용한 응답을 Windows Chrome에서 열었다. 세 응답 형태 모두 화면과 다운로드에 잘못된 단위 검사 줄이 0건이었고, 대상 SHA `2222222222222222222222222222222222222222`, 검토 보류, 기준 시각 `2026-01-12 10:06:00 UTC`와 원본 7개가 보존됐다. 원본 GET과 저장 시 추가 API 요청은 각각 0회였다. 상세 파일은 1,073바이트였고 두 일반 파일은 같은 797바이트였다. [Windows 상세 화면](evidence/handoff/check-citations/detailed/summary-unavailable.png) · [상세 다운로드](evidence/handoff/check-citations/detailed/qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt) · [일반 다운로드](evidence/handoff/check-citations/plain/qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt)
+
+각 응답 형태에서 같은 주소를 새로고침해 정상 데모가 다시 표시되고 저장되는 것도 확인했다. 검사와 원본 목록의 순서를 다르게 보내고, 본문과 미해결 항목·다음 단계에 LF·CRLF, 같은 검사의 반복 인용, 자유 문장의 복수 인용, 무인용 줄을 넣어 대조했다. `coverage`의 원본을 확인할 수 없는 사례에서는 남은 원본 6개를 보존하고, 검사행이 있는 응답에서 `coverage`가 인용한 `ev-unit`이 다른 검사의 원본임을 확인했다.
+
+저장소 루트의 PowerShell에서 아래 명령을 실행하면 새 Chrome 프로필의 로컬 다운로드를 UTF-8로 열어 화면과 비교한다. 캡처 경로를 지정하면 상세 화면과 상세·일반 텍스트 파일을 보관한다. [검사 인용 회귀](test/report-check-citations.mjs) · [실제 다운로드와 요청 수 검증](test/report-file.test.mjs)
+
+```powershell
+$env:QA_CHECK_CITATIONS_CAPTURE_DIR = Join-Path $PWD 'frontend/.qa-relay/re47-captures'
+node --test --test-concurrency=1 frontend/test/report-file.test.mjs frontend/test/handoff-freshness.test.mjs frontend/test/handoff-checks.test.mjs frontend/test/report-open.test.mjs
+$env:QA_CHECK_CITATIONS_CAPTURE_DIR = $null
+node --test --test-concurrency=1 frontend/test/*.test.mjs
+```
+
+계약 `f68900b`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.107에서 세 응답 형태의 검사별 인용 21건을 각각 실제 다운로드로 대조했다. 최종 집중 회귀 146개와 이를 포함한 프론트 전체 247개가 통과했고, 두 실행 모두 실패·스킵·취소 0개였다. 첫 집중 실행에서는 기존 PR 46의 보고서 다시 조회 검사에서 DOM 대기 10초가 한 번 만료됐다. 해당 파일을 단독 실행했을 때 23개 모두 통과했고 이후 집중·전체 실행에서도 통과했다. 세 서비스 제품 조합 인수는 총괄이 별도로 수행한다.
+
 #### 요약의 표준 판정 줄 확인
 
 보고서의 `reviewState`가 `on_hold`이면 요약의 표준 줄은 `백엔드 판정 · 검토 보류`, `reviewable`이면 `백엔드 판정 · 검토 가능`이다. 일반·상세 보고서 모두 `displayableSummary`가 요약 본문, 미해결 항목, 다음 단계의 각 줄에서 바깥 공백을 제거해 표준 문구를 대조한다. 맞지 않는 줄이 있으면 요약 카드와 UTF-8 저장 파일에 **요약 미제공**을 표시한다. 담당자는 같은 화면에서 서버 판정, 기준 시각과 원본을 계속 읽을 수 있다. [보고서 계약](../contracts/README.md#보고서와-ai-입력) · [변경 전 Windows 관찰](../ops/evidence/product/summary-review-statement-before.json) · [백엔드 검증 결과](../ops/evidence/product/summary-review-statement-backend.json)
