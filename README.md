@@ -35,13 +35,18 @@ py -3 ops/run_demo.py --db-path .qa-relay/pr42-fresh.sqlite3
 
 ## 다음 담당자에게 검사 위치 전달
 
-1. 결제 1차 상태에서 **검사 결과 → 필수만 → 환경 차단**을 선택한다. 송신 화면에는 결제 검사 1행이 보인다. 주소 표시줄에서 `pr=42`, `scope=required`, `status=environment_blocked`가 담긴 주소를 복사한다. [송신자 화면](docs/readme-assets/windows-sender-selected.png)
+1. 결제 1차 상태에서 **검사 결과 → 필수만 → 환경 차단**을 선택한다. 송신 화면에는 결제 검사 1행이 보인다. 주소 표시줄에서 `pr=42`, `scope=required`, `status=environment_blocked`가 담긴 주소를 복사한다. [RE-40 송신자 화면](docs/readme-assets/windows-sender-selected.png)
 2. 같은 로컬 데모에서 새 브라우저 프로필로 주소를 연다. 수신자의 390px 화면에도 같은 PR·SHA, 두 필터, 결제 1행이 보인다.
-3. 검증에서는 별도 수집기가 결제 2차 통과 이벤트를 보냈다. 수신자가 새로고침하자 두 필터는 유지되고 **환경 차단 1행 → 0행**, 전체 검사 이력은 **8건 → 9건**이 됐다. [수신자 화면](docs/readme-assets/windows-recipient-refreshed.png) · [두 프로필의 실행 기록](ops/evidence/product/check-filter-link-after/result.json)
+3. 검증에서는 별도 수집기가 결제 2차 통과 이벤트를 보냈다. 수신자가 새로고침하자 두 필터는 유지되고 **환경 차단 1행 → 0행**, 전체 검사 이력은 **8건 → 9건**이 됐다. [RE-40 수신자 화면](docs/readme-assets/windows-recipient-refreshed.png) · [두 프로필의 실행 기록](ops/evidence/product/check-filter-link-after/result.json)
+4. 빈 목록에서 **필터 해제**에 초점을 두고 Space를 한 번 누르면 `/?pr=42`에 전체 검사 7행이 다시 보인다. 이 동작이 추가한 HTTP 요청과 방문 기록은 각각 0건이었고, 대상 SHA·검토 가능 판정·검사 이력 9건은 그대로였다. [390px 해제 전 화면](frontend/evidence/filters/empty-reset-390.png) · [해제 후 전체 검사](frontend/evidence/filters/cleared-focus-390.png)
 
-보고서를 읽을 때는 데모 요약의 증빙 ID를 눌러 원본을 연다. 키보드로는 Enter로 열고 Esc로 인용 위치에 돌아온다. 검사에 제출된 원본이 판정에서 제외됐다면 **제출 이력 보기**에서 해당 SHA의 시도와 원본을 확인한다. [요약 인용 화면](frontend/evidence/handoff/inline-citations/unresolved-citation-320.png) · [제출 이력 화면](frontend/evidence/history/submitted-attempt-320.png)
+보고서를 읽을 때는 데모 요약의 증빙 ID를 눌러 원본을 연다. 키보드로는 Enter로 열고 Esc로 인용 위치에 돌아온다. [요약 인용 화면](frontend/evidence/handoff/inline-citations/unresolved-citation-320.png)
 
 재실행 전 PR 42의 합성 요약에 판정이 ‘검토 가능’으로 잘못 적히자, 보고서 화면과 저장 파일 모두 **요약 미제공**을 표시했다. 두 곳에서 실제 판정인 **검토 보류**, 기준 시각(10:06 UTC), 현재 원본 7개를 확인할 수 있었고, 다음 정상 응답에서 데모 요약이 다시 보였다.
+
+**재실행 이력**과 **제출 이력 보기**에서 PR 42의 결제 2차는 순번 `9007199254740993`(통과), `9007199254740992`(진행 중) 순으로 보였다. 필수 `unit-tests`의 최신 시도에 상위 작업 결과만 들어왔을 때 보드와 보고서는 **검토 보류**를 표시했다. 제출 원본은 이력에서 선택할 때만 열렸고 자동 원본 조회는 0건이었다. [제출 이력 화면 예시(PR 46)](frontend/evidence/history/submitted-attempt-320.png)
+
+Windows PowerShell이 경고를 출력한 PR 56에서는 같은 SHA의 계약 검사를 회차마다 한 번 실행했다. 1차는 199개 통과로 **검토 가능**, 2차는 198개 통과·1개 실패로 **검토 보류**였다. 다음 담당자는 2차 원본이 가리키는 합성 계약 `contracts/Test-Contracts.ps1`의 173행에서 첫 실패를 확인할 수 있다. [두 회차 재현 절차](ops/ci/README.md#re-43-경고와-호스트-안내가-있는-계약-검사)
 
 <details>
 <summary>PR 42와 43의 재실행을 따로 확인하기</summary>
@@ -88,17 +93,28 @@ py -3 ops/run_demo.py --without-ai --smoke
 | --- | --- | --- | --- |
 | PR 42 보드·원본·재실행, AI 중단·복구, 정책·계약, 기동·영상 (RE-02~04) | `2d7609d355df4250ed5c041a60e9d41c12b82331` | 38 / 0 / 0 / 0 | [원본 캡처 해시와 결과](ops/evidence/product/2d7609d-windows/result.json) · [영상 재생 기록](ops/evidence/product/2d7609d-windows/replay.json) |
 | PR 42 필터 주소 전달 (RE-40, 준비·제품 경로·정리) | `d525c6d74bd56f89a9ede4c3244834b4b64893ff` | 3 / 0 / 0 / 0 | [송신·수신 결과](ops/evidence/product/check-filter-link-after/result.json) |
+| PR 42 빈 목록에서 필터 해제 (RE-44, 준비·해제·정리) | `be05e3ff7712999401c49619e5f21709d06415be` | 3 / 0 / 0 / 0 | [해제 전후 행·요청·이력](ops/evidence/product/check-filter-reset-after.json) |
 | PR 42 보고서 판정과 요약 문구 (RE-41, 백엔드 조합별 1회) | `5fecb5daddaee4c32c12a9b1b2c12a684aeaa020` | 2 / 0 / 0 / 0 | [제품 백엔드 결과](ops/evidence/product/handoff-citations/re41-5fecb5d-current/result.json) · [이전 백엔드 결과](ops/evidence/product/handoff-citations/re41-5fecb5d-previous-backend/result.json) |
+| PR 42 큰 순번의 이력과 원본 선택 (RE-42, 독립 인수 1회) | `daa9655a38d795d847254ca6e1c9bbaf226c7a2a` | 1 / 0 / 0 / 0 | [이력 행과 원본 요청](ops/evidence/product/history-ranks-after.json) |
+| PR 56 계약 검사 수집 (RE-43, 두 회차를 포함한 통합 시나리오 1건) | `04f5c6d562b508036f591e7459ac83c9fa3f9bf9` | 1 / 0 / 0 / 0 | [두 회차의 집계·보드·원본](ops/evidence/ci-to-board/diagnostic-streams-after.json) (증빙 커밋 `a4e51ab`) |
 
 RE-41에서 제품 백엔드의 일반 HTTP 응답은 요약 미제공이었고, 이전 백엔드(`e96125e`)의 일반 응답에는 ‘검토 가능’ 문구가 1건 남았다. 두 조합 모두 Windows 화면과 다운로드한 보고서(각 1,080바이트)에서 이 문구는 0건이었다. [HTTP 응답과 다운로드 원본](ops/VERIFY.md#re-41-보고서의-보류-판정과-요약-문구)
 
 같은 범위를 재현할 때는 검증한 제품 커밋을 지정한다. 통합 검증기는 Git과 Windows 기본 tar를 사용한다.
+
+<details>
+<summary>제품 커밋별 Windows 재현 명령</summary>
 
 ```powershell
 node tests/e2e/run_product.mjs --target 2d7609d355df4250ed5c041a60e9d41c12b82331 --record
 node tests/e2e/multiple-pr.mjs --target d525c6d74bd56f89a9ede4c3244834b4b64893ff --filter-link after
 node tests/e2e/handoff-citations.mjs --target 5fecb5daddaee4c32c12a9b1b2c12a684aeaa020 --review-statement after
 node tests/e2e/handoff-citations.mjs --target 5fecb5daddaee4c32c12a9b1b2c12a684aeaa020 --review-statement after --backend-target e96125e086d8ccad4558564df397f7ac61db5df7
+node tests/e2e/multiple-pr.mjs --target be05e3ff7712999401c49619e5f21709d06415be --filter-reset after
+node tests/e2e/evidence-switch.mjs --target daa9655a38d795d847254ca6e1c9bbaf226c7a2a --history-ranks after
+py -3 tests/e2e/ci-diagnostic-streams.py --target 04f5c6d562b508036f591e7459ac83c9fa3f9bf9 --fixture-target c7c3b09dfbafa14a8d9cd594eef888e11d3ce4f1 --phase after
 ```
 
-RE-42·43이 사용자 흐름에 미치는 영향은 아직 확인하지 않았다. 호스팅 CI, 실제 모델 호출·평가, 외부 배포는 미실행이다. [프로젝트 상태](STATE.md) · [운영 인계](ops/HANDOFF.md)
+</details>
+
+위 기록은 Windows에서 합성 입력으로 확인한 결과다. 호스팅 CI, 실제 모델 호출·평가, 외부 게시·배포는 미실행이다. [프로젝트 상태](STATE.md) · [운영 인계](ops/HANDOFF.md)
