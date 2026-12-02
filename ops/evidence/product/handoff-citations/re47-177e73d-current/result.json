@@ -1,0 +1,159 @@
+{
+  "startedAt": "2026-12-02T06:08:15.639Z",
+  "windows": "10.0.26200",
+  "priorEvidence": "ev-previous-checkout",
+  "provider": "통과한 단위 검사에 같은 SHA의 결제 환경 차단 원본을 연결한 합성 어댑터",
+  "preparedRequests": [
+    {
+      "path": "/v1/summaries",
+      "sha": "2222222222222222222222222222222222222222",
+      "allowedIds": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ]
+    },
+    {
+      "path": "/v1/summaries",
+      "sha": "2222222222222222222222222222222222222222",
+      "allowedIds": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ]
+    }
+  ],
+  "productSha": "177e73d62fd83fb3df9d11ffbe60374e52af35dd",
+  "backendSha": "177e73d62fd83fb3df9d11ffbe60374e52af35dd",
+  "priorSha": "1111111111111111111111111111111111111111",
+  "checkedOriginals": [
+    {
+      "id": "ev-checkout-blocked",
+      "checkId": "checkout-flow",
+      "status": "environment_blocked",
+      "executed": false
+    },
+    {
+      "id": "ev-unit",
+      "checkId": "unit-tests",
+      "status": "passed",
+      "executed": true
+    }
+  ],
+  "browser": "Chrome/158.0.8127.107",
+  "healthy": {
+    "mode": "데모 요약",
+    "displaysPriorCitation": false,
+    "review": "검토 보류",
+    "sha": "2222222222222222222222222222222222222222",
+    "reviewedAt": "2026-01-12T10:06:00Z",
+    "checks": 7,
+    "sources": [
+      "ev-browser",
+      "ev-checkout-blocked",
+      "ev-coverage",
+      "ev-keyboard",
+      "ev-report",
+      "ev-unit",
+      "ev-visual"
+    ]
+  },
+  "citationFixture": {
+    "correctLine": "필수 검사 unit-tests · 통과 [ev-unit]",
+    "wrongLine": "필수 검사 unit-tests · 통과 [ev-checkout-blocked]",
+    "citedCheck": "checkout-flow",
+    "citedStatus": "environment_blocked",
+    "declaredIds": [
+      "ev-unit",
+      "ev-checkout-blocked",
+      "ev-report",
+      "ev-keyboard",
+      "ev-browser",
+      "ev-visual",
+      "ev-coverage"
+    ]
+  },
+  "statement": {
+    "phase": "after",
+    "wrongLine": "필수 검사 unit-tests · 통과 [ev-checkout-blocked]",
+    "plain": {
+      "prNumber": 42,
+      "mode": "unavailable",
+      "reviewState": "on_hold",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "sha": "2222222222222222222222222222222222222222",
+      "sources": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ],
+      "wrongLinePresent": false,
+      "wrongLineCount": 0
+    },
+    "window": {
+      "pr": "PR #42",
+      "review": "검토 보류",
+      "sha": "2222222222222222222222222222222222222222",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "mode": "요약 미제공",
+      "wrongLinePresent": false,
+      "sources": [
+        "ev-browser",
+        "ev-checkout-blocked",
+        "ev-coverage",
+        "ev-keyboard",
+        "ev-report",
+        "ev-unit",
+        "ev-visual"
+      ]
+    },
+    "file": {
+      "name": "qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt",
+      "bytes": 1080,
+      "sha256": "067d4f63243fc34e10df0690234eef0b83a06defc86b8113d2f2fc7da3ac57c3",
+      "wrongLinePresent": false,
+      "currentSources": 7
+    }
+  },
+  "browserFetchesThroughSave": [
+    [
+      "GET",
+      "/api/prs"
+    ],
+    [
+      "GET",
+      "/api/prs/42/handoff?include=checks"
+    ]
+  ],
+  "restored": {
+    "mode": "데모 요약",
+    "displaysPriorCitation": false,
+    "review": "검토 보류",
+    "sha": "2222222222222222222222222222222222222222",
+    "reviewedAt": "2026-01-12T10:06:00Z",
+    "checks": 7,
+    "sources": [
+      "ev-browser",
+      "ev-checkout-blocked",
+      "ev-coverage",
+      "ev-keyboard",
+      "ev-report",
+      "ev-unit",
+      "ev-visual"
+    ]
+  },
+  "verified": true,
+  "finishedAt": "2026-12-02T06:08:21.465Z"
+}
