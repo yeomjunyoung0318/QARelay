@@ -9,7 +9,7 @@ QA 교대 때는 **결제 검사가 실패했는지, 환경 문제로 실행조�
 | `unit-tests`만 통과했다. 결제 테스트 환경이 준비되지 않아 `checkout-flow`를 실행하지 못했다. | 로컬 데모 재실행으로 같은 SHA의 결제 검사 원본이 추가됐다. 원본에서 개별 실행과 통과를 확인했다. |
 | [![10:06 UTC 검토 보류. 결제 1차는 환경 차단, 필수 검사 2개 중 1개 통과](docs/readme-assets/windows-initial.png)](docs/readme-assets/windows-initial.png) | [![10:10 UTC 검토 가능. 결제 2차는 통과, 필수 검사 2개 중 2개 통과](docs/readme-assets/windows-reviewable.png)](docs/readme-assets/windows-reviewable.png) |
 
-선택 검사 5개 중 `report-format`은 결제 재실행 뒤에도 실패로 남는다. 다음 담당자는 보고서의 **다음 단계**에서 이 검사의 원본을 열어 날짜 형식 오류를 확인할 수 있다. 이전 SHA `1111111…`의 결제 통과는 이력에 남고, 백엔드는 대상 SHA의 최신 개별 원본으로 필수 통과 수를 계산한다. **검토 가능**은 배포 검토를 시작할 수 있다는 뜻이다. 배포 승인은 별도다. [결제 재실행 시연 · 60.4초](docs/readme-assets/windows-pr42.webm) · [결제 1차 원본](contracts/examples/evidence/ev-checkout-blocked.json) · [2차 원본](contracts/examples/evidence/ev-checkout-pass.json)
+선택 검사 5개 중 `report-format`은 결제 재실행 뒤에도 실패로 남는다. 다음 담당자는 보고서의 **다음 단계**에서 이 검사의 원본을 열어 날짜 형식 오류를 확인할 수 있다. 이전 SHA `1111111…`의 결제 통과는 이력에 남고, 백엔드는 대상 SHA의 검사별 최신 기록과 원본을 대조해 검사 상태와 검토 가능 여부를 판정한다. 화면은 이 결과를 받아 필수 검사 중 몇 개가 통과했는지 표시한다. **검토 가능**은 배포 검토를 시작할 수 있다는 뜻이다. 배포 승인은 별도다. [결제 재실행 시연 · 60.4초](docs/readme-assets/windows-pr42.webm) · [결제 1차 원본](contracts/examples/evidence/ev-checkout-blocked.json) · [2차 원본](contracts/examples/evidence/ev-checkout-pass.json)
 
 요약에서 검사별 원본으로 내려가는 순서는 GitLab을, 검사별로 재실행을 묶고 결과를 거르는 방식은 Buildkite를 참고했다. [GitLab Unit test reports](https://docs.gitlab.com/ci/testing/unit_test_reports/) · [Buildkite Test suites overview](https://buildkite.com/docs/pipelines/configure/tests/test-suites) · [화면 설계와 출처](docs/frontend-design.md)
 
