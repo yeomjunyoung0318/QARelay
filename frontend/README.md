@@ -51,6 +51,32 @@ $env:QA_CHECKS_FIRST_CAPTURE = $null
 node --test --test-concurrency=1 frontend/test/*.test.mjs
 ```
 
+### 필터가 적용된 검사 주소 전달
+
+검사 결과에서 **검사 범위**와 **검사 상태**를 고른 뒤 브라우저 주소를 전달한다. 예를 들어 `/?pr=42&scope=required&status=environment_blocked`는 PR 42의 필수 검사 중 현재 환경 차단인 행을 연다. 전체를 고르면 해당 키가 빠진다. 잘못되거나 중복된 값은 그 조건만 전체로 해석한다. 받는 사람이 주소를 열거나 새로고침하면 그 시점의 서버 판정과 행을 읽는다. [화면 주소 계약](../contracts/README.md#담당자에게-필터가-적용된-검사-화면-전달) · [변경 전 Windows 측정](../ops/evidence/product/check-filter-link-before.json)
+
+두 필터는 The Bootstrap Authors의 Dashboard 5.3.8 검사 표와 기존 네이티브 `form-select`를 사용한다. 필터 변경은 현재 방문 기록의 주소와 표의 행을 갱신한다. 이력·인수인계 보고서·제출 시도 링크는 각 화면의 주소를 사용한다. [공식 선택기 소스](https://github.com/twbs/bootstrap/blob/v5.3.8/scss/forms/_form-select.scss) · [디자인 출처](../docs/frontend-design.md) · [MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
+
+직접 연 검사 탭에서 `readCheckFilters`는 범위 두 개와 v1 상태 일곱 개를 기존 선택기 값에 대조한다. `openBoard`가 PR 목록과 해당 PR의 검사 결과를 각 한 번 조회하면 `renderChecks`가 그 결과에서 행을 걸러낸다. 키보드로 선택을 바꾸면 `changeCheckFilters`가 표시된 PR로 주소를 만들고 `history.replaceState`로 현재 항목을 갱신한다. [선택값과 표](src/features/pr-checks/check-results.mjs) · [화면 진입점](src/board-page.mjs) · [페이지 주소 생성](src/api.mjs)
+
+독립 프론트 서버와 루프백 합성 백엔드로 Windows Chrome 프로필 두 개를 차례로 열었다. 보내는 쪽에서 조건을 바꾸거나 전체로 돌아오는 동안 HTTP 요청과 추가 방문 기록은 각각 0건이었다. 받는 쪽 목록에서 PR 43을 첫째로 배치해도 주소가 지정한 PR 42가 열렸다. 최초 열기와 새로고침 모두 `GET /api/prs` 한 번, `GET /api/prs/42?include=checks` 한 번을 보냈다. [주소·요청 기록](evidence/filters/filter-link.json)
+
+| 같은 주소를 연 시점 | 검사 행 | 서버 판정 | 320px 화면 |
+| --- | --- | --- | --- |
+| 필수 결제 검사가 환경 차단됐을 때 | `checkout-flow` 1행 | 검토 보류 | [환경 차단](evidence/filters/required-blocked-320.png) |
+| 결제 검사가 통과한 뒤 새로고침 | 0행, ‘조건에 맞는 검사가 없습니다.’ | 검토 가능 | [최신 결과](evidence/filters/latest-empty-320.png) |
+
+재실행은 `CheckOverview`와 구형 `Board` 모두 같은 SHA의 조건부 POST 1회로 선택을 유지했다. 대상 변경으로 412를 받은 뒤 필터를 바꾸면 ‘현재 보드 다시 조회’도 바뀐 조건으로 열린다. 아래 PowerShell 명령은 저장소 루트에서 실행한다. 첫 줄을 지정하면 320px 캡처 두 장과 주소·요청 기록을 저장한다. [필터 회귀](test/check-filters.test.mjs)
+
+```powershell
+$env:QA_CHECK_FILTER_CAPTURE_DIR = Join-Path $PWD 'frontend/.qa-relay/filter-captures'
+node --test --test-concurrency=1 frontend/test/check-filters.test.mjs frontend/test/pr-navigation.test.mjs frontend/test/rerun-feedback.test.mjs
+$env:QA_CHECK_FILTER_CAPTURE_DIR = $null
+node --test --test-concurrency=1 frontend/test/*.test.mjs
+```
+
+계약 `9cbb901`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.107에서 집중 회귀 49개와 이를 포함한 프론트 전체 회귀 181개가 통과했다. 두 실행 모두 실패·스킵·취소 0개였다. 실제 세 서비스의 두 프로필 인수는 별도 통합 검사에서 실행한다. [제품 인수 경로](../tests/e2e/check-filter-link.mjs)
+
 ### 같은 화면에서 다른 PR 열기
 
 보고서를 읽다가 데스크톱 왼쪽의 PR 링크를 누르거나 작은 화면에서 **PR 선택**의 값을 바꾸면 새 PR의 보고서가 열린다. 이력이나 검사 결과를 보는 중에도 같은 탭으로 이동한다. 주소의 `pr`이 대상을, `view`가 탭을 정한다. `/?pr=42`와 **검사 결과** 탭은 검사를 연다. 브라우저 뒤로·앞으로도 각 주소의 PR과 탭을 연다. [화면 전환 계약](../contracts/README.md#같은-화면에서-다른-pr-열기) · [변경 전 Windows 측정](../ops/evidence/product/pr-view-switch-before.json)

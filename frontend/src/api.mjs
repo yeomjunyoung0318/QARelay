@@ -30,9 +30,14 @@ export async function requestJsonResponse(path, options, reviver) {
   return { value, headers: response.headers };
 }
 
-export function boardUrl(number, view = 'checks') {
+export function boardUrl(number, view = 'checks', { scope = 'all', status = 'all' } = {}) {
   const params = new URLSearchParams({ pr: String(number) });
-  if (view !== 'checks') params.set('view', view);
+  if (view === 'checks') {
+    if (scope !== 'all') params.set('scope', scope);
+    if (status !== 'all') params.set('status', status);
+  } else {
+    params.set('view', view);
+  }
   return '/?' + params;
 }
 

@@ -1,0 +1,90 @@
+{
+  "browser": "Chrome/158.0.8127.107",
+  "platform": "Win32",
+  "reruns": {
+    "CheckOverview": {
+      "url": "/?pr=42&scope=required&status=environment_blocked",
+      "review": "검토 가능",
+      "rows": 0,
+      "requests": [
+        "POST /api/demo/prs/42/rerun"
+      ],
+      "post": {
+        "type": "application/json",
+        "body": {
+          "expectedHeadSha": "2222222222222222222222222222222222222222"
+        }
+      }
+    },
+    "구형 Board": {
+      "url": "/?pr=42&scope=required&status=environment_blocked",
+      "review": "검토 가능",
+      "rows": 0,
+      "requests": [
+        "POST /api/demo/prs/42/rerun"
+      ],
+      "post": {
+        "type": "application/json",
+        "body": {
+          "expectedHeadSha": "2222222222222222222222222222222222222222"
+        }
+      }
+    }
+  },
+  "selected": {
+    "url": "/?pr=42&scope=required&status=environment_blocked",
+    "pr": "PR #42",
+    "sha": "2222222222222222222222222222222222222222",
+    "review": "검토 보류",
+    "scope": "required",
+    "status": "environment_blocked",
+    "rows": [
+      [
+        "checkout-flow",
+        "환경 차단"
+      ]
+    ],
+    "empty": false,
+    "historyLength": 2,
+    "overflow": 0
+  },
+  "filterRequests": [],
+  "addedHistoryEntries": 0,
+  "opened": {
+    "url": "/?pr=42&scope=required&status=environment_blocked",
+    "pr": "PR #42",
+    "sha": "2222222222222222222222222222222222222222",
+    "review": "검토 보류",
+    "scope": "required",
+    "status": "environment_blocked",
+    "rows": [
+      [
+        "checkout-flow",
+        "환경 차단"
+      ]
+    ],
+    "empty": false,
+    "historyLength": 2,
+    "overflow": 0
+  },
+  "openRequests": [
+    "GET /api/prs",
+    "GET /api/prs/42?include=checks"
+  ],
+  "reloaded": {
+    "url": "/?pr=42&scope=required&status=environment_blocked",
+    "pr": "PR #42",
+    "sha": "2222222222222222222222222222222222222222",
+    "review": "검토 가능",
+    "scope": "required",
+    "status": "environment_blocked",
+    "rows": [],
+    "empty": true,
+    "historyLength": 2,
+    "overflow": 0
+  },
+  "reloadRequests": [
+    "GET /api/prs",
+    "GET /api/prs/42?include=checks"
+  ]
+}
