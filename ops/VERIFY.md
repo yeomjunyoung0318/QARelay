@@ -332,3 +332,17 @@ PR 53의 계약 본문은 PowerShell 7.8을 요구했다. 7.7.0에서 본문 진
 $bundle = 'ops/evidence/ci-to-board/powershell-requirement-after/bundle'
 node tests/e2e/ci-failure-source.mjs --target 87a5d774c38a3abd26c0e42d445c97d978f52d24 --pr-sha d448bc72f5d06256820d597e68e29b3baf14bc75 --bundle $bundle --required-pwsh 7.8 --observed-pwsh 7.7.0
 ```
+
+## RE-39 검사 결과 탭의 첫 조회
+
+Windows Chrome에서 통합 제품 `9cbb901145324bd95c5ef36a0832c7058d92a8c5`의 검사 탭은 목록 GET 한 번과 `?include=checks` GET 한 번으로 열렸다. PR 48의 첫 검사 응답은 **488,853 → 38,240바이트**로 92.18% 감소했다. 이력 행 0개와 이벤트 ID 2,052개를 받았다. PR 49는 1,973 → 1,056바이트, 이력 행 0개와 ID 4개였다. 같은 프론트에 이전 백엔드 `2463038282c7ecfbc153409e982f7f2a171f1cad`를 연결하면 같은 URL에서 전체 Board를 한 번 받아 두 PR의 네 검사 행을 표시했다. [통합 제품 기록](evidence/observability/checks-first-after/result.json) · [이전 백엔드 기록](evidence/observability/checks-first-previous-server/result.json)
+
+두 조합 모두 화면을 연 뒤 PR 48의 이전 SHA 이벤트 한 건이 수집됐다. 버튼의 조건부 POST는 한 번이었고 화면은 새 이벤트 1건·총 2,053건을 표시했다. 전체 이력에서 연 `ev-48-1-0-2`는 이전 SHA의 PR 48 통과 원본이었다. 통합 제품에서 기본 PR 42의 일곱 상태와 검토 보류도 확인했다. 첫 응답 1,594바이트의 검사·원본 링크 및 이벤트 ID 8개가 전체 보드와 일치했다. [PR 42 화면](evidence/observability/checks-first-after/windows-initial.png)
+
+준비 커밋은 `3845b7f`다. 최종 인수는 2026-12-02 09:02–09:03 KST, Win32NT 빌드 26200·Chrome 158.0.8127.107에서 수행했다. 합성 데이터와 격리한 포트·DB로 두 조합을 각각 1회 실행해 **2개 통과, 실패·스킵·미실행 0개**였다. PR 42는 통합 제품 실행에 포함됐다. [변경 전 실측](evidence/observability/checks-first-before.json) · [측정 범위와 Windows 재현](evidence/observability/README.md#re-39-검사-결과-탭의-첫-응답)
+
+```powershell
+$product = '9cbb901145324bd95c5ef36a0832c7058d92a8c5'
+node tests/e2e/report-open-cost.mjs --target $product --checks-first after
+node tests/e2e/report-open-cost.mjs --target $product --checks-first previous-server --backend-target 2463038
+```
