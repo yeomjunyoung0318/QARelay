@@ -306,6 +306,35 @@ node --test --test-concurrency=1 frontend/test/*.test.mjs
 
 계약 `ec1e60b`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.107에서 집중 회귀 59개와 이를 포함한 프론트 전체 141개가 통과했다. 실패·스킵·취소는 모두 0개다. 구버전 일반 보고서, 같은 시도의 7개 순번, 대상 부재와 전체 이력 복귀, 288건짜리 직접 연 이력도 확인했다. 제품 전체 인수는 총괄이 별도로 실행한다.
 
+### 큰 시도·순번과 제출 이력 주소
+
+PR 42에서 같은 시도의 순번 `9007199254740992`와 `9007199254740993`은 서로 다른 제출이다. 검사 결과와 상세 보고서는 백엔드가 선택한 시도를 표시하고, 제출 이력 링크에는 그 숫자의 십진 자릿수 전체를 담는다. 전체 이력과 특정 시도 이력은 HTTP 응답의 숫자 원문을 기준으로 정렬한다. 링크를 따라가면 같은 PR·SHA·검사·시도에 속한 기록만 열고, 사용자가 원본을 선택할 때 해당 ID를 조회한다. 이미 채택한 The Bootstrap Authors의 Dashboard 5.3.8 표·목록·링크와 MIT 고지를 유지한다. [시도·순번 계약](../contracts/README.md) · [변경 전 Windows 관찰](../ops/evidence/product/history-ranks-before.json) · [공식 Dashboard](https://github.com/twbs/bootstrap/blob/v5.3.8/site/src/assets/examples/dashboard/index.astro) · [화면별 출처](../docs/frontend-design.md) · [MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
+
+`requestJsonResponse`가 받은 JSON 원문을 한 번 읽는다. `reviveCheckRank`는 안전한 정수의 기존 숫자 타입을 유지하고, 더 큰 시도·순번은 검증한 십진 문자열로 전달한다. 검사 요약·전체 보드·상세 보고서와 재실행 응답이 이 경로를 쓴다. 이력은 자릿수와 같은 길이의 숫자열을 차례로 비교한다. 제출 주소는 앞에 0이 없는 양의 십진 자릿수를 읽어 같은 PR·SHA·검사 안의 시도와 대조한다. [HTTP와 주소](src/api.mjs) · [정수 원문 검증·비교](src/check-rank.mjs) · [이력 정렬·선택](src/features/pr-checks/run-history.mjs)
+
+직접 적은 310자리 시도는 Chrome의 검사 행, 이력 주소, 제출 한 건과 원본 대화상자에서 자릿수가 모두 일치했다. 보드의 지수 표기를 십진수로 바꿀 때 추가할 0은 숫자 원문의 길이와 유한 `Number`의 최대 십진 자릿수 309의 합 이내로 제한한다. 이를 넘는 축약 표기나 따옴표로 감싼 숫자는 검사 응답 오류로 안내하고 다시 조회할 수 있다. 원본 대화상자는 큰 지수 표기를 그대로 읽는다. 예를 들어 짧은 입력 `1e400`은 원본에서 그 글자와 JSON 링크가 보이고, `4.20e1`은 42로 표시된다. [원본 대화상자](src/features/pr-checks/evidence-dialog.mjs) · [원본·503 회귀](test/evidence-switch.test.mjs)
+
+Windows Chrome에서 합성 PR 42의 대상 SHA `2222222222222222222222222222222222222222`를 확인했다. 아래 횟수는 브라우저가 실제 프론트 서버를 통해 루프백 HTTP 대역에 보낸 요청이다. [큰 정수 회귀](test/history-ranks-cases.mjs)
+
+| 사용자 조작 | 화면과 요청 |
+| --- | --- |
+| 전체 이력 열기, 결제 2차 주소 직접 열기 | 화면마다 PR 목록과 보드 GET 각 1회, 원본 GET 0회. 두 화면 모두 `9007199254740993`번 통과가 `9007199254740992`번 진행 중보다 먼저였다. 검토 가능 상태에서 Enter로 선택한 `ev-rank-passed`만 GET 1회였다. [390px의 두 순번](evidence/history/ranks/sequences-390.png) |
+| 필수 검사 필터에서 재실행 | 조건부 POST 1회. 응답 보드에 새로운 이벤트 2건·전체 12건과 검토 보류가 표시됐다. 검사 요약과 이전 서버의 전체 보드는 각각 `?include=checks` GET 1회로 같은 시도 링크를 표시했다. |
+| 검사 보드와 상세 보고서에서 제외된 상위 작업의 제출 이력 열기 | 두 화면 모두 `unit-tests`의 `9007199254740993`차·미확인을 표시했다. 보고서 GET은 1회였고, 각 제출 이력 이동은 목록·보드 GET 각 1회로 제출 한 건에 초점이 갔다. 원본을 열 때 GET 1회가 503을 반환했고, 수동 재조회는 같은 `ev-rank-workflow` GET 1회로 원본의 상위 작업·통과와 순번 1을 표시했다. 보드 판정은 검토 보류였다. [320px 원본](evidence/history/ranks/submitted-original-320.png) |
+| 두 큰 시도 주소와 이전 SHA 주소 직접 열기 | 각각 해당 시도 한 건을 표시했다. 기록이 없는 유효한 시도는 부재 안내를, 선행 0·음수·소수·지수·공백이 있는 시도 주소는 잘못된 대상 안내를 표시했다. 두 경우 모두 원본 GET 0회였다. |
+
+저장소 루트의 Windows PowerShell에서 실행한다. 캡처 경로는 선택 사항이다.
+
+```powershell
+$env:QA_HISTORY_RANKS_CAPTURE_DIR = Join-Path (Get-Location) 'frontend/.qa-relay/history-ranks-captures'
+node --test --test-concurrency=1 frontend/test/run-history.test.mjs frontend/test/handoff-checks.test.mjs frontend/test/evidence-switch.test.mjs frontend/test/rerun-feedback.test.mjs frontend/test/check-filters.test.mjs
+$env:QA_HISTORY_RANKS_CAPTURE_DIR = $null
+node --test --test-concurrency=1 frontend/test/*.test.mjs
+node --test --test-concurrency=1 frontend/test/report-legacy-backends.mjs
+```
+
+기준 커밋 `5fecb5d`, Windows 10.0.26200, Node 26.13.1, Chrome 158.0.8127.107에서 집중 회귀 102개가 통과했다. 이를 포함한 프론트 전체 223개와 별도 구버전 백엔드 회귀 2개도 통과했다. 세 실행 모두 실패·스킵·취소는 0개였다. 실제 제품 백엔드로 수행하는 `tests/e2e/evidence-switch.mjs --history-ranks after` 통합 인수는 총괄이 담당한다.
+
 ### 검사별 재실행 이력
 
 이력 탭은 `Board.history`를 검사별로 묶고 전체 검사 수와 수신 이벤트 수를 표시한다. 한 건짜리 묶음은 닫힌 상태, 두 건 이상은 열린 상태로 시작한다. 대상 SHA의 기록을 먼저 놓고 같은 SHA 안에서는 시도와 순번이 큰 기록부터 읽는다. 5건이 넘는 검사는 처음 5건만 표시한다. 검사 제목 아래 버튼으로 나머지를 펼치거나 처음 5건으로 줄이며, 이미 받은 이력을 사용한다. 원본 링크를 열면 해당 증빙을 조회한다.

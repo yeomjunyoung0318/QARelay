@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { LocalProduct } from '../../tests/e2e/local-product.mjs';
 import { WindowsBrowser } from '../../tests/e2e/windows-browser.mjs';
 import { readFixtureRounds } from './fixture-backend.mjs';
+import { testHistoryRanks } from './history-ranks-cases.mjs';
 
 function historyBoard(number, title, sizes, prefix) {
   const pr = { number, title, headSha: '4'.repeat(40), requiredChecks: ['case-01', 'case-02'] };
@@ -86,11 +87,19 @@ test('Windows Chrome 검사별 재실행 이력', async t => {
         executed: ['passed', 'failed'].includes(observation.status), message: '합성 보드 이력' });
     }
   }
-  const requests = [];
-  const upstream = createServer((req, res) => {
+  const requests = [], posts = [];
+  const statuses = new Map();
+  const upstream = createServer(async (req, res) => {
     requests.push(req.method + ' ' + req.url);
-    const body = req.method === 'GET' && resources.get(req.url);
-    res.writeHead(body ? 200 : 404, { 'Content-Type': 'application/json; charset=utf-8' });
+    let body = req.method === 'GET' && resources.get(req.url);
+    if (req.method === 'POST' && req.url === '/api/demo/prs/42/rerun') {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      posts.push({ type: req.headers['content-type'], body: Buffer.concat(chunks).toString('utf8') });
+      body = resources.get('POST ' + req.url);
+    }
+    if (body?.report) res.setHeader('QA-Reviewed-At', resources.get('/api/prs/' + body.report.prNumber).reviewedAt);
+    res.writeHead(statuses.get(req.url) ?? (body ? 200 : 404), { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify(body || { schemaVersion: 1, error: '합성 자료 없음' }));
   });
   const parent = await realpath(tmpdir());
@@ -259,4 +268,6 @@ test('Windows Chrome 검사별 재실행 이력', async t => {
     assert.equal(await page.evaluate(s => document.querySelector(s).getAttribute('aria-expanded'), second + ' button'), 'false');
     assert.ok((await evidenceIds(second)).every(id => id.startsWith('ev-edge-case-02-')));
   });
+
+  await testHistoryRanks(t, { page, origin: stack.origin.frontend, resources, statuses, requests, posts, initial });
 });

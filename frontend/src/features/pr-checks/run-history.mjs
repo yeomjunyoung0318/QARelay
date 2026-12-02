@@ -1,4 +1,5 @@
 import { boardUrl, evidencePath, readSubmittedAttempt } from '../../api.mjs';
+import { compareRanksDescending } from '../../check-rank.mjs';
 import { checkBadge, commitSha, element, evidenceLink, formatUtc, viewTitle } from '../../presentation.mjs';
 
 const initialEventLimit = 5;
@@ -22,7 +23,8 @@ export function renderHistory(container, board, params = new URLSearchParams()) 
     const group = historyGroup(checkId, events.length, events.length > 1);
     const ordered = events.toSorted((a, b) => {
       const currentFirst = Number(b.headSha === board.pr.headSha) - Number(a.headSha === board.pr.headSha);
-      return currentFirst || a.headSha.localeCompare(b.headSha) || b.attempt - a.attempt || b.sequence - a.sequence;
+      return currentFirst || a.headSha.localeCompare(b.headSha) ||
+        compareRanksDescending(a.attempt, b.attempt) || compareRanksDescending(a.sequence, b.sequence);
     });
     const attempts = element('ol', 'list-unstyled mb-0');
     for (const event of ordered.slice(0, initialEventLimit)) {
@@ -55,7 +57,7 @@ function renderSubmittedHistory(container, board, target) {
     container.append(element('p', 'small text-body-secondary my-2', `PR #${board.pr.number} · `,
       target.headSha === board.pr.headSha ? '대상 SHA ' : '이전 SHA ', commitSha(target.headSha)));
     events = board.history.filter(event => event.prNumber === board.pr.number && event.headSha === target.headSha &&
-      event.checkId === target.checkId && event.attempt === target.attempt);
+      event.checkId === target.checkId && String(event.attempt) === target.attempt);
   }
   if (!events.length) {
     const status = element('p', 'my-3', target ? `${target.checkId} ${target.attempt}차에 일치하는 제출이 없습니다.` :
@@ -69,7 +71,9 @@ function renderSubmittedHistory(container, board, target) {
   const summary = group.querySelector('summary');
   summary.classList.add('focus-ring');
   const rows = element('ol', 'list-unstyled mb-0');
-  for (const event of events.toSorted((a, b) => b.sequence - a.sequence)) rows.append(historyRow(event, board.pr.headSha));
+  for (const event of events.toSorted((a, b) => compareRanksDescending(a.sequence, b.sequence))) {
+    rows.append(historyRow(event, board.pr.headSha));
+  }
   group.append(rows);
   container.append(element('p', 'small mb-2', '각 순번은 제출 당시의 관찰 결과를 표시합니다.'),
     element('div', 'list-group mb-3', group), all);

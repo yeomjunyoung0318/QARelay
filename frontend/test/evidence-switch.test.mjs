@@ -186,6 +186,18 @@ test('Windows Chrome 원본 대화상자 요청 전환', async t => {
     assert.deepEqual(sourceResponses, cases.map(([item]) => [sourcePath(item), 200]));
   });
 
+  await t.test('원본의 큰 지수는 원문 표기와 JSON 링크를 한 번의 GET으로 보존', async () => {
+    await openBoard();
+    const attempt = '9.007199254740993e15', sequence = '1e400';
+    responses.set(sourcePath(first), JSON.stringify({ ...first, prNumber: JSON.rawJSON('4.20e1'),
+      attempt: JSON.rawJSON(attempt), sequence: JSON.rawJSON(sequence) }));
+    await page.click(link(first));
+    await expectEvidence(page, { ...first, prNumber: 42, attempt, sequence });
+    await page.key('Escape');
+    assert.deepEqual(requests, ['GET ' + sourcePath(first)]);
+    assert.deepEqual(sourceResponses, [[sourcePath(first), 200]]);
+  });
+
   await t.test('Ctrl과 클릭으로 같은 출처의 원본을 새 탭에서 열기', async () => {
     await openBoard();
     const target = Promise.withResolvers();
