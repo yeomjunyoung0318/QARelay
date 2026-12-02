@@ -698,3 +698,24 @@ py -3 -m unittest discover -s backend/tests -k test_http_route -k test_otlp_http
 py -3 -m unittest discover -s backend/tests -v
 pwsh -NoProfile -File contracts/Test-Contracts.ps1
 ```
+
+## RE-59 요약의 대상 PR·커밋·판정 시각 확인
+
+일반·상세 보고서는 로컬 요약 응답의 본문, 미해결 항목, 다음 단계에서 `데모 요약 · PR #<번호> · SHA <전체 SHA> · <UTC 기준 시각>` 형식의 줄을 확인한다. 대조 기준은 해당 요청의 `SummaryInput.prNumber`, `headSha`, `reviewedAt`이다. 한 줄이라도 다른 대상을 가리키면 보고서는 HTTP 200으로 판정과 현재 원본을 제공하고, 요약은 `summaryMode: "unavailable"`, `summary: null`로 표시한다. [공통 요약 계약](../contracts/README.md#보고서와-ai-입력)
+
+`src/summary_client.py`의 `request_summary`가 로컬 어댑터에 보낸 준비 데이터를 `src/wire_format.py`의 `validate_summary`에 넘긴다. 각 줄의 바깥 공백을 제거해 대상 선언 전체를 대조하고, 통과한 문자열은 줄바꿈까지 그대로 돌려준다. 대상 줄이 없는 기존 문장과 기존 Python 호출 형태를 지원한다. 시각은 이벤트에서 사용하던 v1 UTC 형식과 달력 검증을 거쳐 마이크로초로 비교한다.
+
+Windows 11 빌드 26200, PowerShell 7.7.0, Python 3.12.10에서 계약 커밋 `7c0005c`의 독립 백엔드에 이전 SHA가 들어간 보존 응답을 보냈다. 수정 전에는 일반·상세 모두 그 줄을 `demo`로 반환했다. PR 42의 실제 대상 SHA는 `2222222222222222222222222222222222222222`, 판정은 `on_hold`, `QA-Reviewed-At`은 `2026-01-12T10:06:00Z`였다. [변경 전 응답·화면·저장 파일 기록](../ops/evidence/product/handoff-citations/re59-before/result.json)
+
+수정 후 본문·미해결·다음 단계에 각각 다른 PR, 같은 PR의 이전 SHA, 1µs 늦은 시각을 넣었다. 일반·상세 보고서 18건 모두 요약만 미제공이었다. 현재 원본 7개와 별도로 조회한 이전 SHA의 원본 1개는 내용이 같았고, 두 보고서 모두 다음 정상 응답에서 `demo`로 복구했다. 대상 줄이 잘못된 상세 보고서 한 건에서 대상 SHA 이력 조회 1회, 판정 1회, 원본 읽기 7회, 요약 호출 1회를 확인했다.
+
+윤일인 `2028-02-29T12:34:56.100000Z`에 결제 통과를 수집한 뒤 `.1Z` 표기를 허용했다. 1µs 빠르거나 늦은 시각, 소수 일곱 자리, UTC 오프셋 표기, 평년의 2월 29일은 미제공이었다. 두 HTTP 회귀에서 보고서 40건과 로컬 대역 호출 40건을 대조했다. 별도로 보존 응답을 다시 보낸 뒤 같은 포트에 결정론적 `ai-server/server.py`를 기동하자 다음 일반·상세 보고서 두 건 모두 현재 대상 줄과 원본 7개를 담은 `demo`로 복구했다.
+
+저장소 루트의 PowerShell에서 아래 명령으로 재현한다. 신규 회귀 3개를 포함해 집중 26개, 백엔드 전체 95개, 공통 계약 198개가 통과했다. 실패와 스킵은 각 0개였다. 브라우저와 다운로드 파일의 최종 인수는 별도 담당이며, 호스팅 CI·실제 모델·원격 게시는 미실행이다.
+
+```powershell
+py -3 -m unittest discover -s backend/tests -p test_summary_target.py -v
+py -3 -m unittest discover -s backend/tests -k test_summary_target -k test_handoff_http -k test_handoff_metadata -k test_summary_check_status -v
+py -3 -m unittest discover -s backend/tests -v
+pwsh -NoProfile -File contracts/Test-Contracts.ps1
+```
