@@ -69,3 +69,30 @@ node tests/e2e/summary-upstream-status.mjs --target 1864e262bb06a05a107ca954537c
 `trace_report.py <추적 파일 또는 폴더> --trace-id <ID>`의 시간순 목록에서 `httpStatus`와 `httpRoute`를 함께 읽는다. 예를 들어 404의 경로 패턴이 `/api/prs/{number}`이면 PR 조회, `/api/evidence/{id}`이면 제출 원본 조회에서 응답한 것이다. [공개 HTTP 경로 계약](../../contracts/README.md) · [변경 전 세 404의 실제 타임라인](../evidence/observability/http-route-before.json)
 
 CLI는 SERVER span에 `http.route` 속성이 정확히 하나 있고, 그 `stringValue`가 공개 패턴 일곱 개 중 하나일 때만 `httpRoute`를 출력한다. 하위 CLIENT·INTERNAL span, 미매칭 요청과 예전 기록에서는 해당 필드를 생략한다. 구체적인 PR 번호, 원본 ID와 쿼리를 담은 경로도 그대로 생략한다. ID 없이 조회하면 기존 서비스·구간별 표본 수, p50·p95, 오류 집계가 나온다. [CLI](trace_report.py) · [독립 파일 실행과 경계 회귀](test_trace_report.py)
+
+통합 제품 `ee574a57d4a5041a36ebbf36d148c7bcf285d051`에서 2026-12-02 18:05:25.397–18:05:27.194 KST에 Windows 프론트 경유 조회 7건을 한 번 실행했다. Win32NT 10.0.26200, PowerShell 7.7.0, Node 26.13.1, Python 3.12.10, 새 SQLite와 임시 합성 원본을 사용했다. 각 요청의 trace ID로 해당 제품의 CLI를 실행해 실제 HTTP 상태, SERVER 속성과 시간순 행을 대조했다. [요청 7건과 실제 타임라인](../evidence/observability/http-route-after.json)
+
+| 순서와 조회 | 실제 GET 경로 | HTTP 및 `httpStatus` | 시간순 행의 `httpRoute` | `error` |
+| --- | --- | ---: | --- | --- |
+| 1. PR 42 검사 | `/api/prs/42?include=checks` | 200 | `/api/prs/{number}` | false |
+| 2. 단위 검사 원본 | `/api/evidence/ev-unit` | 200 | `/api/evidence/{id}` | false |
+| 3. 등록되지 않은 PR 59 | `/api/prs/59?include=checks` | 404 | `/api/prs/{number}` | true |
+| 4. 임시로 옮긴 PR 42 원본 | `/api/evidence/ev-unit` | 404 | `/api/evidence/{id}` | true |
+| 5. 원본 복구 | `/api/evidence/ev-unit` | 200 | `/api/evidence/{id}` | false |
+| 6. 미등록 주소 | `/api/unregistered-fixture-route` | 404 | 필드 생략 | true |
+| 7. 복구 후 PR 42 검사 | `/api/prs/42?include=checks` | 200 | `/api/prs/{number}` | false |
+
+서버 행 7개 중 공개 패턴이 표시된 행은 6개였다. 하위 `qa.release.evaluate` 2개에는 경로가 없었다. 합성 입력의 실제 주소는 증빙의 `path`에 기록했고, 서버 속성과 시간순 목록에서 구체적인 PR 번호·원본 ID·쿼리가 나온 경우는 0건이었다. 복구한 `ev-unit`은 Windows에서 내보낸 원래 371바이트와 같았고 SHA-256은 `019259dd56e294018630261909cb8be654d02f366e4e8cd4bcfef55cddbdf9dc`였다. 처음과 마지막 검사 응답 전체가 일치했다. PR 42의 대상은 `2222222222222222222222222222222222222222`, 검토 보류, 기준 시각 `2026-01-12T10:06:00Z`, 이력 ID 8개였고 단위 검사는 통과였다.
+
+기존 RE-06 파일의 span 15개에는 `http.route`가 0개였고 최신 CLI가 추가한 경로도 0개였다. SERVER 5개의 `httpStatus=200`, 요약 호출 2건의 p50 7.554ms·p95 165.968ms·오류 1개가 유지됐다. 변경 전 CLI `eef3a7d45e5909dcd8df6a3658f32a80976cdc50`와 최신 CLI의 시간순 출력 및 ID 없는 집계가 각각 바이트 단위로 일치했다. [원래 추적 파일](../../backend/examples/re06-trace.jsonl) · [기존 파일 호환 결과와 출력 해시](../evidence/observability/http-route-legacy.json)
+
+CLI 커밋 `4348fe81bf08e4e5b0634d5be286ed9434a4e802`의 집중 회귀 **9건 통과**, 통합 제품의 7회 조회 시나리오 **1건 통과**, 기존 파일 비교 **1건 통과**였다. 각 검증의 실패·스킵·미실행은 0건이다. 공개 패턴 7개 전체는 합성 span으로 독립 CLI에서 대조했고, 실제 프론트 인수에서 관찰한 핸들러는 PR 조회와 원본 조회였다. AI는 비활성으로 실행했다. 호스팅 CI·실제 모델·원격 게시는 미실행이다.
+
+Windows 저장소 루트에서 실행한 명령이다. 제품 인수를 재현할 때는 `--output`에 기존 증빙과 겹치지 않는 새 파일 경로를 지정한다.
+
+```powershell
+py -3 -B -m unittest -v ops.observability.test_trace_report ops.observability.test_flow_snapshot
+py -3 -B tests/e2e/http-route-trace.py --target ee574a57d4a5041a36ebbf36d148c7bcf285d051 --phase after --output ops/evidence/observability/http-route-after.json
+py -3 -B -I ops/observability/trace_report.py backend/examples/re06-trace.jsonl --trace-id 6655c7a93e1540e781688f8cee687fd2
+py -3 -B -I ops/observability/trace_report.py backend/examples/re06-trace.jsonl
+```

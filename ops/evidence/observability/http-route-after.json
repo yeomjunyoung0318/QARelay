@@ -1,0 +1,247 @@
+{
+  "startedAt": "2026-12-02T09:05:25.397128+00:00",
+  "finishedAt": "2026-12-02T09:05:27.194234+00:00",
+  "productSha": "ee574a57d4a5041a36ebbf36d148c7bcf285d051",
+  "windows": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.10",
+  "phase": "after",
+  "restoredBoard": {
+    "pr": {
+      "number": 42,
+      "title": "결제 완료 화면의 영수증 링크",
+      "headSha": "2222222222222222222222222222222222222222",
+      "requiredChecks": [
+        "unit-tests",
+        "checkout-flow"
+      ]
+    },
+    "reviewState": "on_hold",
+    "reviewedAt": "2026-01-12T10:06:00Z",
+    "events": 8,
+    "source": "ev-unit",
+    "sha256": "019259dd56e294018630261909cb8be654d02f366e4e8cd4bcfef55cddbdf9dc"
+  },
+  "observations": [
+    {
+      "path": "/api/prs/42?include=checks",
+      "status": 200,
+      "traceId": "464c61ae347c41689ab1b6daf9bf5e10",
+      "attributes": {
+        "http.request.method": {
+          "stringValue": "GET"
+        },
+        "http.route": {
+          "stringValue": "/api/prs/{number}"
+        },
+        "http.response.status_code": {
+          "intValue": "200"
+        }
+      },
+      "timeline": [
+        {
+          "startNs": "1796202326434374200",
+          "service": "qa-relay-backend",
+          "name": "qa.http.request",
+          "spanId": "8d9e1ccd1dab2147",
+          "parentSpanId": "f101aa5b7e3d20c1",
+          "durationMs": 3.33,
+          "error": false,
+          "httpStatus": 200,
+          "httpRoute": "/api/prs/{number}"
+        },
+        {
+          "startNs": "1796202326434482900",
+          "service": "qa-relay-backend",
+          "name": "qa.release.evaluate",
+          "spanId": "832fb03e93570d4e",
+          "parentSpanId": "8d9e1ccd1dab2147",
+          "durationMs": 2.934,
+          "error": false
+        }
+      ]
+    },
+    {
+      "path": "/api/evidence/ev-unit",
+      "status": 200,
+      "traceId": "8611e42cbcb646538fd92df17717887f",
+      "attributes": {
+        "http.request.method": {
+          "stringValue": "GET"
+        },
+        "http.route": {
+          "stringValue": "/api/evidence/{id}"
+        },
+        "http.response.status_code": {
+          "intValue": "200"
+        }
+      },
+      "timeline": [
+        {
+          "startNs": "1796202326447864900",
+          "service": "qa-relay-backend",
+          "name": "qa.http.request",
+          "spanId": "c9913503dc39eeaf",
+          "parentSpanId": "f101aa5b7e3d20c1",
+          "durationMs": 0.562,
+          "error": false,
+          "httpStatus": 200,
+          "httpRoute": "/api/evidence/{id}"
+        }
+      ]
+    },
+    {
+      "path": "/api/prs/59?include=checks",
+      "status": 404,
+      "traceId": "556da222236849ccad0a4711ee0d5ddd",
+      "attributes": {
+        "http.request.method": {
+          "stringValue": "GET"
+        },
+        "http.route": {
+          "stringValue": "/api/prs/{number}"
+        },
+        "http.response.status_code": {
+          "intValue": "404"
+        }
+      },
+      "timeline": [
+        {
+          "startNs": "1796202326457675600",
+          "service": "qa-relay-backend",
+          "name": "qa.http.request",
+          "spanId": "75c0c47178f44371",
+          "parentSpanId": "f101aa5b7e3d20c1",
+          "durationMs": 0.255,
+          "error": true,
+          "httpStatus": 404,
+          "httpRoute": "/api/prs/{number}"
+        }
+      ]
+    },
+    {
+      "path": "/api/evidence/ev-unit",
+      "status": 404,
+      "traceId": "7e2c28f566d2492bb7b3ef3965e0cee2",
+      "attributes": {
+        "http.request.method": {
+          "stringValue": "GET"
+        },
+        "http.route": {
+          "stringValue": "/api/evidence/{id}"
+        },
+        "http.response.status_code": {
+          "intValue": "404"
+        }
+      },
+      "timeline": [
+        {
+          "startNs": "1796202326468516500",
+          "service": "qa-relay-backend",
+          "name": "qa.http.request",
+          "spanId": "c513efb0e27ceffb",
+          "parentSpanId": "f101aa5b7e3d20c1",
+          "durationMs": 0.523,
+          "error": true,
+          "httpStatus": 404,
+          "httpRoute": "/api/evidence/{id}"
+        }
+      ]
+    },
+    {
+      "path": "/api/evidence/ev-unit",
+      "status": 200,
+      "traceId": "d6a68aab2a274f0b84970573c0ba7a3c",
+      "attributes": {
+        "http.request.method": {
+          "stringValue": "GET"
+        },
+        "http.route": {
+          "stringValue": "/api/evidence/{id}"
+        },
+        "http.response.status_code": {
+          "intValue": "200"
+        }
+      },
+      "timeline": [
+        {
+          "startNs": "1796202326479015200",
+          "service": "qa-relay-backend",
+          "name": "qa.http.request",
+          "spanId": "241ba401e0fd65d6",
+          "parentSpanId": "f101aa5b7e3d20c1",
+          "durationMs": 0.585,
+          "error": false,
+          "httpStatus": 200,
+          "httpRoute": "/api/evidence/{id}"
+        }
+      ]
+    },
+    {
+      "path": "/api/unregistered-fixture-route",
+      "status": 404,
+      "traceId": "6c9d5b6cbfd74e84a4f1a2d800cb4655",
+      "attributes": {
+        "http.request.method": {
+          "stringValue": "GET"
+        },
+        "http.response.status_code": {
+          "intValue": "404"
+        }
+      },
+      "timeline": [
+        {
+          "startNs": "1796202326488438500",
+          "service": "qa-relay-backend",
+          "name": "qa.http.request",
+          "spanId": "96542c62a1ac975a",
+          "parentSpanId": "f101aa5b7e3d20c1",
+          "durationMs": 0.239,
+          "error": true,
+          "httpStatus": 404
+        }
+      ]
+    },
+    {
+      "path": "/api/prs/42?include=checks",
+      "status": 200,
+      "traceId": "7cb01fe2f3ad46eca4d81a9e2943315a",
+      "attributes": {
+        "http.request.method": {
+          "stringValue": "GET"
+        },
+        "http.route": {
+          "stringValue": "/api/prs/{number}"
+        },
+        "http.response.status_code": {
+          "intValue": "200"
+        }
+      },
+      "timeline": [
+        {
+          "startNs": "1796202326497048300",
+          "service": "qa-relay-backend",
+          "name": "qa.http.request",
+          "spanId": "2a740c7e70d261d2",
+          "parentSpanId": "f101aa5b7e3d20c1",
+          "durationMs": 3.197,
+          "error": false,
+          "httpStatus": 200,
+          "httpRoute": "/api/prs/{number}"
+        },
+        {
+          "startNs": "1796202326497072600",
+          "service": "qa-relay-backend",
+          "name": "qa.release.evaluate",
+          "spanId": "b566b2ab679f65e0",
+          "parentSpanId": "2a740c7e70d261d2",
+          "durationMs": 2.888,
+          "error": false
+        }
+      ]
+    }
+  ],
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "notRun": 0
+}

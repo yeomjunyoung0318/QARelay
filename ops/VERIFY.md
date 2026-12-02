@@ -642,3 +642,7 @@ $product = '7b643e72b38826b2952b5ec461bda7df9b664def'
 $result = Join-Path ([IO.Directory]::CreateTempSubdirectory('qa-relay-pr58-').FullName) 'result.json'
 py -3 -B tests/e2e/ci-module-requirement.py --target $product --phase after --output $result
 ```
+
+## RE-56 세 가지 HTTP 404와 서버 경로
+
+Windows 통합 제품 `ee574a57d4a5041a36ebbf36d148c7bcf285d051`에서 프론트 경유 GET 7건을 한 번 실행했다. 등록되지 않은 PR의 404에는 `/api/prs/{number}`, 누락된 원본의 404에는 `/api/evidence/{id}`가 표시됐다. 미등록 주소의 404에는 `httpRoute`가 없었다. 원본 복구 뒤 원본과 PR 42 보드가 모두 200이었고 데이터는 처음과 일치했다. 기존 15개 span의 경로 추정은 0건이었다. 집중 회귀 9건, 제품 인수 1건, 보관 파일 비교 1건이 통과했고 실패·스킵·미실행은 각각 0건이다. [실제 HTTP와 타임라인](evidence/observability/http-route-after.json) · [구형 추적 비교](evidence/observability/http-route-legacy.json) · [Windows 환경과 재현 명령](observability/README.md#re-56-서버-요청의-http-경로)
