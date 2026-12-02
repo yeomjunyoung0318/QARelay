@@ -2,14 +2,14 @@
 
 QA 교대 때는 **결제 검사가 실패했는지, 환경 문제로 실행조차 못 했는지** 알아야 다음 작업을 정할 수 있다. QA Relay는 PR의 대상 커밋과 검사 회차를 기준으로 결과와 원본을 한 보드에 모은다.
 
-**PR 42 · 결제 완료 화면의 영수증 링크.** 아래는 Windows Chrome에서 합성 입력으로 실행한 QA Relay의 실제 화면이다. 양쪽의 대상 커밋은 `2222222…`로 같다. 화면을 누르면 원본 크기로 열린다.
+**PR 42 · 결제 완료 화면의 영수증 링크.** 아래 두 화면과 시연은 QA Relay `eef3a7d`를 Windows Chrome에서 합성 입력으로 실행한 기록이다. 두 화면의 검사 대상은 같은 커밋 `2222222…`다. 화면을 누르면 원본 크기로 열린다.
 
 | 결제 1차 · 필수 1/2 통과 · **검토 보류** | 결제 2차 · 필수 2/2 통과 · **검토 가능** |
 | --- | --- |
 | `unit-tests`만 통과했다. 결제 테스트 환경이 준비되지 않아 `checkout-flow`를 실행하지 못했다. | 로컬 데모 재실행으로 같은 SHA의 결제 검사 원본이 추가됐다. 원본에서 개별 실행과 통과를 확인했다. |
 | [![10:06 UTC 보드. 결제 1차는 환경 차단, 원본은 ev-checkout-blocked](docs/readme-assets/windows-initial.png)](docs/readme-assets/windows-initial.png) | [![10:10 UTC 보드. 결제 2차는 통과, 원본은 ev-checkout-pass](docs/readme-assets/windows-reviewable.png)](docs/readme-assets/windows-reviewable.png) |
 
-두 화면 모두 선택 검사 `report-format`은 실패다. 다음 담당자는 보고서의 **다음 단계**에서 이 검사의 원본을 열어 날짜 형식 오류를 확인할 수 있다. 이전 SHA `1111111…`의 결제 통과는 이력에 남고, 백엔드는 대상 SHA의 최신 개별 원본으로 필수 통과 수를 계산한다. **검토 가능**은 배포 검토를 시작할 수 있다는 뜻이다. 배포 승인은 별도다. [결제 재실행 시연 · 60.4초](docs/readme-assets/windows-pr42.webm) · [결제 1차 원본](contracts/examples/evidence/ev-checkout-blocked.json) · [2차 원본](contracts/examples/evidence/ev-checkout-pass.json)
+두 화면 모두 선택 검사 `report-format`은 실패다. 다음 담당자는 보고서의 **다음 단계**에서 이 검사의 원본을 열어 날짜 형식 오류를 확인할 수 있다. 이전 SHA `1111111…`의 결제 통과는 이력에 남고, 백엔드는 대상 SHA의 최신 개별 원본으로 필수 통과 수를 계산한다. **검토 가능**은 배포 검토를 시작할 수 있다는 뜻이다. 배포 승인은 별도다. [결제 재실행 시연 · 60.2초](docs/readme-assets/windows-pr42.webm) · [결제 1차 원본](contracts/examples/evidence/ev-checkout-blocked.json) · [2차 원본](contracts/examples/evidence/ev-checkout-pass.json)
 
 요약에서 검사별 원본으로 내려가는 순서는 GitLab을, 검사별로 재실행을 묶고 결과를 거르는 방식은 Buildkite를 참고했다. [GitLab Unit test reports](https://docs.gitlab.com/ci/testing/unit_test_reports/) · [Buildkite Test suites overview](https://buildkite.com/docs/pipelines/configure/tests/test-suites) · [화면 설계와 출처](docs/frontend-design.md)
 
@@ -26,6 +26,8 @@ py -3 ops/run_demo.py
 1. 콘솔의 주소(기본 `http://127.0.0.1:4173/`)에서 **검사 결과**를 연다. 새 DB에서 **인수인계 보고서**로 이동하면 **다음 단계** 여섯 줄마다 해당 검사 원본 링크가 있다. 결제 안내의 `ev-checkout-blocked`에서 Enter를 눌러 ‘실행하지 않음’(`executed=false`)을 확인하고 Esc로 같은 링크에 돌아온다. [390px 보고서의 다음 단계](ops/evidence/product/next-step-sources-after/next-steps.png)
 2. **검사 결과**로 돌아와 **로컬 데모 재실행**을 누른 뒤 `ev-checkout-pass`를 연다. 결제 2차의 실행 여부는 `true`다. **재실행 이력**에서 결제 검사를 펼치면 이전 SHA의 통과, 현재 SHA의 1차 환경 차단과 2차 통과가 보인다. 같은 버튼을 다시 눌러도 이력은 9건이다.
 3. **인수인계 보고서**에서 결과 SHA, 기준 시각, 검사 범위와 미확인 항목을 확인한다. **검사별 결과**의 원본 ID를 누르면 해당 기록이 열린다. **보고서 저장**은 현재 보고서를 UTF-8 텍스트로 보관한다. [Windows에서 저장한 예시(PR 50)](ops/evidence/product/saved-handoff/verified/qa-relay-pr-50-b80f06cd6c76b96ed8ec8650eacb9d43983ff96a-20260112T100000Z.txt)
+
+보고서를 열어 둔 사이 대상 SHA가 바뀌면 **현재 SHA의 인수인계 보고서**를 직접 열고 재실행한다. 합성 PR 50에서 이전 보고서의 첫 클릭은 대상 확인 GET 1건, 재실행 POST 0건으로 끝났다. 새 보고서에서 다시 눌렀을 때만 새 SHA를 조건으로 POST 1건이 적용됐다. 이력은 4건에서 5건으로, 판정은 검토 가능에서 검토 보류로 바뀌었다. [PR 50의 두 클릭과 실패 원본](ops/evidence/product/re54-pr50-eef3a7d-current/result.json) · [RE-53의 대상 변경 재현 명령](ops/evidence/observability/README.md#re-53-보고서에서-처음-재실행할-때의-대상-조회)
 
 `Ctrl+C`로 실행기가 시작한 서비스를 함께 종료한다. 같은 명령으로 재시작하면 기본 DB `.qa-relay/demo.sqlite3`의 이력을 이어 본다. 1차부터 다시 보려면 `--db-path`에 아직 없는 파일명을 지정한다.
 
@@ -58,6 +60,8 @@ PR 42의 결제 1차에서 **요약 미제공**이 보이면 보고서의 **검�
 </details>
 
 **재실행 이력**과 **제출 이력 보기**에서 PR 42의 결제 2차는 순번 `9007199254740993`(통과), `9007199254740992`(진행 중) 순으로 보였다. 필수 `unit-tests`의 최신 시도에 상위 작업 결과만 들어왔을 때 보드와 보고서는 **검토 보류**를 표시했다. 제출 원본은 이력에서 선택할 때만 열렸고 자동 원본 조회는 0건이었다. [제출 이력 화면 예시(PR 46)](frontend/evidence/history/submitted-attempt-320.png)
+
+이력 2,052건인 합성 PR 48의 보고서에서 처음 재실행을 눌렀을 때, 제품 `eef3a7d`에서 현재 대상을 확인한 GET과 그 SHA를 조건으로 보낸 POST의 응답 본문은 각각 38,240바이트였다. 이어 상세 보고서를 새로 읽었고 새 이벤트는 0건이었다. 같은 프론트에 이전 백엔드(`3665187`)를 연결한 대조 실행의 POST 응답은 488,853바이트였다(조합별 1회). **검사 결과** 탭을 연 뒤 재실행 전에 이전 SHA 이벤트가 따로 수집된 경우에는 새로 보이는 이벤트 1건과 전체 이력 2,053건이 표시됐다. 현재 SHA의 판정은 검토 가능으로 유지됐다. [PR 48의 요청 순서와 이력](ops/evidence/observability/re54-eef3a7d-current/result.json) · [이전 백엔드 대조](ops/evidence/observability/re54-eef3a7d-previous-backend/result.json)
 
 Windows PowerShell이 경고를 출력한 PR 56에서는 같은 SHA의 계약 검사를 회차마다 한 번 실행했다. 1차는 199개 통과로 **검토 가능**, 2차는 198개 통과·1개 실패로 **검토 보류**였다. 다음 담당자는 2차 원본이 가리키는 합성 계약 `contracts/Test-Contracts.ps1`의 173행에서 첫 실패를 확인할 수 있다. [두 회차 재현 절차](ops/ci/README.md#re-43-경고와-호스트-안내가-있는-계약-검사)
 
@@ -112,10 +116,11 @@ py -3 ops/run_demo.py --without-ai --smoke
 
 제품 `be0f0f9`의 Windows 기동 검증에서 이력 2,056건을 저장한 DB의 첫 PR 목록 응답은 229바이트였다. 별도 DB에서 두 GET 사이에 결제 통과가 수집되자 콘솔과 보고서는 모두 `reviewable`을 표시했고 이력은 9건이었다. 재현할 때는 `launcher-review.py`의 `--output`에 새 파일 경로를 지정한다. [기동 검증 재현 명령](ops/VERIFY.md#re-46-데모-기동-안내의-pr과-보고서-판정) · [요청·콘솔 원본](ops/evidence/product/launcher-review-after.json)
 
-아래는 각 **제품 커밋**의 Windows 기록이다. 화면의 `2222222…`는 검사 대상인 합성 PR의 SHA다. 첫 화면의 두 PNG와 시연 영상(677,547바이트)은 RE-51 원본과 바이트가 같다. 필터를 공유한 송신·수신 화면은 RE-40의 캡처다.
+아래는 각 **제품 커밋**의 Windows 기록이다. 화면의 `2222222…`는 검사 대상인 합성 PR의 SHA다. 첫 화면의 두 PNG와 시연 영상(723,896바이트)은 같은 RE-54 실행에서 얻은 원본 파일과 바이트 단위로 일치한다. 필터를 공유한 송신·수신 화면은 RE-40의 캡처다.
 
 | 검증한 범위 | 제품 SHA | 통과 / 실패 / 스킵 / 미실행 | 근거 |
 | --- | --- | --- | --- |
+| PR 42 전체 여정·조건부 재실행·정책·기동·녹화 (RE-54) | `eef3a7d45e5909dcd8df6a3658f32a80976cdc50` | 38 / 0 / 0 / 0 | [실행·캡처 해시](ops/evidence/product/re54-eef3a7d-windows/result.json) · [스키마로 검증한 HTTP 68건(직접 64건·Chrome 4건)](ops/evidence/product/re54-eef3a7d-windows/http.jsonl) · [영상 167프레임 재생·SHA-256](ops/evidence/product/re54-eef3a7d-windows/replay.json) |
 | PR 42 전체 여정·정책·기동·녹화 (RE-51) | `33443d79df94e49b8a9e212917aa898d1367c045` | 38 / 0 / 0 / 0 | [실행·캡처 해시](ops/evidence/product/browser-contracts-current/result.json) · [HTTP 66건(Chrome의 검사·상세 보고서 본문 2건 포함)](ops/evidence/product/browser-contracts-current/http.jsonl) · [영상 167프레임 재생](ops/evidence/product/browser-contracts-current/replay.json) |
 | 이전 제품의 PR 42 여정 대조 (RE-51, 녹화·재생 제외) | `2d7609d355df4250ed5c041a60e9d41c12b82331` | 17 / 0 / 2 / 0 | [녹화 시작·재생 스킵 기록](ops/evidence/product/browser-contracts-legacy/result.json) |
 | PR 42 보드·원본·재실행, AI 중단·복구, 정책·계약, 기동·영상 (RE-02~04 당시 전체) | `2d7609d355df4250ed5c041a60e9d41c12b82331` | 38 / 0 / 0 / 0 | [당시 캡처 해시와 결과](ops/evidence/product/2d7609d-windows/result.json) · [당시 영상 재생 기록](ops/evidence/product/2d7609d-windows/replay.json) · [당시 재현 절차](ops/VERIFY.md#영상과-재현) |
@@ -131,15 +136,14 @@ py -3 ops/run_demo.py --without-ai --smoke
 
 RE-41에서 제품 백엔드의 일반 HTTP 응답은 요약 미제공이었고, 이전 백엔드(`e96125e`)의 일반 응답에는 ‘검토 가능’ 문구가 1건 남았다. 두 조합 모두 Windows 화면과 다운로드한 보고서(각 1,080바이트)에서 이 문구는 0건이었다. [HTTP 응답과 다운로드 원본](ops/VERIFY.md#re-41-보고서의-보류-판정과-요약-문구)
 
-같은 범위를 재현할 때는 검증한 제품 커밋을 지정한다. 통합 검증기는 Git과 Windows 기본 tar를 사용하며, `run_product.mjs`는 `--output`을 생략하면 실행 시각별 새 폴더에 기록한다. [RE-51의 두 실행과 Chrome 응답 대조 명령](ops/VERIFY.md#re-51-기본-여정에서-chrome이-받은-검사보고서-응답)
+같은 범위를 재현할 때는 검증한 제품 커밋을 지정한다. 통합 검증기는 Git과 Windows 기본 tar를 사용하며, `run_product.mjs`는 `--output`을 생략하면 실행 시각별 새 폴더에 기록한다. [RE-54 보고서·검사 재실행과 녹화 재현 명령](ops/VERIFY.md#re-54-검사와-보고서-재실행의-http-응답과-이력) · [RE-51의 두 실행과 Chrome 응답 대조 명령](ops/VERIFY.md#re-51-기본-여정에서-chrome이-받은-검사보고서-응답)
 
 <details>
 <summary>제품 커밋별 Windows 재현 명령</summary>
 
 ```powershell
-node tests/e2e/run_product.mjs --suite all --record --target 33443d79df94e49b8a9e212917aa898d1367c045
-node tests/e2e/run_product.mjs --suite product --target 2d7609d355df4250ed5c041a60e9d41c12b82331
-node tests/e2e/replay_recording.mjs ops/evidence/product/browser-contracts-current/windows-pr42.webm
+node tests/e2e/run_product.mjs --suite all --record --target eef3a7d45e5909dcd8df6a3658f32a80976cdc50 --rerun-response after
+node tests/e2e/replay_recording.mjs ops/evidence/product/re54-eef3a7d-windows/windows-pr42.webm
 node tests/e2e/multiple-pr.mjs --target d525c6d74bd56f89a9ede4c3244834b4b64893ff --filter-link after
 node tests/e2e/handoff-citations.mjs --target 5fecb5daddaee4c32c12a9b1b2c12a684aeaa020 --review-statement after
 node tests/e2e/handoff-citations.mjs --target 5fecb5daddaee4c32c12a9b1b2c12a684aeaa020 --review-statement after --backend-target e96125e086d8ccad4558564df397f7ac61db5df7
