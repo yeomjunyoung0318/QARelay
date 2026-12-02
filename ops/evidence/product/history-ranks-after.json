@@ -1,0 +1,147 @@
+{
+  "startedAt": "2026-12-02T05:24:02.501Z",
+  "windows": "10.0.26200",
+  "productSha": "daa9655a38d795d847254ca6e1c9bbaf226c7a2a",
+  "browser": "Chrome/158.0.8127.107",
+  "observation": {
+    "mode": "after",
+    "pr": 42,
+    "headSha": "2222222222222222222222222222222222222222",
+    "firstReview": "reviewable",
+    "sequenceWire": [
+      "9007199254740992",
+      "9007199254740993"
+    ],
+    "fullRows": [
+      {
+        "id": "ev-rank-seq-passed",
+        "rank": "2차 · 순번 9007199254740993",
+        "status": "통과"
+      },
+      {
+        "id": "ev-rank-seq-pending",
+        "rank": "2차 · 순번 9007199254740992",
+        "status": "진행 중"
+      }
+    ],
+    "attemptRows": [
+      {
+        "id": "ev-rank-seq-passed",
+        "rank": "2차 · 순번 9007199254740993",
+        "status": "통과"
+      },
+      {
+        "id": "ev-rank-seq-pending",
+        "rank": "2차 · 순번 9007199254740992",
+        "status": "진행 중"
+      }
+    ],
+    "selectedSequence": "2차 · 순번 9007199254740993",
+    "finalReview": "on_hold",
+    "historyCount": 12,
+    "authoritativeAttempt": {
+      "checkId": "unit-tests",
+      "required": true,
+      "status": "unknown",
+      "reason": "not_check_result",
+      "attempt": "9007199254740993",
+      "evidenceId": null,
+      "sourceUrl": null
+    },
+    "unitRows": [
+      {
+        "id": "ev-rank-attempt-latest",
+        "rank": "9007199254740993차 · 순번 1",
+        "status": "통과"
+      },
+      {
+        "id": "ev-rank-attempt-earlier",
+        "rank": "9007199254740992차 · 순번 1",
+        "status": "통과"
+      }
+    ],
+    "views": {
+      "checks": {
+        "rank": "9007199254740993차",
+        "target": "/?pr=42&view=history&headSha=2222222222222222222222222222222222222222&checkId=unit-tests&attempt=9007199254740993",
+        "review": "검토 보류"
+      },
+      "handoff": {
+        "rank": "9007199254740993차",
+        "target": "/?pr=42&view=history&headSha=2222222222222222222222222222222222222222&checkId=unit-tests&attempt=9007199254740993",
+        "review": "검토 보류"
+      }
+    },
+    "selected": "ev-rank-attempt-latest",
+    "selectedKind": "상위 작업",
+    "originalGets": [
+      "/api/evidence/ev-rank-seq-passed",
+      "/api/evidence/ev-rank-attempt-latest"
+    ],
+    "selectedGets": [
+      "/api/evidence/ev-rank-seq-passed",
+      "/api/evidence/ev-rank-attempt-latest"
+    ],
+    "automaticOriginalGets": 0,
+    "browserRequests": [
+      {
+        "method": "GET",
+        "path": "/api/prs"
+      },
+      {
+        "method": "GET",
+        "path": "/api/prs/42"
+      },
+      {
+        "method": "GET",
+        "path": "/api/prs"
+      },
+      {
+        "method": "GET",
+        "path": "/api/prs/42"
+      },
+      {
+        "method": "GET",
+        "path": "/api/evidence/ev-rank-seq-passed"
+      },
+      {
+        "method": "GET",
+        "path": "/api/prs"
+      },
+      {
+        "method": "GET",
+        "path": "/api/prs/42"
+      },
+      {
+        "method": "GET",
+        "path": "/api/prs"
+      },
+      {
+        "method": "GET",
+        "path": "/api/prs/42?include=checks"
+      },
+      {
+        "method": "GET",
+        "path": "/api/prs"
+      },
+      {
+        "method": "GET",
+        "path": "/api/prs/42/handoff?include=checks"
+      },
+      {
+        "method": "GET",
+        "path": "/api/prs"
+      },
+      {
+        "method": "GET",
+        "path": "/api/prs/42"
+      },
+      {
+        "method": "GET",
+        "path": "/api/evidence/ev-rank-attempt-latest"
+      }
+    ]
+  },
+  "verified": true,
+  "finishedAt": "2026-12-02T05:24:06.172Z"
+}
