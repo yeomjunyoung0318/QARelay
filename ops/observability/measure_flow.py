@@ -3,6 +3,7 @@
 import argparse
 from contextlib import ExitStack
 from datetime import datetime, timezone
+from http.client import HTTPException
 import json
 import math
 from pathlib import Path
@@ -12,6 +13,7 @@ import socket
 import subprocess
 import sys
 import time
+from urllib.error import HTTPError
 from urllib.request import Request
 import uuid
 
@@ -55,29 +57,39 @@ def measure_attempt(port, evidence_dir, pr, index, without_ai):
     source = dict(event, id=evidence_id, kind="check_result", executed=executed, message="로컬 측정용 합성 원본")
     (evidence_dir / f"{evidence_id}.json").write_text(json.dumps(source, ensure_ascii=False), encoding="utf-8")
     record = {"traceId": trace_id, "attempt": event["attempt"], "status": state}
+    stages = (
+        ("ack", "/api/events", dict(event, eventId=f"measure-{index + 1}", evidenceId=evidence_id)),
+        ("board", f"/api/prs/{number}", None),
+        ("report", f"/api/prs/{number}/handoff", None),
+    )
+    responses = {}
     start = time.perf_counter_ns()
+    for stage, path, payload in stages:
+        try:
+            responses[stage] = request(port, path, parent, payload)
+        except (OSError, HTTPException, ValueError) as error:
+            record.update(passed=False, error=type(error).__name__, failedStage=stage)
+            if isinstance(error, HTTPError):
+                record["httpStatus"] = error.code
+                error.close()
+            return record
+        record[f"{stage}Ms"] = round((time.perf_counter_ns() - start) / 1e6, 3)
+
+    board = responses["board"]
+    handoff = responses["report"]
     try:
-        receipt = request(port, "/api/events", parent, dict(event, eventId=f"measure-{index + 1}", evidenceId=evidence_id))
-        acknowledged = time.perf_counter_ns()
-        board = request(port, f"/api/prs/{number}", parent)
-        board_ready = time.perf_counter_ns()
-        handoff = request(port, f"/api/prs/{number}/handoff", parent)
-        report_ready = time.perf_counter_ns()
         row = next(row for row in board["checks"] if row["checkId"] == event["checkId"])
         expected_review = "reviewable" if state == "passed" else "on_hold"
         expected_mode = "unavailable" if without_ai else "demo"
         checks = {
-            "eventAccepted": receipt["result"] == "accepted",
+            "eventAccepted": responses["ack"]["result"] == "accepted",
             "latestVisible": row["status"] == state and row["attempt"] == event["attempt"] and row["evidenceId"] == evidence_id,
             "reviewCorrect": board["reviewState"] == handoff["reviewState"] == expected_review,
             "reportHasSource": any(item["id"] == evidence_id for item in handoff["evidence"]),
             "summaryModeCorrect": handoff["summaryMode"] == expected_mode,
         }
-        record.update(checks=checks, passed=all(checks.values()),
-                      ackMs=round((acknowledged - start) / 1e6, 3),
-                      boardMs=round((board_ready - start) / 1e6, 3),
-                      reportMs=round((report_ready - start) / 1e6, 3))
-    except (OSError, ValueError, KeyError, StopIteration, TypeError) as error:
+        record.update(checks=checks, passed=all(checks.values()))
+    except (KeyError, StopIteration, TypeError) as error:
         record.update(passed=False, error=type(error).__name__)
     return record
 

@@ -9,7 +9,9 @@ py -3 -m ops.observability.measure_flow --samples 3 --without-ai --traces
 
 콘솔에 출력한 작업 폴더의 `measurements.json`에 대상 코드 SHA, 합성 PR의 SHA, 샘플 수, 개별 시도의 검사 결과와 시간이 남는다. 시간은 프론트 프록시로 이벤트 전송을 시작한 순간부터 각각의 HTTP 응답 본문을 다 읽을 때까지의 누적 시간이다. `ackMs`는 수집 응답, `boardMs`는 뒤이어 조회한 보드, `reportMs`는 마지막에 조회한 보고서다. 브라우저가 그리기를 마치는 시각은 별도의 사용자 화면 검증에서 기록한다.
 
-각 시도의 최신 증빙 ID·시도 번호, 백엔드 판정, 보고서의 원본과 요약 모드를 실제 응답과 대조한다. 측정 실패는 프로세스 종료 코드 1과 해당 행의 검사 결과로 나타낸다. `unmeasuredLatencies`는 HTTP 흐름이 끝까지 도달하지 못한 시도 수다. p50·p95는 수집한 각 시도에서 오름차순으로 가장 가까운 상위 순위를 사용한다.
+각 단계의 2xx 응답 본문을 JSON으로 끝까지 읽으면 그 시점의 누적 ms를 기록한다. 다음 요청이 끊겨도 이미 기록한 시간은 해당 단계의 p50·p95 표본에 포함된다. 예를 들어 이벤트 수락(201)과 보드 조회(200) 뒤 보고서가 502를 반환하면 `ackMs`와 `boardMs`가 남고, `reportMs`는 생략된다. 각 단계의 `n`은 그 단계의 시간값이 있는 행 수다. p50·p95는 이 값들을 오름차순으로 정렬해 가장 가까운 상위 순위로 구한다.
+
+요청이나 본문 읽기가 실패한 행에는 `passed=false`, 예외 종류를 담은 `error`, 실패한 요청의 `failedStage`(`ack`, `board`, `report`)를 남긴다. HTTP 오류 응답을 받았을 때만 정수 `httpStatus`가 있다. 세 응답을 모두 읽은 뒤에는 최신 증빙 ID·시도 번호, 백엔드 판정, 보고서의 원본과 요약 모드를 대조한다. 이 값이 기대와 다르면 흐름은 실패하고 세 시간값은 모두 유지된다. CLI는 실패가 한 건이라도 있으면 종료 코드 1, 모두 통과하면 0을 반환한다. `unmeasuredLatencies`는 보고서 시간값이 없는 시도 수다.
 
 추적을 켜면 `traces` 하위에 기록된 OTLP JSON을 읽을 수 있다. 아래 변수에는 바로 앞에서 출력한 폴더의 실제 경로를 넣는다.
 
@@ -95,4 +97,15 @@ py -3 -B -m unittest -v ops.observability.test_trace_report ops.observability.te
 py -3 -B tests/e2e/http-route-trace.py --target ee574a57d4a5041a36ebbf36d148c7bcf285d051 --phase after --output ops/evidence/observability/http-route-after.json
 py -3 -B -I ops/observability/trace_report.py backend/examples/re06-trace.jsonl --trace-id 6655c7a93e1540e781688f8cee687fd2
 py -3 -B -I ops/observability/trace_report.py backend/examples/re06-trace.jsonl
+```
+
+## RE-61 중단된 측정의 단계별 표본
+
+변경 전 Windows 측정에서 이벤트 수락과 보드 조회 뒤 보고서가 502로 중단된 행에는 세 시간값이 모두 빠졌다. 각 단계에서 한 번씩 중단한 세 회차와 정상 회차를 합친 표본 수는 수집·보드·보고서 모두 1개였다. [변경 전 실제 응답과 측정 행](../evidence/observability/flow-interruption-before.json)
+
+저장소 루트의 Windows PowerShell에서 단계별 실패, 응답 내용 대조, 과거 파일 호환을 검증하고 일곱 검사 상태를 정상 CLI로 한 번씩 측정한다. 두 번째 명령이 출력한 폴더에 `measurements.json`과 원본 추적이 있다. [측정기](measure_flow.py) · [집중 회귀](test_measure_flow.py)
+
+```powershell
+py -3 -B -m unittest -v ops.observability.test_measure_flow ops.observability.test_flow_snapshot ops.observability.test_trace_report ops.observability.dashboard.test_render
+py -3 -B -m ops.observability.measure_flow --samples 7 --traces
 ```
