@@ -18,12 +18,12 @@
         "선택 검사 coverage · 결과를 알 수 없음 [ev-coverage]"
       ],
       "nextSteps": [
-        "checkout-flow · 검사에 필요한 환경 조건을 확인하세요.",
-        "report-format · 원본에서 실패한 항목을 확인하세요.",
-        "accessibility · 검사를 건너뛴 이유를 확인하세요.",
-        "browser-compat · 같은 SHA에서 검사를 실행할 준비가 되었는지 확인하세요.",
-        "visual · 완료 결과가 기록되면 확인하세요.",
-        "coverage · 원본에서 실행 여부와 결과를 확인하세요."
+        "필수 검사 checkout-flow · 검사에 필요한 환경 조건을 확인하세요. [ev-checkout-blocked]",
+        "선택 검사 report-format · 원본에서 실패한 항목을 확인하세요. [ev-report]",
+        "선택 검사 accessibility · 검사를 건너뛴 이유를 확인하세요. [ev-keyboard]",
+        "선택 검사 browser-compat · 같은 SHA에서 검사를 실행할 준비가 되었는지 확인하세요. [ev-browser]",
+        "선택 검사 visual · 완료 결과가 기록되면 확인하세요. [ev-visual]",
+        "선택 검사 coverage · 원본에서 실행 여부와 결과를 확인하세요. [ev-coverage]"
       ],
       "evidenceIds": ["ev-unit", "ev-checkout-blocked", "ev-report", "ev-keyboard", "ev-browser", "ev-visual", "ev-coverage"]
     }
@@ -47,7 +47,7 @@
         "필수 검사 checkout-flow · 통과 [ev-checkout-pass]"
       ],
       "unresolved": ["선택 검사 report-format · 실패 [ev-report]"],
-      "nextSteps": ["report-format · 원본에서 실패한 항목을 확인하세요."],
+      "nextSteps": ["선택 검사 report-format · 원본에서 실패한 항목을 확인하세요. [ev-report]"],
       "evidenceIds": ["ev-unit", "ev-checkout-pass", "ev-report"]
     }
   },

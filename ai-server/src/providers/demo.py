@@ -25,22 +25,26 @@ def create_demo_summary(request: dict) -> dict:
     for check in checks:
         check_id, status, evidence = check["checkId"], check["status"], check["evidenceId"]
         role = "필수" if check["required"] else "선택"
+        check_label = f"{role} 검사 {check_id}"
         label, step = STATUS_GUIDANCE[status]
         if evidence is None:
             observation = "실행 근거가 없어 결과를 알 수 없음"
             if status not in ("passed", "failed", "unknown"):
                 observation = f"기록상 {label}. {observation}"
-            step = "같은 SHA의 개별 검사 원본을 확보하세요."
+            step = f"{check_id} · 같은 SHA의 개별 검사 원본을 확보하세요."
         else:
-            observation = f"{label} [{evidence}]"
+            citation = f"[{evidence}]"
+            observation = f"{label} {citation}"
             evidence_ids.append(evidence)
+            if step is not None:
+                step = f"{check_label} · {step} {citation}"
 
-        detail = f"{role} 검사 {check_id} · {observation}"
+        detail = f"{check_label} · {observation}"
         if check["required"] or step is None:
             summary.append(detail)
         if step is not None:
             unresolved.append(detail)
-            next_steps.append(f"{check_id} · {step}")
+            next_steps.append(step)
 
     if not checks:
         unresolved.append("검사 목록이 없어 검사 범위와 결과를 알 수 없음")

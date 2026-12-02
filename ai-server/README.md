@@ -11,6 +11,8 @@
 
 공통 필드와 경로는 [서비스 계약](../contracts/README.md)에 정의되어 있다.
 
+검사에 현재 원본이 있으면 다음 단계 한 줄에 필수·선택 여부, 검사 ID, 확인할 내용과 같은 검사의 근거 ID를 담는다. 예를 들어 PR 42의 결제 검사는 `필수 검사 checkout-flow · 검사에 필요한 환경 조건을 확인하세요. [ev-checkout-blocked]`로 표시한다. 요약·미해결 항목·다음 단계가 같은 원본을 인용하면 `evidenceIds`에는 그 ID를 한 번만 담는다. 원본 확보, 빈 검사 목록 확인, 전체 통과 후 인계처럼 특정 원본을 가리키지 않는 안내는 인용 없이 표시한다.
+
 ## Windows에서 실행
 
 저장소 루트에서 실행한다. 기본 주소는 `http://127.0.0.1:4311`이다. `QA_AI_PORT`에는 1–65535 사이의 정수를 지정할 수 있다. `Ctrl+C`로 종료한다.
@@ -25,7 +27,9 @@ py -3 ai-server/server.py
 $port = if ($env:QA_AI_PORT) { $env:QA_AI_PORT } else { 4311 }
 $base = "http://127.0.0.1:$port"
 Invoke-RestMethod "$base/health"
-Invoke-RestMethod "$base/v1/summaries" -Method Post -ContentType 'application/json; charset=utf-8' -InFile contracts/examples/summary-input.json
+$demo = Invoke-RestMethod "$base/v1/summaries" -Method Post -ContentType 'application/json; charset=utf-8' -InFile contracts/examples/summary-input.json
+$demo.nextSteps
+$demo.evidenceIds
 py -3 -m unittest discover -s ai-server/tests -v
 pwsh -NoProfile -File contracts/Test-Contracts.ps1
 ```
@@ -54,6 +58,18 @@ py -3 ai-server/evaluate.py
 
 ```powershell
 py -3 -m unittest discover -s ai-server/tests -p test_demo_evaluation.py -v
+```
+
+### RE-49 다음 단계 근거 검증
+
+2026-12-02 06:29 UTC, Windows 네이티브 Python 3.12.10에서 `809b33a` 기반 변경을 확인했다. PR 42의 실제 HTTP 응답에서 다음 단계 6줄 모두가 해당 검사의 현재 원본을 인용했고, `evidenceIds`는 서로 다른 ID 7개였다. [변경 전 다음 단계 화면과 측정값](../ops/evidence/product/next-step-sources-before/result.json)
+
+기본 평가 5/5건이 통과했고 미측정은 0건이었다. 안내 12건 중 7건은 해당 검사의 원본을 인용했고, 원본 확보·목록 확인·인계 안내 5건은 기존 문구와 일치했다. 결제 안내의 인용을 단위 검사의 `[ev-unit]`으로 교체하거나 인용만 제거하면 각각 4/5건 통과, 종료 코드 1이었다. 두 변형 모두 잘못된 안내 1건과 누락된 기대 안내 1건으로 집계됐다.
+
+다음 명령으로 HTTP 응답과 두 변형의 회귀를 확인할 수 있다. 이 2개를 포함해 AI 서버 테스트 23개가 통과했고 실패·스킵은 0개였다.
+
+```powershell
+py -3 -m unittest discover -s ai-server/tests -k next_step -v
 ```
 
 ### RE-37 구역별 평가 결과

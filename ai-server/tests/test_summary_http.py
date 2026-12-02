@@ -71,7 +71,22 @@ class SummaryHttpTests(unittest.TestCase):
         self.assertIn(self.input["headSha"], output["summary"])
         self.assertIn(self.input["reviewedAt"], output["summary"])
         self.assertIn("필수 검사 checkout-flow · 환경 차단 [ev-checkout-blocked]", output["unresolved"])
-        self.assertEqual(set(output["evidenceIds"]), {row["evidenceId"] for row in self.input["checks"]})
+        self.assertCountEqual(output["evidenceIds"], [row["evidenceId"] for row in self.input["checks"]])
+
+    def test_next_steps_cite_only_the_current_source_of_each_check(self):
+        self.input["checks"] = [
+            {"checkId": "checkout-flow", "required": True, "status": "environment_blocked", "evidenceId": "ev-current-env"},
+            {"checkId": "receipt", "required": False, "status": "unknown", "evidenceId": None},
+            {"checkId": "format", "required": False, "status": "failed", "evidenceId": "ev-current-format"},
+        ]
+        status, output = self.post(self.input)
+        self.assertEqual(status, 200)
+        self.assertCountEqual(output["nextSteps"], [
+            "필수 검사 checkout-flow · 검사에 필요한 환경 조건을 확인하세요. [ev-current-env]",
+            "receipt · 같은 SHA의 개별 검사 원본을 확보하세요.",
+            "선택 검사 format · 원본에서 실패한 항목을 확인하세요. [ev-current-format]",
+        ])
+        self.assertCountEqual(output["evidenceIds"], ["ev-current-env", "ev-current-format"])
 
     def test_trusted_review_and_optional_failure(self):
         self.input["reviewState"] = "reviewable"
