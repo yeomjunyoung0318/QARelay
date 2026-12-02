@@ -5,7 +5,16 @@ import { saveReportFile } from './save-report.mjs';
 
 const citationPattern = /\[([^\[\]]+)\]/g;
 const reviewLinePrefix = '백엔드 판정 · ';
-const checkLinePattern = /^(?:필수|선택) 검사 (\S+) · /;
+const checkLinePattern = /^(?:필수|선택) 검사 (\S+) · (.*)$/s;
+const demoStatusByLabel = new Map([
+  ['통과', 'passed'],
+  ['실패', 'failed'],
+  ['건너뜀', 'skipped'],
+  ['미실행', 'not_run'],
+  ['환경 차단', 'environment_blocked'],
+  ['결과 대기 중', 'pending'],
+  ['결과를 알 수 없음', 'unknown'],
+]);
 
 export function renderHandoff(container, report, reviewedAt, checks, fallbackChecks) {
   const sources = new Map(report.evidence.map(source => [source.id, source.sourceUrl]));
@@ -76,14 +85,22 @@ function displayableSummary(report, sources, checks) {
   const expectedLine = reviewLinePrefix + reviewLabel;
   const scope = new Set(report.scope);
   const checkBySource = new Map();
-  for (const { checkId, evidenceId } of checks ?? []) {
+  const statusByCheck = new Map();
+  for (const { checkId, evidenceId, status } of checks ?? []) {
+    statusByCheck.set(checkId, status);
     if (evidenceId !== null) checkBySource.set(evidenceId, checkId);
   }
   for (const rawLine of sections.split('\n')) {
     const line = rawLine.trim();
     if (line.startsWith(reviewLinePrefix) && line !== expectedLine) return null;
-    const checkId = checkLinePattern.exec(line)?.[1];
+    const [, checkId, description] = checkLinePattern.exec(line) ?? [];
     if (!isIdentifier(checkId)) continue;
+    const status = statedCheckStatus(description);
+    if (status) {
+      // 검사행이 없는 일반 보고서에서는 같은 검사의 상태 줄끼리 대조한다.
+      if (!checks && !statusByCheck.has(checkId)) statusByCheck.set(checkId, status);
+      if (!scope.has(checkId) || statusByCheck.get(checkId) !== status) return null;
+    }
     for (const [, id] of line.matchAll(citationPattern)) {
       // 검사행이 없는 일반 보고서에서는 표준 줄끼리 같은 원본의 귀속을 대조한다.
       if (!checks && !checkBySource.has(id)) checkBySource.set(id, checkId);
@@ -91,6 +108,13 @@ function displayableSummary(report, sources, checks) {
     }
   }
   return summary;
+}
+
+function statedCheckStatus(description) {
+  const [label] = description.split('[', 1);
+  const status = demoStatusByLabel.get(label.trim());
+  const suffix = description.slice(label.length);
+  if (status && suffix.replace(citationPattern, '').trim() === '') return status;
 }
 
 function textWithCitations(text, sources) {
