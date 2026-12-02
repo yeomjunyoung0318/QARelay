@@ -102,7 +102,13 @@ async function inspectProduct() {
     assert.equal(sourceUrl, '/api/evidence/' + id);
     const original = await stack.request(sourceUrl, 'Evidence');
     assert.deepEqual([original.prNumber, original.headSha, original.id], [board.pr.number, board.pr.headSha, id]);
+    if (checkCitation && (original.checkId === 'unit-tests' || original.checkId === 'checkout-flow')) {
+      const row = board.checks.find(check => check.evidenceId === id);
+      assert.deepEqual([original.checkId, original.status], [row.checkId, row.status]);
+      (result.checkedOriginals ??= []).push({ id, checkId: original.checkId, status: original.status, executed: original.executed });
+    }
   }
+  if (checkCitation) assert.equal(result.checkedOriginals.length, 2);
   assert.ok(!ids.includes(oldId));
   browser = new WindowsBrowser(stack);
   result.browser = (await browser.open()).browser;
