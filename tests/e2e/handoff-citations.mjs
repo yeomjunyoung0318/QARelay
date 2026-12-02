@@ -15,17 +15,18 @@ import { WindowsBrowser } from './windows-browser.mjs';
 const { values } = parseArgs({ options: {
   target: { type: 'string' }, 'backend-target': { type: 'string' }, baseline: { type: 'boolean' },
   output: { type: 'string' }, 'review-statement': { type: 'string' }, 'check-citation': { type: 'string' },
-  'check-result': { type: 'string' },
+  'check-result': { type: 'string' }, 'report-target': { type: 'string' },
 } });
 assert.equal(process.platform, 'win32');
 for (const option of ['target', 'backend-target']) if (values[option]) assert.match(values[option], /^[0-9a-f]{7,40}$/);
 const reviewStatement = values['review-statement'];
 const checkCitation = values['check-citation'];
 const checkResult = values['check-result'];
+const reportTarget = values['report-target'];
 const checkPhase = checkCitation ?? checkResult;
-const linePhase = checkPhase ?? reviewStatement;
+const linePhase = checkPhase ?? reviewStatement ?? reportTarget;
 if (linePhase !== undefined) assert.ok(['before', 'after'].includes(linePhase) && !values.baseline);
-assert.ok([checkCitation, checkResult, reviewStatement].filter(value => value !== undefined).length <= 1);
+assert.ok([checkCitation, checkResult, reviewStatement, reportTarget].filter(value => value !== undefined).length <= 1);
 const repo = resolve('.');
 const oldId = 'ev-previous-checkout';
 const cited = '[' + oldId + ']';
@@ -48,7 +49,7 @@ async function serveSummary(port, value, requests) {
     const chunks = [];
     for await (const chunk of request) chunks.push(chunk);
     const input = JSON.parse(Buffer.concat(chunks));
-    requests.push({ path: request.url, sha: input.headSha,
+    requests.push({ path: request.url, prNumber: input.prNumber, sha: input.headSha, reviewedAt: input.reviewedAt,
       allowedIds: input.checks.map(check => check.evidenceId).filter(Boolean).sort() });
     const body = Buffer.from(JSON.stringify(value));
     response.writeHead(200, { 'Content-Type': 'application/json', 'Content-Length': body.length }).end(body);
@@ -145,15 +146,20 @@ async function inspectProduct() {
       wrongLine = `필수 검사 ${checkout.checkId} · 통과 [${checkout.evidenceId}]`;
       result.checkResultFixture = { correctLine, wrongLine, citedCheck: checkout.checkId,
         citedStatus: checkout.status, declaredIds: mixed.evidenceIds };
+    } else if (reportTarget) {
+      correctLine = `데모 요약 · PR #${board.pr.number} · SHA ${board.pr.headSha} · ${board.reviewedAt}`;
+      wrongLine = correctLine.replace(board.pr.headSha, prior.headSha);
+      result.targetFixture = { correctLine, wrongLine, priorEvidence: prior.id, currentEvidence: ids };
     }
     assert.equal(mixed.summary.split('\n').filter(line => line === correctLine).length, 1);
     mixed.summary = mixed.summary.replace(correctLine, wrongLine);
     await stack.stop('ai');
-    if (checkResult) result.provider = '올바른 결제 환경 차단 원본을 인용하며 통과로 표시한 루프백 합성 어댑터';
+    if (reportTarget) result.provider = '대상 줄에 같은 PR의 이전 SHA를 보낸 로컬 합성 어댑터';
+    else if (checkResult) result.provider = '올바른 결제 환경 차단 원본을 인용하며 통과로 표시한 루프백 합성 어댑터';
     else if (checkCitation) result.provider = '통과한 단위 검사에 같은 SHA의 결제 환경 차단 원본을 연결한 합성 어댑터';
     else result.provider = '현재 원본을 인용하고 판정 한 줄만 반대로 돌려주는 루프백 합성 어댑터';
     replacement = await serveSummary(stack.ports.ai, mixed, result.preparedRequests);
-    const network = (checkResult || checkCitation === 'after') && await observeBrowserRequests(browser.page, stack.origin.frontend, false);
+    const network = (reportTarget || checkResult || checkCitation === 'after') && await observeBrowserRequests(browser.page, stack.origin.frontend, false);
     result.statement = await inspectReviewStatement({ stack, browser, board, output, ids, wrongLine,
       phase: linePhase, previousServer: Boolean(values['backend-target']) });
     if (network) {
@@ -161,7 +167,10 @@ async function inspectProduct() {
       assert.deepEqual(result.browserFetchesThroughSave, [['GET', '/api/prs'], ['GET', '/api/prs/42/handoff?include=checks']]);
     }
     assert.equal(result.preparedRequests.length, 2);
-    for (const request of result.preparedRequests) assert.deepEqual(request.allowedIds, ids);
+    for (const request of result.preparedRequests) {
+      assert.deepEqual([request.prNumber, request.sha, request.reviewedAt, request.allowedIds],
+        [board.pr.number, board.pr.headSha, board.reviewedAt, ids]);
+    }
     await closeSummary(replacement);
     replacement = undefined;
     await stack.start('ai');
