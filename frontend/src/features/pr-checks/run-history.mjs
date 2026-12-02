@@ -20,30 +20,29 @@ export function renderHistory(container, board, params = new URLSearchParams()) 
   }
   const list = element('div', 'list-group');
   for (const [checkId, events] of groups) {
-    const group = historyGroup(checkId, events.length, events.length > 1);
     const ordered = events.toSorted((a, b) => {
       const currentFirst = Number(b.headSha === board.pr.headSha) - Number(a.headSha === board.pr.headSha);
       return currentFirst || a.headSha.localeCompare(b.headSha) ||
         compareRanksDescending(a.attempt, b.attempt) || compareRanksDescending(a.sequence, b.sequence);
     });
-    const attempts = element('ol', 'list-unstyled mb-0');
-    for (const event of ordered.slice(0, initialEventLimit)) {
-      attempts.append(historyRow(event, board.pr.headSha));
-    }
-    if (ordered.length > initialEventLimit) {
-      group.append(historyToggle(checkId, attempts, ordered.slice(initialEventLimit), board.pr.headSha));
-    }
-    group.append(attempts);
-    list.append(group);
+    list.append(historyGroup(checkId, ordered, board.pr.headSha));
   }
   container.append(list);
 }
 
-function historyGroup(label, count, open) {
+function historyGroup(checkId, ordered, headSha, attempt) {
+  const label = attempt === undefined ? checkId : `${checkId} · ${attempt}차`;
   const group = element('details', 'list-group-item p-0',
     element('summary', 'p-3 fw-semibold', label,
-      element('span', 'ms-2 fw-normal small text-body-secondary', `이벤트 ${count}건`)));
-  group.open = open;
+      element('span', 'ms-2 fw-normal small text-body-secondary', `이벤트 ${ordered.length}건`)));
+  group.open = attempt !== undefined || ordered.length > 1;
+  const rows = element('ol', 'list-unstyled mb-0');
+  for (const event of ordered.slice(0, initialEventLimit)) rows.append(historyRow(event, headSha));
+  if (ordered.length > initialEventLimit) {
+    rows.id = 'history-events-' + checkId;
+    group.append(historyToggle(label, rows, ordered.slice(initialEventLimit), headSha));
+  }
+  group.append(rows);
   return group;
 }
 
@@ -67,35 +66,30 @@ function renderSubmittedHistory(container, board, target) {
     if (firstOpen) status.focus();
     return;
   }
-  const group = historyGroup(`${target.checkId} · ${target.attempt}차`, events.length, true);
+  const ordered = events.toSorted((a, b) => compareRanksDescending(a.sequence, b.sequence));
+  const group = historyGroup(target.checkId, ordered, board.pr.headSha, target.attempt);
   const summary = group.querySelector('summary');
   summary.classList.add('focus-ring');
-  const rows = element('ol', 'list-unstyled mb-0');
-  for (const event of events.toSorted((a, b) => compareRanksDescending(a.sequence, b.sequence))) {
-    rows.append(historyRow(event, board.pr.headSha));
-  }
-  group.append(rows);
   container.append(element('p', 'small mb-2', '각 순번은 제출 당시의 관찰 결과를 표시합니다.'),
     element('div', 'list-group mb-3', group), all);
   if (firstOpen) summary.focus();
 }
 
-function historyToggle(checkId, attempts, remaining, headSha) {
-  const lastPreviewRow = attempts.lastElementChild;
+function historyToggle(groupLabel, list, remaining, headSha) {
+  const lastPreviewRow = list.lastElementChild;
   const more = `나머지 ${remaining.length}건 펼치기`;
   const label = element('span', '', more);
   const button = element('button', 'btn btn-sm btn-outline-secondary ms-3 mb-3',
-    element('span', 'visually-hidden', `${checkId} 검사 기록 `), label);
+    element('span', 'visually-hidden', `${groupLabel} 검사 기록 `), label);
   button.type = 'button';
-  attempts.id = 'history-events-' + checkId;
-  button.setAttribute('aria-controls', attempts.id);
+  button.setAttribute('aria-controls', list.id);
   button.setAttribute('aria-expanded', 'false');
   button.addEventListener('click', () => {
     const expand = button.getAttribute('aria-expanded') === 'false';
     if (expand) {
       const rows = document.createDocumentFragment();
       for (const event of remaining) rows.append(historyRow(event, headSha));
-      attempts.append(rows);
+      list.append(rows);
     } else {
       while (lastPreviewRow.nextElementSibling) lastPreviewRow.nextElementSibling.remove();
     }
