@@ -41,6 +41,8 @@ py -3 ops/run_demo.py --db-path .qa-relay/pr42-fresh.sqlite3
 
 보고서를 읽을 때는 데모 요약의 증빙 ID를 눌러 원본을 연다. 키보드로는 Enter로 열고 Esc로 인용 위치에 돌아온다. 검사에 제출된 원본이 판정에서 제외됐다면 **제출 이력 보기**에서 해당 SHA의 시도와 원본을 확인한다. [요약 인용 화면](frontend/evidence/handoff/inline-citations/unresolved-citation-320.png) · [제출 이력 화면](frontend/evidence/history/submitted-attempt-320.png)
 
+재실행 전 PR 42의 합성 요약에 판정이 ‘검토 가능’으로 잘못 적히자, 보고서 화면과 저장 파일 모두 **요약 미제공**을 표시했다. 두 곳에서 실제 판정인 **검토 보류**, 기준 시각(10:06 UTC), 현재 원본 7개를 확인할 수 있었고, 다음 정상 응답에서 데모 요약이 다시 보였다.
+
 <details>
 <summary>PR 42와 43의 재실행을 따로 확인하기</summary>
 
@@ -86,12 +88,17 @@ py -3 ops/run_demo.py --without-ai --smoke
 | --- | --- | --- | --- |
 | PR 42 보드·원본·재실행, AI 중단·복구, 정책·계약, 기동·영상 (RE-02~04) | `2d7609d355df4250ed5c041a60e9d41c12b82331` | 38 / 0 / 0 / 0 | [원본 캡처 해시와 결과](ops/evidence/product/2d7609d-windows/result.json) · [영상 재생 기록](ops/evidence/product/2d7609d-windows/replay.json) |
 | PR 42 필터 주소 전달 (RE-40, 준비·제품 경로·정리) | `d525c6d74bd56f89a9ede4c3244834b4b64893ff` | 3 / 0 / 0 / 0 | [송신·수신 결과](ops/evidence/product/check-filter-link-after/result.json) |
+| PR 42 보고서 판정과 요약 문구 (RE-41, 백엔드 조합별 1회) | `5fecb5daddaee4c32c12a9b1b2c12a684aeaa020` | 2 / 0 / 0 / 0 | [제품 백엔드 결과](ops/evidence/product/handoff-citations/re41-5fecb5d-current/result.json) · [이전 백엔드 결과](ops/evidence/product/handoff-citations/re41-5fecb5d-previous-backend/result.json) |
+
+RE-41에서 제품 백엔드의 일반 HTTP 응답은 요약 미제공이었고, 이전 백엔드(`e96125e`)의 일반 응답에는 ‘검토 가능’ 문구가 1건 남았다. 두 조합 모두 Windows 화면과 다운로드한 보고서(각 1,080바이트)에서 이 문구는 0건이었다. [HTTP 응답과 다운로드 원본](ops/VERIFY.md#re-41-보고서의-보류-판정과-요약-문구)
 
 같은 범위를 재현할 때는 검증한 제품 커밋을 지정한다. 통합 검증기는 Git과 Windows 기본 tar를 사용한다.
 
 ```powershell
 node tests/e2e/run_product.mjs --target 2d7609d355df4250ed5c041a60e9d41c12b82331 --record
 node tests/e2e/multiple-pr.mjs --target d525c6d74bd56f89a9ede4c3244834b4b64893ff --filter-link after
+node tests/e2e/handoff-citations.mjs --target 5fecb5daddaee4c32c12a9b1b2c12a684aeaa020 --review-statement after
+node tests/e2e/handoff-citations.mjs --target 5fecb5daddaee4c32c12a9b1b2c12a684aeaa020 --review-statement after --backend-target e96125e086d8ccad4558564df397f7ac61db5df7
 ```
 
-RE-41 이후의 최종 통합 검증은 대기 중이다. 호스팅 CI, 실제 모델 호출·평가, 외부 배포는 미실행이다. [프로젝트 상태](STATE.md) · [운영 인계](ops/HANDOFF.md)
+RE-42·43이 사용자 흐름에 미치는 영향은 아직 확인하지 않았다. 호스팅 CI, 실제 모델 호출·평가, 외부 배포는 미실행이다. [프로젝트 상태](STATE.md) · [운영 인계](ops/HANDOFF.md)
