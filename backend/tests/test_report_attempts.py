@@ -1,10 +1,12 @@
 import json
+import sqlite3
 import tracemalloc
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from threading import Event
 from unittest.mock import patch
 
-from backend.src.ingest.event_store import event_from_row
+from backend.src.ingest.event_store import EventStore, event_from_row
 from backend.src.relay import Relay
 from backend.src.settings import Settings
 from local_service import BackendProcessTest
@@ -14,6 +16,10 @@ CHECKS = ("unit-tests", "checkout-flow", "z-report", "a-keyboard")
 FINAL_STATUSES = ("passed", "passed", "failed", "skipped")
 FINAL_TIME = "2026-01-12T12:00:00Z"
 LATER_TIME = "2026-01-12T12:01:00.123400Z"
+
+
+def receipt_index_columns(db):
+    return [row[2] for row in db.execute("PRAGMA index_info(check_events_by_pr_sha)")]
 
 
 class ReportAttemptsTests(BackendProcessTest):
@@ -77,6 +83,8 @@ class ReportAttemptsTests(BackendProcessTest):
 
     def test_report_attempts_http_history_order_and_restart(self):
         self.start_backend(ai_enabled="0", additional_demos_dir=self.folder)
+        with closing(sqlite3.connect(self.db_path)) as db:
+            self.assertEqual(receipt_index_columns(db), ["prNumber", "headSha"])
         for number in (54, 55):
             path = f"/api/prs/{number}"
             board, _ = self.response(path)
@@ -108,6 +116,48 @@ class ReportAttemptsTests(BackendProcessTest):
         rows = {row["checkId"]: row for row in document["checks"]}
         for check, rank in ((CHECKS[0], 10**30), ("new-optional", 10)):
             self.assertEqual((rows[check]["attempt"], rows[check]["evidenceId"]), (rank, f"ev-winner-{check}"))
+
+    def test_pre_index_database_keeps_receipt_order_and_both_conflict_keys(self):
+        archived = self.observation("pr54-old", prNumber=54, headSha="1" * 40)
+        first, *later = self.initial[54]
+        received = [first, *self.initial[55], archived, *later]
+        self.db_path.parent.mkdir()
+        with closing(sqlite3.connect(self.db_path)) as db, db:
+            # 이전 버전의 테이블과 고유 제약만 가진 DB에 설정 밖의 관찰도 들어 있다.
+            db.execute("""CREATE TABLE check_events (
+                eventId TEXT PRIMARY KEY NOT NULL, prNumber TEXT NOT NULL, headSha TEXT NOT NULL,
+                checkId TEXT NOT NULL, attempt TEXT NOT NULL, sequence TEXT NOT NULL,
+                status TEXT NOT NULL, observedAt TEXT NOT NULL, evidenceId TEXT,
+                UNIQUE (prNumber, headSha, checkId, attempt, sequence))""")
+            self.assertEqual(receipt_index_columns(db), [])
+        EventStore(self.db_path).collect(received)
+        schema_versions = []
+        for _ in range(2):
+            self.start_backend(ai_enabled="0", additional_demos_dir=self.folder)
+            with closing(sqlite3.connect(self.db_path)) as db:
+                self.assertEqual(receipt_index_columns(db), ["prNumber", "headSha"])
+                unique_keys = db.execute("""SELECT origin FROM pragma_index_list('check_events')
+                                            WHERE "unique" = 1 ORDER BY origin""").fetchall()
+                self.assertEqual(unique_keys, [("pk",), ("u",)])
+                schema_versions.append(db.execute("PRAGMA schema_version").fetchone()[0])
+                stored = db.execute("SELECT rowid, eventId FROM check_events WHERE prNumber IN ('54','55') ORDER BY rowid")
+                self.assertEqual(list(stored), list(enumerate((event["eventId"] for event in received), 1)))
+            board, _ = self.response("/api/prs/54")
+            self.assertEqual(board["history"], [first, archived, *later])
+            detail, stamps = self.response("/api/prs/54/handoff?include=checks")
+            self.assertEqual((detail["checks"], stamps), (board["checks"], [LATER_TIME]))
+            report = detail["report"]
+            self.assertEqual((report["prNumber"], report["headSha"], report["reviewState"]),
+                             (54, self.pr["headSha"], "reviewable"))
+            self.assertEqual([item["id"] for item in report["evidence"]],
+                             [event["evidenceId"] for event in self.finals[54]])
+            source = self.request("GET", "/api/evidence/" + archived["evidenceId"])
+            self.assertEqual((source["prNumber"], source["headSha"]), (54, archived["headSha"]))
+            self.assertEqual(self.request("POST", "/api/events", archived)["result"], "duplicate")
+            self.request("POST", "/api/events", dict(archived, status="failed"), status=409)
+            self.request("POST", "/api/events", dict(archived, eventId="other-id"), status=409)
+            self.stop_backend()
+        self.assertEqual(schema_versions[0], schema_versions[1])
 
     def test_report_attempts_in_flight_use_one_snapshot(self):
         reading, inserting = Event(), Event()

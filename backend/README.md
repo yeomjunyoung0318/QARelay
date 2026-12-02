@@ -719,3 +719,47 @@ py -3 -m unittest discover -s backend/tests -k test_summary_target -k test_hando
 py -3 -m unittest discover -s backend/tests -v
 pwsh -NoProfile -File contracts/Test-Contracts.ps1
 ```
+
+## RE-60 현재 SHA 보고서의 SQLite 수신 순서
+
+`GET /api/prs/{number}/handoff`와 `?include=checks`는 `Relay.handoff_with_reviewed_at` → `EventStore.read_history`에서 `WHERE prNumber = ? AND headSha = ? ORDER BY rowid`로 한 번 읽는다. `EventStore.seed`가 초기 이벤트와 재실행 키를 확인한 뒤 같은 트랜잭션에서 `check_events_by_pr_sha (prNumber, headSha)` 인덱스를 만든다. 두 키가 같은 인덱스 항목은 `rowid` 순서이므로 수신 순서대로 첫 행부터 읽을 수 있다. 기존 DB도 다음 기동 때 인덱스를 얻고, 이벤트 ID 기본 키와 검사 시도·순번 고유 제약은 계속 중복과 충돌을 구분한다. [저장과 조회 코드](src/ingest/event_store.py)
+
+Windows 11 빌드 26200, PowerShell 7.7.0, Python 3.12.10, SQLite 3.49.1에서 기준 커밋 `03a71a603c59f218c7c10fd93f9b5d705f755a8e`로 시험 DB를 만들고 수정본에서 같은 파일을 다시 열었다. 공통 계측기로 확인한 두 보고서의 SELECT는 같았다. SQLite 진행 콜백 간격은 1이고, 첫 행은 `execute` 반환 시점, 완료는 커서 끝까지 읽은 시점이다. 상세 HTTP 시간은 콜백을 끄고 두 PR을 번갈아 7번씩 조회해 JSON을 읽은 값이다. [SQL·순서 계측기](../tests/e2e/report_query_order.py) · [변경 전 제품 측정](../ops/evidence/observability/report-query-order-before.json)
+
+| PR과 대상 행 | 첫 행 콜백 전 → 후 | 완료 콜백 전 → 후 | 상세 HTTP p50 전 → 후 | 상세 HTTP p95 전 → 후 |
+| --- | ---: | ---: | ---: | ---: |
+| 54 · 2,052행 | 30,809 → 30 | 55,423 → 26,696 | 13.773 → 23.465 ms | 14.146 → 23.948 ms |
+| 55 · 4행 | 88 → 30 | 126 → 71 | 6.240 → 10.472 ms | 6.689 → 11.168 ms |
+
+두 PR 모두 이 환경에서 임시 정렬이 사라졌다. PR 54의 첫 행 ≤ 7,702회·완료 < 55,423회, PR 55의 완료 ≤ 252회 기준을 충족했다. 이 표본에서는 두 PR 모두 HTTP 지연이 늘었다. 일반·상세 보고서의 SHA(`4` 40자리), 판정 `reviewable`, 검사별 원본 4개가 일치했다. PR 54의 기준 시각은 `2026-01-12T12:01:00.123400Z`, PR 55는 `2026-01-12T12:00:00Z`였다. 수신 순서대로 나열한 ID의 SHA-256도 두 PR에서 각각 기존 기록과 일치했다.
+
+| 같은 데이터의 DB 파일 | 변경 전 | 변경 후 | 증가량 |
+| --- | ---: | ---: | ---: |
+| 기본 PR 42 포함 2,064행 | 114페이지 · 466,944바이트 | 141페이지 · 577,536바이트 | 27페이지 · 110,592바이트 |
+| 224건 추가 수집 후 2,288행 | 125페이지 · 512,000바이트 | 155페이지 · 634,880바이트 | 30페이지 · 122,880바이트 |
+
+기본 SQLite 설정은 페이지 4,096바이트, 저널 `DELETE`, `synchronous=FULL`이었다. 전후 각각 시드 DB 복사본에서 AI·추적을 끄고, PR 54의 같은 SHA·검사에 새 `pending` 이벤트를 `POST /api/events`로 하나씩 보냈다. 한 표본은 직렬 요청 32개이며 각 요청이 자체 트랜잭션을 커밋한다. 변경 전 7회는 309.153, 310.038, 282.603, 302.463, 329.430, 286.808, 289.822 ms였고 변경 후 7회는 295.420, 294.308, 296.270, 288.485, 288.188, 300.428, 326.724 ms였다. 중앙값은 302.463 → 295.420 ms였다. 이 시간은 로컬 HTTP 왕복·JSON 처리·커밋을 포함한다. 인덱스만의 쓰기 시간, 디스크 물리 쓰기량과 SQLite 네이티브 메모리는 미측정이다.
+
+각 복사본에서 224건이 수락되고 같은 이벤트 재전송은 200, 같은 ID의 내용 변경과 다른 ID의 자리 충돌은 각각 409였다. 재기동 후에도 224건의 수신 순서가 같았다. 별도 독립 백엔드 프로세스 회귀는 이전 테이블에 PR 54·55와 설정 밖의 과거 SHA 관찰을 섞어 저장한 2,057행의 `rowid`·이벤트 ID, 원본 링크, 고유 제약 및 두 번째 기동의 스키마 버전을 확인한다. [DB 업그레이드·동시 수집 회귀](tests/test_report_attempts.py)
+
+저장소 루트의 PowerShell에서 아래 두 측정 명령을 순서대로 실행한다. 첫 명령이 이전 버전으로 만든 `history.sqlite3`를 두 번째 명령에 그대로 넘긴다. 출력에는 실행 계획, 순서 해시, 저장 공간과 수집 시간 표본이 들어 있다. [측정 코드](tests/report_index_cost.py)
+
+```powershell
+$base = '03a71a603c59f218c7c10fd93f9b5d705f755a8e'
+$work = New-Item -ItemType Directory -Force -Path (Join-Path 'backend/.qa-relay' ('re60-' + [guid]::NewGuid().ToString('N')))
+$archive = Join-Path $work.FullName 'before.zip'
+$before = Join-Path $work.FullName 'before'
+$db = Join-Path $work.FullName 'history.sqlite3'
+git archive --format=zip "--output=$archive" $base backend/src backend/server.py contracts
+Expand-Archive -LiteralPath $archive -DestinationPath $before
+py -3 -B backend/tests/report_index_cost.py $before $db --baseline
+py -3 -B backend/tests/report_index_cost.py . $db
+```
+
+집중 회귀 36개, 이를 포함한 백엔드 전체 96개, 공통 계약 198개가 통과했다. 실패·스킵은 각 0개였다. 최종 제품 SHA의 `--sqlite-order` 인수는 총괄이 담당한다. 호스팅 CI·실제 모델·원격 게시는 미실행이다.
+
+```powershell
+py -3 -B -m unittest discover -s backend/tests -k test_report_attempts -k test_report_history -k test_check_overview -k test_event_http -k test_event_replay_time -k test_multi_pr -k test_rerun_target -v
+py -3 -B -m unittest discover -s backend/tests -v
+pwsh -NoProfile -File contracts/Test-Contracts.ps1
+```

@@ -34,6 +34,8 @@ class EventStore:
             # 버튼을 누르기 전에는 재실행을 저장하지 않고 기존 DB와의 키 충돌만 확인한다.
             for event in rerun_events:
                 is_replay(db, event, sqlite_params(event))
+            # 같은 PR·SHA의 인덱스 항목은 rowid 순이므로 보고서가 첫 수신 행부터 읽을 수 있다.
+            db.execute("CREATE INDEX IF NOT EXISTS check_events_by_pr_sha ON check_events (prNumber, headSha)")
 
     def collect(self, events):
         with closing(self._connect()) as db, db:
