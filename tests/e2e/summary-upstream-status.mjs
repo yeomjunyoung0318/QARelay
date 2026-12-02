@@ -11,6 +11,7 @@ import { command, exportProduct, loadJson, LocalProduct } from './local-product.
 
 const { values } = parseArgs({ options: {
   target: { type: 'string' }, phase: { type: 'string' }, output: { type: 'string' },
+  timeline: { type: 'boolean' },
 } });
 assert.equal(process.platform, 'win32');
 assert.match(values.target ?? '', /^[a-f0-9]{7,40}$/);
@@ -69,12 +70,25 @@ async function observe(name, expectedStatus, mode, reference) {
   assert.equal(client.status.code, mode === 'demo' ? 1 : 2);
   const attrs = spanAttributes(client);
   assert.equal(attrs['qa.summary.mode'], mode);
-  const status = attrs['http.response.status_code'] ?? null;
+  const httpAttribute = client.attributes.find(item => item.key === 'http.response.status_code');
+  const status = httpAttribute?.value.intValue ?? null;
   const expected = values.phase === 'after' && expectedStatus !== null ? String(expectedStatus) : null;
   assert.equal(status, expected);
+  if (httpAttribute) assert.deepEqual(httpAttribute.value, { intValue: expected });
+  let timeline;
+  if (values.timeline) {
+    const reportPath = join(product.run.source, 'ops/observability/trace_report.py');
+    const reportText = command(product.run.python, [reportPath, product.env.QA_OTLP_DIR, '--trace-id', traceId]);
+    timeline = JSON.parse(reportText).timeline;
+    const received = timeline.find(item => item.spanId === server.spanId);
+    const upstream = timeline.find(item => item.spanId === client.spanId);
+    assert.equal(received.httpStatus ?? null, values.phase === 'after' ? 200 : null);
+    assert.equal(upstream.httpStatus ?? null, expected === null ? null : expectedStatus);
+    assert.equal(upstream.error, mode !== 'demo');
+  }
   evidence.observations.push({ name, traceId, adapterStatus: expectedStatus, reportStatus: response.status,
     reviewState: report.reviewState, reviewedAt: reference.reviewedAt, originals, summaryMode: mode,
-    clientStatus: client.status.code, clientAttributes: attrs, reportedUpstreamStatus: status });
+    clientStatus: client.status.code, clientAttributes: attrs, reportedUpstreamStatus: status, timeline });
 }
 
 async function closeAdapter() {
@@ -85,7 +99,7 @@ async function closeAdapter() {
 }
 
 try {
-  const { source, sha } = await exportProduct(root, work, values.target);
+  const { source, sha } = await exportProduct(root, work, values.target, ['ops/observability/trace_report.py']);
   evidence.product = sha;
   const python = command('py', ['-3', '-c', 'import sys; print(sys.executable)']);
   product = new LocalProduct({ source, scratch: work, python, http: [] }, 'summary-status');

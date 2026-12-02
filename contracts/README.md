@@ -44,7 +44,7 @@ Windows에서 세 프로세스를 각각 루프백에 바인딩한다. 기본 �
 
 로컬 OTLP를 켰을 때 `qa.summary.request` CLIENT span에는 요약 서버에서 실제로 받은 HTTP 상태를 `http.response.status_code` 정수 속성으로 기록한다. 503을 받은 경우와 200을 받고 요약 본문이 검증에 실패한 경우 모두 보고서는 200과 기존 판정·원본을 반환한다. 이 두 호출의 CLIENT span은 오류로 기록되며 수신 상태는 각각 503과 200이다. 응답 헤더를 받기 전에 연결이 종료되면 그 속성을 생략한다. 정상 복구된 요청에는 200과 성공이 기록된다. 요청·응답 본문과 예외 메시지는 추적 속성에 넣지 않는다.
 
-운영자는 기존 `py -3 ops/observability/trace_report.py <로컬 추적 경로> --trace-id <ID>`로 한 보고서의 수신과 요약 호출을 함께 읽는다. 시간순 목록에서 HTTP 상태가 있는 span만 수신한 정수 상태를 보여 준다. 상태가 없던 이전 추적도 계속 열 수 있다. [PR 42에서 비교한 네 가지 호출](../ops/evidence/observability/summary-upstream-status-before.json)
+운영자는 기존 `py -3 ops/observability/trace_report.py <로컬 추적 경로> --trace-id <ID>`로 한 보고서의 수신과 요약 호출을 함께 읽는다. 시간순 목록에서 HTTP 상태가 있는 span만 `httpStatus`에 수신한 정수를 표시한다. 상태가 없던 이전 추적도 계속 열 수 있다. [PR 42에서 비교한 네 가지 호출](../ops/evidence/observability/summary-upstream-status-before.json)
 
 ## 이벤트와 판정
 
