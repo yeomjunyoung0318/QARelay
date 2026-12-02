@@ -13,12 +13,15 @@ import { WindowsBrowser } from './windows-browser.mjs';
 
 const { values } = parseArgs({ options: {
   target: { type: 'string' }, 'backend-target': { type: 'string' }, baseline: { type: 'boolean' },
-  output: { type: 'string' }, 'review-statement': { type: 'string' },
+  output: { type: 'string' }, 'review-statement': { type: 'string' }, 'check-citation': { type: 'string' },
 } });
 assert.equal(process.platform, 'win32');
 for (const option of ['target', 'backend-target']) if (values[option]) assert.match(values[option], /^[0-9a-f]{7,40}$/);
 const reviewStatement = values['review-statement'];
-if (reviewStatement !== undefined) assert.ok(['before', 'after'].includes(reviewStatement) && !values.baseline);
+const checkCitation = values['check-citation'];
+const linePhase = checkCitation ?? reviewStatement;
+if (linePhase !== undefined) assert.ok(['before', 'after'].includes(linePhase) && !values.baseline);
+assert.ok(!checkCitation || !reviewStatement);
 const repo = resolve('.');
 const oldId = 'ev-previous-checkout';
 const cited = '[' + oldId + ']';
@@ -108,15 +111,27 @@ async function inspectProduct() {
     result.healthy.reviewedAt, result.healthy.checks], ['데모 요약', false, '검토 보류', board.pr.headSha, board.reviewedAt, 7]);
   assert.deepEqual(result.healthy.sources, ids);
   const mixed = structuredClone(valid.summary);
-  if (reviewStatement) {
-    const correctLine = '백엔드 판정 · 검토 보류', wrongLine = '백엔드 판정 · 검토 가능';
+  if (linePhase) {
+    let correctLine = '백엔드 판정 · 검토 보류', wrongLine = '백엔드 판정 · 검토 가능';
+    if (checkCitation) {
+      const unit = board.checks.find(check => check.checkId === 'unit-tests');
+      const checkout = board.checks.find(check => check.checkId === 'checkout-flow');
+      assert.equal(unit.status, 'passed');
+      assert.equal(checkout.status, 'environment_blocked');
+      assert.ok(mixed.evidenceIds.includes(unit.evidenceId) && mixed.evidenceIds.includes(checkout.evidenceId));
+      correctLine = `필수 검사 ${unit.checkId} · 통과 [${unit.evidenceId}]`;
+      wrongLine = `필수 검사 ${unit.checkId} · 통과 [${checkout.evidenceId}]`;
+      result.citationFixture = { correctLine, wrongLine, citedCheck: checkout.checkId,
+        citedStatus: checkout.status, declaredIds: mixed.evidenceIds };
+    }
     assert.equal(mixed.summary.split('\n').filter(line => line === correctLine).length, 1);
     mixed.summary = mixed.summary.replace(correctLine, wrongLine);
     await stack.stop('ai');
-    result.provider = '현재 원본을 인용하고 판정 한 줄만 반대로 돌려주는 루프백 합성 어댑터';
+    result.provider = checkCitation ? '통과한 단위 검사에 같은 SHA의 결제 환경 차단 원본을 연결한 합성 어댑터' :
+      '현재 원본을 인용하고 판정 한 줄만 반대로 돌려주는 루프백 합성 어댑터';
     replacement = await serveSummary(stack.ports.ai, mixed, result.preparedRequests);
     result.statement = await inspectReviewStatement({ stack, browser, board, output, ids, wrongLine,
-      phase: reviewStatement, previousServer: Boolean(values['backend-target']) });
+      phase: linePhase, previousServer: Boolean(values['backend-target']) });
     assert.equal(result.preparedRequests.length, 2);
     for (const request of result.preparedRequests) assert.deepEqual(request.allowedIds, ids);
     await closeSummary(replacement);
@@ -194,7 +209,7 @@ try {
     await stack?.close();
     result.finishedAt = new Date().toISOString();
     await writeFile(join(output, 'result.json'), JSON.stringify(result, null, 2) + '\n');
-    if (reviewStatement) console.log(output, result.statement?.window, result.verified);
+    if (linePhase) console.log(output, result.statement?.window, result.verified);
     else console.log(output, result.plainReport?.mode, result.plainReport?.linesWithPriorCitation);
     const path = await realpath(scratch);
     assert.equal(dirname(path).toLowerCase(), temp.toLowerCase());
