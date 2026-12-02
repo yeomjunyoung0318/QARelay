@@ -13,6 +13,8 @@ SHA = re.compile(DEFINITIONS["Sha"]["pattern"])
 UTC_TIME = re.compile(DEFINITIONS["UtcTime"]["pattern"])
 REVIEW_LINE_PREFIX = "백엔드 판정 · "
 REVIEW_LABELS = {"on_hold": "검토 보류", "reviewable": "검토 가능"}
+CITATION = re.compile(r"\[([^\[\]]+)\]")
+CHECK_LINE_PREFIX = re.compile(r"(?:필수|선택)\s+검사\s+([^\s·]+)\s*·")
 
 
 class InvalidDocument(ValueError):
@@ -86,7 +88,7 @@ def validate_evidence(source):
     return source
 
 
-def validate_summary(result, allowed_ids, review_state):
+def validate_summary(result, allowed_ids, review_state, *, evidence_by_check=None):
     require_fields(result, "SummaryOutput")
     require_version(result)
     if result["mode"] != "demo" or not isinstance(result["summary"], str) or not result["summary"]:
@@ -102,7 +104,7 @@ def validate_summary(result, allowed_ids, review_state):
     if len(ids) != len(declared_ids):
         raise InvalidDocument("요약의 증빙 ID가 중복됩니다.")
     text = "\n".join([result["summary"], *result["unresolved"], *result["nextSteps"]])
-    citations = re.findall(r"\[([^\[\]]+)\]", text)
+    citations = CITATION.findall(text)
     if not declared_ids.issuperset(citations):
         raise InvalidDocument("요약 문장이 evidenceIds에 없는 증빙을 인용합니다.")
     expected_line = REVIEW_LINE_PREFIX + REVIEW_LABELS[review_state]
@@ -110,6 +112,11 @@ def validate_summary(result, allowed_ids, review_state):
         line = raw_line.strip()
         if line.startswith(REVIEW_LINE_PREFIX) and line != expected_line:
             raise InvalidDocument("요약의 판정 문구가 백엔드 판정과 다릅니다.")
+        check = CHECK_LINE_PREFIX.match(line)
+        if evidence_by_check is not None and check and is_identifier(check[1]):
+            expected_id = evidence_by_check.get(check[1])
+            if any(citation != expected_id for citation in CITATION.findall(line)):
+                raise InvalidDocument("요약이 해당 검사의 현재 원본과 다른 증빙을 인용합니다.")
     return result
 
 
