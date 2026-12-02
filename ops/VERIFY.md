@@ -356,3 +356,30 @@ node tests/e2e/report-open-cost.mjs --target $product --checks-first previous-se
 ```powershell
 node tests/e2e/multiple-pr.mjs --target d525c6d74bd56f89a9ede4c3244834b4b64893ff --filter-link after
 ```
+
+## RE-41 보고서의 보류 판정과 요약 문구
+
+PR 42에서 현재 원본 7건을 그대로 인용하면서 요약 본문의 한 줄만 `백엔드 판정 · 검토 가능`으로 바꾼 합성 응답을 사용했다. 권위 있는 판정은 `on_hold`였다. 최종 제품은 `5fecb5daddaee4c32c12a9b1b2c12a684aeaa020`이며, 두 번째 실행에서만 백엔드를 `e96125e086d8ccad4558564df397f7ac61db5df7`로 교체했다. **조합별 1회, 통과 2개 · 실패 0개 · 스킵 0개 · 미실행 0개**였다.
+
+| 백엔드 | 2026-12-02 실행 시각 (KST) | 일반 HTTP 200의 요약과 반대 문구 | Chrome 화면의 반대 문구 | UTF-8 다운로드의 반대 문구 |
+| --- | --- | --- | --- | --- |
+| 최종 제품 | 13:45:48.598–13:45:53.626 | [`unavailable`, `summary: null`, 0건](evidence/product/handoff-citations/re41-5fecb5d-current/plain-report.json) | [0건](evidence/product/handoff-citations/re41-5fecb5d-current/result.json) | [0건](evidence/product/handoff-citations/re41-5fecb5d-current/qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt) |
+| 이전 백엔드 | 13:45:59.269–13:46:05.195 | [`demo`, 1건](evidence/product/handoff-citations/re41-5fecb5d-previous-backend/plain-report.json) | [0건](evidence/product/handoff-citations/re41-5fecb5d-previous-backend/result.json) | [0건](evidence/product/handoff-citations/re41-5fecb5d-previous-backend/qa-relay-pr-42-2222222222222222222222222222222222222222-20260112T100600Z.txt) |
+
+두 조합 모두 일반 응답, Chrome 보고서, ‘보고서 저장’으로 받은 파일에서 PR 42, 대상 SHA `2222222222222222222222222222222222222222`, 검토 보류, 판정 기준 `2026-01-12T10:06:00Z`, 현재 원본 ID 7건이 일치했다. 각 원본 경로에서 읽은 JSON의 PR·SHA·ID도 대조했다. 두 화면과 파일에는 ‘요약 미제공’이 표시됐다. 정상 어댑터를 다시 기동하자 두 화면 모두 처음의 ‘데모 요약’, 검사 7행, 판정, 시각, 원본 목록으로 복구됐다.
+
+다운로드에 기존 Git 속성 `-text`가 적용됐다. 각 파일의 Git blob을 바이너리로 읽어 내려받은 바이트 및 실행 기록의 SHA-256과 대조했다. 둘 다 1,080바이트이며 UTF-8 BOM과 CRLF 20개를 보존했다.
+
+| 다운로드 | 다운로드와 Git blob의 SHA-256 |
+| --- | --- |
+| 최종 제품 | `6e85c444485a7b1109b862fed0fa43e545309b5fea5c095f11bed34097fdc81f` |
+| 이전 백엔드 조합 | `dc18db456be41d65bc4031274e9482b4cd08c63c99977bdb22e8886fc3e33612` |
+
+Orca 독립 검증 워커가 Windows NT 10.0.26200 x64, PowerShell 7.7.0, Node 26.13.1, Python 3.12.10, 헤드리스 Chrome 158.0.8127.107 (1440×1000)에서 실행했다. 각 실행은 로컬 Git에서 꺼낸 세 서비스, 별도 루프백 포트·SQLite·원본 사본·Chrome 프로필을 사용했다. 아래는 실행한 두 명령이다. 재현할 때는 `--output`에 새 디렉터리 이름을 준다.
+
+```powershell
+node tests/e2e/handoff-citations.mjs --target 5fecb5daddaee4c32c12a9b1b2c12a684aeaa020 --review-statement after --output ops/evidence/product/handoff-citations/re41-5fecb5d-current
+node tests/e2e/handoff-citations.mjs --target 5fecb5daddaee4c32c12a9b1b2c12a684aeaa020 --backend-target e96125e086d8ccad4558564df397f7ac61db5df7 --review-statement after --output ops/evidence/product/handoff-citations/re41-5fecb5d-previous-backend
+```
+
+이번 인수는 로컬 결정론적 어댑터와 요약 본문의 반대 표준 문구 1건을 다뤘다. 이전 백엔드의 일반 HTTP를 직접 읽는 소비자에게는 그 문구가 여전히 전달된다. RE-40 화면 재촬영, 누적 전체 회귀, 실 CI, 실제 모델, 외부 배포는 미실행이며 위 집계에서 제외했다.
