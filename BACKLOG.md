@@ -108,6 +108,7 @@
 - [x] RE-61 수집·보드·보고서 직전의 502 세 건과 정상 한 회차에서 단계별 지연 표본은 각각 3·2·1건이었다. 변경 전에는 각 1건이었다. 오류 행에 실제 요청 단계와 상태가 남았고, 같은 DB를 다시 연 뒤 PR 42의 이력 11건과 수락된 원본 3건을 확인했다. [변경 전](ops/evidence/observability/flow-interruption-before.json) · [변경 후 실제 HTTP와 측정 행](ops/evidence/observability/flow-interruption-after.json)
 
 - [ ] RE-62 PR 46의 보고서에서 필수 결제 검사 2차의 제출 이력을 열자 390px 창에 순번 120행이 모두 만들어졌고 문서 높이는 22,724px였다. 최신 다섯 행과 수신 건수를 먼저 보여 주고, 같은 시도의 과거 순번과 원본은 키보드로 펼쳐 확인할 수 있게 한다. [변경 전 화면](ops/evidence/product/long-submitted-history-before-windows/submitted-history-390.png) · [실제 HTTP·화면·순서](ops/evidence/product/long-submitted-history-before-windows/result.json)
+- [ ] RE-63 PR 42의 필수 결제 검사가 선택으로 적힌 데모 요약, 필수 2·선택 5를 1·6으로 적은 요약이 각각 일반 응답·Windows 화면·인계 파일에 실렸다. 검사별 구분과 개수를 확인해 잘못된 요약만 제외하고 같은 보고서의 판정·원본과 다음 정상 요청의 복구를 대조한다. [검사 구분](ops/evidence/product/handoff-citations/re63-before-role/result.json) · [검사 개수](ops/evidence/product/handoff-citations/re63-before-counts/result.json)
 
 ## 측정할 항목
 - 합성 검증 세트에서 필수 검사 스킵·미실행·이전 SHA를 잘못 통과시킨 건수 / 대상 건수

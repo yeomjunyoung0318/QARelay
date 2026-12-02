@@ -16,6 +16,7 @@ const { values } = parseArgs({ options: {
   target: { type: 'string' }, 'backend-target': { type: 'string' }, baseline: { type: 'boolean' },
   output: { type: 'string' }, 'review-statement': { type: 'string' }, 'check-citation': { type: 'string' },
   'check-result': { type: 'string' }, 'report-target': { type: 'string' }, 'invalid-target-date': { type: 'boolean' },
+  'scope-statement': { type: 'string' },
 } });
 assert.equal(process.platform, 'win32');
 for (const option of ['target', 'backend-target']) if (values[option]) assert.match(values[option], /^[0-9a-f]{7,40}$/);
@@ -25,10 +26,12 @@ const checkResult = values['check-result'];
 const reportTarget = values['report-target'];
 const invalidTargetDate = values['invalid-target-date'];
 if (invalidTargetDate) assert.ok(reportTarget, '달력 대조는 보고서 대상 줄 검증에서 실행한다.');
-const checkPhase = checkCitation ?? checkResult;
+const scopeStatement = values['scope-statement'];
+if (scopeStatement !== undefined) assert.ok(['role', 'counts'].includes(scopeStatement));
+const checkPhase = checkCitation ?? checkResult ?? (scopeStatement && (values.baseline ? 'before' : 'after'));
 const linePhase = checkPhase ?? reviewStatement ?? reportTarget;
-if (linePhase !== undefined) assert.ok(['before', 'after'].includes(linePhase) && !values.baseline);
-assert.ok([checkCitation, checkResult, reviewStatement, reportTarget].filter(value => value !== undefined).length <= 1);
+if (linePhase !== undefined) assert.ok(['before', 'after'].includes(linePhase) && (!values.baseline || scopeStatement));
+assert.ok([checkCitation, checkResult, reviewStatement, reportTarget, scopeStatement].filter(value => value !== undefined).length <= 1);
 const repo = resolve('.');
 const oldId = 'ev-previous-checkout';
 const cited = '[' + oldId + ']';
@@ -53,6 +56,7 @@ async function serveSummary(port, value, requests) {
     const input = JSON.parse(Buffer.concat(chunks));
     requests.push({ path: request.url, prNumber: input.prNumber, sha: input.headSha, reviewedAt: input.reviewedAt,
       allowedIds: input.checks.map(check => check.evidenceId).filter(Boolean).sort() });
+    if (scopeStatement) requests.at(-1).requiredChecks = input.checks.filter(check => check.required).map(check => check.checkId).sort();
     const body = Buffer.from(JSON.stringify(value));
     response.writeHead(200, { 'Content-Type': 'application/json', 'Content-Length': body.length }).end(body);
   });
@@ -148,6 +152,21 @@ async function inspectProduct() {
       wrongLine = `필수 검사 ${checkout.checkId} · 통과 [${checkout.evidenceId}]`;
       result.checkResultFixture = { correctLine, wrongLine, citedCheck: checkout.checkId,
         citedStatus: checkout.status, declaredIds: mixed.evidenceIds };
+    } else if (scopeStatement) {
+      const required = board.checks.filter(row => row.required).map(row => row.checkId).sort();
+      assert.deepEqual(required, board.pr.requiredChecks.toSorted());
+      const checkout = board.checks.find(row => row.checkId === 'checkout-flow');
+      assert.ok(checkout.required && checkout.status === 'environment_blocked');
+      assert.deepEqual([required.length, board.checks.length - required.length], [2, 5]);
+      if (scopeStatement === 'role') {
+        correctLine = `필수 검사 ${checkout.checkId} · 환경 차단 [${checkout.evidenceId}]`;
+        wrongLine = correctLine.replace('필수 검사', '선택 검사');
+      } else {
+        correctLine = '필수 검사 2개, 선택 검사 5개.';
+        wrongLine = '필수 검사 1개, 선택 검사 6개.';
+      }
+      result.scopeFixture = { correctLine, wrongLine, requiredChecks: required, optionalCount: board.checks.length - required.length,
+        checkId: checkout.checkId, status: checkout.status, source: checkout.evidenceId };
     } else if (reportTarget) {
       correctLine = `데모 요약 · PR #${board.pr.number} · SHA ${board.pr.headSha} · ${board.reviewedAt}`;
       wrongLine = invalidTargetDate ? correctLine.replace(board.reviewedAt, '2026-02-30T10:06:00Z')
@@ -157,13 +176,14 @@ async function inspectProduct() {
     assert.equal(mixed.summary.split('\n').filter(line => line === correctLine).length, 1);
     mixed.summary = mixed.summary.replace(correctLine, wrongLine);
     await stack.stop('ai');
-    if (invalidTargetDate) result.provider = '대상 줄에 달력에 없는 2월 30일을 보낸 로컬 합성 어댑터';
+    if (scopeStatement) result.provider = '현재 원본과 상태를 인용하고 필수·선택의 구분 또는 개수 한 줄을 바꾼 로컬 합성 어댑터';
+    else if (invalidTargetDate) result.provider = '대상 줄에 달력에 없는 2월 30일을 보낸 로컬 합성 어댑터';
     else if (reportTarget) result.provider = '대상 줄에 같은 PR의 이전 SHA를 보낸 로컬 합성 어댑터';
     else if (checkResult) result.provider = '올바른 결제 환경 차단 원본을 인용하며 통과로 표시한 루프백 합성 어댑터';
     else if (checkCitation) result.provider = '통과한 단위 검사에 같은 SHA의 결제 환경 차단 원본을 연결한 합성 어댑터';
     else result.provider = '현재 원본을 인용하고 판정 한 줄만 반대로 돌려주는 루프백 합성 어댑터';
     replacement = await serveSummary(stack.ports.ai, mixed, result.preparedRequests);
-    const network = (reportTarget || checkResult || checkCitation === 'after') && await observeBrowserRequests(browser.page, stack.origin.frontend, false);
+    const network = (scopeStatement || reportTarget || checkResult || checkCitation === 'after') && await observeBrowserRequests(browser.page, stack.origin.frontend, false);
     result.statement = await inspectReviewStatement({ stack, browser, board, output, ids, wrongLine,
       phase: linePhase, previousServer: Boolean(values['backend-target']) });
     if (network) {
@@ -174,6 +194,7 @@ async function inspectProduct() {
     for (const request of result.preparedRequests) {
       assert.deepEqual([request.prNumber, request.sha, request.reviewedAt, request.allowedIds],
         [board.pr.number, board.pr.headSha, board.reviewedAt, ids]);
+      if (scopeStatement) assert.deepEqual(request.requiredChecks, result.scopeFixture.requiredChecks);
     }
     await closeSummary(replacement);
     replacement = undefined;
