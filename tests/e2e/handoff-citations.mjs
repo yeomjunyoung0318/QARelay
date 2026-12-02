@@ -15,14 +15,17 @@ import { WindowsBrowser } from './windows-browser.mjs';
 const { values } = parseArgs({ options: {
   target: { type: 'string' }, 'backend-target': { type: 'string' }, baseline: { type: 'boolean' },
   output: { type: 'string' }, 'review-statement': { type: 'string' }, 'check-citation': { type: 'string' },
+  'check-result': { type: 'string' },
 } });
 assert.equal(process.platform, 'win32');
 for (const option of ['target', 'backend-target']) if (values[option]) assert.match(values[option], /^[0-9a-f]{7,40}$/);
 const reviewStatement = values['review-statement'];
 const checkCitation = values['check-citation'];
-const linePhase = checkCitation ?? reviewStatement;
+const checkResult = values['check-result'];
+const checkPhase = checkCitation ?? checkResult;
+const linePhase = checkPhase ?? reviewStatement;
 if (linePhase !== undefined) assert.ok(['before', 'after'].includes(linePhase) && !values.baseline);
-assert.ok(!checkCitation || !reviewStatement);
+assert.ok([checkCitation, checkResult, reviewStatement].filter(value => value !== undefined).length <= 1);
 const repo = resolve('.');
 const oldId = 'ev-previous-checkout';
 const cited = '[' + oldId + ']';
@@ -103,13 +106,13 @@ async function inspectProduct() {
     assert.equal(sourceUrl, '/api/evidence/' + id);
     const original = await stack.request(sourceUrl, 'Evidence');
     assert.deepEqual([original.prNumber, original.headSha, original.id], [board.pr.number, board.pr.headSha, id]);
-    if (checkCitation && (original.checkId === 'unit-tests' || original.checkId === 'checkout-flow')) {
+    if (checkPhase && (original.checkId === 'unit-tests' || original.checkId === 'checkout-flow')) {
       const row = board.checks.find(check => check.evidenceId === id);
       assert.deepEqual([original.checkId, original.status], [row.checkId, row.status]);
       (result.checkedOriginals ??= []).push({ id, checkId: original.checkId, status: original.status, executed: original.executed });
     }
   }
-  if (checkCitation) {
+  if (checkPhase) {
     assert.deepEqual(result.checkedOriginals.sort((a, b) => a.id.localeCompare(b.id)), [
       { id: 'ev-checkout-blocked', checkId: 'checkout-flow', status: 'environment_blocked', executed: false },
       { id: 'ev-unit', checkId: 'unit-tests', status: 'passed', executed: true },
@@ -135,14 +138,22 @@ async function inspectProduct() {
       wrongLine = `필수 검사 ${unit.checkId} · 통과 [${checkout.evidenceId}]`;
       result.citationFixture = { correctLine, wrongLine, citedCheck: checkout.checkId,
         citedStatus: checkout.status, declaredIds: mixed.evidenceIds };
+    } else if (checkResult) {
+      const checkout = board.checks.find(check => check.checkId === 'checkout-flow');
+      assert.ok(checkout.required && mixed.evidenceIds.includes(checkout.evidenceId));
+      correctLine = `필수 검사 ${checkout.checkId} · 환경 차단 [${checkout.evidenceId}]`;
+      wrongLine = `필수 검사 ${checkout.checkId} · 통과 [${checkout.evidenceId}]`;
+      result.checkResultFixture = { correctLine, wrongLine, citedCheck: checkout.checkId,
+        citedStatus: checkout.status, declaredIds: mixed.evidenceIds };
     }
     assert.equal(mixed.summary.split('\n').filter(line => line === correctLine).length, 1);
     mixed.summary = mixed.summary.replace(correctLine, wrongLine);
     await stack.stop('ai');
-    result.provider = checkCitation ? '통과한 단위 검사에 같은 SHA의 결제 환경 차단 원본을 연결한 합성 어댑터' :
-      '현재 원본을 인용하고 판정 한 줄만 반대로 돌려주는 루프백 합성 어댑터';
+    if (checkResult) result.provider = '올바른 결제 환경 차단 원본을 인용하며 통과로 표시한 루프백 합성 어댑터';
+    else if (checkCitation) result.provider = '통과한 단위 검사에 같은 SHA의 결제 환경 차단 원본을 연결한 합성 어댑터';
+    else result.provider = '현재 원본을 인용하고 판정 한 줄만 반대로 돌려주는 루프백 합성 어댑터';
     replacement = await serveSummary(stack.ports.ai, mixed, result.preparedRequests);
-    const network = checkCitation === 'after' && await observeBrowserRequests(browser.page, stack.origin.frontend, false);
+    const network = (checkResult || checkCitation === 'after') && await observeBrowserRequests(browser.page, stack.origin.frontend, false);
     result.statement = await inspectReviewStatement({ stack, browser, board, output, ids, wrongLine,
       phase: linePhase, previousServer: Boolean(values['backend-target']) });
     if (network) {
