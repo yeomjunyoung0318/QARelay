@@ -124,3 +124,24 @@ node tests/e2e/report-open-cost.mjs --target $product --checks-first previous-se
 ```
 
 보관된 명령에는 각각 `--output ops/evidence/observability/checks-first-after`와 `--output ops/evidence/observability/checks-first-previous-server`를 붙였다. 다음 실행은 위 명령처럼 출력 경로를 생략하면 새 폴더를 만든다. 이전 제품의 변경 전 경로는 `node tests/e2e/report-open-cost.mjs --target 2463038 --checks-first before`로 재현한다.
+
+## RE-53 보고서에서 처음 재실행할 때의 대상 조회
+
+Windows Chrome 158에서 합성 PR 48과 49의 상세 보고서를 직접 열고 재실행을 한 번 눌렀다. 각 보고서의 첫 화면은 PR 목록과 상세 보고서만 조회했다. 아래 수치는 클릭 직후, POST를 보내기 전에 대상 SHA와 비교할 이벤트 ID를 읽은 GET 응답의 본문 바이트다. 조합마다 새 DB와 브라우저 프로필을 사용했고 각 조건을 한 번 측정했다.
+
+| PR | 이전 프론트·백엔드 | 새 프론트·백엔드 | 새 프론트·이전 백엔드 | 비교한 이벤트 ID |
+| --- | ---: | ---: | ---: | ---: |
+| 48 | 488,853 | 38,240 | 488,853 | 2,052개 |
+| 49 | 1,973 | 1,056 | 1,973 | 4개 |
+
+전후 제품과 이전 서버 조합 모두 두 PR의 판정은 검토 가능이었다. 클릭당 조건부 POST 한 건이 반환한 전체 보드는 PR 48에서 488,853바이트, PR 49에서 1,973바이트였다. 각 화면에 새 이벤트 0건이 표시됐고, 이후 상세 보고서 본문은 1,292바이트였다. [변경 전 응답](report-rerun-read-before/result.json) · [새 제품 응답](report-rerun-read-after/result.json) · [이전 서버 응답](report-rerun-read-previous-server/result.json)
+
+같은 새 제품의 PR 50에서 예전 SHA의 보고서를 열어 둔 사이 대상이 바뀌었다. 그 보고서에서 누른 첫 클릭은 POST 0건이었고 새 대상의 이력 4건·검토 가능이 유지됐다. 현재 보고서를 열어 다시 누르자 현재 SHA 조건부 POST 1건이 HTTP 200을 반환했다. 화면에서 이력 5건·검토 보류와 실패 원본을 확인했다. 준비 4개·제품 3개·정리 1개 통과, 실패·스킵·미실행 0개였다. [두 클릭과 실제 응답](../product/report-rerun-target-after/result.json)
+
+재현은 Windows PowerShell에서 각 명령에 새 출력 디렉터리를 지정해 실행한다. 전체 제품은 로컬 합성 데이터로 검증했다.
+
+```powershell
+node tests/e2e/report-open-cost.mjs --target 36651876bd4a1ee79f7183c36d9d528f4c490f63 --report-rerun-read after --output .qa-relay/re53-current
+node tests/e2e/report-open-cost.mjs --target 36651876bd4a1ee79f7183c36d9d528f4c490f63 --report-rerun-read previous-server --backend-target 2463038282c7ecfbc153409e982f7f2a171f1cad --output .qa-relay/re53-previous
+node tests/e2e/pr-target-change.mjs --target 36651876bd4a1ee79f7183c36d9d528f4c490f63 --report-rerun --output .qa-relay/re53-target
+```

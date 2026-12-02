@@ -89,7 +89,9 @@
 
 - [x] RE-52 PR 42의 결제 환경 차단 원본을 인용하면서 ‘통과’라고 적은 합성 요약을 확인했다. 잘못된 줄은 일반 HTTP 응답에서 새 백엔드 0줄·이전 백엔드 1줄이었고, 새 프론트의 상세 보고서와 실제 저장 파일에는 두 조합 모두 0줄이었다. 검토 보류와 현재 원본 7개가 유지됐고 정상 어댑터로 복구한 뒤 첫 조회에서 데모 요약이 돌아왔다. [변경 전](ops/evidence/product/handoff-citations/re52-before/result.json) · [새 제품](ops/evidence/product/handoff-citations/re52-54761cb-current/result.json) · [이전 백엔드 조합](ops/evidence/product/handoff-citations/re52-54761cb-previous-backend/result.json)
 
-- [ ] RE-53 보고서에서 처음 재실행할 때 기준 이력을 읽는 비용을 줄인다. Windows Chrome에서 PR 48의 클릭 한 번에 대상 확인 GET과 조건부 POST가 각각 488,853바이트·2,052행을 반환했다. 전송 전 확인은 현재 PR과 SHA, 이벤트 ID만으로 수행하고, 이전 서버의 전체 보드 호환과 SHA가 바뀐 보고서의 POST 0건을 대조한다. [변경 전 PR 48·49의 요청과 실제 바이트](ops/evidence/observability/report-rerun-read-before/result.json)
+- [x] RE-53 보고서의 첫 재실행에서 대상 확인 GET이 PR 48은 488,853→38,240바이트, PR 49는 1,973→1,056바이트로 줄었다. 같은 프론트가 이전 서버의 전체 보드도 한 번의 응답으로 읽었다. PR 50의 열린 보고서에서 대상이 바뀌자 POST는 0건이었고, 새 보고서에서 직접 누른 뒤에만 1건이었다. [변경 전](ops/evidence/observability/report-rerun-read-before/result.json) · [최신 조합](ops/evidence/observability/report-rerun-read-after/result.json) · [이전 서버](ops/evidence/observability/report-rerun-read-previous-server/result.json) · [대상 변경](ops/evidence/product/report-rerun-target-after/result.json)
+
+- [ ] RE-54 검사 결과와 보고서에서 명시적으로 재실행하면 현재 조건부 POST 응답이 PR 48의 전체 이력 2,052~2,053행을 보낸다. 두 탭이 비교와 판정 표시에 사용하는 검사 개요를 같은 POST에서 선택하고, 구형 서버 응답·기존 전체 보드 호출·이력 탭·SHA 변경·반복 클릭의 동작을 Windows에서 대조한다. [검사 탭에서 뒤늦게 수집된 이전 SHA](ops/evidence/observability/checks-rerun-response-before/result.json) · [보고서 탭](ops/evidence/observability/report-rerun-read-after/result.json)
 
 ## 측정할 항목
 - 합성 검증 세트에서 필수 검사 스킵·미실행·이전 SHA를 잘못 통과시킨 건수 / 대상 건수
