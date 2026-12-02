@@ -145,3 +145,7 @@ node tests/e2e/report-open-cost.mjs --target 36651876bd4a1ee79f7183c36d9d528f4c4
 node tests/e2e/report-open-cost.mjs --target 36651876bd4a1ee79f7183c36d9d528f4c490f63 --report-rerun-read previous-server --backend-target 2463038282c7ecfbc153409e982f7f2a171f1cad --output .qa-relay/re53-previous
 node tests/e2e/pr-target-change.mjs --target 36651876bd4a1ee79f7183c36d9d528f4c490f63 --report-rerun --output .qa-relay/re53-target
 ```
+
+## RE-54 검사·보고서의 조건부 POST
+
+PR 48 보고서의 첫 재실행에서 최신 서버가 반환한 본문은 38,240바이트였고, 같은 프론트에 이전 서버를 연결했을 때는 488,853바이트였다. 두 조합에서 모든 SHA의 이력 ID 2,052개와 현재 검사 행이 실제 이력 탭의 전체 보드와 일치했다. PR 49, PR 48의 과거 이벤트 수집, PR 50 대상 변경, 기본 여정 녹화와 Windows 재현 명령도 함께 보존했다. [인수 결과와 명령](../../VERIFY.md#re-54-검사와-보고서-재실행의-http-응답과-이력) · [최신 서버의 CDP 본문 목록](re54-eef3a7d-current/result.json) · [이전 서버의 CDP 본문 목록](re54-eef3a7d-previous-backend/result.json)

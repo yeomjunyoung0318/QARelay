@@ -39,7 +39,7 @@ async function openChecks(stack, page, network, number, record) {
 }
 
 export async function measureChecksFirst(stack, page, network, record, contract, checkHistoryRerun = false) {
-  if (!checkHistoryRerun) await openChecks(stack, page, network, 49, record);
+  await openChecks(stack, page, network, 49, record);
   const ids = await openChecks(stack, page, network, 48, record);
   const event = { schemaVersion: 1, eventId: 're39-previous-sha-after-open', prNumber: 48,
     headSha: '1'.padStart(40, '0'), checkId: 'suite-0', attempt: 2, sequence: 1,
