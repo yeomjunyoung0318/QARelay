@@ -74,6 +74,14 @@ py -3 ops/run_demo.py --frontend-port 4174 --backend-port 4320 --ai-port 4321 --
 - `ops/`에는 데모 실행기, 로컬 CI 결과 가져오기와 관측 도구가 있다. Windows에서 수집한 계약 검사 묶음은 재전송해도 기존 원본과 이벤트를 재사용한다. [PR 44 가져오기](ops/ci/README.md) · [보드·보고서 응답 측정](ops/observability/README.md)
 - `tests/e2e/`에는 실제 서비스와 Windows 브라우저로 재현하는 인수 시나리오가 있다. `docs/`에는 화면 설계와 캡처가 있다. [제품 인수 절차](ops/VERIFY.md) · [책임별 수정 위치](ARCHITECTURE.md)
 
+**보고서는 열리는데 요약이 없을 때**는 운영 CLI의 `timeline`에서 보고서 응답(`qa.http.request`, SERVER)과 요약 호출(`qa.summary.request`, CLIENT)을 찾는다. 저장소 루트에서 다음 명령으로 기존 추적 샘플을 읽을 수 있다.
+
+```powershell
+py -3 ops/observability/trace_report.py backend/examples/re06-trace.jsonl --trace-id 6655c7a93e1540e781688f8cee687fd2
+```
+
+기존 샘플에는 SERVER 5건의 HTTP 200만 기록돼 있고 CLIENT 2건에는 상태 코드가 없다. 제품 `1864e26`의 별도 Windows 검증에서 PR 42 보고서 4건은 모두 HTTP 200·검토 보류·현재 원본 7개였다. 요약 호출의 `httpStatus`와 `error`는 503 응답(`503/true`), 본문의 인용 오류(`200/true`), 응답 전 종료(코드 생략, `true`), 정상 복구(`200/false`)로 구분됐다. 상태 코드만으로 정확한 오류 원인을 단정할 수 없다. [운영 CLI 해석과 재현](ops/observability/README.md#re-45-요약-호출의-http-상태) · [네 호출의 추적 기록](ops/evidence/observability/summary-upstream-status-after.json)
+
 ## Windows 테스트와 검증 범위
 
 루트에서 PowerShell 7.5 이상으로 변경한 경로의 명령을 실행한다. 브라우저 검증에는 설치된 Windows Chrome 또는 Edge가 필요하다. `--smoke`는 로컬 서비스 기동과 프론트를 통한 보드·보고서 조회를 확인하고 종료한다.
