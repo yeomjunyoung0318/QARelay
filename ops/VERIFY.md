@@ -646,3 +646,17 @@ py -3 -B tests/e2e/ci-module-requirement.py --target $product --phase after --ou
 ## RE-56 세 가지 HTTP 404와 서버 경로
 
 Windows 통합 제품 `ee574a57d4a5041a36ebbf36d148c7bcf285d051`에서 프론트 경유 GET 7건을 한 번 실행했다. 등록되지 않은 PR의 404에는 `/api/prs/{number}`, 누락된 원본의 404에는 `/api/evidence/{id}`가 표시됐다. 미등록 주소의 404에는 `httpRoute`가 없었다. 원본 복구 뒤 원본과 PR 42 보드가 모두 200이었고 데이터는 처음과 일치했다. 기존 15개 span의 경로 추정은 0건이었다. 집중 회귀 9건, 제품 인수 1건, 보관 파일 비교 1건이 통과했고 실패·스킵·미실행은 각각 0건이다. [실제 HTTP와 타임라인](evidence/observability/http-route-after.json) · [구형 추적 비교](evidence/observability/http-route-legacy.json) · [Windows 환경과 재현 명령](observability/README.md#re-56-서버-요청의-http-경로)
+
+## RE-57 두 담당자가 공유한 검사 화면의 필수 통과 수
+
+제품 `ee574a57d4a5041a36ebbf36d148c7bcf285d051`을 Windows Chrome 두 프로필에서 열었다. PR 42의 대상 SHA와 주소는 같았다. 첫 담당자가 필수·환경 차단을 선택했을 때 결제 검사 한 행과 ‘필수 검사 2개 중 1개 통과 · 선택 검사 5개’가 보였다. 새 개별 원본을 수집한 뒤 다음 담당자가 새로고침했을 때 표는 비었고 ‘필수 검사 2개 중 2개 통과 · 선택 검사 5개’와 검토 가능이 표시됐다. 필터를 고르는 동안 요청 0회, 두 번째 프로필의 첫 조회와 새로고침은 각각 PR 목록 GET 1회와 검사 GET 1회였다. 브라우저 쓰기 0회, 전체 이력은 8건에서 9건으로 늘었다. [첫 담당자 화면](evidence/product/required-check-count-after/windows-sender-selected.png) · [다음 담당자의 새로고침](evidence/product/required-check-count-after/windows-recipient-refreshed.png) · [변경 전](evidence/product/required-check-count-before/result.json) · [실행 결과](evidence/product/required-check-count-after/result.json)
+
+두 프로필에서 준비·제품·정리 3개가 통과했다. 같은 제품의 전체 Windows 시나리오 38개가 통과했고 실제 HTTP 응답 68개가 스키마에 맞았다. 실패·스킵·미실행은 각 실행에서 모두 0개였다. 기본 흐름과 필수 스킵, AI 중단·복구, 백엔드 재기동에 합성 원본과 결정론적 요약을 사용했다. 독립 Chrome 세션이 743,887바이트 WebM을 끝까지 재생했다(60.4초, 168프레임). 호스팅 CI와 실제 모델 호출은 미실행이다. [전체 실행과 파일 해시](evidence/product/re57-ee574a5-windows/result.json) · [재생 기록](evidence/product/re57-ee574a5-windows/replay.json) · [시연 영상](evidence/product/re57-ee574a5-windows/windows-pr42.webm)
+
+```powershell
+$product = 'ee574a57d4a5041a36ebbf36d148c7bcf285d051'
+$results = [IO.Directory]::CreateTempSubdirectory('qa-relay-required-count-').FullName
+node tests/e2e/multiple-pr.mjs --target $product --filter-link after --required-count --output (Join-Path $results 'two-profiles')
+node tests/e2e/run_product.mjs --suite all --record --target $product --rerun-response after --output (Join-Path $results 'windows')
+node tests/e2e/replay_recording.mjs (Join-Path $results 'windows/windows-pr42.webm')
+```

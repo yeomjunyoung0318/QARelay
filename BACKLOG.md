@@ -95,9 +95,9 @@
 
 - [x] RE-55 PR 58의 같은 SHA에서 필수 모듈 부재로 시작하지 못한 첫 검사는 `environment_blocked`·실행 안 함으로 표시했다. 모듈이 준비된 뒤 집계 없이 끝난 두 번째는 `unknown`, 실제 영수증을 검사한 세 번째는 `passed`·검토 가능이었다. 첫 묶음 재전송은 중복 영수증과 이력 3건을 유지했다. [변경 전](ops/evidence/ci-to-board/module-requirement-before.json) · [변경 후 세 회차와 재전송](ops/evidence/ci-to-board/module-requirement-after.json)
 
-- [ ] RE-56 Windows 프론트를 통해 등록되지 않은 PR과 PR 42 이력의 누락된 원본을 열었을 때, 각각의 운영 추적에 HTTP 404 한 줄만 남아 어느 조회에서 실패했는지 확인할 수 없었다. 백엔드가 선택한 공개 경로 패턴을 추적과 기존 CLI에 표시하고, 원본을 복구한 뒤의 200 및 이전 추적과 대조한다. [프론트 경유 7회와 실제 CLI 출력](ops/evidence/observability/http-route-before.json)
+- [x] RE-56 운영 CLI에서 같은 404가 난 PR 조회와 제출 원본 조회를 공개 경로 패턴으로 구분했다. Windows 프론트 경유 GET 7회 중 미등록 주소에는 경로가 생략됐고 복구한 PR 42 원본은 처음과 바이트가 같았다. 기존 15개 span의 시간순 출력과 집계도 보존됐다. [실제 404 세 건](ops/evidence/observability/http-route-after.json) · [이전 파일 대조](ops/evidence/observability/http-route-legacy.json)
 
-- [ ] RE-57 필수·환경 차단 필터를 공유한 두 Windows 담당자가 같은 PR의 1차와 2차를 열었다. 필수 통과가 1/2에서 2/2로 바뀌고 표는 1행에서 0행이 됐지만 화면의 요약은 계속 ‘필수 2개 · 선택 5개’였다. 필터를 풀지 않고 현재 대상의 필수 통과 수를 확인할 수 있게 한다. [첫 화면·두 담당자·재조회](ops/evidence/product/required-check-count-before/result.json)
+- [x] RE-57 두 Windows Chrome 프로필이 같은 필수·환경 차단 주소에서 결제 1차의 필수 2개 중 1개 통과와 2차의 2개 통과를 읽었다. 표가 1행에서 0행이 되어도 검사 범위가 유지됐다. 필터 조작 요청 0회, 기본 여정 38개 통과, 실제 HTTP 응답 스키마 68개 일치. [변경 전](ops/evidence/product/required-check-count-before/result.json) · [두 프로필과 화면](ops/evidence/product/required-check-count-after/result.json) · [Windows 시연](ops/evidence/product/re57-ee574a5-windows/windows-pr42.webm)
 
 ## 측정할 항목
 - 합성 검증 세트에서 필수 검사 스킵·미실행·이전 SHA를 잘못 통과시킨 건수 / 대상 건수
