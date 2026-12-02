@@ -8,6 +8,7 @@ import { initialScreen } from './board-journey.mjs';
 import { boardPath, checkBoard, compareProxyAndChrome, observeBrowserRequests, oldSource,
   rerunPath, targetSha } from './board-transfer-observer.mjs';
 import { measureChecksFirst } from './checks-first-screen.mjs';
+import { measureReportRerunRead } from './report-rerun-read.mjs';
 import { sourceDialog } from './ci-handoff-screen.mjs';
 import { command, exportProduct, loadJson, LocalProduct, roundMs, within } from './local-product.mjs';
 import { WindowsBrowser } from './windows-browser.mjs';
@@ -15,7 +16,7 @@ import { WindowsBrowser } from './windows-browser.mjs';
 const { values } = parseArgs({ options: {
   target: { type: 'string' }, baseline: { type: 'boolean', default: false },
   'trace-proxy': { type: 'boolean', default: false }, transfer: { type: 'string' }, output: { type: 'string' },
-  'checks-first': { type: 'string' }, 'backend-target': { type: 'string' },
+  'checks-first': { type: 'string' }, 'report-rerun-read': { type: 'string' }, 'backend-target': { type: 'string' },
 } });
 assert.equal(process.platform, 'win32');
 assert.match(values.target ?? '', /^[a-f0-9]{7,40}$/);
@@ -23,11 +24,14 @@ const mode = values.transfer;
 assert.ok(mode === undefined || ['measured', 'screen'].includes(mode), '--transfer에는 measured 또는 screen을 지정하세요.');
 assert.ok(!mode || (!values.baseline && !values['trace-proxy']), '전송 인수 모드가 계측 설정을 결정합니다.');
 const checksFirst = values['checks-first'];
-if (checksFirst !== undefined) {
-  assert.ok(['before', 'after', 'previous-server'].includes(checksFirst));
+const reportRerunRead = values['report-rerun-read'];
+const variant = checksFirst ?? reportRerunRead;
+if (variant !== undefined) {
+  assert.ok(!(checksFirst && reportRerunRead));
+  assert.ok(['before', 'after', 'previous-server'].includes(variant));
   assert.ok(!mode && !values.baseline && !values['trace-proxy']);
 }
-assert.equal(checksFirst === 'previous-server', values['backend-target'] !== undefined);
+assert.equal(variant === 'previous-server', values['backend-target'] !== undefined);
 if (values['backend-target'] !== undefined) assert.match(values['backend-target'], /^[a-f0-9]{7,40}$/);
 const repo = resolve('.');
 const temp = await realpath(mode ? join(process.env.SystemRoot, 'Temp') : tmpdir());
@@ -78,7 +82,7 @@ async function prepare() {
   const configs = join(scratch, 'prs');
   command(python, ['tests/e2e/report_history_fixture.py', stack.evidence, configs], repo);
   Object.assign(stack.env, { QA_AI_ENABLED: '0', QA_ADDITIONAL_DEMOS_DIR: configs });
-  if (mode || checksFirst) {
+  if (mode || variant) {
     delete stack.env.NODE_OPTIONS;
     delete stack.env.QA_TEST_PROXY_TRACE;
     stack.env.QA_OTLP_DIR = '';
@@ -95,7 +99,7 @@ async function prepare() {
   const frontend = await stack.start('frontend');
   browser = new WindowsBrowser(stack);
   result.browser = (await browser.open()).browser;
-  if (mode || checksFirst) result.environment = { node: process.version, python: command(python, ['--version']), ports: stack.ports,
+  if (mode || variant) result.environment = { node: process.version, python: command(python, ['--version']), ports: stack.ports,
     pids: { backend, frontend, chrome: browser.child.processHandle.pid }, isolatedProfile: true, freshDatabase: true };
   if (mode !== 'screen') network = await observeBrowserRequests(browser.page, stack.origin.frontend, mode === 'measured');
 }
@@ -124,7 +128,7 @@ async function openReport(number) {
   assert.equal(historyRows, values.baseline ? (number === 48 ? 2052 : 4) : 0);
   const path = '/api/prs/' + number + '/handoff?include=checks';
   assert.ok(requests.some(row => row.path === path));
-  if (mode === 'measured') assert.deepEqual(items.map(({ info }) => [info.method, info.path]), [['GET', '/api/prs'], ['GET', path]]);
+  if (mode === 'measured' || reportRerunRead) assert.deepEqual(items.map(({ info }) => [info.method, info.path]), [['GET', '/api/prs'], ['GET', path]]);
 }
 
 function historySample(info) {
@@ -246,7 +250,7 @@ async function cleanup() {
   assert.ok(basename(path).startsWith('qa-relay-report-open-'));
   await rm(path, { recursive: true, maxRetries: 5, retryDelay: 200 });
   if (errors.length) throw new Error(errors.map(error => error.message).join(' / '));
-  if (mode || checksFirst) result.cleanup = { chromeExit: child ? await child.closed : null, releasedPorts: stack?.ports, tempRemoved: true };
+  if (mode || variant) result.cleanup = { chromeExit: child ? await child.closed : null, releasedPorts: stack?.ports, tempRemoved: true };
 }
 
 try {
@@ -262,6 +266,12 @@ try {
       const rows = await initialScreen(ctx, network);
       assert.equal(ctx.firstChecks.shape, 'CheckOverview');
       result.checksFirst.pr42 = { rows, ...ctx.firstChecks };
+    }
+  } else if (reportRerunRead) {
+    result.reportRerunRead = { variant: reportRerunRead };
+    for (const number of [49, 48]) {
+      await openReport(number);
+      result.reportRerunRead['pr' + number] = await measureReportRerunRead(browser.page, network, number, reportRerunRead);
     }
   } else {
     for (const number of [49, 48]) await step('report' + number, () => openReport(number));
@@ -290,7 +300,7 @@ try {
     } catch (reason) { result.lastViewError = reason.message; }
   }
 } finally {
-  if ((mode === 'measured' || checksFirst) && network) result.chromeRequests = network.items.map(item => item.info);
+  if ((mode === 'measured' || variant) && network) result.chromeRequests = network.items.map(item => item.info);
   try { await step('cleanup', cleanup); } catch (error) { result.cleanupError = error.message; }
   if (!result.error && !result.cleanupError && mode === 'measured') {
     try {

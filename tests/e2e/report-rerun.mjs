@@ -9,7 +9,10 @@ export async function verifyReportRerun({ step, page, stack, prA, prB, cases, le
   let before, api, posts;
   const reads = [];
   const boardRead = ({ request }) => {
-    if (request.method === 'GET' && request.url === stack.origin.frontend + boardPath) reads.push(request.url);
+    const url = new URL(request.url);
+    if (request.method === 'GET' && url.origin === stack.origin.frontend && url.pathname === boardPath) {
+      reads.push(url.pathname + url.search);
+    }
   };
   try {
     await step('preparation', 'b-ready-while-a-report-is-open', async () => {
@@ -35,7 +38,14 @@ export async function verifyReportRerun({ step, page, stack, prA, prB, cases, le
       assert.deepEqual({ boardGets: reads.length, postStatuses: observedPosts.map(request => request.status) },
         { boardGets: 1, postStatuses: [] });
       const observed = await api(boardPath);
-      assert.deepEqual(observed.value, before);
+      assert.ok([boardPath, boardPath + '?include=checks'].includes(reads[0]));
+      if (Object.hasOwn(observed.value, 'historyEventIds')) {
+        assert.equal(reads[0], boardPath + '?include=checks');
+        const { history, ...current } = before;
+        assert.deepEqual(observed.value, { ...current, historyEventIds: history.map(event => event.eventId) });
+      } else {
+        assert.deepEqual(observed.value, before);
+      }
       assert.deepEqual(await stack.request(boardPath, 'Board'), before);
       return { feedback, boardGets: reads.length, posts: 0, history: before.history.length, currentReview: before.reviewState };
     });
@@ -60,6 +70,7 @@ export async function verifyReportRerun({ step, page, stack, prA, prB, cases, le
       assert.deepEqual(JSON.parse(post.body), { expectedHeadSha: prB.headSha });
       assert.equal(post.status, legacy ? 400 : 200);
       assert.equal(reads.length, 2);
+      assert.equal(reads[1], reads[0]);
       const after = await stack.request(boardPath, 'Board');
       if (legacy) {
         assert.deepEqual(after, before);
