@@ -102,7 +102,19 @@ SUITE_OUTPUT_CONFIGURATION = r"""
             process {
                 if ($MyInvocation.ScriptName) {
                     Microsoft.PowerShell.Core\Out-Default @PSBoundParameters
-                } elseif ($InputObject -isnot [System.Management.Automation.ErrorRecord]) {
+                } elseif ($InputObject -is [System.Management.Automation.ErrorRecord]) {
+                    $id = $InputObject.FullyQualifiedErrorId
+                    $site = $InputObject.InvocationInfo
+                    $origin = $global:Error[0]
+                    if ($id -cin 'ScriptRequiresMissingModules', 'ScriptRequiresUnmatchedPSVersion' -and
+                        $origin -is [System.Management.Automation.ScriptRequiresException] -and
+                        [object]::ReferenceEquals($origin.ErrorRecord, $InputObject) -and
+                        $InputObject.CategoryInfo.Category -eq 'ResourceUnavailable' -and
+                        $InputObject.TargetObject -ceq $env:QA_RELAY_SUITE_ENTRY_NAME -and
+                        -not $site.ScriptLineNumber -and -not $site.ScriptName -and -not $InputObject.ScriptStackTrace) {
+                        [IO.File]::WriteAllText($env:QA_RELAY_SUITE_START_ERROR, $id)
+                    }
+                } else {
                     $line = if ($InputObject -is [string]) { $InputObject } else { 'invalid success output' }
                     [IO.File]::AppendAllText($env:QA_RELAY_SUITE_SUMMARY, $line + [Environment]::NewLine)
                 }
@@ -113,53 +125,84 @@ SUITE_OUTPUT_CONFIGURATION = r"""
 """
 
 
-def run_suite_summary(shell, checkout):
+def run_contract_file(shell, checkout):
     with tempfile.TemporaryDirectory(prefix="qa-relay-suite-result-") as folder:
         configuration = Path(folder) / "capture.pssc"
         configuration.write_text(SUITE_OUTPUT_CONFIGURATION, encoding="utf-8")
         summary = Path(folder) / "summary.json"
+        start_error = Path(folder) / "start-error"
+        entry = checkout / CONTRACT_ENTRY
         run = subprocess.run(
             [shell, "-NoProfile", "-NonInteractive", "-ConfigurationFile", str(configuration),
-             "-File", str(checkout / CONTRACT_ENTRY), "-AsJson"], cwd=checkout,
-            env={**os.environ, "QA_RELAY_SUITE_SUMMARY": str(summary)},
+             "-File", str(entry), "-AsJson"], cwd=checkout,
+            env={**os.environ, "QA_RELAY_SUITE_SUMMARY": str(summary), "QA_RELAY_SUITE_ENTRY_NAME": entry.name,
+                 "QA_RELAY_SUITE_START_ERROR": str(start_error)},
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120,
         )
-        return run.returncode, summary.read_bytes() if summary.exists() else b""
+        output = summary.read_bytes() if summary.exists() else b""
+        return run.returncode, output, start_error.read_text(encoding="ascii") if start_error.exists() else None
 
 
-# 숫자 버전을 직접 비교하면 현재 PowerShell이 허용하는 패치 버전도 차단으로 오판할 수 있다.
-# 보존한 진입점에서 파서가 읽은 버전 선언만 빈 스크립트에 옮겨 같은 엔진의 오류 ID를 확인한다.
-VERSION_REQUIREMENT_PROBE = """
+def run_suite_summary(shell, checkout):
+    """기존 호출자에게 -File의 종료 코드와 성공 출력 두 값을 돌려준다."""
+    exit_code, output, _ = run_contract_file(shell, checkout)
+    return exit_code, output
+
+
+# 엔진이 진입 전에 거부했을 때만 보관한 소스를 구문 분석한다. 선언된 모듈을 다시 불러오지 않는다.
+REQUIREMENT_METADATA = r"""
 using namespace System.Management.Automation.Language
 $ErrorActionPreference = 'Stop'
 $reader = [IO.StreamReader]::new([Console]::OpenStandardInput())
 $tokens = $issues = $null
 $tree = [Parser]::ParseInput($reader.ReadToEnd(), [ref]$tokens, [ref]$issues)
-$required = $tree.ScriptRequirements.RequiredPSVersion
+$required = $tree.ScriptRequirements
 if ($issues.Count -or $null -eq $required) { exit 0 }
-$probe = Join-Path $PWD 'required-version.ps1'
-[IO.File]::WriteAllText($probe, "#requires -Version $required")
-try { & $probe }
-catch [System.Management.Automation.ScriptRequiresException] {
-    if ($_.FullyQualifiedErrorId -ceq 'ScriptRequiresUnmatchedPSVersion') {
-        @{ required = $required.ToString(); actual = $PSVersionTable.PSVersion.ToString() } | ConvertTo-Json -Compress
-    }
-}
+$labels = @(foreach ($module in $required.RequiredModules) {
+    $name = $module.Name
+    if ($name -notmatch '\A[\p{L}\p{Nd}][\p{L}\p{Nd}_.-]*\z' -or $name -match '\.(ps1|psm1|psd1|dll)$') { continue }
+    $constraints = @(
+        if ($module.RequiredVersion) { "RequiredVersion=$($module.RequiredVersion)" }
+        if ($module.Version) { "ModuleVersion=$($module.Version)" }
+        if ($module.MaximumVersion -match '\A[0-9.*]{1,64}\z') { "MaximumVersion=$($module.MaximumVersion)" }
+        if ($module.Guid) { "GUID=$($module.Guid)" }
+    )
+    if ($constraints.Count) { "$name ($($constraints -join ', '))" } else { $name }
+})
+@{ required = [string]$required.RequiredPSVersion; actual = $PSVersionTable.PSVersion.ToString()
+   moduleCount = $required.RequiredModules.Count; modules = $labels } | ConvertTo-Json -Compress
 """
 
 
-def version_block_message(shell, source):
+def module_block_message(names, total):
+    prefix = "PowerShell이 필수 모듈 요구사항을 충족하지 못해 계약 검사 본문을 시작하지 못했다. 진입점의 모듈 선언"
+    resume = "을 확인하고, 조건을 갖춘 환경에서 같은 커밋의 수집기를 다시 실행한다."
+    # Evidence.message의 2048자 안에서 개별 이름·버전 조건과 재개 안내를 온전히 남긴다.
+    remaining = 2048 - len(prefix + "(, …)" + resume)
+    shown = []
+    for name in names:
+        size = len(name) + (2 if shown else 0)
+        if size <= remaining:
+            shown.append(name)
+            remaining -= size
+    if not shown:
+        return prefix + resume
+    detail = ", ".join(shown) + (", …" if len(shown) < total else "")
+    return f"{prefix}({detail}){resume}"
+
+
+def requirement_block_message(shell, source, start_error):
     try:
-        with tempfile.TemporaryDirectory(prefix="qa-relay-ps-requirement-") as folder:
-            probe = subprocess.run(
-                [shell, "-NoProfile", "-NonInteractive", "-Command", VERSION_REQUIREMENT_PROBE],
-                cwd=folder, input=source, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True, timeout=8,
-            )
-        if not probe.stdout.strip():
-            return None
-        versions = json.loads(probe.stdout)
-        return (f"계약 검사 본문을 시작하지 못했다. 필요한 PowerShell 버전은 {versions['required']} 이상이고 "
-                f"실행 환경은 {versions['actual']}이다. 요구 버전을 충족하는 환경에서 같은 커밋의 수집기를 다시 실행한다.")
+        metadata = subprocess.run(
+            [shell, "-NoProfile", "-NonInteractive", "-Command", REQUIREMENT_METADATA], input=source,
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True, timeout=8,
+        )
+        declared = json.loads(metadata.stdout)
+        if start_error == "ScriptRequiresUnmatchedPSVersion" and declared["required"]:
+            return (f"계약 검사 본문을 시작하지 못했다. 필요한 PowerShell 버전은 {declared['required']} 이상이고 "
+                    f"실행 환경은 {declared['actual']}이다. 요구 버전을 충족하는 환경에서 같은 커밋의 수집기를 다시 실행한다.")
+        if start_error == "ScriptRequiresMissingModules" and declared["moduleCount"]:
+            return module_block_message(declared["modules"], declared["moduleCount"])
     except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
         return None
 
@@ -177,15 +220,14 @@ def execute_suite(checkout):
     except OSError:
         source = None
     try:
-        exit_code, output = run_suite_summary(shell, checkout)
+        exit_code, output, start_error = run_contract_file(shell, checkout)
     except subprocess.TimeoutExpired:
         return "unknown", None, "제한 시간 안에 개별 검사 결과를 받지 못했다.", None
     try:
         result = json.loads(output, object_pairs_hook=summary_fields)
     except (ValueError, UnicodeError):
-        # 요구 버전 오류는 종료 1이다. 다른 종료 코드는 버전 차단을 뒷받침하지 않는다.
-        if exit_code == 1 and source is not None:
-            message = version_block_message(shell, source)
+        if exit_code == 1 and not output.strip() and start_error and source is not None:
+            message = requirement_block_message(shell, source, start_error)
             if message:
                 return "environment_blocked", False, message, None
         return "unknown", None, "개별 검사 집계가 반환되지 않았다.", None
