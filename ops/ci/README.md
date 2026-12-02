@@ -251,33 +251,12 @@ py -3 -B tests/e2e/ci-diagnostic-streams.py --target 04f5c6d562b508036f591e7459a
 | PR 57 선택 제외 `9f631e88c1b23f627aa69caf11a4ce7b2985dedc` | 0 / 0 / 3 | 1 | `skipped` | false |
 | 제품의 기존 계약 검사 `1ebf27745730424652633f7ad88e82ba5bd5b979` | 198 / 0 / 0 | 0 | `passed` | true |
 
-2026-12-02 15:24:12–15:24:17 KST, Win32NT 10.0.26200 x64, PowerShell 7.7.0, Python 3.12.10, Git 2.48.1.windows.1에서 두 묶음의 CLI 출력과 저장된 집계·이벤트·원본을 대조했다. 아래 명령은 제품 커밋의 저장소 루트에서 일반 계약을 수집한 뒤, [PR 57 검증기](../../tests/e2e/ci-skipped-contracts.py)의 고정 합성 저장소를 임시 폴더에 준비해 스킵한 첫 회차만 수집한다.
+2026-12-02 15:24:12–15:24:17 KST, Win32NT 10.0.26200 x64, PowerShell 7.7.0, Python 3.12.10, Git 2.48.1.windows.1에서 두 묶음의 CLI 출력과 저장된 집계·이벤트·원본을 대조했다. 통합 제품 `f716c6dfe95c982b65153b147b3696715a13c7be`에서는 같은 PR 57의 첫 회차가 스킵·검토 보류이고 두 번째 회차는 3개 통과·검토 가능이었다. 첫 묶음 재전송은 duplicate였다. 이력은 2건이고 첫 회차 원본의 실행 여부는 계속 false였다. 독립 HTTP 인수 시나리오 1개 통과, 실패·스킵·미실행 0개다. [두 회차의 원본·보고서와 영수증](../evidence/ci-to-board/explicit-skip-after.json)
+
+저장소 루트에서 아래 명령을 실행하면 [PR 57 검증기](../../tests/e2e/ci-skipped-contracts.py)가 지정한 커밋의 수집기와 별도 로컬 백엔드로 두 회차를 재현한다. `--output`은 새 파일 경로를 사용한다.
 
 ```powershell
-$outputRoot = [IO.Directory]::CreateTempSubdirectory('qa-relay-re48-').FullName
-py -3 -B ops/ci/collect_contract_evidence.py --pr-number 57 --output-root $outputRoot
-
-@'
-import json, runpy, subprocess, sys, tempfile
-from pathlib import Path
-
-scenario = Path("tests/e2e/ci-skipped-contracts.py").resolve()
-sys.path.insert(0, str(scenario.parent))
-prepare = runpy.run_path(str(scenario))["prepare_fixture"]
-with tempfile.TemporaryDirectory() as directory:
-    repo = Path(directory)
-    target, env = prepare(Path.cwd(), repo)
-    command = [sys.executable, "-B", "ops/ci/collect_contract_evidence.py", "--pr-number", "57",
-               "--output-root", str(repo / "bundles")]
-    result = subprocess.run(command, cwd=repo, env=dict(env, QA_FIXTURE_SELECTION="none"),
-                            capture_output=True, timeout=145)
-    assert result.returncode == 1, (result.stdout, result.stderr)
-    run = json.loads(result.stdout)
-    source = Path(run["artifact"]) / "evidence" / (run["evidenceId"] + ".json")
-    evidence = json.loads(source.read_bytes())
-    assert run["headSha"] == target and run["status"] == "skipped" and evidence["executed"] is False
-    print(target, result.returncode, run["counts"], evidence["message"])
-'@ | py -3 -B -X utf8 -
+py -3 -B tests/e2e/ci-skipped-contracts.py --target f716c6dfe95c982b65153b147b3696715a13c7be --phase after --output .qa-relay/pr57-skipped-repeat.json
 ```
 
 같은 환경에서 15:23:07–15:23:36 KST에 **집중 회귀 22개 통과, 실패 0, 스킵 0, 미실행 0**을 확인했다. 수집기 분류와 CLI 14개, 성공·진단 스트림 6개, 기존 묶음 가져오기·재전송과 비통과 상태 구분 2개다. CLI 회귀는 임시 Git에 세 검사명을 커밋한 뒤 작업 파일을 바꿔도 커밋의 세 건만 집계되는지, 경고 스트림에 통과 JSON이 있어도 스킵 원본이 보존되는지 확인한다. 저장소 루트의 Windows PowerShell에서 아래 명령으로 재현한다.
@@ -291,4 +270,4 @@ try {
 }
 ```
 
-통합 제품에서 PR 57의 다음 회차 3개 통과와 첫 묶음 재전송 뒤의 보드·이력은 총괄의 별도 HTTP 인수 대상으로 남겼다. 실 호스팅 CI와 원격 게시는 미실행이다.
+검증에는 합성 PR과 Windows 로컬 프로세스를 사용했다. 호스팅 CI와 원격 게시는 미실행이다.

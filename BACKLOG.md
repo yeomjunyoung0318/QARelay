@@ -79,7 +79,7 @@
 
 - [x] RE-47 단위 검사 통과 줄에 결제 환경 차단 원본을 인용한 보고서를 두 Windows 제품 조합에서 확인했다. 잘못된 줄은 일반 응답에서 새 서버 0줄·이전 서버 1줄, 두 화면과 다운로드에서 각각 0줄이었다. 검토 보류와 현재 원본 7개가 유지됐고 다음 정상 요약이 표시됐다. [변경 전](ops/evidence/product/handoff-citations/re47-before/result.json) · [새 제품](ops/evidence/product/handoff-citations/re47-177e73d-current/result.json) · [이전 백엔드 조합](ops/evidence/product/handoff-citations/re47-177e73d-previous-backend/result.json)
 
-- [ ] RE-48 합성 PR 57에서 개별 계약 검사 3개를 모두 스킵했다는 PowerShell 집계가 있는데도 필수 행·보고서·원본에 미확인이 표시됐다. 명시적 전부 스킵을 보존하고, 같은 SHA의 다음 회차에서 실제로 3개가 통과한 결과와 첫 묶음 재전송 후의 이력 2건을 확인한다. [변경 전 Windows 수집기·보드·원본](ops/evidence/ci-to-board/explicit-skip-before.json)
+- [x] RE-48 합성 PR 57에서 개별 검사 3개를 전부 스킵한 회차의 필수 행과 원본이 `unknown`에서 `skipped`로 바뀌었다. 실제 실행 0건, 수집기 종료 1, 검토 보류였다. 같은 SHA의 다음 회차에 실제 3개가 통과해 검토 가능이 됐고, 첫 묶음 재전송 후에도 이력 2건과 첫 원본이 보존됐다. [변경 전](ops/evidence/ci-to-board/explicit-skip-before.json) · [두 회차와 재전송](ops/evidence/ci-to-board/explicit-skip-after.json)
 
 - [ ] RE-49 PR 42의 데모 보고서에서 ‘다음 단계’ 여섯 줄에 해당 검사 원본으로 가는 링크가 0개여서 담당자는 별도 인용 목록에서 결제 원본을 다시 찾아야 했다. 다음 단계에서 해당 검사 원본을 키보드로 바로 열고, 원본이 없는 안내와 검토 판정·현재 증빙 ID 목록을 보존하는지 확인한다. [Windows 화면과 요청](ops/evidence/product/next-step-sources-before/result.json)
 
