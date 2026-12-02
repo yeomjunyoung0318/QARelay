@@ -85,7 +85,7 @@
 
 - [x] RE-50 PR 42의 요약에서 대상, 판정, 범위와 필수 검사 두 건이 Windows Chrome 1440px와 390px 모두에서 원문과 같은 다섯 줄로 구분됐다. 두 인용 링크와 UTF-8 다운로드의 다섯 줄을 확인했다. [변경 전](ops/evidence/product/summary-lines-before/result.json) · [변경 후 화면](ops/evidence/product/summary-lines-after/summary-390.png) · [응답·화면·파일 대조](ops/evidence/product/summary-lines-after/result.json)
 
-- [ ] RE-51 기본 Windows 검증에서 검사 첫 화면과 상세 보고서가 실제로 받은 응답을 공통 스키마로 검증한다. 제품 `359c52e`의 검사 첫 화면은 7개 상태를 올바르게 표시했지만, 기본 제품 여정의 계약 집계 33건에는 `CheckOverview`와 `HandoffWithChecks`가 각각 0건이었다. 현재 제품과 두 형식이 없던 이전 제품에서 같은 진입점을 실행해 추가 요청 없이 브라우저 응답·HTTP 경로와 집계가 일치하는지 확인한다. [변경 전 집계와 첫 화면 응답](ops/evidence/product/browser-contracts-before/result.json) · [검증한 실제 HTTP 33건](ops/evidence/product/browser-contracts-before/http.jsonl)
+- [x] RE-51 Windows 기본 여정에서 Chrome이 실제로 받은 첫 검사와 첫 보고서의 본문을 같은 요청 ID로 공통 계약과 대조했다. 현재 제품의 계약 검사 66건에 `CheckOverview`와 `HandoffWithChecks`가 각 1건 포함됐다. 전체 여정 38개가 통과했고 60.4초 영상 167프레임이 재생됐다. 이전 제품은 `Board`·`Handoff`를 포함해 35건을 검증했다. 그 회차의 17개 통과와 녹화·재생 2개 스킵을 구분했다. [변경 전](ops/evidence/product/browser-contracts-before/result.json) · [현재 제품](ops/evidence/product/browser-contracts-current/result.json) · [이전 제품](ops/evidence/product/browser-contracts-legacy/result.json)
 
 - [ ] RE-52 PR 42의 결제 원본은 환경 차단·실행 false인데, 합성 요약이 같은 원본으로 ‘통과’를 표시했을 때 일반 응답, 상세 화면과 저장 파일에 그대로 실렸다. 세 구역의 표준 상태 줄을 현재 검사 결과와 대조하고, 정상 어댑터 복구와 이전 백엔드 조합에서 판정·원본·요청 수를 확인한다. [변경 전 실제 원본과 다운로드](ops/evidence/product/handoff-citations/re52-before/result.json)
 
