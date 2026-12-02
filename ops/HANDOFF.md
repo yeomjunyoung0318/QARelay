@@ -1,5 +1,16 @@
 # 승인 대기 운영 작업
 
+## GitHub 문서 브랜치 게시 · 승인 대기
+
+README는 로컬에서 검토한다. 원격 게시에는 저장소 소유자의 `yeomjunyoung0318/QARelay` 내 `docs/readme-live` 브랜치 상시 문서 push 승인과 총괄의 게시본 검토가 필요하다. 허용 경로는 루트 `README.md`와 `docs/readme-assets/`다. 승인된 기존 Git 인증과 해당 브랜치 쓰기 권한을 사용한다. 로컬 증빙은 [같은 SHA의 재실행 전후](VERIFY.md)와 [두 Windows 프로필의 필터 전달](evidence/product/check-filter-link-after/)이다.
+
+승인 후 전담 워커가 아래 순서로 진행한다.
+
+1. `git remote get-url origin`으로 저장소를 대조하고 `git fetch origin` 후 게시 브랜치의 최신 커밋을 확인한다. 첫 게시에는 원격 기본 브랜치의 최신 커밋을 사용한다. 이 커밋을 `$publishBase`로 기록하고 그 지점에서 문서 게시용 작업 트리를 연다.
+2. 총괄이 확인한 로컬 문서 커밋을 `$reviewedDocs`로 지정한다. 게시용 작업 트리에서 `git restore --source $reviewedDocs -- README.md docs/readme-assets/`로 문서를 옮긴다. 원격에 아직 없는 제품 경로나 명령은 로컬 검증 범위로 표시하고 게시본의 이미지·링크를 확인한다. `git add -- README.md docs/readme-assets/` 후 `git diff --cached --name-status`로 경로를 검토한다. 변경이 있을 때만 문서 커밋을 만든다.
+3. `git log --oneline "$publishBase..HEAD"`와 `git log --name-status --format= "$publishBase..HEAD"`로 모든 새 커밋의 경로를 확인한다. 검토를 마친 뒤 `git push origin HEAD:refs/heads/docs/readme-live`로 게시한다. 정상 push가 거절되면 최신 원격 기준과 문서 변경을 다시 검토한다.
+4. `git ls-remote origin refs/heads/docs/readme-live`의 SHA와 게시 커밋을 대조하고 GitHub에서 README 이미지와 링크를 연다. 원복 시 같은 게시 브랜치에서 `git revert <게시-커밋>`으로 취소 커밋을 검토한 뒤 같은 방식으로 push한다.
+
 ## RE-05 호스팅 CI 실행 · 승인 대기·미실행
 
 GitHub Actions 수동 워크플로는 Windows 실행기에서 계약 검사를 실행하고 개별 검사 이벤트·증빙·집계를 보관한다. 로컬 대안은 같은 커밋과 같은 수집기를 Windows에서 실행하는 것이다. 현재 호스팅 실행·원격 게시·계정 연결은 미실행이다.
