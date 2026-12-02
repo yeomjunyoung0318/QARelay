@@ -109,3 +109,21 @@ py -3 -B -I ops/observability/trace_report.py backend/examples/re06-trace.jsonl
 py -3 -B -m unittest -v ops.observability.test_measure_flow ops.observability.test_flow_snapshot ops.observability.test_trace_report ops.observability.dashboard.test_render
 py -3 -B -m ops.observability.measure_flow --samples 7 --traces
 ```
+
+측정기 커밋 `da4d0e6efd128da6cc2508e8ce1ef52238a6967f`에서 2026-12-02 19:14:32–19:14:35 KST에 집중 회귀 7건과 기존 스냅샷·추적·대시보드 회귀 13건이 **20건 통과, 실패·스킵·미실행 각 0건**이었다. 제어한 HTTP 오류(수집 409, 보드 503, 보고서 502) 세 회차와 정상 한 회차의 단계별 표본은 3·2·1개였다. 루프백 연결 거절에서는 `failedStage=ack`와 `URLError`가 남았고 HTTP 상태는 없었다. 잘린 본문과 JSON 해석 오류에서는 마지막으로 읽은 단계까지만 시간이 남았다. 세 JSON을 읽고 판정이 어긋나면 시간값 세 개와 실패한 의미 검사가 남았다. CLI에 의미 검증 실패와 보드 본문 오류를 한 건씩 주었을 때 종료 코드 1, 실패 2건, `unmeasuredLatencies=1`이었다. 과거 파일에서 재계산한 표본 수와 p50·p95는 저장값과 일치했다.
+
+같은 커밋에서 19:14:39–19:14:41 KST에 Win32NT 10.0.26200, PowerShell 7.7.0, Python 3.12.10, Node 26.13.1로 정상 CLI를 한 번 실행했다. 합성 PR 42의 대상은 `2222222222222222222222222222222222222222`였다. 프론트·백엔드·데모 요약을 거친 2~8회차에서 각각 다섯 가지 응답 검사가 모두 통과했다. **흐름 7건 통과, 실패·스킵·미실행 각 0건**, `unmeasuredLatencies=0`, 종료 코드 0이었다.
+
+| 누적 시간 | 표본 수 | p50 (ms) | p95 (ms) |
+| --- | ---: | ---: | ---: |
+| 이벤트 수락 `ackMs` | 7 | 15.007 | 18.606 |
+| 보드 조회 `boardMs` | 7 | 27.600 | 31.432 |
+| 보고서 조회 `reportMs` | 7 | 45.247 | 50.006 |
+
+정상 실행의 로컬 원본은 `.qa-relay/measurements/ebb71ac584aa438ebc8ca4463450f873/measurements.json`이다. 아래 명령으로 같은 단계별 통계, 연결된 시도 7건과 span 56개, 데모 요약 호출 7건·오류 0건을 확인했다.
+
+```powershell
+py -3 -B -m ops.observability.flow_snapshot .qa-relay/measurements/ebb71ac584aa438ebc8ca4463450f873
+```
+
+최종 통합 제품의 프론트 502 세 건, 같은 DB의 복구, 이력 11건과 원본을 대조하는 `tests/e2e/flow-interruption.py --phase after`는 총괄의 독립 인수로 남아 있다. 호스팅 CI·실제 모델·원격 게시는 미실행이다.
