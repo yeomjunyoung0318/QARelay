@@ -99,7 +99,7 @@
 
 - [x] RE-57 두 Windows Chrome 프로필이 같은 필수·환경 차단 주소에서 결제 1차의 필수 2개 중 1개 통과와 2차의 2개 통과를 읽었다. 표가 1행에서 0행이 되어도 검사 범위가 유지됐다. 필터 조작 요청 0회, 기본 여정 38개 통과, 실제 HTTP 응답 스키마 68개 일치. [변경 전](ops/evidence/product/required-check-count-before/result.json) · [두 프로필과 화면](ops/evidence/product/required-check-count-after/result.json) · [Windows 시연](ops/evidence/product/re57-ee574a5-windows/windows-pr42.webm)
 
-- [ ] RE-58 Windows PR 57의 필수 계약 검사에서 실제 2개를 실행해 통과했고 1개를 건너뛰었다. 다음 담당자가 보드에서 연 원본은 미확인만 안내해 세 집계와 다시 실행할 범위를 알 수 없었다. 일부 스킵을 포함한 관찰의 원본에 알려진 수와 재개 방법을 남기고 보류·다음 전체 통과·옛 묶음 재전송을 확인한다. [세 회차의 검사 장부와 실제 HTTP 원본](ops/evidence/ci-to-board/partial-skip-before.json)
+- [x] RE-58 PR 57의 부분 실행 원본에서 담당자가 통과 2개·실패 0개·스킵 1개를 확인하고 같은 커밋의 남은 검사를 다시 실행할 수 있다. 필수 검사는 보류였고, 다음 회차에 3개가 모두 통과하자 검토 가능으로 바뀌었다. 부분 실행 묶음을 재전송한 뒤에도 이력은 3건이었다. [변경 전](ops/evidence/ci-to-board/partial-skip-before.json) · [세 회차의 실제 원본·보고서·재전송](ops/evidence/ci-to-board/partial-skip-after.json)
 
 - [ ] RE-59 Windows PR 42의 보고서와 현재 원본 7개가 같은 대상 SHA를 가리켰지만 합성 요약의 첫 줄에 이전 결제 커밋이 적혔다. 일반 HTTP 응답, Chrome 화면과 실제 2,693바이트 저장 파일에 이 줄이 나타났다. 표준 대상 줄을 해당 보고서의 PR·전체 SHA·판정 기준 시각과 대조하고 두 백엔드 조합에서 정상 요약 복구까지 확인한다. [변경 전 응답과 다운로드](ops/evidence/product/handoff-citations/re59-before/result.json)
 

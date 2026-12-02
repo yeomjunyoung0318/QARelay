@@ -660,3 +660,21 @@ node tests/e2e/multiple-pr.mjs --target $product --filter-link after --required-
 node tests/e2e/run_product.mjs --suite all --record --target $product --rerun-response after --output (Join-Path $results 'windows')
 node tests/e2e/replay_recording.mjs (Join-Path $results 'windows/windows-pr42.webm')
 ```
+
+## RE-58 일부 스킵된 필수 계약 검사의 재개
+
+Windows에서 제품 `1e36d14634e41cda287fd7ee3648157955f11e6e`의 수집기와 가져오기 명령을 실행하고 실제 백엔드에서 보드, 상세 보고서와 제출 원본을 열었다. 합성 PR 57의 대상은 세 회차 모두 `0777251de0897002484e6286ccc524e13163e5cb`이었다. [변경 전 원본](evidence/ci-to-board/partial-skip-before.json) · [변경 후 세 회차와 재전송](evidence/ci-to-board/partial-skip-after.json)
+
+| 회차 | 통과 / 실패 / 스킵 | 원본 상태 | 배포 검토 |
+| --- | --- | --- | --- |
+| 1 | 0 / 0 / 3 | 건너뜀 | 보류 |
+| 2 | 2 / 0 / 1 | 전체 결과 미확인. 원본에 세 집계와 같은 커밋에서 건너뛴 검사를 포함해 다시 실행하는 방법을 표시 | 보류 |
+| 3 | 3 / 0 / 0 | 통과 | 가능 |
+
+2차 묶음 재전송은 `duplicate`였고 전체 이력은 3건이었다. 이후에도 세 원본이 모두 열렸다. 운영 집중 회귀 24개와 제품 인수 1개가 통과했고 실패·스킵·미실행은 각 0개였다. 표의 스킵은 합성 PR에 제출한 개별 검사 집계다. Windows 10.0.26200, PowerShell 7.7.0과 Python 3.12.10에서 실행했다. 호스팅 CI와 실제 모델 호출은 미실행이다. [수집기 분류와 Windows 회귀 명령](ci/README.md)
+
+```powershell
+$product = '1e36d14634e41cda287fd7ee3648157955f11e6e'
+$result = Join-Path ([IO.Directory]::CreateTempSubdirectory('qa-relay-partial-skip-').FullName) 'result.json'
+py -3 -B tests/e2e/ci-skipped-contracts.py --target $product --partial --phase after --output $result
+```
