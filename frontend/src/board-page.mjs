@@ -2,7 +2,7 @@ import { boardUrl, isCommitSha, requestJson } from './api.mjs';
 import { commitSha, element, formatUtc, reviewBadge, viewTitle } from './presentation.mjs';
 import { renderChecks } from './features/pr-checks/check-results.mjs';
 import { renderHistory } from './features/pr-checks/run-history.mjs';
-import { describeRerun, historyEventIds } from './features/pr-checks/rerun-feedback.mjs';
+import { describeRerun, historyEventIds, overviewEventIds } from './features/pr-checks/rerun-feedback.mjs';
 import { enableEvidenceDialog } from './features/pr-checks/evidence-dialog.mjs';
 import { renderHandoff } from './features/handoff/report.mjs';
 import { readHandoff } from './features/handoff/read-handoff.mjs';
@@ -12,7 +12,7 @@ const params = new URLSearchParams(location.search);
 const view = ['history', 'handoff'].includes(params.get('view')) ? params.get('view') : 'checks';
 const filters = { scope: 'all', status: 'all' };
 let displayedPr;
-let currentBoard;
+let rerunBaseline;
 let reportRequest;
 let rerunRequest;
 
@@ -56,8 +56,9 @@ async function openBoard() {
     return loadReport(selected);
   }
   byId('page-status').textContent = '검사 결과를 불러오는 중입니다.';
-  const board = await requestJson(`/api/prs/${selected.number}`);
-  showBoard(board, selected.number);
+  const checksFirst = view === 'checks';
+  const board = await requestJson(`/api/prs/${selected.number}${checksFirst ? '?include=checks' : ''}`);
+  showBoard(board, selected.number, checksFirst);
 }
 
 function renderPrList(prs, selected) {
@@ -99,10 +100,13 @@ function showTarget(pr) {
   byId('board').hidden = false;
 }
 
-function showBoard(board, number) {
-  if (board.pr?.number !== number || !Array.isArray(board.checks) || !Array.isArray(board.history)) {
+function showBoard(board, number, checksFirst = false) {
+  const overview = Object.hasOwn(board, 'historyEventIds');
+  const validHistory = overview ? checksFirst && !Object.hasOwn(board, 'history') : Array.isArray(board.history);
+  if (board.pr?.number !== number || !Array.isArray(board.checks) || !validHistory) {
     throw new Error('선택한 PR의 보드 응답을 확인할 수 없습니다.');
   }
+  const baseline = overview ? overviewEventIds(board.historyEventIds) : board;
   showTarget(board.pr);
   if (view === 'handoff') {
     loadReport(board.pr);
@@ -112,7 +116,7 @@ function showBoard(board, number) {
     if (view === 'history') renderHistory(panel, board, params);
     else renderChecks(panel, board.checks, filters, board.pr);
   }
-  currentBoard = board;
+  rerunBaseline = baseline;
 }
 
 function showReview(state, reviewedAt) {
@@ -139,7 +143,7 @@ async function loadReport(pr) {
     if (request.signal.aborted) return;
     renderHandoff(panel, report, reviewedAt, checks);
     showReview(report.reviewState, reviewedAt);
-    if (Array.isArray(board?.history)) currentBoard = board;
+    if (Array.isArray(board?.history)) rerunBaseline = board;
   } catch (error) {
     if (request.signal.aborted) return;
     const retry = element('button', 'btn btn-sm btn-outline-primary', '보고서 다시 조회');
@@ -170,11 +174,11 @@ async function rerunDemo() {
   button.setAttribute('aria-disabled', 'true');
   const status = byId('rerun-feedback');
   try {
-    let previous = currentBoard;
-    let idsBeforeRerun;
-    if (!previous) {
+    let baseline = rerunBaseline;
+    const checkedAtClick = baseline === undefined;
+    if (checkedAtClick) {
       status.textContent = '재실행 전 대상과 이력을 확인하는 중입니다.';
-      previous = await requestJson(`/api/prs/${number}`, { signal });
+      const previous = await requestJson(`/api/prs/${number}`, { signal });
       if (signal.aborted) return;
       if (previous.pr?.number !== number || !isCommitSha(previous.pr.headSha)) {
         throw new Error('조회한 보드의 PR 또는 대상 SHA를 확인할 수 없습니다.');
@@ -183,7 +187,7 @@ async function rerunDemo() {
         requireBoardRefresh(number, '대상 커밋이 변경되어 재실행 요청을 보내지 않았습니다.', interrupted);
         return;
       }
-      idsBeforeRerun = historyEventIds(previous);
+      baseline = historyEventIds(previous);
     }
     status.textContent = '로컬 데모 재실행을 요청하는 중입니다.';
     request.posted = true;
@@ -192,7 +196,7 @@ async function rerunDemo() {
       body: JSON.stringify({ expectedHeadSha: headSha }), signal,
     });
     if (signal.aborted) return;
-    const feedback = describeRerun(previous, next, idsBeforeRerun);
+    const feedback = describeRerun(pr, next, baseline, checkedAtClick);
     showBoard(next, number);
     status.textContent = feedback;
   } catch (error) {

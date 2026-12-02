@@ -10,12 +10,13 @@ import { fileURLToPath } from 'node:url';
 import { sourceDialog } from '../../tests/e2e/ci-handoff-screen.mjs';
 import { LocalProduct, within } from '../../tests/e2e/local-product.mjs';
 import { WindowsBrowser } from '../../tests/e2e/windows-browser.mjs';
-import { readFixtureRounds } from './fixture-backend.mjs';
+import { checkOverviewFixture, readFixtureRounds } from './fixture-backend.mjs';
 import { assertSentenceLinks, focusUnresolvedCitation } from './report-inline-citations.mjs';
 
 const { initial, initialReport, after, afterReport } = await readFixtureRounds();
 const other = JSON.parse(await readFile(new URL('../../contracts/examples/handoff-with-checks.json', import.meta.url), 'utf8'));
 const boardPath = '/api/prs/42';
+const checksPath = boardPath + '?include=checks';
 const reportPath = boardPath + '/handoff?include=checks';
 const initialRequests = ['GET /api/prs', 'GET ' + reportPath];
 
@@ -69,6 +70,7 @@ test('Windows Chrome에서 화면에 표시한 인수인계 보고서 저장', a
     requests.push(req.method + ' ' + req.url);
     let value, status = 200;
     if (req.method === 'GET' && req.url === '/api/prs') value = { schemaVersion: 1, prs: [fixture.board.pr] };
+    else if (req.method === 'GET' && req.url === checksPath) value = checkOverviewFixture(fixture.board);
     else if (req.method === 'GET' && req.url === boardPath) value = fixture.board;
     else if (req.method === 'GET' && req.url === reportPath) {
       if (fixture.gate) {
@@ -311,7 +313,7 @@ test('Windows Chrome에서 화면에 표시한 인수인계 보고서 저장', a
     assert.deepEqual(await page.evaluate(readRow, historyLink), expected);
     await page.click(historyLink);
     await page.waitFor(() => document.activeElement.matches('#view details[open] summary'));
-    const throughHistory = [...initialRequests, 'GET /api/prs', 'GET ' + boardPath, 'GET /api/prs', 'GET ' + boardPath];
+    const throughHistory = [...initialRequests, 'GET /api/prs', 'GET ' + checksPath, 'GET /api/prs', 'GET ' + boardPath];
     assert.deepEqual(requests, throughHistory);
     await page.key('Tab');
     assert.equal(await page.evaluate(() => document.activeElement.dataset.evidenceId), evidenceId);

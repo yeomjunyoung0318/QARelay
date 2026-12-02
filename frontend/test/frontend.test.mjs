@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { readSettings } from '../transport/settings.mjs';
 import { proxyApi } from '../transport/backend-proxy.mjs';
@@ -79,6 +80,18 @@ test('현재 계약의 PR, 7가지 검사 상태와 이전 SHA 이력', async ()
   assert.equal(board.reviewState, 'on_hold');
   assert.equal(new Set(board.checks.map(row => row.status)).size, 7);
   assert.ok(board.history.some(event => event.headSha !== board.pr.headSha));
+});
+
+test('검사 조회는 계약 예제의 현재 행과 모든 ID를 반환하고 일반 조회는 전체 이력을 반환', async () => {
+  const path = origin + '/api/prs/42';
+  const expected = JSON.parse(await readFile(new URL('../../contracts/examples/check-overview.json', import.meta.url), 'utf8'));
+  const overview = await (await fetch(path + '?include=checks')).json();
+  assert.deepEqual(overview, expected);
+  const board = await (await fetch(path)).json();
+  assert.deepEqual(overview.historyEventIds, board.history.map(event => event.eventId));
+  for (const query of ['?include=unknown', '?include=checks&include=checks']) {
+    assert.deepEqual(await (await fetch(path + query)).json(), board);
+  }
 });
 
 test('계약 원본 조회와 원본 소실 시 404 전파', async () => {

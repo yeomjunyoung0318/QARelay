@@ -12,11 +12,13 @@ import { WindowsBrowser } from '../../tests/e2e/windows-browser.mjs';
 const example = new URL('../../contracts/examples/handoff-with-checks.json', import.meta.url);
 const sample = JSON.parse(await readFile(example, 'utf8'));
 const prPath = '/api/prs/' + sample.report.prNumber;
+const checksPath = prPath + '?include=checks';
 const handoffPath = prPath + '/handoff?include=checks';
 const reviewedAt = '2026-01-12T09:02:00Z';
 const original = sample.checks[1];
 const submittedLink = '#view tbody a[href*="view=history"]';
 const historyRequests = ['GET /api/prs', 'GET ' + prPath];
+const checksRequests = ['GET /api/prs', 'GET ' + checksPath];
 
 test('Windows Chrome 인수인계 보고서의 검사별 원본', async t => {
   const requests = [];
@@ -56,7 +58,9 @@ test('Windows Chrome 인수인계 보고서의 검사별 원본', async t => {
     const pr = { number: sample.report.prNumber, headSha: sample.report.headSha, title: '인수인계 시점의 검사 결과',
       requiredChecks: boardChecks.filter(row => row.required).map(row => row.checkId) };
     resources.set('/api/prs', { schemaVersion: 1, prs: [pr] });
-    resources.set(prPath, { schemaVersion: 1, pr, reviewedAt, reviewState: 'on_hold', checks: boardChecks, history: [] });
+    const board = { schemaVersion: 1, pr, reviewedAt, reviewState: 'on_hold', checks: boardChecks, history: [] };
+    resources.set(prPath, board);
+    resources.set(checksPath, board); // 구형 백엔드는 검사 쿼리에도 같은 Board를 반환한다.
     resources.set(handoffPath, body);
     header = time;
     requests.length = 0;
@@ -185,7 +189,7 @@ test('Windows Chrome 인수인계 보고서의 검사별 원본', async t => {
     await page.key('Enter');
     await page.waitFor(() => document.querySelector('#view-title')?.textContent === '대상 커밋의 검사');
     assert.equal(await page.evaluate(() => document.querySelector('#pr-number').textContent), 'PR #46');
-    assert.deepEqual(requests, [...normalRequests, 'GET /api/prs', 'GET ' + prPath]);
+    assert.deepEqual(requests, [...normalRequests, ...checksRequests]);
   });
 
   for (const [view, reason, sequence, kind] of [
@@ -200,7 +204,7 @@ test('Windows Chrome 인수인계 보고서의 검사별 원본', async t => {
         await page.waitFor(() => document.querySelector('#view-title')?.textContent === '대상 커밋의 검사');
       }
       const from = await page.evaluate(() => location.href);
-      const prefix = view === '검사 보드' ? [...normalRequests, ...historyRequests] : normalRequests;
+      const prefix = view === '검사 보드' ? [...normalRequests, ...checksRequests] : normalRequests;
       assert.deepEqual(requests, prefix);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);
       const url = '/?pr=46&view=history&headSha=' + board.pr.headSha + '&checkId=checkout-flow&attempt=2';

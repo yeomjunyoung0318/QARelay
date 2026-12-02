@@ -7,10 +7,12 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { LocalProduct } from '../../tests/e2e/local-product.mjs';
 import { WindowsBrowser } from '../../tests/e2e/windows-browser.mjs';
+import { checkOverviewFixture } from './fixture-backend.mjs';
 
 const headings = { handoff: '인수인계 보고서', history: '재실행 이력', checks: '대상 커밋의 검사' };
 const route = (pr, view) => `/?pr=${pr}` + (view === 'checks' ? '' : '&view=' + view);
-const queries = (pr, view) => ['GET /api/prs', `GET /api/prs/${pr}` + (view === 'handoff' ? '/handoff?include=checks' : '')];
+const querySuffix = { checks: '?include=checks', history: '', handoff: '/handoff?include=checks' };
+const queries = (pr, view) => ['GET /api/prs', `GET /api/prs/${pr}` + querySuffix[view]];
 
 async function readFixtures() {
   const resources = new Map(), prs = [];
@@ -26,7 +28,9 @@ async function readFixtures() {
       unverified: prNumber === 42 ? [checkId] : [], evidence: [{ id, sourceUrl }], summaryMode: 'unavailable', summary: null };
     prs.push(pr);
     resources.set(sourceUrl, source);
-    resources.set(`/api/prs/${prNumber}`, { schemaVersion: 1, pr, reviewState, reviewedAt: observedAt, checks, history });
+    const board = { schemaVersion: 1, pr, reviewState, reviewedAt: observedAt, checks, history };
+    resources.set(`/api/prs/${prNumber}`, board);
+    resources.set(`/api/prs/${prNumber}?include=checks`, checkOverviewFixture(board));
     resources.set(`/api/prs/${prNumber}/handoff?include=checks`, { schemaVersion: 1, report, checks });
   }
   resources.set('/api/prs', { schemaVersion: 1, prs });
