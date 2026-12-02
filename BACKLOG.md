@@ -73,7 +73,7 @@
 
 - [x] RE-44 환경 차단이 해소된 PR 42의 빈 필터 결과에서 ‘필터 해제’를 Space로 한 번 눌러 전체 검사 7개로 돌아왔다. 추가 API·방문 기록은 0건이었고 같은 SHA·검토 가능 판정·이력 9건을 유지했다. [변경 전 두 복귀 경로](ops/evidence/product/check-filter-reset-before.json) · [Windows 제품 인수](ops/evidence/product/check-filter-reset-after.json)
 
-- [ ] RE-45 PR 42의 보고서 요청에서 요약 서버의 HTTP 503, 잘못된 인용을 실은 HTTP 200, 응답 전 연결 실패가 모두 같은 요약 오류로 기록됐다. 보고서의 판정과 원본을 유지하면서 같은 추적의 요약 호출에 실제 수신 상태를 표시하고, 응답을 받지 못한 요청과 이전 기록은 상태 미측정으로 보존한다. [Windows 보고서 4건과 호출 기록](ops/evidence/observability/summary-upstream-status-before.json)
+- [x] RE-45 운영 CLI에서 PR 42 보고서를 만들 때 요약 서버가 반환한 503, 잘못된 인용을 담은 200, 응답 전 연결 종료, 복구 후 정상 200을 확인했다. 연결이 끝난 경우 HTTP 상태는 비어 있었다. 보고서 4건은 모두 HTTP 200·검토 보류·현재 원본 7개였고 이전 파일의 추적 15개도 열렸다. [변경 전](ops/evidence/observability/summary-upstream-status-before.json) · [Windows 네 사례의 실제 추적](ops/evidence/observability/summary-upstream-status-after.json)
 
 ## 측정할 항목
 - 합성 검증 세트에서 필수 검사 스킵·미실행·이전 SHA를 잘못 통과시킨 건수 / 대상 건수
