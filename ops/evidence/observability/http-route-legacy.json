@@ -1,0 +1,79 @@
+{
+  "startedAt": "2026-12-02T09:06:33.588636+00:00",
+  "finishedAt": "2026-12-02T09:06:33.986702+00:00",
+  "productSha": "ee574a57d4a5041a36ebbf36d148c7bcf285d051",
+  "previousCliSha": "eef3a7d45e5909dcd8df6a3658f32a80976cdc50",
+  "sample": "backend/examples/re06-trace.jsonl",
+  "sampleGitBlob": "83af1f29d416a15a714dffa3ee31bffab7330572",
+  "sampleSha256": "b3e9135579a4d2bdfa1bb3020c81a8baa6eb9b6cb152dc4b849f10baa159a707",
+  "traceId": "6655c7a93e1540e781688f8cee687fd2",
+  "rawSpans": 15,
+  "rawRouteAttributes": 0,
+  "timeline": {
+    "rows": 15,
+    "httpRouteRows": 0,
+    "httpStatusRows": [
+      {
+        "name": "qa.http.request",
+        "httpStatus": 200,
+        "count": 5
+      }
+    ],
+    "stdoutMatchesPreviousCli": true,
+    "stdoutSha256": "c1af47b461b9938cf7306e9225c78acd5da315e8e2d777a63137e993bd2b0d17"
+  },
+  "aggregate": {
+    "stdoutMatchesPreviousCli": true,
+    "stdoutSha256": "60a5889b7d3fe9031bd3275456210ed84830a25da9697c64119ef463748e764d",
+    "traces": [
+      "6655c7a93e1540e781688f8cee687fd2"
+    ],
+    "duplicateRecordsInFiles": 0,
+    "measurements": [
+      {
+        "service": "qa-relay-backend",
+        "span": "qa.events.collect",
+        "n": 1,
+        "p50Ms": 5.306,
+        "p95Ms": 5.306,
+        "errorSpans": 0
+      },
+      {
+        "service": "qa-relay-backend",
+        "span": "qa.handoff.build",
+        "n": 2,
+        "p50Ms": 10.63,
+        "p95Ms": 168.963,
+        "errorSpans": 0
+      },
+      {
+        "service": "qa-relay-backend",
+        "span": "qa.http.request",
+        "n": 5,
+        "p50Ms": 8.976,
+        "p95Ms": 169.451,
+        "errorSpans": 0
+      },
+      {
+        "service": "qa-relay-backend",
+        "span": "qa.release.evaluate",
+        "n": 5,
+        "p50Ms": 3.058,
+        "p95Ms": 4.488,
+        "errorSpans": 0
+      },
+      {
+        "service": "qa-relay-backend",
+        "span": "qa.summary.request",
+        "n": 2,
+        "p50Ms": 7.554,
+        "p95Ms": 165.968,
+        "errorSpans": 1
+      }
+    ]
+  },
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "notRun": 0
+}
