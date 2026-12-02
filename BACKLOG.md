@@ -91,7 +91,7 @@
 
 - [x] RE-53 보고서의 첫 재실행에서 대상 확인 GET이 PR 48은 488,853→38,240바이트, PR 49는 1,973→1,056바이트로 줄었다. 같은 프론트가 이전 서버의 전체 보드도 한 번의 응답으로 읽었다. PR 50의 열린 보고서에서 대상이 바뀌자 POST는 0건이었고, 새 보고서에서 직접 누른 뒤에만 1건이었다. [변경 전](ops/evidence/observability/report-rerun-read-before/result.json) · [최신 조합](ops/evidence/observability/report-rerun-read-after/result.json) · [이전 서버](ops/evidence/observability/report-rerun-read-previous-server/result.json) · [대상 변경](ops/evidence/product/report-rerun-target-after/result.json)
 
-- [ ] RE-54 검사 결과와 보고서에서 명시적으로 재실행하면 현재 조건부 POST 응답이 PR 48의 전체 이력 2,052~2,053행을 보낸다. 두 탭이 비교와 판정 표시에 사용하는 검사 개요를 같은 POST에서 선택하고, 구형 서버 응답·기존 전체 보드 호출·이력 탭·SHA 변경·반복 클릭의 동작을 Windows에서 대조한다. [검사 탭에서 뒤늦게 수집된 이전 SHA](ops/evidence/observability/checks-rerun-response-before/result.json) · [보고서 탭](ops/evidence/observability/report-rerun-read-after/result.json)
+- [x] RE-54 검사·보고서에서 재실행하면 현재 검사와 전체 이벤트 ID를 한 번에 받는다. Windows Chrome에서 PR 48 보고서의 2,052건 응답은 488,853→38,240바이트였다. 검사 탭에서 이전 SHA의 이벤트가 추가되자 각각 489,099→38,271바이트, 새 이벤트 1건·이력 2,053건이었다. 이력 탭의 전체 응답과 구형 서버의 결과도 확인했다. PR 50의 대상이 바뀐 보고서는 POST 0건, 새 보고서에서 누르면 1건이었다. [두 서버의 요청·본문·이력](ops/VERIFY.md#re-54-검사와-보고서-재실행의-http-응답과-이력) · [Windows 기본 여정 38개](ops/evidence/product/re54-eef3a7d-windows/result.json)
 
 - [ ] RE-55 PR 58의 영수증 검사에서 PowerShell 필수 모듈이 없어 본문을 시작하지 못했다. 제출 원본은 이미 본문에 들어갔다가 집계를 남기지 못한 다음 회차와 똑같이 `unknown`이었다. 진입 전 환경 차단을 구분하고, 같은 SHA에서 모듈이 준비된 뒤의 실제 통과, 첫 묶음 재전송과 이전 원본을 대조한다. [Windows 수집·보드·보고서의 세 회차](ops/evidence/ci-to-board/module-requirement-before.json)
 
