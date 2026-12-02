@@ -26,12 +26,12 @@ node frontend/server.mjs
 1. 프론트 서버가 `GET /`에 보드를 제공한다. 화면은 같은 출처의 `GET /api/prs`에서 PR을 선택한다. 검사 탭은 현재 검사와 이력 ID, 이력 탭은 전체 보드, 인수인계 탭은 상세 보고서를 요청한다. 프록시가 설정한 백엔드에 메서드·경로·쿼리·본문을 전달한다. [서버](server.mjs) · [화면 진입점](src/board-page.mjs) · [프록시](transport/backend-proxy.mjs)
 2. 검사 결과 화면은 응답의 `checks`를 표시하고 필터링한다. 검토 라벨은 백엔드가 계산한 `reviewState`에 대응한다. [검사 표](src/features/pr-checks/check-results.mjs) · [상태 표시](src/presentation.mjs)
 3. 원본 링크를 열면 [evidence-dialog.mjs](src/features/pr-checks/evidence-dialog.mjs)가 `GET /api/evidence/{id}`를 호출한다. 원본 종류·실제 실행 여부·결과·메시지를 확인하고 같은 출처의 JSON으로 이동할 수 있다.
-4. 로컬 데모 재실행은 화면에 표시한 PR의 번호와 전체 SHA로 조건부 POST를 한 번 보낸다. 검사·이력 탭에서는 직전 화면의 이벤트 ID와 응답 이력을 비교한다. 비교 기준이 없는 보고서는 버튼을 누를 때 `GET /api/prs/{number}?include=checks` 한 번으로 이전 SHA를 포함한 모든 이벤트 ID를 받는다. 이전 서버가 전체 보드를 반환하면 그 이력을 사용한다. 대상이 바뀌었으면 현재 보드를 다시 열 수 있다. [재실행 알림](src/features/pr-checks/rerun-feedback.mjs) · [보고서 재실행 계약](../contracts/README.md#보고서와-ai-입력)
+4. 재실행 버튼은 화면에 표시된 PR과 전체 SHA로 조건부 POST를 한 번 보낸다. 검사·보고서 탭은 `?include=checks`로 현재 검사와 전체 이벤트 ID를 받고, 이력 탭은 쿼리 없이 모든 이력 행을 받는다. 구형 서버가 같은 요청에 전체 보드를 돌려주면 그 이력의 ID를 사용한다. 비교 기준이 없는 보고서는 클릭 직전 `GET /api/prs/{number}?include=checks`를 한 번 보낸다. 대상이나 응답을 확인할 수 없으면 현재 보드를 다시 열 수 있다. [재실행 알림](src/features/pr-checks/rerun-feedback.mjs) · [응답 계약](../contracts/README.md#검사-결과-탭의-첫-조회)
 5. 보고서 탭은 선택한 PR의 `GET /api/prs/{number}/handoff?include=checks`를 요청한다. PR과 SHA, 판정·근거·기준 시각을 확인하면 상단과 보고서 본문을 함께 표시한다. 이전 일반 보고서에 유효한 시각 헤더가 없을 때만 전체 보드를 한 번 읽어 대조한다. 이때 확인한 보드는 다음 재실행의 비교에도 사용한다. [보고서 조회](src/features/handoff/read-handoff.mjs) · [보고서 표시](src/features/handoff/report.mjs)
 
 ### 검사 결과 탭의 첫 조회
 
-검사 탭은 `GET /api/prs/{number}?include=checks` 한 건에서 현재 행, 서버 판정·기준 시각, 해당 PR의 전체 이벤트 ID를 받는다. 구형 백엔드가 같은 요청에 전체 `Board`를 반환해도 그 응답으로 검사 표를 연다. 재실행은 화면을 연 시점의 ID와 POST 응답의 전체 이력을 대조하므로 그 사이 이전 SHA로 도착한 수집도 신규 건수에 포함된다. 확인할 수 없는 ID로는 신규 건수를 표시하지 않는다. 이 화면은 The Bootstrap Authors의 Dashboard 5.3.8 표·필터·버튼을 사용한다. [계약과 예제](../contracts/README.md#검사-결과-탭의-첫-조회) · [변경 전 Windows 측정](../ops/evidence/observability/checks-first-before.json) · [디자인 출처](../docs/frontend-design.md) · [MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
+검사 탭은 `GET /api/prs/{number}?include=checks` 한 건에서 현재 행, 서버 판정·기준 시각, 해당 PR의 전체 이벤트 ID를 받는다. 구형 백엔드가 같은 요청에 전체 `Board`를 반환해도 그 응답으로 검사 표를 연다. 재실행은 화면을 연 시점과 POST 응답의 ID 집합을 대조하므로 그 사이 이전 SHA로 도착한 수집도 신규 건수에 포함된다. 확인할 수 없는 ID로는 신규 건수를 표시하지 않는다. 이 화면은 The Bootstrap Authors의 Dashboard 5.3.8 표·필터·버튼을 사용한다. [계약과 예제](../contracts/README.md#검사-결과-탭의-첫-조회) · [변경 전 Windows 측정](../ops/evidence/observability/checks-first-before.json) · [디자인 출처](../docs/frontend-design.md) · [MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
 
 계약 `e96125e`의 프론트와 루프백 합성 백엔드에서 PR 48의 같은 검사 네 행을 열었다. 두 경우 모두 Chrome에서 PR 목록과 검사 결과를 각 한 번 GET했다. 검사 결과는 통과 2건·실패 1건·건너뜀 1건이었다. [측정에 사용한 전체 보드](../ops/evidence/observability/board-transfer-browser/measured/pr48-board.json.gz) · [Chrome 회귀](test/checks-first-cases.mjs)
 
@@ -389,9 +389,9 @@ node --test --test-concurrency=1 frontend/test/*.test.mjs
 
 #### 보고서에서 처음 재실행할 때 받는 이력
 
-기본 데모의 `/?pr=42&view=handoff`에서 **로컬 데모 재실행**을 누르면, 비교 기준이 없는 첫 클릭에만 `GET /api/prs/42?include=checks`를 보낸다. `rerunDemo`는 응답의 PR·전체 SHA를 화면과 대조하고, `boardOverviewIds`가 구분한 응답에서 모든 이벤트 ID를 읽는다. 검사 요약은 `historyEventIds`, 이전 서버의 전체 보드는 각 이력 행의 `eventId`를 사용한다. 유효한 빈 배열은 이력 0건이다. [보고서 재실행 계약](../contracts/README.md#보고서와-ai-입력) · [버튼과 응답 처리](src/board-page.mjs) · [이벤트 ID 검증·건수 비교](src/features/pr-checks/rerun-feedback.mjs)
+기본 데모의 `/?pr=42&view=handoff`에서 **로컬 데모 재실행**을 누르면, 비교 기준이 없는 첫 클릭에만 `GET /api/prs/42?include=checks`를 보낸다. `rerunDemo`는 응답의 PR·전체 SHA를 화면과 대조하고, `readBoardBaseline`이 구분한 응답에서 모든 이벤트 ID를 읽는다. 검사 요약은 `historyEventIds`, 이전 서버의 전체 보드는 각 이력 행의 `eventId`를 사용한다. 유효한 빈 배열은 이력 0건이다. [보고서 재실행 계약](../contracts/README.md#보고서와-ai-입력) · [버튼과 응답 처리](src/board-page.mjs) · [이벤트 ID 검증·건수 비교](src/features/pr-checks/rerun-feedback.mjs)
 
-Windows Chrome에서 PR 48의 합성 이력 2,052건(현재 SHA 4건, 이전 SHA 2,048건)으로 측정했다. 보고서를 열 때는 목록과 보고서 GET이 각 1회였다. 첫 클릭 후에는 비교 GET → 화면의 `expectedHeadSha`로 조건부 POST → 상세 보고서 GET이 각 1회였고 원본 GET은 0회였다. 표의 크기는 Chrome이 받은 응답 본문의 바이트 수다. [변경 전 제품 측정](../ops/evidence/observability/report-rerun-read-before/result.json) · [재현에 사용한 PR 48 보드 원문](../ops/evidence/observability/board-transfer-browser/measured/pr48-board.json.gz)
+RE-53에서 Windows Chrome으로 PR 48의 합성 이력 2,052건(현재 SHA 4건, 이전 SHA 2,048건)을 측정했다. 보고서를 열 때는 목록과 보고서 GET이 각 1회였다. 첫 클릭 후에는 비교 GET → 화면의 `expectedHeadSha`로 조건부 POST → 상세 보고서 GET이 각 1회였고 원본 GET은 0회였다. 당시 POST는 항상 전체 보드를 반환했다. 이후 탭별 응답 크기는 아래 재실행 측정에 기록했다. [변경 전 제품 측정](../ops/evidence/observability/report-rerun-read-before/result.json) · [재현에 사용한 PR 48 보드 원문](../ops/evidence/observability/board-transfer-browser/measured/pr48-board.json.gz)
 
 | 비교 GET 응답 | 비교 GET 크기 | 비교 GET의 이력 행 | POST 응답 크기 | 첫 클릭의 안내 |
 | --- | ---: | ---: | ---: | --- |
@@ -492,6 +492,36 @@ node --test frontend/test/run-history.test.mjs
 대상 커밋이 바뀌어 서버가 412를 반환하면 이번 재실행이 적용되지 않았음을 알린다. 오래된 화면의 버튼을 비활성화하고, 버튼에 있던 초점을 같은 PR·같은 탭의 ‘현재 보드 다시 조회’ 링크로 옮긴다. 다른 곳으로 옮긴 초점은 유지한다. 보고서를 읽던 중이면 이 링크로 새 대상의 보고서를 열 수 있다. 새 보드를 읽은 뒤 사용자가 다시 눌러야 새 SHA로 POST한다. 이전 서버의 400, 연결 실패·중단 또는 응답 불일치는 ‘재실행 결과 미확인’으로 표시한다. 이 경우에도 빈 본문으로 재전송하지 않는다. [재실행 대상 계약](../contracts/README.md#화면에서-재실행할-대상-확인)
 
 버튼은 The Bootstrap Authors의 Bootstrap 5.3.8 `btn btn-primary`를 사용한다. 안내는 기존 `role="status"`, `aria-live="polite"` 영역과 기본 링크를 재사용하고 일반 성공·미확인 결과에서는 버튼 초점을 유지한다. MIT로 배포된 CSS와 저작권 고지는 저장소에 있다. [공식 버튼 소스](https://github.com/twbs/bootstrap/blob/v5.3.8/scss/_buttons.scss) · [라이선스 사본](../docs/frontend-evidence/bootstrap-LICENSE.txt) · [화면별 출처](../docs/frontend-design.md)
+
+#### 검사·보고서·이력 탭의 재실행 응답
+
+검사 결과와 보고서에서 **로컬 데모 재실행**을 누르면 `POST /api/demo/prs/{number}/rerun?include=checks`를 한 번 보낸다. 이력 탭은 같은 경로에 쿼리 없이 POST한다. 본문은 세 탭 모두 화면에 표시된 전체 SHA를 담은 JSON 객체 `{"expectedHeadSha":"…"}`다. `rerunEventIds`는 PR·SHA, 응답 형태, 판정·UTC 시각·검사 행과 이벤트 ID를 대조한다. 확인한 ID 집합 하나로 신규·전체 건수를 표시하고 다음 클릭의 비교 기준을 보관한다. 이력 탭은 이전 SHA·시도·순번을 표시하므로 전체 보드가 필요하다. [화면 진입점](src/board-page.mjs) · [두 응답의 ID 대조](src/features/pr-checks/rerun-feedback.mjs) · [보고서와 공유하는 검사 행 검증](src/check-row.mjs)
+
+Windows Chrome에서 합성 PR 48의 현재 SHA 이벤트 4건과 이전 SHA 이벤트 2,048건을 열었다. 아래 크기는 프론트 HTTP를 통해 받은 POST 응답 본문이다. 같은 화면과 데이터에서 구형 서버가 쿼리를 무시하고 전체 보드를 반환하는 경우도 측정했다. [변경 전 제품 Chrome 기록](../ops/evidence/observability/checks-rerun-response-before/result.json) · [합성 입력의 전체 보드](../ops/evidence/observability/board-transfer-browser/measured/pr48-board.json.gz)
+
+| 재실행 화면과 수집 시점 | 현행 POST 응답 | 구형 POST 응답 | 화면에서 확인한 결과 |
+| --- | ---: | ---: | --- |
+| 검사 탭을 연 뒤 이전 SHA 이벤트 1건 도착 | 38,241 B · 이력 0행 | 489,069 B · 2,053행 | 신규 1건·현재 이력 2,053건. 반복은 신규 0건 |
+| 보고서 첫 클릭, 비교 GET 이후 새 수집 없음 | 38,213 B · 이력 0행 | 488,853 B · 2,052행 | 신규 0건·현재 이력 2,052건. 다음 클릭은 비교 GET 없이 이전 SHA 신규 1건 표시 |
+| 검사에서 이력 탭으로 이동한 뒤 재실행 | 489,069 B · 2,053행 | 489,069 B · 2,053행 | 쿼리 없는 POST 1회. 이전 원본 `ev-48-1-0-2`를 열 때 원본 GET 1회 |
+
+검사 탭에서 받은 현행 POST 응답은 구형 서버의 응답보다 450,828바이트(92.2%) 작았다. 검사 네 행과 현재 원본 링크, `2026-01-12 11:00:00 UTC`, 버튼의 키보드 초점을 확인했다. PR 48은 선택 검사 실패·건너뜀이 있어도 서버가 **검토 가능**으로 응답했다. PR 42에서 키보드 검사가 필수이면 결제 재실행이 통과한 뒤에도 **검토 보류**였다. 공통 화면은 Bootstrap Dashboard 5.3.8의 표·버튼·상태 안내를 사용한다. [PR 48 실제 Windows 화면](evidence/rerun/checks-rerun-response.png) · [Dashboard 공식 원본](https://getbootstrap.com/docs/5.3/examples/dashboard/) · [Figma 후보·적용 범위](../docs/frontend-design.md) · [Bootstrap MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt)
+
+상세 보고서는 첫 클릭 전 비교 기준이 없을 때만 검사 GET을 한 번 보내며, 성공한 POST 뒤에는 상세 보고서 GET 한 번으로 판정과 원본을 갱신한다. 필터가 있는 검사 탭은 성공 후에도 선택을 유지한다. ID가 중복되거나 직전 기준의 ID가 빠진 응답, ID 형식 오류, 이력 행과 ID가 섞인 응답, 대상 불일치에서는 **재실행 결과 미확인**과 현재 보드 링크가 표시됐다. 412에서는 이번 재실행이 적용되지 않았다는 안내가 나왔고 추가 POST는 0회였다. [보고서 회귀](test/report-open.test.mjs) · [검사·이력·412 회귀](test/rerun-feedback.test.mjs) · [필터 유지 회귀](test/check-filters.test.mjs)
+
+저장소 루트의 Windows PowerShell에서 아래 명령으로 같은 합성 데이터와 임시 Chrome 프로필을 사용한다. 캡처 경로를 지정하면 첫 클릭 직후 화면을 저장한다.
+
+```powershell
+$env:QA_CHECKS_FIRST_CAPTURE = Join-Path $env:TEMP 'qa-checks-rerun-response.png'
+node --test --test-concurrency=1 frontend/test/frontend.test.mjs frontend/test/rerun-feedback.test.mjs frontend/test/report-open.test.mjs
+$env:QA_CHECKS_FIRST_CAPTURE = $null
+node --test --test-concurrency=1 frontend/test/*.test.mjs
+git rev-parse HEAD:frontend/src
+```
+
+계약 커밋은 `d27864d051b969dc5416bea09c60facb067fc961`, 검증한 `frontend/src` 트리는 `6582142958b7d4dad2ab6383e721cac275a8f26e`이다. Windows 10.0.26200, PowerShell 7.7.0, Node 26.13.1, Chrome 158.0.8127.107에서 집중 87개와 이를 포함한 프론트 전체 320개가 통과했다. 두 실행 모두 실패·스킵·취소 0개였다. 수치는 루프백의 합성 백엔드와 실제 프론트에서 측정했고, 실제 제품 서비스 조합의 최종 인수는 총괄이 별도로 진행한다.
+
+기본 fixture 진입점과 Orca 브라우저로 Demo 9개, RequiredSkip 10개도 통과했다. 이 검사는 위 320개와 별도로 집계했다. 첫 자동 실행은 하위 PowerShell이 한글 접근성 트리 JSON을 읽는 도중 중단됐다. 하위 셸에서 `[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)`와 `$OutputEncoding = [Console]::OutputEncoding`을 설정하고 두 시나리오를 처음부터 실행해 320px 필터, 원본 닫기 후 초점 복귀, 재실행과 보고서 모드를 확인했다. [기본 fixture 실행 순서](#재현) · [Orca 브라우저 검사](test/Test-BoardBrowser.ps1)
 
 ## 재현
 

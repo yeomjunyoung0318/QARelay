@@ -2,7 +2,7 @@ import { boardUrl, isCommitSha, requestJson } from './api.mjs';
 import { commitSha, element, formatUtc, reviewBadge, viewTitle } from './presentation.mjs';
 import { readCheckFilters, renderChecks } from './features/pr-checks/check-results.mjs';
 import { renderHistory } from './features/pr-checks/run-history.mjs';
-import { describeRerun, historyEventIds, overviewEventIds } from './features/pr-checks/rerun-feedback.mjs';
+import { describeRerun, historyEventIds, readBoardBaseline, rerunEventIds } from './features/pr-checks/rerun-feedback.mjs';
 import { enableEvidenceDialog } from './features/pr-checks/evidence-dialog.mjs';
 import { renderHandoff } from './features/handoff/report.mjs';
 import { readHandoff } from './features/handoff/read-handoff.mjs';
@@ -58,7 +58,7 @@ async function openBoard() {
   byId('page-status').textContent = '검사 결과를 불러오는 중입니다.';
   const checksFirst = view === 'checks';
   const board = await requestJson(`/api/prs/${selected.number}${checksFirst ? '?include=checks' : ''}`);
-  showBoard(board, selected.number, checksFirst);
+  showBoard(board, readBoardBaseline(board, selected.number, checksFirst));
 }
 
 function renderPrList(prs, selected) {
@@ -100,17 +100,7 @@ function showTarget(pr) {
   byId('board').hidden = false;
 }
 
-function boardOverviewIds(board, number, allowOverview) {
-  const overview = Object.hasOwn(board, 'historyEventIds');
-  const validHistory = overview ? allowOverview && !Object.hasOwn(board, 'history') : Array.isArray(board.history);
-  if (board.pr?.number !== number || !Array.isArray(board.checks) || !validHistory) {
-    throw new Error('선택한 PR의 보드 응답을 확인할 수 없습니다.');
-  }
-  return overview ? overviewEventIds(board.historyEventIds) : undefined;
-}
-
-function showBoard(board, number, checksFirst = false) {
-  const baseline = boardOverviewIds(board, number, checksFirst) ?? board;
+function showBoard(board, baseline) {
   showTarget(board.pr);
   if (view === 'handoff') {
     loadReport(board.pr);
@@ -199,17 +189,19 @@ async function rerunDemo() {
         requireBoardRefresh(number, '대상 커밋이 변경되어 재실행 요청을 보내지 않았습니다.', interrupted);
         return;
       }
-      baseline = boardOverviewIds(previous, number, true) ?? historyEventIds(previous);
+      baseline = historyEventIds(readBoardBaseline(previous, number, true));
     }
     status.textContent = '로컬 데모 재실행을 요청하는 중입니다.';
     request.posted = true;
-    const next = await requestJson(`/api/demo/prs/${number}/rerun`, {
+    const withChecks = view !== 'history';
+    const next = await requestJson(`/api/demo/prs/${number}/rerun${withChecks ? '?include=checks' : ''}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ expectedHeadSha: headSha }), signal,
     });
     if (signal.aborted) return;
-    const feedback = describeRerun(pr, next, baseline, checkedAtClick);
-    showBoard(next, number);
+    const currentIds = rerunEventIds(next, pr, withChecks);
+    const feedback = describeRerun(baseline, currentIds, checkedAtClick);
+    showBoard(next, currentIds);
     status.textContent = feedback;
   } catch (error) {
     if (signal.aborted) return;

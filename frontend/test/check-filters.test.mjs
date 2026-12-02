@@ -17,7 +17,7 @@ const other = JSON.parse(await readFile(new URL('additional-pr/pr-43.json', exam
 const boardPath = '/api/prs/42';
 const listGet = 'GET /api/prs';
 const firstGets = [listGet, 'GET ' + boardPath + '?include=checks'];
-const rerunPath = '/api/demo/prs/42/rerun';
+const rerunPath = '/api/demo/prs/42/rerun?include=checks';
 const expectedLink = '/?pr=42&scope=required&status=environment_blocked';
 const resetButton = '#view .card button';
 
@@ -71,7 +71,7 @@ test('Windows Chrome 검사 필터 주소와 현재 서버 결과', async t => {
       posts.push(post);
       if (post.body.expectedHeadSha === board.pr.headSha) {
         board = after;
-        body = board;
+        body = legacy ? board : checkOverviewFixture(board);
       } else {
         status = 412;
         body = { schemaVersion: 1, error: '합성 대상 불일치' };

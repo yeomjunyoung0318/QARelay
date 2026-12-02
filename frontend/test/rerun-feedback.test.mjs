@@ -50,12 +50,13 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
   const upstream = createServer(async (req, res) => {
     requests.push(req.method + ' ' + req.url);
     const number = displayed.pr.number;
+    const rerunPath = '/api/demo/prs/' + number + '/rerun';
     let status = 200, body;
     if (req.method === 'GET' && req.url === '/api/prs') body = { schemaVersion: 1, prs: [displayed.pr] };
     else if (req.method === 'GET' && req.url === '/api/prs/' + number + '?include=checks') body = checksReply(displayed);
     else if (req.method === 'GET' && req.url === '/api/prs/' + number) body = displayed;
     else if (req.method === 'GET' && originals.has(req.url)) body = originals.get(req.url);
-    else if (req.method === 'POST' && req.url === '/api/demo/prs/' + number + '/rerun') {
+    else if (req.method === 'POST' && [rerunPath, rerunPath + '?include=checks'].includes(req.url)) {
       const chunks = [];
       for await (const chunk of req) chunks.push(chunk);
       const post = { path: req.url, type: req.headers['content-type'], body: Buffer.concat(chunks).toString('utf8') };
@@ -132,14 +133,18 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
     return { upstream: upstreamPosts.length, browser: browserPosts.size };
   }
 
-  function expectPost(start, number, sha, status) {
-    const expected = { path: '/api/demo/prs/' + number + '/rerun', type: 'application/json',
+  function expectedPostPath(number, view) {
+    return '/api/demo/prs/' + number + '/rerun' + (view === 'history' ? '' : '?include=checks');
+  }
+
+  function expectPost(start, number, sha, status, view = 'checks') {
+    const expected = { path: expectedPostPath(number, view), type: 'application/json',
       body: JSON.stringify({ expectedHeadSha: sha }) };
     assert.deepEqual(upstreamPosts.slice(start.upstream), [expected]);
     assert.deepEqual([...browserPosts.values()].slice(start.browser), [status === undefined ? expected : { ...expected, status }]);
   }
 
-  async function pressRerun(body, status = 200) {
+  async function pressRerun(body, status = 200, view = 'checks') {
     reply = typeof body === 'function' ? body : { status, body };
     const start = requests.length;
     const postStart = postCounts();
@@ -154,8 +159,8 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
         disabled: document.querySelector('#rerun').disabled,
         state: document.querySelector('#review-state').textContent, sha: document.querySelector('#head-sha').textContent };
     });
-    assert.deepEqual(requests.slice(start), ['POST /api/demo/prs/' + displayed.pr.number + '/rerun']);
-    expectPost(postStart, displayed.pr.number, sha, status);
+    assert.deepEqual(requests.slice(start), ['POST ' + expectedPostPath(displayed.pr.number, view)]);
+    expectPost(postStart, displayed.pr.number, sha, status, view);
     assert.equal(result.disabled, status === 412);
     assert.equal(result.focused, status === 412 ? 'refresh' : 'rerun');
     assert.equal(result.role, 'status');
@@ -173,18 +178,30 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
 
   await t.test('첫 재실행과 반복은 각각 신규 1건·0건, 현재 이력 9건', async () => {
     await openBoard(initial);
-    const first = await pressRerun(after);
+    const first = await pressRerun(checkOverviewFixture(after));
     assert.equal(first.message, '이전 화면 이후 검사 이벤트 1건이 새로 보입니다. 현재 이력 9건입니다.');
     assert.equal(first.state, '검토 가능');
-    const repeated = await pressRerun({ ...after, history: after.history.toReversed() });
+    const repeated = await pressRerun(checkOverviewFixture({ ...after, history: after.history.toReversed() }));
     assert.equal(repeated.message, '이전 화면 이후 새로 보이는 검사 이벤트가 없습니다. 현재 이력 9건입니다.');
   });
 
   await t.test('빈 PR은 신규 없음과 이력 0건', async () => {
-    await openBoard(empty);
-    const feedback = await pressRerun(empty);
-    assert.equal(feedback.message, '이전 화면 이후 새로 보이는 검사 이벤트가 없습니다. 현재 이력 0건입니다.');
-    assert.equal(feedback.state, '검토 보류');
+    for (const [view, read] of [['checks', checkOverviewFixture], ['checks', board => board], ['history', board => board]]) {
+      await openBoard(empty, view, read);
+      const feedback = await pressRerun(read(empty), 200, view);
+      assert.equal(feedback.message, '이전 화면 이후 새로 보이는 검사 이벤트가 없습니다. 현재 이력 0건입니다.');
+      assert.equal(feedback.state, '검토 보류');
+    }
+  });
+
+  await t.test('결제 재실행이 통과해도 필수 키보드 건너뜀과 백엔드 검토 보류를 유지', async () => {
+    const rounds = await readFixtureRounds({ requiredSkip: true });
+    await openBoard(rounds.initial);
+    const result = await pressRerun(checkOverviewFixture(rounds.after));
+    assert.equal(result.state, '검토 보류');
+    const rows = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#view tbody tr')].map(row =>
+      [row.cells[0].firstElementChild.textContent, [row.cells[0].lastElementChild.textContent, row.querySelector('.badge').textContent]])));
+    assert.deepEqual([rows['checkout-flow'], rows.accessibility, rows['report-format']], [['필수', '통과'], ['필수', '건너뜀'], ['선택', '실패']]);
   });
 
   await t.test('PR 50의 오래 열린 A는 412, B를 확인한 뒤에만 B의 재실행 적용', async () => {
@@ -202,7 +219,7 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
       displayed = target.rerun;
       return { status: 200, body: displayed };
     };
-    const stale = await pressRerun(respond, 412);
+    const stale = await pressRerun(respond, 412, 'history');
     assert.match(stale.message, /대상 커밋이 변경되어 이번 재실행이 적용되지 않았습니다/);
     assert.doesNotMatch(stale.message, /미확인|\d+건/);
     assert.deepEqual([stale.sha, stale.state, stale.link], [target.a.pr.headSha, '검토 가능', '/?pr=50&view=history']);
@@ -234,14 +251,14 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
     await page.waitFor(sha => document.querySelector('#head-sha')?.textContent === sha &&
       document.querySelector('#view-title')?.textContent === '재실행 이력', target.b.pr.headSha);
     assert.deepEqual(requests.slice(start), ['POST /api/demo/prs/50/rerun', 'GET /api/prs', 'GET /api/prs/50']);
-    expectPost(postStart, 50, target.a.pr.headSha, 412);
+    expectPost(postStart, 50, target.a.pr.headSha, 412, 'history');
     assert.ok(await page.evaluate(() => !document.querySelector('#rerun').disabled &&
       document.querySelector('#rerun-feedback').textContent === '' && document.querySelector('#view').innerText.includes('수신 이벤트 4건')));
     await page.tabTo('#rerun');
-    const applied = await pressRerun(respond);
+    const applied = await pressRerun(respond, 200, 'history');
     assert.equal(applied.message, '이전 화면 이후 검사 이벤트 1건이 새로 보입니다. 현재 이력 5건입니다.');
     assert.deepEqual([applied.sha, applied.state], [target.b.pr.headSha, '검토 보류']);
-    const duplicate = await pressRerun(respond);
+    const duplicate = await pressRerun(respond, 200, 'history');
     assert.equal(duplicate.message, '이전 화면 이후 새로 보이는 검사 이벤트가 없습니다. 현재 이력 5건입니다.');
   });
 
@@ -274,7 +291,7 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
           document.activeElement.id, document.querySelector('#rerun').disabled];
       });
       assert.deepEqual(state, ['status', '재실행 결과 미확인 · 서버에 연결할 수 없습니다.', '/?pr=42', 'rerun', false]);
-      assert.deepEqual([...browserPosts.values()].slice(start), [{ path: '/api/demo/prs/42/rerun', type: 'application/json',
+      assert.deepEqual([...browserPosts.values()].slice(start), [{ path: '/api/demo/prs/42/rerun?include=checks', type: 'application/json',
         body: JSON.stringify({ expectedHeadSha: initial.pr.headSha }) }]);
       assert.equal(upstreamPosts.length, receivedBefore);
     } finally {
@@ -318,7 +335,7 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
     await openBoard(initial);
     const concurrent = { ...initial.history[0], eventId: 'event-parallel', sequence: 2 };
     const updated = { ...after, history: [concurrent, ...after.history.toReversed()] };
-    const feedback = await pressRerun(updated);
+    const feedback = await pressRerun(checkOverviewFixture(updated));
     assert.equal(feedback.message, '이전 화면 이후 검사 이벤트 2건이 새로 보입니다. 현재 이력 10건입니다.');
   });
 
@@ -327,12 +344,9 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
     ['다른 대상 SHA', board => { board.pr.headSha = 'f'.repeat(40); }],
     ['이력 누락', board => { delete board.history; }],
     ['이벤트 ID 누락', board => { delete board.history[0].eventId; }],
+    ['직전 기준 이벤트 누락', board => { board.history[0].eventId = 'unseen-event'; }],
     ['중복 이벤트 ID', board => { board.history.push(board.history[0]); }],
     ['다른 PR의 이력', board => { board.history[0].prNumber++; }],
-    ['전체 이력 대신 검사 요약', board => {
-      board.historyEventIds = board.history.map(event => event.eventId);
-      delete board.history;
-    }],
   ]) {
     await t.test(name + ' 응답에서 성공 건수를 지우고 보드 재조회 제공', async () => {
       await openBoard(initial);
@@ -347,6 +361,17 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
       assert.equal(feedback.state, '검토 가능');
     });
   }
+
+  await t.test('이력 탭의 bare POST가 검사 개요를 받으면 직전 전체 이력과 복구 링크를 유지', async () => {
+    await openBoard(initial, 'history');
+    await pressRerun(after, 200, 'history');
+    const feedback = await pressRerun(checkOverviewFixture(after), 200, 'history');
+    assert.match(feedback.message, /재실행 결과 미확인/);
+    assert.doesNotMatch(feedback.message, /\d+건/);
+    assert.equal(feedback.link, '/?pr=42&view=history');
+    assert.equal(feedback.state, '검토 가능');
+    assert.ok(await page.evaluate(() => document.querySelector('#view').innerText.includes('수신 이벤트 9건')));
+  });
 
   await t.test('직전 화면 이력의 식별자도 대조해야 새 건수를 알릴 수 있음', async () => {
     const invalid = structuredClone(initial);
@@ -394,7 +419,7 @@ test('Windows 브라우저의 로컬 재실행 알림', async t => {
     await page.waitFor(() => document.querySelector('#view-title')?.textContent === '재실행 이력');
     assert.equal(await page.evaluate(() => document.querySelector('#rerun-feedback').textContent), '');
     assert.match(await page.evaluate(() => sessionStorage.getItem('rerun-interrupted')), /재실행 결과 미확인.*요청이 중단됐습니다/);
-    assert.deepEqual(requests.slice(start), ['POST /api/demo/prs/42/rerun', 'GET /api/prs', 'GET /api/prs/42']);
+    assert.deepEqual(requests.slice(start), ['POST /api/demo/prs/42/rerun?include=checks', 'GET /api/prs', 'GET /api/prs/42']);
     expectPost(postStart, initial.pr.number, initial.pr.headSha);
   });
 });
