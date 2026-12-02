@@ -88,7 +88,7 @@ HTTP 진입점은 유효한 `traceparent`의 trace ID와 부모 span ID를 이�
 | `qa.events.collect` | 검증을 거친 이벤트의 SQLite 수집 트랜잭션. `qa.ingest.source`는 `event` 또는 `demo_rerun`이다. `qa.ingest.result`는 `accepted`, `duplicate`, 배치의 `mixed`·`empty`, 또는 `conflict`다. 성공한 트랜잭션에만 `qa.ingest.accepted`와 `qa.ingest.duplicate` 건수를 기록한다. |
 | `qa.release.evaluate` | 이력 조회부터 대상 SHA의 최신 시도 선택, 파일 확인, 판정까지. `qa.review.state`는 보드의 검토 상태, `qa.checks.environment_blocked`는 현재 보드의 필수·선택 검사 중 환경 차단 건수다. |
 | `qa.handoff.build` | 보고서에 쓸 보드 조회, 선택적 AI 호출, 결과와 원본 링크 조립. `qa.summary.enabled`는 호출 설정을 나타내는 불리언이고 `qa.summary.mode`는 응답의 `demo` 또는 `unavailable`이다. |
-| `qa.summary.request` | 백엔드가 로컬 AI를 호출하고 응답·인용을 확인하는 시간. 유효한 데모 요약은 `demo`, 미제공은 `unavailable`과 오류 코드 2다. |
+| `qa.summary.request` | 백엔드가 로컬 AI를 호출하고 응답·인용을 확인하는 시간. `http.response.status_code`는 이 호출에서 응답 헤더를 받았을 때의 정수 상태다. 유효한 데모 요약은 `demo`, 미제공은 `unavailable`과 오류 코드 2다. |
 
 각 span의 `status.code`는 해당 작업의 완료 성공 1 또는 오류 2다. 예를 들어 AI 호출이 실패해도 판정과 원본을 담은 보고서가 완성되면 보고서 span은 성공이다. 코드가 고른 열거값·건수만 속성으로 내보낸다. 경과 시간은 종료 시각과 시작 시각의 차이며 프로세스 시작 시각에 고해상도 카운터를 연결해 측정한다. 동시 요청은 각자의 span 목록을 사용하고 파일에 한 줄씩 직렬로 추가한다. 파일 쓰기에 실패한 요청의 추적은 유실될 수 있고, 다음 요청에서 기록을 다시 시도한다.
 
@@ -555,3 +555,48 @@ pwsh -NoProfile -File contracts/Test-Contracts.ps1
 ```
 
 집중 회귀 12개를 포함해 백엔드 전체 80개와 공통 계약 198개가 통과했다. 수정 후 실패·스킵은 0개다. 이번 백엔드 검증에서 Chrome 화면과 파일 저장, 실 CI, 실제 모델 호출은 미실행이다.
+
+## RE-45 보고서에서 호출한 요약 서버의 HTTP 상태
+
+`GET /api/prs/{number}/handoff`와 상세 보고서의 바깥 HTTP 상태는 `qa.http.request` SERVER span에 기록한다. `src/relay.py`에서 연 `qa.summary.request` CLIENT span에는 `src/summary_client.py`가 로컬 `POST /v1/summaries` 응답 헤더를 받은 즉시 해당 응답의 `http.response.status_code`를 기록한다. 헤더 수신 전 연결 실패·시간 초과는 이 속성을 생략한다. 응답을 받은 뒤 본문이나 증빙 인용 검증에 실패하면 수신 상태는 보존하고 CLIENT span은 오류로 기록한다. [변경 전 PR 42의 네 요청](../ops/evidence/observability/summary-upstream-status-before.json)
+
+Windows 11 빌드 26200, Python 3.12.10, SQLite 3.49.1에서 백엔드 프로세스에 상세 보고서를 네 번 요청했다. 파일에서 HTTP 503의 속성 값은 OTLP 정수 표현인 `{"intValue":"503"}`이었다. 합성 대역을 종료한 뒤 같은 포트에 `ai-server/server.py`의 결정론적 어댑터를 기동해 복구를 확인했다.
+
+| 요약 서버 관찰 | 보고서 HTTP | CLIENT의 HTTP 상태 | CLIENT span 상태 | 보고서 요약 |
+| --- | ---: | ---: | --- | --- |
+| 503 응답 | 200 | 503 | 오류(2) | 미제공 |
+| 200 응답, 이전 SHA 증빙을 인용한 본문 | 200 | 200 | 오류(2) | 미제공 |
+| 요약 서버 종료 후 연결 실패 | 200 | 속성 없음 | 오류(2) | 미제공 |
+| 정상 어댑터 복구 후 첫 응답 | 200 | 200 | 성공(1) | 데모 |
+
+네 보고서 모두 PR 42, SHA `2222222222222222222222222222222222222222`, `QA-Reviewed-At: 2026-01-12T10:06:00Z`, 검토 보류와 현재 원본 7개를 유지했다. 각 원본 링크에서도 PR·SHA·ID가 일치했다. 추가 HTTP 회귀에서 헤더 전 연결 종료와 시간 초과는 상태 속성이 없었고, 200 헤더 수신 후 본문이 끊긴 경우는 200과 오류였다. 첫 요청이 200 응답의 본문을 기다리는 동안 두 번째 요청이 429로 끝나도 각 CLIENT span의 상태는 각각 200·429였다. AI 명시적 비활성은 CLIENT span 0건, 추적 비활성은 정상 요약 요청 1회와 추적 파일 0개였다.
+
+저장소 루트의 첫 번째 PowerShell에서 로컬 데모 어댑터를 실행한다.
+
+```powershell
+$env:QA_AI_PORT = '14311'
+py -3 ai-server/server.py
+```
+
+두 번째 PowerShell에서 백엔드 프로세스 전용 DB와 추적 폴더를 지정한다.
+
+```powershell
+$runDir = Join-Path $env:TEMP ([Guid]::NewGuid().ToString('N'))
+$env:QA_DB_PATH = Join-Path $runDir 'events.sqlite3'
+$env:QA_OTLP_DIR = Join-Path $runDir 'traces'
+$env:QA_BACKEND_PORT = '14310'
+$env:QA_AI_ENABLED = '1'
+$env:QA_AI_URL = 'http://127.0.0.1:14311'
+py -3 backend/server.py
+```
+
+세 번째 PowerShell에서 상세 보고서를 요청한다. 첫 명령의 CLIENT span은 두 번째 창의 `$env:QA_OTLP_DIR` 아래 NDJSON에 담긴다. 회귀 명령은 별도 임시 포트·DB를 사용한다.
+
+```powershell
+(Invoke-RestMethod 'http://127.0.0.1:14310/api/prs/42/handoff?include=checks').report.summaryMode
+py -3 -m unittest discover -s backend/tests -k test_otlp_http -k test_handoff_http -k test_handoff_metadata -k test_summary_connect_timeout -v
+py -3 -m unittest discover -s backend/tests -v
+pwsh -NoProfile -File contracts/Test-Contracts.ps1
+```
+
+집중 회귀 35개(OTLP 13개 포함), 이를 포함한 백엔드 전체 81개, 공통 계약 198개가 통과했다. 수정 후 실패·스킵은 모두 0개였다. 프론트 경유 `tests/e2e/summary-upstream-status.mjs`는 독립 인수 대상이다. 이번 백엔드 검증에서 통합 인수·실 CI·실제 모델 호출·원격 게시는 미실행이다.
