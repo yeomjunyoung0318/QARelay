@@ -80,6 +80,8 @@ py -3 ops/ci/import_ci_bundle.py --bundle $first.artifact --evidence-dir $source
 
 `collect_contract_evidence.py`의 `run_suite_summary`는 지정 SHA의 스크립트를 `pwsh -File`로 한 번 실행하고 그 프로세스의 종료 코드를 반환한다. 자식 프로세스에만 적용하는 임시 PowerShell 세션 구성(`.pssc`)의 `Out-Default`가 호스트의 성공 출력 문자열을 파일에 모은다. 들여쓴 JSON을 `Get-Content`로 한 줄씩 출력해도 한 문서로 읽는다. 경고, 호스트 안내, 오류 메시지에 적힌 JSON·URL은 집계에서 제외한다. 성공 출력이 비었거나 여러 문서·자유 문구가 섞이면 개별 검사 결과는 `unknown`이다. `classify_result`는 종료 코드와 개별 집계를 대조한다. 제품 원본에는 분류한 상태와 수집기가 작성한 메시지를 기록한다.
 
+PowerShell이 종료 코드 0으로 끝나고 성공 스트림의 단일 집계에 `checkId=contracts`, `status=skipped`, 통과 0개·실패 0개·스킵 1개 이상이 있으면 모두 건너뛴 회차다. 세 개수는 음수가 아닌 JSON 정수여야 한다. 수집기는 이벤트와 원본에 `skipped`, 원본에 `executed=false`를 쓰고 `run.json`에 세 개수를 보존한 뒤 종료 코드 1을 반환한다. 혼합 집계에서 실패가 명시되고 실패 수가 양수이며 프로세스가 실패 종료했다면 기존 `failed`가 유지된다. 빈 집계·0/0/0·상태나 종료 코드의 불일치는 `unknown`이고, 다른 검사명이나 잘못된 타입으로는 스킵을 확정할 수 없다.
+
 1. `ci_bundle.py`는 `run.json`과 `event.json`, 실행 ID에 대응하는 `evidence/ev-<runId>.json`만 UTF-8 JSON으로 읽는다. 수집기 실행 ID, 로컬 출처, 플랫폼, 상태, 시간, 개별 검사 집계와 SHA·이벤트 ID·원본 ID를 확인한다. `Test-BundleShapes.ps1`은 저장소의 v1 `CheckEvent`·`Evidence` 정의를 사용한다.
 2. 이 수집기가 실행한 `contracts`의 개별 원본인지 확인한다. PR 번호·SHA·검사명·시도·순번·상태와 원본 ID를 대조한다. 두 `observedAt`은 v1 UTC 형식(`Z`, 소수 초 생략 또는 1–6자리)과 달력에서 유효해야 한다. 같은 날의 `19:27:49.544Z`와 `19:27:49.544000Z`는 같은 순간이다. 1µs라도 다르면 원본 설치와 HTTP 전송 전에 종료 코드 2를 반환한다. 수락한 이벤트와 원본은 각각 입력의 시각 표기를 유지한다. `passed`와 `failed`에는 실행 근거가 필요하다. 입력의 텍스트·URL은 JSON 값으로만 처리한다.
 3. `import_ci_bundle.py`는 검증한 원본 바이트를 `$sourceDir`의 임시 파일에 끝까지 기록하고 동기화한 뒤 `<evidenceId>.json` 이름으로 설치한다. Windows의 이름 변경은 기존 이름을 교체하지 않는다. 먼저 설치된 원본이 같은 JSON이면 기존 바이트를 재사용한다. 내용이 다르면 충돌을 보고한다.
@@ -239,3 +241,54 @@ try {
 }
 py -3 -B tests/e2e/ci-diagnostic-streams.py --target 04f5c6d562b508036f591e7459ac83c9fa3f9bf9 --fixture-target c7c3b09dfbafa14a8d9cd594eef888e11d3ce4f1 --phase after
 ```
+
+### RE-48 전부 스킵한 계약 검사의 원본
+
+작업 기준 `bcd6094b15093dc5fe9b10d56003b12e805c2439`에서 수집기의 `classify_result`를 수정했다. 변경 전 PR 57의 첫 집계는 0/0/3이었지만 원본에 `unknown / executed=null`이 기록됐다. 수집기 커밋 `1ebf27745730424652633f7ad88e82ba5bd5b979`에서 같은 합성 SHA를 한 번 수집하니 계약 본문 진입 1회, 실행된 개별 검사 0개였다. 원본 메시지는 ‘개별 계약 검사 3개를 모두 건너뛰어 실행한 검사가 없다.’였다. [변경 전 기록](../evidence/ci-to-board/explicit-skip-before.json) · [수집기](collect_contract_evidence.py) · [집중 회귀](test_contract_evidence.py)
+
+| 실제 수집한 대상 SHA | 개별 통과 / 실패 / 스킵 | 수집기 종료 | 이벤트·원본 상태 | 원본 `executed` |
+| --- | ---: | ---: | --- | --- |
+| PR 57 선택 제외 `9f631e88c1b23f627aa69caf11a4ce7b2985dedc` | 0 / 0 / 3 | 1 | `skipped` | false |
+| 제품의 기존 계약 검사 `1ebf27745730424652633f7ad88e82ba5bd5b979` | 198 / 0 / 0 | 0 | `passed` | true |
+
+2026-12-02 15:24:12–15:24:17 KST, Win32NT 10.0.26200 x64, PowerShell 7.7.0, Python 3.12.10, Git 2.48.1.windows.1에서 두 묶음의 CLI 출력과 저장된 집계·이벤트·원본을 대조했다. 아래 명령은 제품 커밋의 저장소 루트에서 일반 계약을 수집한 뒤, [PR 57 검증기](../../tests/e2e/ci-skipped-contracts.py)의 고정 합성 저장소를 임시 폴더에 준비해 스킵한 첫 회차만 수집한다.
+
+```powershell
+$outputRoot = [IO.Directory]::CreateTempSubdirectory('qa-relay-re48-').FullName
+py -3 -B ops/ci/collect_contract_evidence.py --pr-number 57 --output-root $outputRoot
+
+@'
+import json, runpy, subprocess, sys, tempfile
+from pathlib import Path
+
+scenario = Path("tests/e2e/ci-skipped-contracts.py").resolve()
+sys.path.insert(0, str(scenario.parent))
+prepare = runpy.run_path(str(scenario))["prepare_fixture"]
+with tempfile.TemporaryDirectory() as directory:
+    repo = Path(directory)
+    target, env = prepare(Path.cwd(), repo)
+    command = [sys.executable, "-B", "ops/ci/collect_contract_evidence.py", "--pr-number", "57",
+               "--output-root", str(repo / "bundles")]
+    result = subprocess.run(command, cwd=repo, env=dict(env, QA_FIXTURE_SELECTION="none"),
+                            capture_output=True, timeout=145)
+    assert result.returncode == 1, (result.stdout, result.stderr)
+    run = json.loads(result.stdout)
+    source = Path(run["artifact"]) / "evidence" / (run["evidenceId"] + ".json")
+    evidence = json.loads(source.read_bytes())
+    assert run["headSha"] == target and run["status"] == "skipped" and evidence["executed"] is False
+    print(target, result.returncode, run["counts"], evidence["message"])
+'@ | py -3 -B -X utf8 -
+```
+
+같은 환경에서 15:23:07–15:23:36 KST에 **집중 회귀 22개 통과, 실패 0, 스킵 0, 미실행 0**을 확인했다. 수집기 분류와 CLI 14개, 성공·진단 스트림 6개, 기존 묶음 가져오기·재전송과 비통과 상태 구분 2개다. CLI 회귀는 임시 Git에 세 검사명을 커밋한 뒤 작업 파일을 바꿔도 커밋의 세 건만 집계되는지, 경고 스트림에 통과 JSON이 있어도 스킵 원본이 보존되는지 확인한다. 저장소 루트의 Windows PowerShell에서 아래 명령으로 재현한다.
+
+```powershell
+Push-Location ops/ci
+try {
+    py -3 -B -m unittest -v test_contract_evidence test_diagnostic_streams test_import_ci_bundle.ImportTests.test_board_install_and_replay test_import_ci_bundle.ImportTests.test_nonpassing_observations_remain_distinct
+} finally {
+    Pop-Location
+}
+```
+
+통합 제품에서 PR 57의 다음 회차 3개 통과와 첫 묶음 재전송 뒤의 보드·이력은 총괄의 별도 HTTP 인수 대상으로 남겼다. 실 호스팅 CI와 원격 게시는 미실행이다.
