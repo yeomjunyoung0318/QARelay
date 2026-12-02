@@ -26,7 +26,7 @@ export const checkReasons = new Map([
   ['not_executed', '개별 실행 미확인'],
 ]);
 
-const reviewStates = new Map([
+export const reviewStates = new Map([
   ['on_hold', ['검토 보류', 'warning']],
   ['reviewable', ['검토 가능', 'success']],
 ]);

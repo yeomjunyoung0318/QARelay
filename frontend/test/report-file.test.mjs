@@ -11,7 +11,8 @@ import { sourceDialog } from '../../tests/e2e/ci-handoff-screen.mjs';
 import { LocalProduct, within } from '../../tests/e2e/local-product.mjs';
 import { WindowsBrowser } from '../../tests/e2e/windows-browser.mjs';
 import { checkOverviewFixture, readFixtureRounds } from './fixture-backend.mjs';
-import { assertSentenceLinks, focusUnresolvedCitation } from './report-inline-citations.mjs';
+import { focusUnresolvedCitation } from './report-inline-citations.mjs';
+import { assertSummaryDownload, testReviewStatements } from './report-summary-files.mjs';
 
 const { initial, initialReport, after, afterReport } = await readFixtureRounds();
 const other = JSON.parse(await readFile(new URL('../../contracts/examples/handoff-with-checks.json', import.meta.url), 'utf8'));
@@ -123,13 +124,17 @@ test('Windows Chrome에서 화면에 표시한 인수인계 보고서 저장', a
     }
   });
 
-  async function visit(state, ready = '#save-report') {
+  async function visit(state, ready = '#save-report', reload = false) {
     fixture = state;
-    await page.send('Page.navigate', { url: 'about:blank' });
-    await page.waitFor(() => location.href === 'about:blank');
+    const previousLoad = reload ? await page.evaluate(() => performance.timeOrigin) : null;
+    if (!reload) {
+      await page.send('Page.navigate', { url: 'about:blank' });
+      await page.waitFor(() => location.href === 'about:blank');
+    }
     requests.length = browserRequests.length = 0;
-    await page.send('Page.navigate', { url });
-    await page.waitFor(selector => !!document.querySelector(selector), ready);
+    if (reload) await page.send('Page.reload', { ignoreCache: true });
+    else await page.send('Page.navigate', { url });
+    await page.waitFor((selector, previous) => performance.timeOrigin !== previous && !!document.querySelector(selector), ready, previousLoad);
   }
   async function downloadDirectory() {
     const directory = await mkdtemp(join(scratch, 'downloads-'));
@@ -427,53 +432,21 @@ test('Windows Chrome에서 화면에 표시한 인수인계 보고서 저장', a
     ['선언한 ID와 공백이 다른 인용', { ...demo, nextSteps: ['원본 확인 [ ev-unit ]'] }, false],
   ];
 
-  async function checkSummaryFile(summary, available, plain, header = initial.reviewedAt) {
-    const report = { ...initialReport, summaryMode: summary ? 'demo' : 'unavailable', summary };
-    await visit({ board: initial, report, plain, header });
-    const screen = await page.evaluate(() => {
-      const [basis, card] = document.querySelectorAll('#view section');
-      const rows = [...basis.querySelectorAll('tbody tr')];
-      return {
-        pr: document.querySelector('#pr-number').textContent, sha: document.querySelector('#head-sha').textContent,
-        review: document.querySelector('#review-state').textContent, time: document.querySelector('#reviewed-at').dateTime,
-        rows: rows.length, required: rows.filter(row => row.cells[0].lastElementChild.textContent === '필수')
-          .map(row => [row.cells[0].firstElementChild.textContent, row.querySelector('.badge').textContent]),
-        sources: [...basis.querySelectorAll('a[data-evidence-id]')].map(a => a.getAttribute('href')).sort(),
-        mode: card.querySelector('h3').textContent, text: card.textContent,
-        citations: [...card.querySelectorAll('h4:last-of-type + ul a[data-evidence-id]')].map(a => a.dataset.evidenceId),
-      };
-    });
+  async function checkSummaryFile(summary, available, { plain, board = initial, template = initialReport, header = board.reviewedAt, reload = false }) {
+    const report = { ...template, summaryMode: summary ? 'demo' : 'unavailable', summary };
+    await visit({ board, report, plain, header }, '#save-report', reload);
     const file = await save(await downloadDirectory(), 'Space');
-    assert.deepEqual([screen.pr, screen.sha, screen.review, screen.time], ['PR #42', report.headSha, '검토 보류', initial.reviewedAt]);
-    assert.equal(screen.rows, plain ? 0 : initial.checks.length);
-    assert.deepEqual(screen.required, plain ? [] : [['unit-tests', '통과'], ['checkout-flow', '환경 차단']]);
-    assert.deepEqual(screen.sources, report.evidence.map(source => source.sourceUrl).sort());
-    for (const source of report.evidence) assert.ok(file.text.includes(`${source.id} (${source.sourceUrl})`));
-    for (const field of ['대상 PR #42', report.headSha, '검토 상태 검토 보류', '판정 기준 시각 2026-01-12 10:06:00 UTC',
-      plain ? '검사별 상세 미제공' : 'checkout-flow · 필수 · 환경 차단']) assert.ok(file.text.includes(field), field);
-    assert.equal(screen.mode, available ? '데모 요약' : '요약 미제공');
-    assert.equal(file.text.includes('\r\n데모 요약\r\n'), available);
-    assert.deepEqual(screen.citations, available ? summary.evidenceIds : []);
-    await assertSentenceLinks(page, available ? summary : null, report.evidence);
-    assert.ok(!screen.text.includes(priorId) && !file.text.includes(priorId));
-    if (available) {
-      for (const text of [summary.summary, ...summary.unresolved, ...summary.nextSteps]) {
-        assert.ok(screen.text.includes(text) && file.text.includes(text.replaceAll('\n', '\r\n')), text);
-      }
-    } else {
-      assert.ok(file.text.endsWith('\r\n요약 미제공\r\n'));
-      assert.ok(!screen.text.includes('[') && !file.text.includes('['));
-    }
+    const screen = await assertSummaryDownload(page, file, { board, report, plain, available });
     const expected = header ? initialRequests : [...initialRequests, 'GET ' + boardPath];
     assert.deepEqual(requests, expected);
     assert.deepEqual(browserRequests, expected);
-    return file;
+    return { screen, file };
   }
 
   for (const plain of [false, true]) {
     for (const [name, summary, available] of cases) {
       await t.test(`${plain ? '일반' : '상세'} 보고서와 파일의 인용 대조 · ${name}`, async () => {
-        const file = await checkSummaryFile(summary, available, plain);
+        const { file } = await checkSummaryFile(summary, available, { plain });
         const output = process.env.QA_CITATIONS_CAPTURE_DIR;
         if (!plain && summary === staleNext && output) {
           await mkdir(output, { recursive: true });
@@ -489,5 +462,8 @@ test('Windows Chrome에서 화면에 표시한 인수인계 보고서 저장', a
       });
     }
   }
-  await t.test('UTC 헤더 없는 일반 보고서와 파일의 인용 대조', () => checkSummaryFile(staleNext, false, true, null));
+  await t.test('UTC 헤더 없는 일반 보고서와 파일의 인용 대조', () => checkSummaryFile(staleNext, false, { plain: true, header: null }));
+  await testReviewStatements(t, page, checkSummaryFile, [
+    { board: initial, template: initialReport }, { board: after, template: afterReport },
+  ]);
 });

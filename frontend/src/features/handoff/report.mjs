@@ -1,9 +1,10 @@
 import { boardUrl, verifiedEvidencePath } from '../../api.mjs';
-import { commitSha, element, evidenceLink, facts, formatUtc, reviewBadge, viewTitle } from '../../presentation.mjs';
+import { commitSha, element, evidenceLink, facts, formatUtc, reviewBadge, reviewStates, viewTitle } from '../../presentation.mjs';
 import { createCheckTable } from '../pr-checks/check-results.mjs';
 import { saveReportFile } from './save-report.mjs';
 
 const citationPattern = /\[([^\[\]]+)\]/g;
+const reviewLinePrefix = '백엔드 판정 · ';
 
 export function renderHandoff(container, report, reviewedAt, checks) {
   const sources = new Map(report.evidence.map(source => [source.id, source.sourceUrl]));
@@ -68,6 +69,13 @@ function displayableSummary(report, sources) {
   const sections = [summary.summary, ...summary.unresolved, ...summary.nextSteps].join('\n');
   for (const [, id] of sections.matchAll(citationPattern)) {
     if (!declaredIds.has(id)) return null;
+  }
+  const reviewLabel = reviewStates.get(report.reviewState)?.[0];
+  if (!reviewLabel) return null;
+  const expectedLine = reviewLinePrefix + reviewLabel;
+  for (const rawLine of sections.split('\n')) {
+    const line = rawLine.trim();
+    if (line.startsWith(reviewLinePrefix) && line !== expectedLine) return null;
   }
   return summary;
 }
