@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { release, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { observeBrowserRequests } from './board-transfer-observer.mjs';
 import { command, exportProduct, loadJson, LocalProduct } from './local-product.mjs';
 import { readCompletedDownload } from './saved-handoff.mjs';
 import { inspectReviewStatement } from './summary-review-statement.mjs';
@@ -108,7 +109,12 @@ async function inspectProduct() {
       (result.checkedOriginals ??= []).push({ id, checkId: original.checkId, status: original.status, executed: original.executed });
     }
   }
-  if (checkCitation) assert.equal(result.checkedOriginals.length, 2);
+  if (checkCitation) {
+    assert.deepEqual(result.checkedOriginals.sort((a, b) => a.id.localeCompare(b.id)), [
+      { id: 'ev-checkout-blocked', checkId: 'checkout-flow', status: 'environment_blocked', executed: false },
+      { id: 'ev-unit', checkId: 'unit-tests', status: 'passed', executed: true },
+    ]);
+  }
   assert.ok(!ids.includes(oldId));
   browser = new WindowsBrowser(stack);
   result.browser = (await browser.open()).browser;
@@ -136,8 +142,13 @@ async function inspectProduct() {
     result.provider = checkCitation ? '통과한 단위 검사에 같은 SHA의 결제 환경 차단 원본을 연결한 합성 어댑터' :
       '현재 원본을 인용하고 판정 한 줄만 반대로 돌려주는 루프백 합성 어댑터';
     replacement = await serveSummary(stack.ports.ai, mixed, result.preparedRequests);
+    const network = checkCitation === 'after' && await observeBrowserRequests(browser.page, stack.origin.frontend, false);
     result.statement = await inspectReviewStatement({ stack, browser, board, output, ids, wrongLine,
       phase: linePhase, previousServer: Boolean(values['backend-target']) });
+    if (network) {
+      result.browserFetchesThroughSave = network.items.map(({ info }) => [info.method, info.path]);
+      assert.deepEqual(result.browserFetchesThroughSave, [['GET', '/api/prs'], ['GET', '/api/prs/42/handoff?include=checks']]);
+    }
     assert.equal(result.preparedRequests.length, 2);
     for (const request of result.preparedRequests) assert.deepEqual(request.allowedIds, ids);
     await closeSummary(replacement);
