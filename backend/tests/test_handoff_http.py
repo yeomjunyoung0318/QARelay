@@ -2,7 +2,7 @@ import json
 import time
 from datetime import UTC, datetime
 
-from backend.src.wire_format import validate_summary
+from backend.src.wire_format import InvalidDocument, validate_summary
 from local_ai import running_ai_process, start_demo_ai
 from local_service import BackendProcessTest, check_row, example
 
@@ -16,25 +16,10 @@ class HandoffHTTPTests(BackendProcessTest):
         for field in ("scope", "unverified", "evidence"):
             self.assertCountEqual(handoff[field], expected[field], field)
 
-    def fetch_stub_report(self, stub, board, query, output):
-        stub.body = json.dumps(output).encode("utf-8")
-        before = len(stub.received)
-        document, reviewed_at = self.response(self.board_url + "/handoff" + query)
-        self.assertEqual((len(stub.received), stub.connections), (before + 1, before + 1))
-        path, prepared = stub.received[-1]
-        self.assertEqual(path, "/v1/summaries")
-        self.assertEqual((prepared["prNumber"], prepared["headSha"], prepared["reviewState"], prepared["reviewedAt"]),
-                         (board["pr"]["number"], board["pr"]["headSha"], board["reviewState"], board["reviewedAt"]))
-        self.assertCountEqual([(row["checkId"], row["evidenceId"]) for row in prepared["checks"]],
-                              [(row["checkId"], row["evidenceId"]) for row in board["checks"]])
-        self.assertEqual(reviewed_at, [board["reviewedAt"]])
-        if query:
-            self.assertEqual(document["checks"], board["checks"])
-            return document["report"]
-        return document
-
     def test_demo_summary_only_receives_contract_projection(self):
         stub = start_demo_ai(self)
+        expected_report = example("handoff.json")
+        stub.body = json.dumps(expected_report["summary"]).encode("utf-8")
         self.start_backend()
         source = example("evidence/ev-unit.json")
         source["message"] = "합성 원본 전용 문구와 https://example.invalid/demo 안내"
@@ -51,7 +36,6 @@ class HandoffHTTPTests(BackendProcessTest):
         generated = datetime.fromisoformat(report["generatedAt"])
         self.assertLessEqual(before, generated)
         self.assertLessEqual(generated, datetime.now(UTC))
-        expected_report = example("handoff.json")
         for field in ("scope", "unverified", "evidence"):
             self.assertCountEqual(report[field], expected_report[field])
             expected_report[field] = report[field]
@@ -173,7 +157,8 @@ class HandoffHTTPTests(BackendProcessTest):
         self.start_backend()
         board = self.board()
         legacy = example("summary-output.json")
-        initial = dict(legacy, summary="선택 검사 visual · 대기 [ev-visual]", evidenceIds=["ev-visual"])
+        initial = dict(legacy, summary="선택 검사 visual · 대기 [ev-visual]",
+                       nextSteps=["선택 검사 visual · 원본을 확인하세요. [ev-visual]"], evidenceIds=["ev-visual"])
         for query in ("", "?include=checks"):
             report = self.fetch_stub_report(stub, board, query, initial)
             self.assertEqual((report["summaryMode"], report["summary"]), ("demo", initial))
@@ -201,6 +186,12 @@ class HandoffHTTPTests(BackendProcessTest):
     def test_check_line_citation_legacy_python_arguments(self):
         summary = dict(example("summary-output.json"), summary="필수 검사 unit-tests · 통과 [ev-unit]")
         self.assertEqual(validate_summary(summary, set(summary["evidenceIds"]), "on_hold"), summary)
+        evidence = {row["checkId"]: row["evidenceId"] for row in example("summary-input.json")["checks"]}
+        allowed = set(evidence.values())
+        self.assertEqual(validate_summary(summary, allowed, "on_hold", evidence_by_check=evidence), summary)
+        wrong = dict(summary, summary="필수 검사 unit-tests · 통과 [ev-checkout-blocked]")
+        with self.assertRaises(InvalidDocument):
+            validate_summary(wrong, allowed, "on_hold", evidence_by_check=evidence)
 
     def test_summary_review_statements_on_hold_then_reviewable_in_both_reports(self):
         stub = start_demo_ai(self)

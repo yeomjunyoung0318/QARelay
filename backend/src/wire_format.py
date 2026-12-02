@@ -15,6 +15,15 @@ REVIEW_LINE_PREFIX = "백엔드 판정 · "
 REVIEW_LABELS = {"on_hold": "검토 보류", "reviewable": "검토 가능"}
 CITATION = re.compile(r"\[([^\[\]]+)\]")
 CHECK_LINE_PREFIX = re.compile(r"(?:필수|선택)\s+검사\s+([^\s·]+)\s*·")
+STATUS_BY_DEMO_LABEL = {
+    "통과": "passed",
+    "실패": "failed",
+    "건너뜀": "skipped",
+    "미실행": "not_run",
+    "환경 차단": "environment_blocked",
+    "결과 대기 중": "pending",
+    "결과를 알 수 없음": "unknown",
+}
 
 
 class InvalidDocument(ValueError):
@@ -88,7 +97,7 @@ def validate_evidence(source):
     return source
 
 
-def validate_summary(result, allowed_ids, review_state, *, evidence_by_check=None):
+def validate_summary(result, allowed_ids, review_state, *, evidence_by_check=None, status_by_check=None):
     require_fields(result, "SummaryOutput")
     require_version(result)
     if result["mode"] != "demo" or not isinstance(result["summary"], str) or not result["summary"]:
@@ -113,11 +122,25 @@ def validate_summary(result, allowed_ids, review_state, *, evidence_by_check=Non
         if line.startswith(REVIEW_LINE_PREFIX) and line != expected_line:
             raise InvalidDocument("요약의 판정 문구가 백엔드 판정과 다릅니다.")
         check = CHECK_LINE_PREFIX.match(line)
-        if evidence_by_check is not None and check and is_identifier(check[1]):
-            expected_id = evidence_by_check.get(check[1])
+        if not check or not is_identifier(check[1]):
+            continue
+        check_id = check[1]
+        if evidence_by_check is not None:
+            expected_id = evidence_by_check.get(check_id)
             if any(citation != expected_id for citation in CITATION.findall(line)):
                 raise InvalidDocument("요약이 해당 검사의 현재 원본과 다른 증빙을 인용합니다.")
+        if status_by_check is not None:
+            stated = stated_check_status(line[check.end():])
+            if stated is not None and stated != status_by_check.get(check_id):
+                raise InvalidDocument("요약의 검사 결과가 해당 검사의 현재 상태와 다릅니다.")
     return result
+
+
+def stated_check_status(description):
+    label, opening_bracket, remainder = description.partition("[")
+    if CITATION.sub("", opening_bracket + remainder).strip():
+        return None
+    return STATUS_BY_DEMO_LABEL.get(label.strip())
 
 
 def require_fields(value, name):

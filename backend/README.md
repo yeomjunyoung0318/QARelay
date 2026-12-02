@@ -621,3 +621,25 @@ pwsh -NoProfile -File contracts/Test-Contracts.ps1
 PR 42의 대상 SHA `2222222222222222222222222222222222222222`, 판정 `on_hold`, `QA-Reviewed-At` 값 `2026-01-12T10:06:00Z`와 원본 링크 7개가 유지됐다. 별도 사례에서 같은 SHA의 `visual` 2차 관찰을 원본 없이 수집하자 현재 원본은 6개가 됐다. 이때 `visual`에 다른 원본을 인용한 요약은 미제공이었고, 원본이 없다고 적은 무인용 요약은 정상 표시됐다.
 
 신규 회귀 3개가 통과했다. 이를 포함한 인용·판정·상세 보고서 집중 회귀 15개, 백엔드 전체 84개, 공통 계약 198개가 통과했고 실패·스킵은 각 0개였다. 백엔드 전체 회귀에는 실제 로컬 데모 어댑터의 두 보고서 형식도 포함된다. 브라우저 표시와 다운로드는 총괄의 별도 인수 대상이며, 이 검증에서 실 CI·실제 모델·원격 게시는 미실행이다.
+
+## RE-52 요약에 표시한 검사 결과
+
+일반·상세 보고서의 요약 본문, 미해결 항목, 다음 단계에서 `필수 검사 checkout-flow · 통과 [ev-checkout-blocked]`처럼 결과를 단정한 줄은 같은 요청의 `SummaryInput.checks`와 대조한다. 줄 양끝의 공백과 끝에 붙은 인용을 제외한 설명 전체가 일곱 데모 상태 이름 중 하나일 때 적용한다. 결과가 현재 검사 상태와 다르면 HTTP 200 보고서에서 요약만 미제공이 되고, 판정·기준 시각·원본은 보드에서 평가한 그대로 반환된다. ‘원본에서 실패한 항목을 확인하세요’ 같은 조치와 실행 근거가 없다는 안내는 원문대로 표시한다. [환경 차단된 결제 검사에 통과가 표시된 변경 전 관찰](../ops/evidence/product/handoff-citations/re52-before/result.json)
+
+`GET /api/prs/42/handoff`와 `GET /api/prs/42/handoff?include=checks`는 `Relay.handoff_with_reviewed_at`의 같은 평가 경로를 쓴다. `src/summary_client.py`의 `request_summary`는 그 요청의 검사 ID별 상태를 `src/wire_format.py`의 `validate_summary`에 전달한다. 현재 원본이 없는 행도 상태 대조에 포함한다. 인용의 소유권과 백엔드 판정 줄도 기존 규칙으로 검사한다. 상태 대조에는 추가 DB 조회나 요약 호출이 없다.
+
+Windows 빌드 26200, PowerShell 7.7.0, Python 3.12.10, SQLite 3.49.1에서 계약 커밋 `dd1134f`을 기준으로 재현했다. 저장소 루트에서 실행하면 HTTP 테스트가 임시 DB·원본 사본·로컬 요약 대역과 독립 `backend/server.py` 프로세스를 사용한다. 마지막 명령은 이 회귀를 추가한 로컬 커밋 SHA를 출력한다.
+
+```powershell
+py -3 -m unittest discover -s backend/tests -p test_summary_check_status.py -v
+py -3 -m unittest discover -s backend/tests -k test_summary_check_status -k test_handoff_http -k test_handoff_metadata -k test_otlp_http -k test_multi_pr -v
+py -3 -m unittest discover -s backend/tests -v
+pwsh -NoProfile -File contracts/Test-Contracts.ps1
+git log -1 --diff-filter=A --format=%H -- backend/tests/test_summary_check_status.py
+```
+
+PR 42의 일반·상세 HTTP를 각각 14회 조회했다. 28건 모두 HTTP 200이었고, 보고서당 로컬 요약 POST는 1회, 자동 재요청은 0회였다. 잘못된 통과, 그 반대 방향, 현재 범위 밖 검사의 단정을 포함해 20건은 요약 미제공이 됐다. 정상 8건에서 인용 없는 상태, 동일 인용의 반복, LF·CRLF, 일곱 상태와 자유 안내가 그대로 반환됐다. 잘못된 결과 뒤 정상 대역의 응답 헤더를 60ms 늦춰도 다음 요청에서 복구됐다.
+
+초기 대상 SHA `2222222222222222222222222222222222222222`의 결제 원본은 `environment_blocked`, `executed=false`였다. 잘못된 요약에서도 `on_hold`, `QA-Reviewed-At: 2026-01-12T10:06:00Z`, 검사별 원본 링크 7개가 보존됐다. 같은 SHA에서 2차 재실행이 통과하자 같은 무인용 ‘통과’ 줄이 정상 표시됐다. 원본 없는 3차 관찰 뒤에는 현재 상태 `unknown`, 보류 판정, 원본 6개를 유지하며 ‘결과를 알 수 없음’을 허용했다.
+
+기준 커밋의 기존 회귀 84개 중 4개는 공통 요약 예제의 새 결제 인용을 그대로 사용해 실패했다. 일반 보고서 예제를 비교하는 대역은 해당 예제의 요약을 돌려주도록 하고, 단일 검사와 여러 PR을 검증하는 대역은 각 사례의 원본만 인용하도록 고쳤다. 수정 후 신규 HTTP 회귀 2개, 이를 포함한 집중 회귀 45개(판정 줄·인용·OTLP 포함), 백엔드 전체 86개, 공통 계약 198개가 통과했다. 실패·스킵은 모두 0개였다. 브라우저·다운로드는 총괄 인수 대상이며 실 CI와 실제 모델은 미실행이다.

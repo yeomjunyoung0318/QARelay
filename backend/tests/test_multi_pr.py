@@ -31,12 +31,14 @@ class MultiPRTests(BackendProcessTest):
     def assert_report_for_board(self, stub, board):
         number = board["pr"]["number"]
         current = {row["evidenceId"] for row in board["checks"] if row["evidenceId"]}
-        reply = dict(example("summary-output.json"), summary=f"데모 PR {number}", evidenceIds=sorted(current))
+        reply = dict(example("summary-output.json"), summary=f"데모 PR {number}", evidenceIds=sorted(current),
+                     unresolved=[], nextSteps=[f"원본 확인 [{source}]" for source in sorted(current)])
         stub.body = json.dumps(reply).encode()
         report = self.request("GET", f"/api/prs/{number}/handoff")
         self.assertEqual((report["prNumber"], report["headSha"], report["reviewState"]),
                          (number, board["pr"]["headSha"], board["reviewState"]))
         self.assertEqual(report["summaryMode"], "demo")
+        self.assertEqual(report["summary"], reply)
         self.assertCountEqual(report["summary"]["evidenceIds"], current)
         self.assertCountEqual([item["id"] for item in report["evidence"]], current)
         self.assertCountEqual(report["scope"], [row["checkId"] for row in board["checks"]])
@@ -95,7 +97,7 @@ class MultiPRTests(BackendProcessTest):
         self.assertEqual((row["status"], row["reason"], row["sourceUrl"]), ("unknown", "evidence_mismatch", None))
         self.assertIsNone(row["evidenceId"])
         self.assert_report_for_board(stub, other)
-        stub.body = json.dumps(dict(example("summary-output.json"), evidenceIds=["ev-unit"])).encode()
+        stub.body = json.dumps(dict(example("summary-output.json"), evidenceIds=["ev-unit"], nextSteps=[])).encode()
         self.assertEqual(self.request("GET", "/api/prs/43/handoff")["summaryMode"], "unavailable")
         self.assertEqual(self.board(), first)
 
