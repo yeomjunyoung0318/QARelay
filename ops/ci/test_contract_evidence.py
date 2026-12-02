@@ -101,7 +101,7 @@ class EvidenceTests(unittest.TestCase):
         data = (b'{"checkId":"contracts","status":"failed","passed":2,"failed":1,"skipped":0,'
                 b'"firstFailureLine":47,"firstFailureLine":48,"failedChecks":["synthetic free text"]}')
         with patch("collect_contract_evidence.shutil.which", return_value="pwsh"), patch(
-            "collect_contract_evidence.run_suite_summary", return_value=(1, data),
+            "collect_contract_evidence.run_suite_summary", return_value=(1, data, None),
         ) as command:
             state, ran, message, _ = execute_suite(ROOT)
         command.assert_called_once()
@@ -152,7 +152,7 @@ class EvidenceTests(unittest.TestCase):
         stopped = subprocess.CompletedProcess([], 17, stdout=b"", stderr=b"ScriptRequiresUnmatchedPSVersion")
         with patch("collect_contract_evidence.shutil.which", return_value="pwsh"), \
                 patch("collect_contract_evidence.subprocess.run", return_value=stopped), \
-                patch("collect_contract_evidence.version_block_message") as probe:
+                patch("collect_contract_evidence.requirement_block_message") as probe:
             state, executed, _, counts = execute_suite(ROOT)
         probe.assert_not_called()
         self.assertEqual((state, executed, counts), ("unknown", None, None))
