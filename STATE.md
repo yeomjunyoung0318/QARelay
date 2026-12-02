@@ -1,8 +1,6 @@
 # 프로젝트 상태
 
-- **주간 사용량 한도 차단으로 중단.** 기존 Run `run_3da2740439dd`에서 RE-40 검증 워커가 `usageLimitReached`를 보고했다. 자동 재개가 예고된 해당 dispatch를 명시적으로 정지했다. Orca 확인 결과는 `stopped / exited`, 다음 동작은 `none`이다. 같은 Run에 진행 중인 워커는 0개이며 다른 모델·계정·대체 워커를 사용하지 않았다.
-- 수동 재개 지점은 `qa-relay-verify`의 미커밋 RE-40 증빙 검토다. `ops/evidence/product/check-filter-link-after/result.json`에 통합 제품 `d525c6d74bd56f89a9ede4c3244834b4b64893ff`의 Windows 인수 3개 통과·실패 0·스킵 0·미실행 0이 기록되어 있다. 기존 결과와 화면 두 장, HTTP 기록, 검증 코드 변경 두 파일부터 검토·통합한다. RE-41 프론트와 RE-42 구현은 배정 전이다.
-- RE-01~39의 로컬 인수를 완료했다. RE-40은 검사 필터 주소, RE-41은 보고서 요약과 백엔드 판정의 일치, RE-42는 검사 이력에서 큰 시도와 순번을 구별하는 작업이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
+- 사용자의 수동 재개 요청으로 기존 Run `run_3da2740439dd`에서 진행 중이다. RE-01~40의 로컬 인수를 완료했다. RE-41은 보고서 요약과 백엔드 판정의 일치, RE-42는 검사 이력에서 큰 시도와 순번을 구별하는 작업이다. 승인 대기인 실 CI·클라우드·운영 대시보드·실제 모델은 [인계](ops/HANDOFF.md)에 있다. 로컬 통합 브랜치는 `qa-relay/integration`이다.
 - Windows 네이티브 PowerShell 7.7.0, Python 3.12.10, Node 26.13.1. 현재 총괄의 Codex turn_context에서 `gpt-6.2-astra`와 `max`를 확인했다. Orca가 이 세션의 작업공간을 로컬 `C:/QARelay`로 보고했다.
 - 프로젝트 Run은 `run_3da2740439dd`이고 RE-01 총괄 Task는 `task_b411d2d6f50a`다. 시작 커밋은 `148461a92e143d871927eb3c15adb523580c6ccc`다.
 - 다음 확인 명령은 `orca orchestration worker-list --environment local --run run_3da2740439dd --json`이다. 재개 시 기존 배정부터 확인한다.
@@ -165,3 +163,4 @@
 | 2026-12-02 09:12 KST | run_3da2740439dd · 총괄 RE-42 | c28554c | PR 42의 필수 결제 검사가 통과해 검토 가능이 됐으나 전체·제출 이력 모두 앞선 진행 중을 위에 표시하고 서로 다른 두 순번을 같은 숫자로 썼다. 개별 원본은 두 순번 중 선택한 값을 정확히 표시했다. 이어서 상위 작업만 제출한 큰 시도에서는 검토 보류가 됐으나 검사·보고서 모두 잘못된 회차를 쓰고 제출 이력 링크를 제공하지 않았다. [HTTP와 Windows 화면 기록](ops/evidence/product/history-ranks-before.json) | RE-41 프론트 다음에 정확한 순서와 제출 이력 이동을 구현한다. `node tests/e2e/evidence-switch.mjs --target <SHA> --history-ranks after` |
 | 2026-12-02 09:16 KST | task_8e9c3e6aa303 · ctx_c16eb75f9eba 및 총괄 | 91332d0 → d525c6d | 필터 주소 변경·복구, Bootstrap 출처, 프론트 회귀 181개 통과(실패·스킵·취소 0)와 캡처를 검토해 통합했다. 독립 검증에 최종 SHA를 전달했다. | 기존 검증 worktree의 두 프로필 결과 확인 |
 | 2026-12-02 13:22 KST 상태 확인 | task_1c515e0fc000 · ctx_9cd58719e0e6 | d525c6d74bd56f89a9ede4c3244834b4b64893ff | 주간 사용량 차단. 자동 재개 예정이던 워커에 `orchestration worker-stop`을 적용해 종료와 다음 동작 없음 확인. 검증 결과 파일의 종료 시각은 09:16:32 KST이고 3개 통과다. 검증 워커의 증빙 커밋·총괄 통합은 미완료다. 통합 트리의 README 변경과 사용자 런북 작업본 5257a80, 검증 트리의 미커밋 변경을 보존했다. | 명시적 수동 재개 시 `git -C C:/Users/kldto/orca/workspaces/QARelay/qa-relay-verify status --short --branch`로 시작하고 기존 result.json·responses.jsonl·PNG 두 장을 검토한다. |
+| 2026-12-02 13:26 KST | task_1c515e0fc000 · ctx_9cd58719e0e6 및 총괄 수동 재개 | d525c6d · 15d6eeb → 50c5f60 | 같은 Run에 활성 워커 0개, 총괄의 Win32NT·Astra Max, 같은 계정의 Orca 주간 사용률 0%를 확인했다. 두 PNG를 직접 열어 송신자의 필수 환경 차단 1행과 수신자의 최신 검토 가능·0행을 대조했다. 준비·제품·정리 3개 통과와 수집 영수증·이력 9건의 저장 결과를 검토해 통합했다. [두 화면과 재현 명령](ops/VERIFY.md#re-40-두-담당자에게-같은-검사-필터-주소-전달) | 기존 프론트에 RE-41 계약을 전달한 뒤 최종 SHA의 `node tests/e2e/handoff-citations.mjs --target <SHA> --review-statement after` 및 이전 백엔드 조합 검증 |

@@ -63,7 +63,7 @@
 
 - [x] RE-39 PR 48의 검사 첫 응답이 488,853→38,240바이트, PR 49는 1,973→1,056바이트가 됐다. Windows에서 새 서버와 이전 서버 모두 화면을 연 뒤 수집된 이전 SHA 이벤트 1건을 재실행 결과에 반영했고, 전체 이력 2,053건에서 이전 원본을 열었다. 기본 PR 42의 일곱 상태와 검토 보류도 일치했다. [변경 전](ops/evidence/observability/checks-first-before.json) · [새 제품](ops/evidence/observability/checks-first-after/result.json) · [이전 서버](ops/evidence/observability/checks-first-previous-server/result.json)
 
-- [ ] RE-40 PR 42에서 ‘필수만·환경 차단’으로 결제 검사 한 행을 골라도 같은 주소를 새 Windows 브라우저 프로필에서 열면 일곱 행이 표시됐다. 조건과 PR을 주소에 보존해 다음 담당자가 현재 일치하는 행을 바로 본다. 선택 시 요청 0건, 필터를 적용한 상태에서 차단이 해소된 후 같은 주소를 새로 열면 행 0개·검토 가능을 확인한다. [두 프로필의 실측](ops/evidence/product/check-filter-link-before.json) · [화면 주소 계약](contracts/README.md#담당자에게-필터가-적용된-검사-화면-전달)
+- [x] RE-40 같은 필터 주소를 새 Windows Chrome 프로필에서 열면 PR 42의 필수 환경 차단 검사 한 행이 표시됐다. 다른 수집기가 통과를 보낸 뒤 같은 주소를 새로고침하자 일치하는 행은 0개, 검토 상태는 검토 가능이었다. 필터 선택 중 요청·추가 방문 기록은 0건이고 최종 이력은 9건이었다. [변경 전](ops/evidence/product/check-filter-link-before.json) · [두 화면과 HTTP 인수](ops/VERIFY.md#re-40-두-담당자에게-같은-검사-필터-주소-전달)
 
 - [ ] RE-41 PR 42의 실제 판정은 검토 보류인데 현재 원본 7개를 정확히 인용한 합성 어댑터가 반대 판정 한 줄을 보내자 일반 HTTP·Windows 화면·저장 파일에 ‘백엔드 판정 · 검토 가능’이 실렸다. 표준 판정 줄과 백엔드 판정이 다를 때 요약을 미제공으로 처리하고 검토 보류·원본 7개·기준 시각을 유지한다. 정상 어댑터와 해당 줄이 없는 이전 요약, 이전 백엔드의 화면·다운로드도 확인한다. [실측](ops/evidence/product/summary-review-statement-before.json)
 

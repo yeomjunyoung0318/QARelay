@@ -54,6 +54,8 @@ node frontend/server.mjs
 
 Windows에서 실행한 계약 검사 묶음을 보드에 넣을 때는 원본 디렉터리와 로컬 백엔드 포트를 지정한다. 같은 명령을 다시 실행하면 기존 원본과 이벤트를 재사용한다. [PR 44 준비와 가져오기 명령](ops/ci/README.md)
 
+검사 결과에서 **필수만**과 **환경 차단**을 고르면 현재 PR과 두 조건이 브라우저 주소에 담긴다. 같은 로컬 데모에서 그 주소를 열면 다음 담당자가 현재 차단된 검사만 볼 수 있다. 검사가 통과한 뒤 새로고침하면 해당 행이 목록에서 빠진다. [필터가 적용된 검사 화면](frontend/evidence/filters/required-blocked-320.png)
+
 인수인계 보고서에서는 필수·선택 검사별 결과와 원본을 한 행에서 확인한다. AI를 끈 상태에서도 실패한 검사 옆의 원본을 열 수 있다. 다른 PR을 선택하면 그 PR의 보고서로 이동한다. **보고서 저장**을 누르면 지금 표시된 커밋의 판정·시각·원본 ID를 UTF-8 파일로 보관할 수 있다. [320px 화면](frontend/evidence/handoff/checks-320.png) · [Windows에서 저장한 보고서](ops/evidence/product/saved-handoff/verified/qa-relay-pr-50-b80f06cd6c76b96ed8ec8650eacb9d43983ff96a-20260112T100000Z.txt)
 
 데모 요약을 읽다가 대괄호 안의 증빙 ID를 선택하면 해당 문장의 원본이 열린다. 키보드로는 Enter로 열고 Escape로 읽던 인용에 돌아온다. [미해결 항목에서 원본 열기](frontend/evidence/handoff/inline-citations/unresolved-citation-320.png)
