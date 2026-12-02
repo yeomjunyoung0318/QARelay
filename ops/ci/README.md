@@ -200,3 +200,42 @@ try {
     Pop-Location
 }
 ```
+
+### RE-43 경고와 호스트 안내가 있는 계약 검사
+
+합성 PR 56의 두 회차에서 `Write-Warning`, `Write-Host`로 안내를 출력했다. 각 회차의 계약 본문은 한 번씩 실행됐다. 검증기는 본문이 직접 기록한 집계가 회차마다 한 건씩 늘어나는지 확인하고, 수집한 묶음을 가져온 뒤 격리 SQLite를 쓰는 보드와 개별 원본을 HTTP로 조회했다. 변경 전에는 같은 두 집계가 모두 `unknown`으로 수집됐다. [변경 전](../evidence/ci-to-board/diagnostic-streams-before.json) · [변경 후 집계·보드·원본](../evidence/ci-to-board/diagnostic-streams-after.json)
+
+| 회차 | 실제 집계 (통과 / 실패 / 스킵) | 수집기 종료 | 가져오기 | 필수 검사와 검토 상태 | 이력 |
+| --- | --- | ---: | --- | --- | ---: |
+| 1 | 199 / 0 / 0 | 0 | `accepted` | `passed` · 검토 가능 | 1 |
+| 2 | 198 / 1 / 0 | 1 | `accepted` | `failed` · 검토 보류 | 2 |
+
+두 원본의 PR, 전체 SHA, 검사명 `contracts`, 회차, 원본 ID가 해당 보드 행과 일치했고 `executed`는 모두 true였다. 2차 원본에는 해당 SHA의 첫 실패 위치 `contracts/Test-Contracts.ps1:173`과 이후 결과 미확인이 기록됐다. 두 원본 모두 경고나 호스트 안내 문구를 포함하지 않았다.
+
+| 재현에 쓰인 커밋 | SHA |
+| --- | --- |
+| 작업 시작 기준 | `6b28672cf6e3b70e080ed2925e8d8cabd730ff59` |
+| 변경 후 수집기·가져오기·백엔드를 꺼낸 제품 | `04f5c6d562b508036f591e7459ac83c9fa3f9bf9` |
+| 변경 전후 공통 검증기 `ci-diagnostic-streams.py`를 추가한 커밋 | `a77ca399ede378187b6e600ff14d714663b69761` |
+| 검증기가 합성 계약을 만들 때 사용한 기준 | `c7c3b09dfbafa14a8d9cd594eef888e11d3ce4f1` |
+| 변경 전후 두 회차가 실제로 검사한 동일 PR 56 SHA | `ff41a60320cf5a928cb75c0bc3b0669eba40690d` |
+
+Orca 검증·운영 워커가 2026-12-02 14:17:37.157–14:17:43.947 KST에 Windows NT 10.0.26200 x64, PowerShell 7.7.0, Python 3.12.10, Git 2.48.1.windows.1에서 통합 시나리오 1건을 완주했다. **집중 회귀 29건과 통합 시나리오 1건 통과, 실패·스킵·미실행 각 0건**이다. 표의 2차 실패 1건은 보드가 보류해야 하는 합성 계약 결과다.
+
+집중 회귀는 성공·진단 스트림 6건, 기존 수집기 분류와 첫 실패 위치 11건, PowerShell 버전 차단 및 로컬 워크플로 명령 4건, 회차 예약·역순 수신·중단·호스팅 입력 7건, 구버전 묶음의 수락·재전송 1건이다. 일반 `Get-Content` 및 진단을 곁들인 `Get-Content`는 각각 들여쓴 JSON 한 문서를 읽어 3개 통과를 복원했다. 여러 문서, 자유 문구, 진단에만 있는 집계는 미확인이었다. 하위 명령의 종료 17 뒤 정상 복귀, 검사 자체의 종료 17, 예외 종료도 구분했다. 호스팅 입력은 로컬에서 모의 실행했다. 실 CI·원격 게시·배포는 미실행이다.
+
+저장소 루트의 Windows PowerShell에서 실행한다. 마지막 명령은 고정한 제품과 공통 계약 기준에서 두 회차를 만들고 결과 파일의 경로를 출력한다.
+
+```powershell
+py -3 -B ops/ci/test_diagnostic_streams.py
+py -3 -B -m unittest discover -s ops/ci -p test_contract_evidence.py -v
+py -3 -B ops/ci/test_powershell_requirement.py
+py -3 -B ops/ci/test_fresh_attempts.py
+Push-Location ops/ci
+try {
+    py -3 -B -m unittest -v test_import_ci_bundle.ImportTests.test_board_install_and_replay
+} finally {
+    Pop-Location
+}
+py -3 -B tests/e2e/ci-diagnostic-streams.py --target 04f5c6d562b508036f591e7459ac83c9fa3f9bf9 --fixture-target c7c3b09dfbafa14a8d9cd594eef888e11d3ce4f1 --phase after
+```

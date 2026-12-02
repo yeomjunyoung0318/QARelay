@@ -1,0 +1,115 @@
+{
+  "startedAt": "2026-12-02T05:17:37.157400+00:00",
+  "finishedAt": "2026-12-02T05:17:43.947146+00:00",
+  "platform": "10.0.26200",
+  "python": "3.12.10",
+  "phase": "after",
+  "productSha": "04f5c6d562b508036f591e7459ac83c9fa3f9bf9",
+  "fixtureBase": "c7c3b09dfbafa14a8d9cd594eef888e11d3ce4f1",
+  "fixtureSha": "ff41a60320cf5a928cb75c0bc3b0669eba40690d",
+  "pr": 56,
+  "attempts": [
+    {
+      "attempt": 1,
+      "suite": {
+        "checkId": "contracts",
+        "status": "passed",
+        "passed": 199,
+        "failed": 0,
+        "skipped": 0,
+        "failedChecks": [],
+        "coverage": {
+          "events": 9,
+          "initial": 8,
+          "rerun": 1,
+          "statuses": 7,
+          "priorShaEvents": 1,
+          "additionalPrEvents": 2
+        }
+      },
+      "collectorExit": 0,
+      "collectorCounts": {
+        "passed": 199,
+        "failed": 0,
+        "skipped": 0
+      },
+      "publication": "accepted",
+      "history": 1,
+      "board": {
+        "headSha": "ff41a60320cf5a928cb75c0bc3b0669eba40690d",
+        "review": "reviewable",
+        "history": 1,
+        "checkId": "contracts",
+        "required": true,
+        "status": "passed",
+        "reason": "observed",
+        "attempt": 1,
+        "evidenceId": "ev-8fa0c4c0e44b43a6a09197b32c88b05d",
+        "sourceUrl": "/api/evidence/ev-8fa0c4c0e44b43a6a09197b32c88b05d"
+      },
+      "source": {
+        "schemaVersion": 1,
+        "prNumber": 56,
+        "headSha": "ff41a60320cf5a928cb75c0bc3b0669eba40690d",
+        "checkId": "contracts",
+        "attempt": 1,
+        "sequence": 1,
+        "status": "passed",
+        "observedAt": "2026-12-02T05:17:40.124Z",
+        "id": "ev-8fa0c4c0e44b43a6a09197b32c88b05d",
+        "kind": "check_result",
+        "executed": true,
+        "message": "개별 계약 검사 199개를 실행해 통과했다."
+      }
+    },
+    {
+      "attempt": 2,
+      "suite": {
+        "checkId": "contracts",
+        "status": "failed",
+        "passed": 198,
+        "failed": 1,
+        "skipped": 0,
+        "failedChecks": [
+          "synthetic runtime condition"
+        ],
+        "coverage": null,
+        "firstFailureLine": 173
+      },
+      "collectorExit": 1,
+      "collectorCounts": {
+        "passed": 198,
+        "failed": 1,
+        "skipped": 0
+      },
+      "publication": "accepted",
+      "history": 2,
+      "board": {
+        "headSha": "ff41a60320cf5a928cb75c0bc3b0669eba40690d",
+        "review": "on_hold",
+        "history": 2,
+        "checkId": "contracts",
+        "required": true,
+        "status": "failed",
+        "reason": "observed",
+        "attempt": 2,
+        "evidenceId": "ev-f25f477d8af742f9a2165c4e6cb4ba9b",
+        "sourceUrl": "/api/evidence/ev-f25f477d8af742f9a2165c4e6cb4ba9b"
+      },
+      "source": {
+        "schemaVersion": 1,
+        "prNumber": 56,
+        "headSha": "ff41a60320cf5a928cb75c0bc3b0669eba40690d",
+        "checkId": "contracts",
+        "attempt": 2,
+        "sequence": 1,
+        "status": "failed",
+        "observedAt": "2026-12-02T05:17:42.831Z",
+        "id": "ev-f25f477d8af742f9a2165c4e6cb4ba9b",
+        "kind": "check_result",
+        "executed": true,
+        "message": "개별 계약 검사가 첫 실패에서 중단됐다. contracts/Test-Contracts.ps1:173에서 실패 조건과 관련 예제를 확인한다. 이후 검사 결과는 미확인이다."
+      }
+    }
+  ]
+}
