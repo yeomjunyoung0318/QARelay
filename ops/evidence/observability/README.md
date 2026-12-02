@@ -164,3 +164,14 @@ Windows 11, CPython 3.12.10, SQLite 3.49.1에서 일반·상세 HTTP 보고서�
 ```powershell
 py -3 -B tests/e2e/report-history-cost.py --target ee574a57d4a5041a36ebbf36d148c7bcf285d051 --sqlite-order --baseline
 ```
+
+## RE-61 수집·보드·보고서 중간에 멈춘 측정
+
+Windows의 격리된 프론트·백엔드에서 PR 42에 네 회차를 보냈다. 처음 세 회차는 이벤트 전송 직전, 보드 조회 직전, 보고서 조회 직전에 각각 그 실행의 백엔드를 종료했다. 마지막 회차는 같은 DB에서 정상 완료했다. 프론트 HTTP는 순서대로 `502`, `201→502`, `201→200→502`, `201→200→200`을 반환했다. 복구 뒤 이력 11건, 이 측정에서 수락한 원본 3개를 확인했다. [변경 전 실제 응답과 운영 측정 행](flow-interruption-before.json)
+
+변경 전에는 마지막 회차에서만 세 단계의 시간이 기록됐다. 단계별 지연은 이벤트 전송 시작부터 그 단계의 성공 응답 본문을 읽은 시점까지 잰다. 중간 실패 시 이미 확보한 단계별 지연은 각각의 p50·p95 표본에 넣는다. 실패한 요청의 단계는 `failedStage`에 `ack`, `board`, `report` 중 하나로 표시한다. HTTP 오류 응답을 실제 받았으면 그 정수 상태를 `httpStatus`에 기록한다. 네 회차에서 수집·보드·보고서의 기대 표본 수는 각각 3·2·1이고 전체 흐름은 성공 1·실패 3이다. 기존 `unmeasuredLatencies`는 보고서 응답까지 완료하지 못한 회차 수다.
+
+```powershell
+$result = Join-Path ([IO.Directory]::CreateTempSubdirectory('qa-relay-flow-').FullName) 'before.json'
+py -3 -B tests/e2e/flow-interruption.py --target 03a71a603c59f218c7c10fd93f9b5d705f755a8e --phase before --output $result
+```
