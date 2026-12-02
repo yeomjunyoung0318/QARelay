@@ -13,10 +13,11 @@ export function readCheckFilters(params) {
 }
 
 export function renderChecks(container, checks, filters, pr, onFilterChange) {
-  const requiredCount = checks.filter(row => row.required === true).length;
+  const requiredChecks = checks.filter(row => row.required === true);
+  const passedRequiredCount = requiredChecks.filter(row => row.status === 'passed').length;
   const heading = element('div', '', viewTitle('대상 커밋의 검사'),
     element('p', 'text-body-secondary small mt-1 mb-0',
-      `필수 ${requiredCount}개 · 선택 ${checks.length - requiredCount}개`));
+      `필수 검사 ${requiredChecks.length}개 중 ${passedRequiredCount}개 통과 · 선택 검사 ${checks.length - requiredChecks.length}개`));
 
   const scope = filterSelect('검사 범위', [['all', '전체 검사'], ...checkScopes], filters.scope);
   const status = filterSelect('검사 상태', [['all', '모든 상태'],

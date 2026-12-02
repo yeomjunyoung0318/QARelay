@@ -51,6 +51,32 @@ $env:QA_CHECKS_FIRST_CAPTURE = $null
 node --test --test-concurrency=1 frontend/test/*.test.mjs
 ```
 
+### 필터가 적용된 화면에서 필수 검사 진행 상황 읽기
+
+검사 결과 표 위의 ‘필수 검사 2개 중 1개 통과 · 선택 검사 5개’는 현재 대상 SHA의 전체 검사 범위를 요약한다. `renderChecks`가 응답의 `checks`에서 필수 행을 고르고 그중 `status === 'passed'`인 행을 센다. 필터는 표에 보이는 행만 바꾸므로 일치하는 행이 0개여도 요약을 읽을 수 있다. 재실행이나 새로고침으로 응답이 바뀌면 같은 응답의 검사 수, 서버 판정과 UTC 기준 시각을 표시한다. [검사 화면](src/features/pr-checks/check-results.mjs) · [검사 조회 계약](../contracts/README.md#검사-결과-탭의-첫-조회) · [변경 전 Windows 기록](../ops/evidence/product/required-check-count-before/result.json)
+
+GitLab Test summary에서 전체 결과를 먼저 읽고 개별 검사를 여는 순서를 참고했다. 적용 위치는 The Bootstrap Authors의 Dashboard 5.3.8 표 제목 바로 아래에 있는 기존 보조 문단(`.small.text-body-secondary`)이다. 배포 CSS의 저작권·MIT 허가문을 보존한다. IBM Carbon과 Flowbite의 Figma Community 후보 검토 및 컴포넌트별 사용 범위는 디자인 문서에 기록돼 있다. [GitLab Unit test reports](https://docs.gitlab.com/ci/testing/unit_test_reports/) · [Bootstrap Dashboard](https://getbootstrap.com/docs/5.3/examples/dashboard/) · [공식 글자 스타일](https://getbootstrap.com/docs/5.3/content/typography/) · [v5.3.8 MIT 원문](https://github.com/twbs/bootstrap/blob/v5.3.8/LICENSE) · [저장소의 MIT 고지](../docs/frontend-evidence/bootstrap-LICENSE.txt) · [디자인 출처와 Figma 후보](../docs/frontend-design.md)
+
+Windows Chrome의 두 번째 프로필에서 `/?pr=42&scope=required&status=environment_blocked`를 열었다. 같은 주소와 SHA에서 결제 검사의 새 결과를 받은 뒤에도 선택 검사는 5개였다. 아래 화면은 독립 프론트 서버와 루프백 합성 백엔드에서 캡처했다.
+
+| 320px에서 본 PR 42 | 필수 통과 | 필터 결과 | 서버 판정과 UTC 기준 시각 |
+| --- | --- | --- | --- |
+| [공유 주소를 처음 열었을 때](evidence/required-count/required-blocked-320.png) | 2개 중 1개 | 결제 검사 1행 | 검토 보류 · 2026-01-12 10:06 |
+| [같은 주소를 새로고침했을 때](evidence/required-count/latest-empty-320.png) | 2개 중 2개 | 0행 | 검토 가능 · 2026-01-12 10:10 |
+
+최초 열기와 새로고침은 각각 PR 목록과 검사 결과를 한 번씩 조회했다. 320px에서 키보드로 필터를 바꾸는 동안 추가 요청과 가로 넘침은 0이었다. 검사 개요와 구형 전체 보드 모두 같은 SHA로 재실행하면 조건부 POST 한 번으로 2개 중 2개로 바뀌고, 버튼에 초점을 유지한 채 ‘이전 화면 이후 검사 이벤트 1건이 새로 보입니다. 현재 이력 9건입니다.’를 표시했다. [필터·집계 Chrome 회귀](test/check-filters.test.mjs) · [재실행 회귀](test/rerun-feedback.test.mjs)
+
+```powershell
+$env:QA_CHECK_FILTER_CAPTURE_DIR = Join-Path $PWD 'frontend/.qa-relay/re57-capture'
+node --test --test-concurrency=1 frontend/test/check-filters.test.mjs frontend/test/rerun-feedback.test.mjs
+$env:QA_CHECK_FILTER_CAPTURE_DIR = $null
+node --test --test-concurrency=1 frontend/test/*.test.mjs
+```
+
+기준 커밋은 `602b8449ab6933b18a3eaab1a5997f5f61f2fa8c`이며 검증한 `frontend/src` 트리는 `4b66a3bad2f91cae90aea7d9ed3526aff74b12ad`이다. Windows 10.0.26200, PowerShell 7.7.0, Node 26.13.1, Chrome 158.0.8127.107에서 집중 62개를 포함한 프론트 전체 322개가 통과했다. 실패·스킵·취소는 각각 0개였다. 이전 SHA에 결제 통과 이력이 있는 구형 보드, 필수 미실행과 선택 통과·실패가 공존하는 보드, 검사 0개인 보드도 확인했다.
+
+Orca 브라우저에서는 기본 데모 9개와 필수 검사 스킵 시나리오 10개가 별도로 통과했다. 세 서비스를 연결한 두 프로필 인수는 총괄이 실행한다. [기본 데모와 필수 스킵 재현 명령](#재현) · [Orca 브라우저 검사](test/Test-BoardBrowser.ps1)
+
 ### 필터가 적용된 검사 주소 전달
 
 검사 결과에서 **검사 범위**와 **검사 상태**를 고른 뒤 브라우저 주소를 전달한다. 예를 들어 `/?pr=42&scope=required&status=environment_blocked`는 PR 42의 필수 검사 중 현재 환경 차단인 행을 연다. 전체를 고르면 해당 키가 빠진다. 잘못되거나 중복된 값은 그 조건만 전체로 해석한다. 받는 사람이 주소를 열거나 새로고침하면 그 시점의 서버 판정과 행을 읽는다. [화면 주소 계약](../contracts/README.md#담당자에게-필터가-적용된-검사-화면-전달) · [변경 전 Windows 측정](../ops/evidence/product/check-filter-link-before.json)

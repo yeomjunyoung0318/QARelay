@@ -20,6 +20,8 @@ const firstGets = [listGet, 'GET ' + boardPath + '?include=checks'];
 const rerunPath = '/api/demo/prs/42/rerun?include=checks';
 const expectedLink = '/?pr=42&scope=required&status=environment_blocked';
 const resetButton = '#view .card button';
+const initialSummary = '필수 검사 2개 중 1개 통과 · 선택 검사 5개';
+const afterSummary = '필수 검사 2개 중 2개 통과 · 선택 검사 5개';
 
 function readScreen() {
   const scope = document.querySelector('select[aria-label="검사 범위"]');
@@ -29,6 +31,7 @@ function readScreen() {
   const button = table.parentElement.querySelector('button');
   return { url: location.pathname + location.search, pr: document.querySelector('#pr-number').textContent,
     sha: document.querySelector('#head-sha').textContent, review: document.querySelector('#review-state').textContent,
+    summary: document.querySelector('#view-title + p').innerText, reviewedAt: document.querySelector('#reviewed-at').dateTime,
     scope: scope.value, status: status.value, rows: [...table.tBodies[0].rows].map(row =>
       [row.cells[0].firstElementChild.textContent, row.querySelector('.badge').textContent]), empty: table.hidden,
     resetAction: button?.getClientRects().length ? button.textContent : null,
@@ -141,6 +144,7 @@ test('Windows Chrome 검사 필터 주소와 현재 서버 결과', async t => {
       ['all', 'all', '/?pr=' + board.pr.number, false, null, 0]);
     assert.deepEqual([cleared.pr, cleared.sha, cleared.review, cleared.historyLength],
       [before.pr, before.sha, before.review, before.historyLength]);
+    assert.deepEqual([cleared.summary, cleared.reviewedAt], [before.summary, before.reviewedAt]);
     assert.deepEqual(cleared.rows.map(([id]) => id), board.checks.map(check => check.checkId));
     assert.deepEqual(await page.evaluate(() => [
       document.activeElement.matches('#view select[aria-label="검사 범위"]') && document.activeElement.getClientRects().length > 0,
@@ -158,6 +162,7 @@ test('Windows Chrome 검사 필터 주소와 현재 서버 결과', async t => {
     const initialScreen = await openChecks('/');
     assert.deepEqual([initialScreen.url, initialScreen.scope, initialScreen.status, initialScreen.rows.length],
       ['/', 'all', 'all', 7]);
+    assert.deepEqual([initialScreen.summary, initialScreen.reviewedAt], [initialSummary, initial.reviewedAt]);
     assert.equal(initialScreen.resetAction, null);
     const start = requests.length, browserStart = browserRequests.length;
     await selectByKeyboard(page, '검사 범위', 'required');
@@ -166,6 +171,7 @@ test('Windows Chrome 검사 필터 주소와 현재 서버 결과', async t => {
     const selected = await page.evaluate(readScreen);
     assert.equal(selected.url, expectedLink);
     assert.deepEqual(selected.rows, [['checkout-flow', '환경 차단']]);
+    assert.equal(selected.summary, initialSummary);
     assert.equal(selected.resetAction, null);
     assert.equal(selected.review, '검토 보류');
     await selectByKeyboard(page, '검사 범위', 'all');
@@ -189,7 +195,14 @@ test('Windows Chrome 검사 필터 주소와 현재 서버 결과', async t => {
     const openRequests = requests.slice(openStart);
     assert.deepEqual([opened.pr, opened.sha, opened.scope, opened.status, opened.rows, opened.review, opened.overflow],
       ['PR #42', initial.pr.headSha, 'required', 'environment_blocked', evidence.selected.rows, '검토 보류', 0]);
+    assert.deepEqual([opened.summary, opened.reviewedAt], [initialSummary, initial.reviewedAt]);
     if (captureDir) await page.capture(join(captureDir, 'required-blocked-320.png'), true);
+    const filterStart = requests.length;
+    await selectByKeyboard(page, '검사 범위', 'optional');
+    const optionalBlocked = await page.evaluate(readScreen);
+    assert.deepEqual([optionalBlocked.rows, optionalBlocked.summary, optionalBlocked.overflow], [[], initialSummary, 0]);
+    await selectByKeyboard(page, '검사 범위', 'required');
+    assert.deepEqual(requests.slice(filterStart), []);
     board = after;
     const start = requests.length;
     await page.send('Page.reload', { ignoreCache: true });
@@ -197,6 +210,7 @@ test('Windows Chrome 검사 필터 주소와 현재 서버 결과', async t => {
     const reloaded = await page.evaluate(readScreen);
     assert.deepEqual([reloaded.url, reloaded.scope, reloaded.status, reloaded.rows, reloaded.empty, reloaded.overflow],
       [opened.url, 'required', 'environment_blocked', [], true, 0]);
+    assert.deepEqual([reloaded.sha, reloaded.summary, reloaded.reviewedAt], [opened.sha, afterSummary, after.reviewedAt]);
     assert.ok(await page.evaluate(() => document.querySelector('#view').innerText.includes('조건에 맞는 검사가 없습니다.')));
     assert.deepEqual(requests.slice(start), firstGets);
     if (captureDir) await page.capture(join(captureDir, 'latest-empty-320.png'), true);
@@ -243,6 +257,7 @@ test('Windows Chrome 검사 필터 주소와 현재 서버 결과', async t => {
       board = initial;
       legacy = mode === '구형 Board';
       const before = await openChecks(expectedLink);
+      assert.equal(before.summary, initialSummary);
       const start = requests.length, beforePosts = posts.length;
       await page.tabTo('#rerun');
       await page.key('Space');
@@ -250,11 +265,14 @@ test('Windows Chrome 검사 필터 주소와 현재 서버 결과', async t => {
       const current = await page.evaluate(readScreen);
       assert.deepEqual([current.url, current.scope, current.status, current.rows, current.empty, current.review, current.historyLength],
         [before.url, 'required', 'environment_blocked', [], true, '검토 가능', before.historyLength]);
+      assert.deepEqual([current.sha, current.summary, current.reviewedAt], [before.sha, afterSummary, after.reviewedAt]);
       assert.deepEqual(requests.slice(start), ['POST ' + rerunPath]);
       assert.deepEqual(posts.slice(beforePosts), [{ type: 'application/json', body: { expectedHeadSha: before.sha } }]);
-      evidence.reruns[mode] = { url: current.url, review: current.review, rows: current.rows.length,
-        requests: requests.slice(start), post: posts[beforePosts] };
       const feedback = await page.evaluate(() => document.querySelector('#rerun-feedback').textContent);
+      assert.equal(feedback, '이전 화면 이후 검사 이벤트 1건이 새로 보입니다. 현재 이력 9건입니다.');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'rerun');
+      evidence.reruns[mode] = { url: current.url, review: current.review, rows: current.rows.length,
+        summary: current.summary, reviewedAt: current.reviewedAt, feedback, requests: requests.slice(start), post: posts[beforePosts] };
       await verifyReset(() => page.click(resetButton));
       assert.equal(await page.evaluate(() => document.querySelector('#rerun-feedback').textContent), feedback);
     });
@@ -283,6 +301,7 @@ test('Windows Chrome 검사 필터 주소와 현재 서버 결과', async t => {
     const recovered = await page.evaluate(readScreen);
     assert.deepEqual([recovered.url, recovered.scope, recovered.status], [updated, 'required', 'all']);
     assert.deepEqual(recovered.rows, [['unit-tests', '미실행'], ['checkout-flow', '미실행']]);
+    assert.deepEqual([recovered.summary, recovered.reviewedAt], ['필수 검사 2개 중 0개 통과 · 선택 검사 0개', board.reviewedAt]);
     assert.deepEqual(requests.slice(start), ['POST ' + rerunPath, ...firstGets]);
   });
   await t.test('검사가 원래 0개인 PR과 조회 실패에서는 필터 해제 동작을 제공하지 않음', async () => {
@@ -291,12 +310,37 @@ test('Windows Chrome 검사 필터 주소와 현재 서버 결과', async t => {
     for (const path of ['/?pr=42', expectedLink]) {
       const screen = await openChecks(path);
       assert.deepEqual([screen.rows, screen.empty, screen.resetAction], [[], true, null]);
+      assert.equal(screen.summary, '필수 검사 0개 중 0개 통과 · 선택 검사 0개');
     }
     const start = await visit('/?pr=43&status=failed');
     await page.waitFor(() => document.querySelector('#page-status a')?.textContent === '다시 조회');
     assert.deepEqual(requests.slice(start), [listGet, 'GET /api/prs/43?include=checks']);
     assert.equal(await page.evaluate(() => document.querySelector('#view button')), null);
   });
+  await t.test('선택 검사 통과·실패를 골라도 필수 미실행은 0개 통과로 표시', async () => {
+    const requiredId = 'browser-compat';
+    board = { ...initial, pr: { ...initial.pr, requiredChecks: [requiredId] },
+      checks: initial.checks.map(row => ({ ...row, required: row.checkId === requiredId })) };
+    prs = [board.pr, other];
+    const passed = await openChecks('/?pr=42&scope=optional&status=passed');
+    assert.deepEqual([passed.summary, passed.rows, passed.review],
+      ['필수 검사 1개 중 0개 통과 · 선택 검사 6개', [['unit-tests', '통과']], '검토 보류']);
+    const start = requests.length;
+    await selectByKeyboard(page, '검사 상태', 'failed');
+    const failed = await page.evaluate(readScreen);
+    assert.deepEqual([failed.summary, failed.rows], [passed.summary, [['report-format', '실패']]]);
+    assert.deepEqual(requests.slice(start), []);
+  });
+  await t.test('일곱 상태가 모두 필수인 구형 Board에서 현재 SHA의 통과 한 건만 집계', async () => {
+    const requiredChecks = initial.checks.map(row => row.checkId);
+    board = { ...initial, pr: { ...initial.pr, requiredChecks }, checks: initial.checks.map(row => ({ ...row, required: true })) };
+    assert.ok(board.history.some(event => event.headSha !== board.pr.headSha && event.checkId === 'checkout-flow' && event.status === 'passed'));
+    prs = [board.pr, other];
+    legacy = true;
+    const screen = await openChecks('/?pr=42&scope=required');
+    assert.deepEqual([screen.summary, screen.rows.length, screen.review], ['필수 검사 7개 중 1개 통과 · 선택 검사 0개', 7, '검토 보류']);
+  });
+  legacy = false;
   board = initial;
   prs = [other, initial.pr];
   await t.test('일곱 상태의 유효한 주소에서 해당 행과 범위 선택 복원', async () => {
@@ -304,6 +348,7 @@ test('Windows Chrome 검사 필터 주소와 현재 서버 결과', async t => {
       const scope = row.required ? 'required' : 'optional';
       const screen = await openChecks('/?pr=42&scope=' + scope + '&status=' + row.status);
       assert.deepEqual([screen.scope, screen.status, screen.rows.map(check => check[0])], [scope, row.status, [row.checkId]]);
+      assert.equal(screen.summary, initialSummary);
     }
   });
   for (const [query, scope, status, ids] of [
