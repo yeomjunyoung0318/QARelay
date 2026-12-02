@@ -11,6 +11,7 @@ function readFilterScreen() {
   if (!scope || !status || !table) return null;
   return { url: location.pathname + location.search, pr: document.querySelector('#pr-number').innerText,
     sha: document.querySelector('#head-sha').textContent, review: document.querySelector('#review-state').innerText,
+    checkSummary: document.querySelector('#view-title + p')?.innerText ?? null,
     scope: scope.value, status: status.value, historyLength: history.length,
     rows: [...document.querySelectorAll('#view tbody tr')].map(row => [row.cells[0].firstElementChild.textContent,
       row.cells[1].querySelector('.badge').innerText]), empty: table.hidden,
@@ -98,7 +99,7 @@ export async function inspectFilterReset(stack, page, demo, phase) {
   }
 }
 
-export async function inspectFilterLink(stack, browser, demo, phase, output) {
+export async function inspectFilterLink(stack, browser, demo, phase, output, verifyRequiredCount) {
   const sender = browser.page;
   const origin = stack.origin.frontend;
   await sender.waitFor(() => document.readyState === 'complete');
@@ -158,6 +159,15 @@ export async function inspectFilterLink(stack, browser, demo, phase, output) {
       await page.capture(join(output, 'windows-recipient-refreshed.png'), true);
     }
     const { value: refreshedBoard } = await received('/api/prs/42');
+    if (verifyRequiredCount) {
+      const expected = board => {
+        const required = board.checks.filter(row => row.required);
+        const passed = required.filter(row => row.status === 'passed').length;
+        return `필수 검사 ${required.length}개 중 ${passed}개 통과 · 선택 검사 ${board.checks.length - required.length}개`;
+      };
+      for (const screen of [initial, selected, opened]) assert.equal(screen.checkSummary, expected(firstBoard));
+      assert.equal(reloaded.checkSummary, expected(refreshedBoard));
+    }
     const board = await stack.board();
     const checkout = board.checks.find(row => row.checkId === 'checkout-flow');
     assert.deepEqual([checkout.status, checkout.attempt, checkout.evidenceId, board.reviewState, board.history.length],
@@ -187,7 +197,7 @@ export async function inspectFilterLink(stack, browser, demo, phase, output) {
     assert.deepEqual(browserWrites, []);
     recipientRequests.stop();
     observed = { phase, origin: 'synthetic local', profiles, keyboard, sharedAddress: shared.href,
-      initialRows: initial.rows.length, initialHistoryLength: initial.historyLength,
+      initialRows: initial.rows.length, initialCheckSummary: initial.checkSummary, initialHistoryLength: initial.historyLength,
       selected, opened, reloaded, senderRequests: filterRequests,
       recipientFirstRequests: firstRequests, recipientReloadRequests: reloadRequests, browserWrites,
       recipientBoards: { opened: firstBoard, reloaded: refreshedBoard },

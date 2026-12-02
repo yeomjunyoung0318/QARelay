@@ -15,6 +15,7 @@ const repo = fileURLToPath(new URL('../../', import.meta.url));
 const { values } = parseArgs({ options: {
   target: { type: 'string' }, output: { type: 'string' }, 'switch-view': { type: 'string' },
   'filter-link': { type: 'string' }, 'filter-reset': { type: 'string' },
+  'required-count': { type: 'boolean', default: false },
 } });
 const labels = { passed: '통과', failed: '실패', skipped: '건너뜀', not_run: '미실행',
   environment_blocked: '환경 차단', pending: '진행 중', unknown: '미확인' };
@@ -136,6 +137,7 @@ async function main() {
   if (switchMode) assert.ok(['before', 'after'].includes(switchMode));
   const filterMode = values['filter-link'];
   if (filterMode !== undefined) assert.ok(!switchMode && ['before', 'after'].includes(filterMode));
+  if (values['required-count']) assert.equal(filterMode, 'after', '필수 통과 수는 필터 주소를 공유하는 시나리오에서 확인합니다.');
   const resetMode = values['filter-reset'];
   if (resetMode !== undefined) assert.ok(!switchMode && !filterMode && ['before', 'after'].includes(resetMode));
   const outputBase = join(repo, 'tests/e2e/.qa-relay');
@@ -238,7 +240,8 @@ async function main() {
   try {
     let blockedBy;
     let selectedCases = cases;
-    if (filterMode) selectedCases = [cases[0], ['shared-filter', () => inspectFilterLink(multi, browser, pr42, filterMode, output)]];
+    if (filterMode) selectedCases = [cases[0], ['shared-filter', () =>
+      inspectFilterLink(multi, browser, pr42, filterMode, output, values['required-count'])]];
     if (resetMode) selectedCases = [cases[0], ['reset-filters', () => inspectFilterReset(multi, page, pr42, resetMode)]];
     if (switchMode) selectedCases = [cases[0], ...[
       ['handoff', 1440, 42, 43], ['handoff', 320, 43, 42],
