@@ -485,3 +485,49 @@ PR 42의 데모 요약은 대상 SHA와 시각, 검토 보류 판정, 검사 범
 ```powershell
 node tests/e2e/report-inline-sources.mjs --target 33443d79df94e49b8a9e212917aa898d1367c045 --summary-lines after --output .qa-relay/summary-lines-repeat
 ```
+
+## RE-51 기본 여정에서 Chrome이 받은 검사·보고서 응답
+
+PR 42의 첫 검사와 첫 보고서를 열 때 Chrome이 사용한 응답 두 건이 공통 스키마 검증을 통과했다. 검증을 위해 추가한 제품 GET·POST는 각각 0건이다. 변경 전 제품 `359c52e28bd0517da9d6130b5ca06a4a3acdbefe`의 기본 여정은 직접 HTTP 33건만 검사해 `CheckOverview`와 `HandoffWithChecks`가 각각 0건이었다. [변경 전 집계](evidence/product/browser-contracts-before/result.json) · [변경 전 HTTP](evidence/product/browser-contracts-before/http.jsonl)
+
+검증기 `fb30934cab89fb976e348239dc801d373b1beb0a`에서 두 제품을 각각 한 번 실행했다. 환경은 Win32NT 10.0.26200, PowerShell 7.7.0, Node 26.13.1, Python 3.12.10, Windows Chrome 158.0.8127.107이었다. 각 제품의 Git 커밋에서 서비스와 공통 계약을 꺼내 새 SQLite와 Chrome 프로필을 사용했다.
+
+| 제품 커밋과 실행 | 2026-12-02 KST | 통과 | 실패 | 스킵 | 미실행 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [현재 전체 여정과 녹화](evidence/product/browser-contracts-current/result.json) · `33443d79df94e49b8a9e212917aa898d1367c045` | 16:07:14.767–16:08:35.341 | 38 | 0 | 0 | 0 |
+| [이전 제품 여정](evidence/product/browser-contracts-legacy/result.json) · `2d7609d355df4250ed5c041a60e9d41c12b82331` | 16:08:43.638–16:08:56.139 | 17 | 0 | 2 | 0 |
+
+각 화면에서 첫 Fetch는 `GET /api/prs`였다. 아래 요청은 모두 HTTP 200으로 끝났다. 기존 관찰기가 수신 완료한 요청 ID로 Chrome에 보관된 본문을 읽었다. `http.jsonl`의 `client=chrome` 행에는 그 ID, 경로, 메서드, 상태, 바이트 수, 원문 SHA-256과 검증한 JSON 본문이 있다. `result.json`의 `firstChecks.requests`와 `firstBrowserReport.requests`에서 같은 ID를 찾을 수 있다. [현재 HTTP 원본](evidence/product/browser-contracts-current/http.jsonl) · [이전 HTTP 원본](evidence/product/browser-contracts-legacy/http.jsonl)
+
+| 제품·화면 | 목록 다음에 Chrome이 보낸 GET 순서 | 스키마로 검증한 요청 ID | 응답 형식 | 바이트 |
+| --- | --- | --- | --- | ---: |
+| 현재 검사 | `/api/prs/42?include=checks` | `29408.20` | CheckOverview | 1,594 |
+| 현재 보고서 | `/api/prs/42/handoff?include=checks` | `29408.87` | HandoffWithChecks | 4,119 |
+| 이전 검사 | `/api/prs/42` | `51116.15` | Board | 3,429 |
+| 이전 보고서 | `/api/prs/42` → `/api/prs/42/handoff` | `51116.68` | Handoff | 2,703 |
+
+두 제품에서 처음 표시한 검사와 보고서의 PR은 42, 대상 SHA는 `2222222222222222222222222222222222222222`, 판정은 `on_hold`였다. 현재 검사 응답에는 현재 행 7개와 이력 ID 8개가 있었고, 상세 보고서는 같은 검사 7행과 현재 원본 링크 7개를 담았다. 화면에는 단위 통과, 결제 환경 차단, 보고서 형식 실패, 접근성 건너뜀, 브라우저 호환 미실행, 시각 검사 진행 중, 커버리지 미확인이 보였다. 이전 검사는 전체 이력 8건, 이전 보고서는 일반 보고서 본문을 반환했다. 두 제품 모두 화면에 표시된 생성 시각이 해당 Chrome 응답의 생성 시각과 일치했다. [현재 검사 화면](evidence/product/browser-contracts-current/windows-initial.png) · [현재 보고서](evidence/product/browser-contracts-current/windows-initial-report.png) · [이전 검사 화면](evidence/product/browser-contracts-legacy/windows-initial.png) · [이전 보고서](evidence/product/browser-contracts-legacy/windows-initial-report.png)
+
+| 스키마 집계 | PrList | Board | Handoff | Evidence | SummaryOutput | CheckOverview | HandoffWithChecks | Error | EventReceipt | 합계 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 변경 전 제품 여정 | 1 | 5 | 4 | 22 | 1 | 0 | 0 | 0 | 0 | 33 |
+| 현재 제품 여정 | 1 | 5 | 4 | 22 | 1 | 1 | 1 | 0 | 0 | 35 |
+| 현재 정책 여정 | 0 | 16 | 1 | 1 | 0 | 0 | 0 | 3 | 10 | 31 |
+| 현재 전체 | 1 | 21 | 5 | 23 | 1 | 1 | 1 | 3 | 10 | 66 |
+| 이전 제품 여정 | 1 | 6 | 5 | 22 | 1 | 0 | 0 | 0 | 0 | 35 |
+
+대상 커밋의 계약이 각 응답의 기대 형식을 결정한다. 두 제품에서 실제 Chrome 본문 2건씩을 파일에서 다시 읽어 같은 `Test-LiveContracts.ps1`에 전달하자 모두 종료 0이었다. 현재 본문의 사본에서 각각 `historyEventIds`와 `checks`, 이전 본문에서 각각 `history`와 `scope`를 제거하자 원래 경로와 형식에서 4건 모두 거부됐다. 이 대조 입력은 위 HTTP 집계에서 제외했다. [현재 필수 필드 대조](evidence/product/browser-contracts-current/schema-controls.json) · [이전 필수 필드 대조](evidence/product/browser-contracts-legacy/schema-controls.json)
+
+두 제품 모두 결제 재실행 후 검토 가능으로 바뀌었고, AI 종료 중 원본 7개를 유지한 다음 데모 요약을 복구했다. 현재 전체 여정은 백엔드 재기동과 데모·AI 비활성 스모크를 마쳤고 종료 시 포트 재바인딩을 확인했다. 현재 WebM은 1152×800, 60.4초, 677,547바이트다. 종료 뒤 새 Chrome 프로필에서 보관 파일의 SHA-256을 대조하고 167프레임을 끝까지 재생했다. [녹화 파일](evidence/product/browser-contracts-current/windows-pr42.webm) · [재생 결과와 해시](evidence/product/browser-contracts-current/replay.json)
+
+Git에 추가한 증빙 27개(현재 15, 이전 12)의 blob은 모두 보관 파일과 바이트 단위로 일치했다. 이전 실행의 스킵 2건은 녹화 시작·재생이다. 이전 제품의 정책·스모크, RE-39 전용 여정, 호스팅 CI와 실제 모델은 이번 실행 범위 밖이다. 합성 PR과 루프백의 결정론적 요약 어댑터를 사용했다.
+
+저장소 루트에서 실행한 명령이다. 다시 실행할 때는 보관 경로와 겹치지 않는 새 출력 폴더를 선택하고 후속 명령에 같은 경로를 지정한다.
+
+```powershell
+node tests/e2e/run_product.mjs --suite all --record --target 33443d79df94e49b8a9e212917aa898d1367c045 --output ops/evidence/product/browser-contracts-current
+node tests/e2e/run_product.mjs --suite product --target 2d7609d355df4250ed5c041a60e9d41c12b82331 --output ops/evidence/product/browser-contracts-legacy
+node tests/e2e/browser-response-controls.mjs --target 33443d79df94e49b8a9e212917aa898d1367c045 --trace ops/evidence/product/browser-contracts-current/http.jsonl --output ops/evidence/product/browser-contracts-current/schema-controls.json
+node tests/e2e/browser-response-controls.mjs --target 2d7609d355df4250ed5c041a60e9d41c12b82331 --trace ops/evidence/product/browser-contracts-legacy/http.jsonl --output ops/evidence/product/browser-contracts-legacy/schema-controls.json
+node tests/e2e/replay_recording.mjs ops/evidence/product/browser-contracts-current/windows-pr42.webm
+```

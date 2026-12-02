@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import * as journey from './board-journey.mjs';
 import * as api from './live-api.mjs';
+import { firstBrowserResponses, firstViewContracts } from './browser-response-contracts.mjs';
 import { LocalProduct, command, exportProduct, loadJson, roundMs } from './local-product.mjs';
 import { WindowsBrowser } from './windows-browser.mjs';
 import { LiveRecording } from './live-recording.mjs';
@@ -46,7 +47,8 @@ async function main() {
   async function checkpoint() {
     const counts = { passed: 0, failed: 0, skipped: 0, not_run: 0 };
     for (const step of results) counts[step.status]++;
-    Object.assign(record, { counts, nonpassingReviewCases: ctx.holds, firstRerunTiming: ctx.timing, firstChecks: ctx.firstChecks });
+    Object.assign(record, { counts, nonpassingReviewCases: ctx.holds, firstRerunTiming: ctx.timing,
+      firstChecks: ctx.firstChecks, firstBrowserReport: ctx.firstBrowserReport });
     await writeFile(join(output, 'result.json'), JSON.stringify(record, null, 2) + '\n');
     await writeFile(join(output, 'http.jsonl'), ctx.http.map(row => JSON.stringify(row) + '\n').join(''));
   }
@@ -103,6 +105,7 @@ async function main() {
     ctx.policyStack = new LocalProduct(ctx, 'policy');
     ctx.browser = new WindowsBrowser(ctx.stack);
     if (selected('product')) {
+      ctx.viewContracts = firstViewContracts(await loadJson(join(ctx.source, 'contracts/v1.schema.json')), ctx.demo.pr.number);
       await step('product-services', [], () => ctx.stack.startServices());
       await step('initial-board-http', ['product-services'], api.verifyInitialBoard);
       await step('initial-report-and-originals', ['initial-board-http'], api.verifyInitialReport);
@@ -146,7 +149,10 @@ async function main() {
         '-Trace', join(output, 'http.jsonl'), '-Schema', join(ctx.source, 'contracts/v1.schema.json')], repo);
       const result = JSON.parse(json);
       const expected = new Set(['Board', 'Evidence', 'Handoff']);
-      if (selected('product')) { expected.add('PrList'); expected.add('SummaryOutput'); }
+      if (selected('product')) {
+        expected.add('PrList').add('SummaryOutput');
+        for (const row of firstBrowserResponses(ctx.http, ctx.viewContracts)) expected.add(row.shape);
+      }
       if (selected('policy')) { expected.add('Error'); expected.add('EventReceipt'); }
       assert.deepEqual(Object.keys(result.shapes).sort(), [...expected].sort());
       assert.equal(result.checked, ctx.http.length);

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { observeBrowserRequests } from './board-transfer-observer.mjs';
+import { chromeResponse, firstViewContracts } from './browser-response-contracts.mjs';
 import { loadJson, roundMs } from './local-product.mjs';
 import { submitDemoRerun } from './rerun-control.mjs';
 
@@ -15,10 +16,13 @@ const readRows = () => Object.fromEntries([...document.querySelectorAll('tbody t
   [row.cells[0].firstElementChild.textContent, row.cells[1].querySelector('.badge')?.innerText]));
 const hold = (ctx, ms) => ctx.clip?.active ? pause(ms) : Promise.resolve();
 const picture = (ctx, name, full = false) => ctx.browser.page.capture(join(ctx.output, 'windows-' + name + '.png'), full);
+const requestDetails = items => items.map(({ id, info }) => ({ requestId: id, ...info }));
 
 export async function initialScreen(ctx, observer) {
   const page = ctx.browser.page;
   const network = observer ?? await observeBrowserRequests(page, ctx.stack.origin.frontend, false);
+  ctx.browserRequests = network;
+  ctx.viewContracts ??= firstViewContracts(await loadJson(join(ctx.source, 'contracts/v1.schema.json')), ctx.baseline.pr.number);
   const start = network.items.length;
   await page.send('Page.navigate', { url: ctx.stack.origin.frontend + '/' });
   await page.waitFor(() => document.querySelectorAll('tbody tr').length === 7);
@@ -27,19 +31,16 @@ export async function initialScreen(ctx, observer) {
   assert.equal(await page.evaluate(() => document.querySelector('#review-state').innerText), '검토 보류');
   assert.equal(await page.evaluate(() => document.querySelector('#head-sha').textContent), ctx.baseline.pr.headSha);
   assert.match(await page.evaluate(() => document.title), /PR #42/);
-  // 기대 경로와 응답 형식은 대상 커밋의 계약에서 정한다. 잘못된 새 응답을 예전 서버로 해석하지 않는다.
-  const schema = await loadJson(join(ctx.source, 'contracts/v1.schema.json'));
-  const compact = Object.hasOwn(schema.$defs, 'CheckOverview');
-  const path = '/api/prs/42' + (compact ? '?include=checks' : '');
+  const contract = ctx.viewContracts.checks;
   const items = network.items.slice(start);
-  assert.deepEqual(items.map(({ info }) => [info.method, info.path]), [['GET', '/api/prs'], ['GET', path]]);
+  assert.deepEqual(items.map(({ info }) => [info.method, info.path]), [['GET', '/api/prs'], ['GET', contract.path]]);
   const [selection, checks] = await Promise.all(items.map(item => network.body(item)));
+  ctx.http?.push(chromeResponse(contract, items[1], checks));
+  ctx.firstChecks = { shape: contract.shape, requestId: items[1].id, requests: requestDetails(items), response: checks.value };
   assert.deepEqual(selection.value.prs.find(pr => pr.number === 42), ctx.baseline.pr);
   const { history, ...current } = ctx.baseline;
-  const expected = compact ? { ...current, historyEventIds: history.map(event => event.eventId) } : ctx.baseline;
+  const expected = contract.shape === 'CheckOverview' ? { ...current, historyEventIds: history.map(event => event.eventId) } : ctx.baseline;
   assert.deepEqual(checks.value, expected);
-  ctx.firstChecks = { shape: compact ? 'CheckOverview' : 'Board', requests: items.map(({ info }) => info),
-    response: checks.value };
   await picture(ctx, 'initial');
   return rows;
 }
@@ -125,12 +126,34 @@ async function checkReportScreen(ctx, label, api) {
   assert.deepEqual(observed.values['검사 범위'].split(', ').sort(), [...api.scope].sort());
   assert.deepEqual(observed.values['미확인 검사'].split(', ').sort(), [...api.unverified].sort());
   assert.deepEqual(observed.links, api.evidence.map(e => e.sourceUrl).sort());
-  return { label, scope: api.scope.length, unverified: api.unverified.length, originals: observed.links.length };
+  return { label, scope: api.scope.length, unverified: api.unverified.length, originals: observed.links.length,
+    generatedAt: observed.values['생성 시각'] };
 }
 
 export async function initialReport(ctx) {
+  const network = ctx.browserRequests;
+  const start = network.items.length;
   await ctx.browser.page.click('#handoff-nav');
   const observed = await checkReportScreen(ctx, '데모 요약', ctx.initialReport);
+  const contract = ctx.viewContracts.report;
+  const items = network.items.slice(start);
+  const requests = [['GET', '/api/prs']];
+  // 초기 프론트는 보고서로 이동할 때도 선택한 PR의 전체 보드를 먼저 읽었다.
+  if (ctx.viewContracts.checks.shape === 'Board' && items.length === 3) {
+    requests.push(['GET', ctx.viewContracts.checks.path]);
+  }
+  requests.push(['GET', contract.path]);
+  assert.deepEqual(items.map(({ info }) => [info.method, info.path]), requests);
+  const item = items.at(-1);
+  const received = await network.body(item);
+  ctx.http.push(chromeResponse(contract, item, received));
+  ctx.firstBrowserReport = { shape: contract.shape, requestId: item.id, requests: requestDetails(items) };
+  const detailed = contract.shape === 'HandoffWithChecks';
+  const report = detailed ? received.value.report : received.value;
+  if (detailed) assert.deepEqual(received.value.checks, ctx.baseline.checks);
+  assert.equal(observed.generatedAt, report.generatedAt.replace('T', ' ').replace(/Z$/, ' UTC'));
+  // 직접 조회한 보고서와 Chrome 보고서는 생성 시각만 각각의 요청에서 결정한다.
+  assert.deepEqual(report, { ...ctx.initialReport, generatedAt: report.generatedAt });
   await picture(ctx, 'initial-report');
   await hold(ctx, 4500);
   return observed;

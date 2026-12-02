@@ -1,0 +1,881 @@
+{
+  "startedAt": "2026-12-02T07:07:14.767Z",
+  "environment": {
+    "platform": "Win32NT",
+    "windows": "10.0.26200",
+    "node": "v26.13.1",
+    "python": "Python 3.12.10",
+    "powershell": "7.7.0"
+  },
+  "suite": "all",
+  "recordingRequested": true,
+  "cases": [
+    {
+      "id": "product-services",
+      "observed": {
+        "ports": {
+          "frontend": 63215,
+          "backend": 63216,
+          "ai": 63217
+        },
+        "pids": {
+          "ai": 36124,
+          "backend": 47372,
+          "frontend": 50056
+        }
+      },
+      "status": "passed",
+      "ms": 1259.8
+    },
+    {
+      "id": "initial-board-http",
+      "observed": {
+        "pr": 42,
+        "headSha": "2222222222222222222222222222222222222222",
+        "review": "on_hold",
+        "checks": 7,
+        "states": [
+          "environment_blocked",
+          "failed",
+          "not_run",
+          "passed",
+          "pending",
+          "skipped",
+          "unknown"
+        ],
+        "history": 8
+      },
+      "status": "passed",
+      "ms": 60.3
+    },
+    {
+      "id": "initial-report-and-originals",
+      "observed": {
+        "scope": [
+          "unit-tests",
+          "checkout-flow",
+          "report-format",
+          "accessibility",
+          "browser-compat",
+          "visual",
+          "coverage"
+        ],
+        "unverified": [
+          "checkout-flow",
+          "accessibility",
+          "browser-compat",
+          "visual",
+          "coverage"
+        ],
+        "validOriginals": 7,
+        "previousOriginal": "ev-previous-checkout",
+        "citedIds": [
+          "ev-unit",
+          "ev-checkout-blocked",
+          "ev-report",
+          "ev-keyboard",
+          "ev-browser",
+          "ev-visual",
+          "ev-coverage"
+        ]
+      },
+      "status": "passed",
+      "ms": 171.3
+    },
+    {
+      "id": "windows-browser",
+      "observed": {
+        "browser": "Chrome/158.0.8127.107",
+        "platform": "Win32",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "viewport": [
+          1440,
+          1000
+        ]
+      },
+      "status": "passed",
+      "ms": 780
+    },
+    {
+      "id": "ui-initial",
+      "observed": {
+        "unit-tests": "통과",
+        "checkout-flow": "환경 차단",
+        "report-format": "실패",
+        "accessibility": "건너뜀",
+        "browser-compat": "미실행",
+        "visual": "진행 중",
+        "coverage": "미확인"
+      },
+      "status": "passed",
+      "ms": 1141.5
+    },
+    {
+      "id": "record-start",
+      "status": "passed",
+      "ms": 210.7
+    },
+    {
+      "id": "ui-keyboard-source",
+      "observed": {
+        "tabsFromMain": 8,
+        "source": "/api/evidence/ev-checkout-blocked",
+        "closeFocused": true,
+        "restoredFocus": true,
+        "executed": false
+      },
+      "status": "passed",
+      "ms": 11055.7
+    },
+    {
+      "id": "ui-narrow-320",
+      "observed": {
+        "viewport": 320,
+        "client": 305,
+        "document": 305,
+        "rows": 7,
+        "prSelectorVisible": true
+      },
+      "status": "passed",
+      "ms": 4333.4
+    },
+    {
+      "id": "ui-initial-history",
+      "observed": {
+        "currentSha": "2222222222222222222222222222222222222222",
+        "previousSha": "1111111111111111111111111111111111111111",
+        "history": 8
+      },
+      "status": "passed",
+      "ms": 4297.4
+    },
+    {
+      "id": "ui-initial-report",
+      "observed": {
+        "label": "데모 요약",
+        "scope": 7,
+        "unverified": 5,
+        "originals": 7,
+        "generatedAt": "2026-12-02 07:07:39.496466 UTC"
+      },
+      "status": "passed",
+      "ms": 4814.4
+    },
+    {
+      "id": "ui-first-rerun",
+      "observed": {
+        "n": 1,
+        "clickUtc": "2026-12-02T07:07:44.330Z",
+        "reviewFrameUtc": "2026-12-02T07:07:44.392Z",
+        "clickToReviewMs": 61.8,
+        "reportFrameUtc": "2026-12-02T07:07:44.624Z",
+        "clickToReportMs": 294.2,
+        "reportLinkToReportMs": 221.9
+      },
+      "status": "passed",
+      "ms": 5165.1
+    },
+    {
+      "id": "ui-rerun-twice",
+      "observed": {
+        "rerunClicks": 2,
+        "eventsAfterFirst": 9,
+        "eventsAfterSecond": 9,
+        "optionalFailure": "report-format"
+      },
+      "status": "passed",
+      "ms": 9667
+    },
+    {
+      "id": "ai-stop-originals",
+      "observed": {
+        "aiListening": false,
+        "review": "reviewable",
+        "verifiedIdenticalOriginals": 7,
+        "history": 9
+      },
+      "status": "passed",
+      "ms": 837.2
+    },
+    {
+      "id": "ui-summary-unavailable",
+      "observed": {
+        "label": "요약 미제공",
+        "scope": 7,
+        "unverified": 4,
+        "originals": 7,
+        "generatedAt": "2026-12-02 07:08:00.221370 UTC"
+      },
+      "status": "passed",
+      "ms": 5605.8
+    },
+    {
+      "id": "ai-restart",
+      "observed": {
+        "newAiPid": 55248,
+        "mode": "demo",
+        "originals": 7,
+        "review": "reviewable"
+      },
+      "status": "passed",
+      "ms": 431.5
+    },
+    {
+      "id": "ui-summary-restored",
+      "observed": {
+        "label": "데모 요약",
+        "scope": 7,
+        "unverified": 4,
+        "originals": 7,
+        "generatedAt": "2026-12-02 07:08:05.996517 UTC"
+      },
+      "status": "passed",
+      "ms": 173.3
+    },
+    {
+      "id": "record-playback",
+      "observed": {
+        "file": "windows-pr42.webm",
+        "encodedFrames": 167,
+        "screenUpdates": 76,
+        "width": 1152,
+        "height": 800,
+        "seconds": 60.4,
+        "decodedFrames": 167,
+        "codec": "VP8",
+        "audio": false
+      },
+      "status": "passed",
+      "ms": 18395.3
+    },
+    {
+      "id": "product-shutdown",
+      "observed": {
+        "releasedPorts": {
+          "frontend": 63215,
+          "backend": 63216,
+          "ai": 63217
+        }
+      },
+      "status": "passed",
+      "ms": 1421.6
+    },
+    {
+      "id": "policy-services",
+      "observed": {
+        "ports": {
+          "frontend": 53586,
+          "backend": 53587,
+          "ai": 53588
+        },
+        "pids": {
+          "ai": 50028,
+          "backend": 10988,
+          "frontend": 39912
+        }
+      },
+      "status": "passed",
+      "ms": 1116.7
+    },
+    {
+      "id": "previous-sha-only",
+      "observed": {
+        "id": "previous-sha-only",
+        "review": "on_hold",
+        "status": "not_run",
+        "reason": "missing_event",
+        "attempt": null,
+        "evidenceId": null,
+        "history": 7
+      },
+      "status": "passed",
+      "ms": 39.1
+    },
+    {
+      "id": "policy-rerun",
+      "observed": {
+        "review": "reviewable",
+        "history": 8
+      },
+      "status": "passed",
+      "ms": 18.6
+    },
+    {
+      "id": "missing-original",
+      "observed": {
+        "id": "missing-original",
+        "review": "on_hold",
+        "status": "unknown",
+        "reason": "evidence_missing",
+        "attempt": 2,
+        "evidenceId": null,
+        "history": 8
+      },
+      "status": "passed",
+      "ms": 69.6
+    },
+    {
+      "id": "original-restored",
+      "observed": {
+        "restoredId": "ev-checkout-pass",
+        "history": 8,
+        "review": "reviewable"
+      },
+      "status": "passed",
+      "ms": 27.2
+    },
+    {
+      "id": "required-skipped",
+      "observed": {
+        "id": "required-skipped",
+        "review": "on_hold",
+        "status": "skipped",
+        "reason": "observed",
+        "attempt": 4,
+        "evidenceId": "ev-required-skipped",
+        "history": 9
+      },
+      "status": "passed",
+      "ms": 40.5
+    },
+    {
+      "id": "ui-required-skipped",
+      "observed": {
+        "check": "checkout-flow",
+        "attempt": 4,
+        "status": "건너뜀",
+        "review": "검토 보류"
+      },
+      "status": "passed",
+      "ms": 1635
+    },
+    {
+      "id": "late-lower-attempt",
+      "observed": {
+        "id": "late-lower-attempt",
+        "review": "on_hold",
+        "status": "skipped",
+        "reason": "observed",
+        "attempt": 4,
+        "evidenceId": "ev-required-skipped",
+        "history": 10
+      },
+      "status": "passed",
+      "ms": 36.6
+    },
+    {
+      "id": "late-lower-sequence",
+      "observed": {
+        "id": "late-lower-sequence",
+        "review": "on_hold",
+        "status": "skipped",
+        "reason": "observed",
+        "attempt": 4,
+        "evidenceId": "ev-required-skipped",
+        "history": 11
+      },
+      "status": "passed",
+      "ms": 36
+    },
+    {
+      "id": "late-previous-sha",
+      "observed": {
+        "id": "late-previous-sha",
+        "review": "on_hold",
+        "status": "skipped",
+        "reason": "observed",
+        "attempt": 4,
+        "evidenceId": "ev-required-skipped",
+        "history": 12
+      },
+      "status": "passed",
+      "ms": 36.2
+    },
+    {
+      "id": "required-not-run",
+      "observed": {
+        "id": "required-not-run",
+        "review": "on_hold",
+        "status": "not_run",
+        "reason": "observed",
+        "attempt": 5,
+        "evidenceId": "ev-required-not-run",
+        "history": 13
+      },
+      "status": "passed",
+      "ms": 36.5
+    },
+    {
+      "id": "pass-without-execution",
+      "observed": {
+        "id": "pass-without-execution",
+        "review": "on_hold",
+        "status": "unknown",
+        "reason": "not_executed",
+        "attempt": 6,
+        "evidenceId": "ev-pass-without-execution",
+        "history": 14
+      },
+      "status": "passed",
+      "ms": 47.2
+    },
+    {
+      "id": "workflow-success-only",
+      "observed": {
+        "id": "workflow-success-only",
+        "review": "on_hold",
+        "status": "unknown",
+        "reason": "not_check_result",
+        "attempt": 7,
+        "evidenceId": null,
+        "history": 15
+      },
+      "status": "passed",
+      "ms": 39
+    },
+    {
+      "id": "new-individual-pass",
+      "observed": {
+        "review": "reviewable",
+        "acceptedId": "event-verified-pass"
+      },
+      "status": "passed",
+      "ms": 42.9
+    },
+    {
+      "id": "redelivery-twice",
+      "observed": {
+        "deliveries": 3,
+        "accepted": 1,
+        "duplicates": 2,
+        "extraHistoryEntries": 0,
+        "conflictStatus": 409
+      },
+      "status": "passed",
+      "ms": 81.5
+    },
+    {
+      "id": "backend-restart",
+      "observed": {
+        "proxyWhileStopped": 502,
+        "newBackendPid": 34948,
+        "restoredEvents": 16
+      },
+      "status": "passed",
+      "ms": 965.1
+    },
+    {
+      "id": "policy-shutdown",
+      "observed": {
+        "releasedPorts": {
+          "frontend": 53586,
+          "backend": 53587,
+          "ai": 53588
+        }
+      },
+      "status": "passed",
+      "ms": 1774.7
+    },
+    {
+      "id": "smoke-demo",
+      "observed": {
+        "args": [
+          "ops/run_demo.py",
+          "--smoke"
+        ],
+        "code": 0,
+        "boardLine": "http://127.0.0.1:62443/  PR 42 · on_hold · 데모 요약",
+        "closedPorts": {
+          "frontend": 62443,
+          "backend": 62444,
+          "ai": 62445
+        }
+      },
+      "status": "passed",
+      "ms": 1171.5
+    },
+    {
+      "id": "smoke-without-ai",
+      "observed": {
+        "args": [
+          "ops/run_demo.py",
+          "--smoke",
+          "--without-ai"
+        ],
+        "code": 0,
+        "boardLine": "http://127.0.0.1:62462/  PR 42 · on_hold · 요약 미제공",
+        "closedPorts": {
+          "frontend": 62462,
+          "backend": 62463,
+          "ai": 62464
+        }
+      },
+      "status": "passed",
+      "ms": 1086.5
+    },
+    {
+      "id": "actual-response-schemas",
+      "observed": {
+        "checked": 66,
+        "shapes": {
+          "PrList": 1,
+          "Board": 21,
+          "Handoff": 5,
+          "Evidence": 23,
+          "SummaryOutput": 1,
+          "CheckOverview": 1,
+          "HandoffWithChecks": 1,
+          "Error": 3,
+          "EventReceipt": 10
+        },
+        "failures": []
+      },
+      "status": "passed",
+      "ms": 965.6
+    }
+  ],
+  "targetCommit": "33443d79df94e49b8a9e212917aa898d1367c045",
+  "prHeadSha": "2222222222222222222222222222222222222222",
+  "counts": {
+    "passed": 38,
+    "failed": 0,
+    "skipped": 0,
+    "not_run": 0
+  },
+  "nonpassingReviewCases": [
+    {
+      "id": "previous-sha-only",
+      "review": "on_hold",
+      "status": "not_run",
+      "reason": "missing_event",
+      "attempt": null,
+      "evidenceId": null,
+      "history": 7
+    },
+    {
+      "id": "missing-original",
+      "review": "on_hold",
+      "status": "unknown",
+      "reason": "evidence_missing",
+      "attempt": 2,
+      "evidenceId": null,
+      "history": 8
+    },
+    {
+      "id": "required-skipped",
+      "review": "on_hold",
+      "status": "skipped",
+      "reason": "observed",
+      "attempt": 4,
+      "evidenceId": "ev-required-skipped",
+      "history": 9
+    },
+    {
+      "id": "late-lower-attempt",
+      "review": "on_hold",
+      "status": "skipped",
+      "reason": "observed",
+      "attempt": 4,
+      "evidenceId": "ev-required-skipped",
+      "history": 10
+    },
+    {
+      "id": "late-lower-sequence",
+      "review": "on_hold",
+      "status": "skipped",
+      "reason": "observed",
+      "attempt": 4,
+      "evidenceId": "ev-required-skipped",
+      "history": 11
+    },
+    {
+      "id": "late-previous-sha",
+      "review": "on_hold",
+      "status": "skipped",
+      "reason": "observed",
+      "attempt": 4,
+      "evidenceId": "ev-required-skipped",
+      "history": 12
+    },
+    {
+      "id": "required-not-run",
+      "review": "on_hold",
+      "status": "not_run",
+      "reason": "observed",
+      "attempt": 5,
+      "evidenceId": "ev-required-not-run",
+      "history": 13
+    },
+    {
+      "id": "pass-without-execution",
+      "review": "on_hold",
+      "status": "unknown",
+      "reason": "not_executed",
+      "attempt": 6,
+      "evidenceId": "ev-pass-without-execution",
+      "history": 14
+    },
+    {
+      "id": "workflow-success-only",
+      "review": "on_hold",
+      "status": "unknown",
+      "reason": "not_check_result",
+      "attempt": 7,
+      "evidenceId": null,
+      "history": 15
+    }
+  ],
+  "firstRerunTiming": {
+    "n": 1,
+    "clickUtc": "2026-12-02T07:07:44.330Z",
+    "reviewFrameUtc": "2026-12-02T07:07:44.392Z",
+    "clickToReviewMs": 61.8,
+    "reportFrameUtc": "2026-12-02T07:07:44.624Z",
+    "clickToReportMs": 294.2,
+    "reportLinkToReportMs": 221.9
+  },
+  "firstChecks": {
+    "shape": "CheckOverview",
+    "requestId": "29408.20",
+    "requests": [
+      {
+        "requestId": "29408.19",
+        "method": "GET",
+        "path": "/api/prs",
+        "requestMs": 250.9,
+        "bytesReceived": 229,
+        "chunks": 1,
+        "status": 200,
+        "headersMs": 347.1,
+        "lastChunkMs": 347.5,
+        "terminal": "loadingFinished",
+        "terminalMs": 348.6,
+        "error": null,
+        "sha256": "ecb69b080ea9bac0e6472b84d35e29286d29544f3d0b78b0e449ebcc9d31c51d"
+      },
+      {
+        "requestId": "29408.20",
+        "method": "GET",
+        "path": "/api/prs/42?include=checks",
+        "requestMs": 369.3,
+        "bytesReceived": 1594,
+        "chunks": 1,
+        "status": 200,
+        "headersMs": 409,
+        "lastChunkMs": 410.7,
+        "terminal": "loadingFinished",
+        "terminalMs": 413.1,
+        "error": null,
+        "sha256": "1a01acc8573e01dcd889a6d12ea9baf7bab4a58a008dd8e2667e5125d570f95f"
+      }
+    ],
+    "response": {
+      "schemaVersion": 1,
+      "pr": {
+        "number": 42,
+        "title": "결제 완료 화면의 영수증 링크",
+        "headSha": "2222222222222222222222222222222222222222",
+        "requiredChecks": [
+          "unit-tests",
+          "checkout-flow"
+        ]
+      },
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "reviewState": "on_hold",
+      "checks": [
+        {
+          "checkId": "unit-tests",
+          "required": true,
+          "status": "passed",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-unit",
+          "sourceUrl": "/api/evidence/ev-unit"
+        },
+        {
+          "checkId": "checkout-flow",
+          "required": true,
+          "status": "environment_blocked",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-checkout-blocked",
+          "sourceUrl": "/api/evidence/ev-checkout-blocked"
+        },
+        {
+          "checkId": "report-format",
+          "required": false,
+          "status": "failed",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-report",
+          "sourceUrl": "/api/evidence/ev-report"
+        },
+        {
+          "checkId": "accessibility",
+          "required": false,
+          "status": "skipped",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-keyboard",
+          "sourceUrl": "/api/evidence/ev-keyboard"
+        },
+        {
+          "checkId": "browser-compat",
+          "required": false,
+          "status": "not_run",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-browser",
+          "sourceUrl": "/api/evidence/ev-browser"
+        },
+        {
+          "checkId": "visual",
+          "required": false,
+          "status": "pending",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-visual",
+          "sourceUrl": "/api/evidence/ev-visual"
+        },
+        {
+          "checkId": "coverage",
+          "required": false,
+          "status": "unknown",
+          "reason": "observed",
+          "attempt": 1,
+          "evidenceId": "ev-coverage",
+          "sourceUrl": "/api/evidence/ev-coverage"
+        }
+      ],
+      "historyEventIds": [
+        "event-previous-checkout",
+        "event-unit",
+        "event-checkout-blocked",
+        "event-report",
+        "event-keyboard",
+        "event-browser",
+        "event-visual",
+        "event-coverage"
+      ]
+    }
+  },
+  "firstBrowserReport": {
+    "shape": "HandoffWithChecks",
+    "requestId": "29408.87",
+    "requests": [
+      {
+        "requestId": "29408.86",
+        "method": "GET",
+        "path": "/api/prs",
+        "requestMs": 21153.3,
+        "bytesReceived": 229,
+        "chunks": 1,
+        "status": 200,
+        "headersMs": 21174.9,
+        "lastChunkMs": 21175,
+        "terminal": "loadingFinished",
+        "terminalMs": 21175.1,
+        "error": null
+      },
+      {
+        "requestId": "29408.87",
+        "method": "GET",
+        "path": "/api/prs/42/handoff?include=checks",
+        "requestMs": 21177,
+        "bytesReceived": 4119,
+        "chunks": 1,
+        "status": 200,
+        "headersMs": 21218.9,
+        "lastChunkMs": 21219,
+        "terminal": "loadingFinished",
+        "terminalMs": 21221.5,
+        "error": null,
+        "sha256": "cac1d2c62e4b9fb225743dd8428b8c71b8dad5391521bfe3edb553560d7937e2"
+      }
+    ]
+  },
+  "finishedAt": "2026-12-02T07:08:35.341Z",
+  "interrupted": false,
+  "artifacts": [
+    {
+      "file": "http.jsonl",
+      "bytes": 121922,
+      "sha256": "1299d08395c6921b14d5d5cfa0d5ff1d4c28602aabb8c72002287db5369aa448"
+    },
+    {
+      "file": "windows-ai-stopped.png",
+      "bytes": 61233,
+      "sha256": "9083626771ce54f48efb415e7111c655897ef980f3b2fdfed66a4fafe8406710",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "file": "windows-initial-history.png",
+      "bytes": 54538,
+      "sha256": "91c555bee0e37a6ce0e983204da779930e5fc40baf0eb0b20d298b7a0d89e480",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "file": "windows-initial-report.png",
+      "bytes": 105572,
+      "sha256": "0b2fc5219a31a1d243ffd1d2626ab995baccd3b5658313d4fa147678a03b7456",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "file": "windows-initial.png",
+      "bytes": 53644,
+      "sha256": "cb7b07472e62617a39e469f27bb9fb3e4c00081a6e53e43a93fcdef98c4d2f97",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "file": "windows-keyboard-source.png",
+      "bytes": 75360,
+      "sha256": "5f2593c09e909c31ce4f4f70e64b30e10de91e80be4e73e64582ec7f34d9ab7b",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "file": "windows-narrow.png",
+      "bytes": 46680,
+      "sha256": "72f7eb3d0fb58121826a1277d04813d240a032035182d19d47444e7457bdbd05",
+      "width": 320,
+      "height": 1664
+    },
+    {
+      "file": "windows-pr42.webm",
+      "bytes": 677547,
+      "sha256": "dc42c420a44bc08934db4bb4593af5b7405c36058e483f7243badd7665287c52"
+    },
+    {
+      "file": "windows-required-skip.png",
+      "bytes": 53516,
+      "sha256": "95de95bb1154eb262b63bfc873b4657a685ffe26f79144a0443534d8c109907f",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "file": "windows-rerun-history.png",
+      "bytes": 58104,
+      "sha256": "ca88edd8c343a84fcc0f48c1d1cb7dba07b894e6e8805b5c604b49b8477a68df",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "file": "windows-rerun-report.png",
+      "bytes": 99834,
+      "sha256": "90a7a48f097148b0768d277fd2a57dd8312c87f918e99f2c513cdc13f280b3c6",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "file": "windows-reviewable.png",
+      "bytes": 53431,
+      "sha256": "1936c6fb2861688db69f15f67298ee0f8a4271fe19247924321882c825e65071",
+      "width": 1440,
+      "height": 1000
+    }
+  ]
+}

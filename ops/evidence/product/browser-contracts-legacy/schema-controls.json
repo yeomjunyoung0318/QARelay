@@ -1,0 +1,39 @@
+{
+  "targetCommit": "2d7609d355df4250ed5c041a60e9d41c12b82331",
+  "source": "chrome-http-trace",
+  "pairs": [
+    {
+      "shape": "Board",
+      "path": "/api/prs/42",
+      "requestId": "51116.15",
+      "removedRequired": "history"
+    },
+    {
+      "shape": "Handoff",
+      "path": "/api/prs/42/handoff",
+      "requestId": "51116.68",
+      "removedRequired": "scope"
+    }
+  ],
+  "valid": {
+    "exitCode": 0,
+    "checked": 2,
+    "shapes": {
+      "Board": 1,
+      "Handoff": 1
+    },
+    "failures": []
+  },
+  "missingRequired": {
+    "exitCode": 1,
+    "checked": 2,
+    "shapes": {
+      "Board": 1,
+      "Handoff": 1
+    },
+    "failures": [
+      "1 GET /api/prs/42 Board",
+      "2 GET /api/prs/42/handoff Handoff"
+    ]
+  }
+}
