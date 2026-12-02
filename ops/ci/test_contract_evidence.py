@@ -54,6 +54,22 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(classify_result(summary | {"failed": 0}, 1)[0], "unknown")
         self.assertEqual(classify_result(summary | {"skipped": 3}, 17)[:2], ("failed", True))
 
+    def test_partial_skip_guidance_requires_consistent_counts_and_exit(self):
+        counts = dict(passed=7, failed=0, skipped=3)
+        summary = dict(checkId="contracts", status="passed", **counts,
+                       skippedChecks=["synthetic-case"], skipReason="synthetic-reason")
+        state, ran, message, observed = classify_result(summary, 0)
+        self.assertEqual((state, ran, observed), ("unknown", None, counts))
+        for detail in ("통과 7개", "실패 0개", "스킵 3개", "건너뛴 검사", "같은 커밋", "다시 실행"):
+            self.assertIn(detail, message)
+        self.assertNotIn("synthetic-", message)
+        for changes, code in [({}, 1), ({"failed": 1}, 0), ({"passed": 0}, 0), ({"status": "skipped"}, 0),
+                              ({"status": "failed"}, 1), ({"passed": True}, 0), ({"checkId": "other"}, 0)]:
+            with self.subTest(changes=changes, code=code):
+                state, ran, message, _ = classify_result(summary | changes, code)
+                self.assertEqual((state, ran), ("unknown", None))
+                self.assertNotIn("건너뛴 검사", message)
+
     def test_all_skipped_requires_consistent_status_counts_and_exit(self):
         counts = dict(passed=0, failed=0, skipped=1)
         summary = dict(checkId="contracts", status="skipped", **counts)
@@ -213,6 +229,35 @@ exit 0
                              (57, "skipped", "skipped"))
             self.assertIs(bundle.source["executed"], False)
             self.assertIn("3개를 모두 건너뛰", bundle.source["message"])
+
+    @unittest.skipUnless(shutil.which("pwsh"), "PowerShell runtime unavailable")
+    def test_cli_publishes_partial_skip_counts_and_resume_step(self):
+        with collector_checkout() as (fixture, git, run_collector):
+            entry = fixture / CONTRACT_ENTRY
+            entry.parent.mkdir()
+            entry.write_text("""param([switch]$AsJson)
+if (-not $AsJson) { exit 2 }
+Add-Content -LiteralPath $env:QA_PARTIAL_LEDGER -Value entered
+'{"checkId":"contracts","status":"passed","passed":2,"failed":0,"skipped":1}'
+exit 0
+""", encoding="utf-8", newline="\n")
+            git("add", "--", CONTRACT_ENTRY)
+            git("commit", "-qm", "Synthetic partial contract summary")
+            sha = git("rev-parse", "HEAD").decode().strip()
+            ledger = fixture / "entries.txt"
+            result = run_collector(57, fixture / "bundles", QA_PARTIAL_LEDGER=str(ledger))
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertEqual(ledger.read_text(encoding="utf-8-sig").splitlines(), ["entered"])
+            record = json.loads(result.stdout)
+            self.assertEqual((record["status"], record["counts"]), ("unknown", dict(passed=2, failed=0, skipped=1)))
+            folder = Path(record["artifact"])
+            self.assertEqual(json.loads((folder / "run.json").read_bytes())["counts"], record["counts"])
+            bundle = load_bundle(folder)
+            self.assertEqual((bundle.event["prNumber"], bundle.event["headSha"], bundle.event["status"]),
+                             (57, sha, "unknown"))
+            self.assertIsNone(bundle.source["executed"])
+            for detail in ("통과 2개", "실패 0개", "스킵 1개", "건너뛴 검사", "같은 커밋", "다시 실행"):
+                self.assertIn(detail, bundle.source["message"])
 
     def test_git_read_failure_does_not_publish_a_missing_check(self):
         with tempfile.TemporaryDirectory() as directory:

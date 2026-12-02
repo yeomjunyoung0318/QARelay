@@ -262,9 +262,13 @@ def classify_result(result, exit_code, checkout=None):
     summary = {k: result[k] for k in counts}
     if result.get("status") == "failed" and result["failed"] > 0 and exit_code != 0:
         return "failed", True, failure_message(result, checkout), summary
-    if result.get("status") == "passed" and exit_code == 0 and result["passed"] > 0:
-        if result["failed"] == result["skipped"] == 0:
+    if (result.get("status") == "passed" and exit_code == 0
+            and result["passed"] > 0 and result["failed"] == 0):
+        if result["skipped"] == 0:
             return "passed", True, f"개별 계약 검사 {result['passed']}개를 실행해 통과했다.", summary
+        message = (f"개별 계약 검사 집계는 통과 {result['passed']}개, 실패 0개, 스킵 {result['skipped']}개다. "
+                   "건너뛴 검사를 포함해 같은 커밋에서 수집기를 다시 실행한다.")
+        return "unknown", None, message, summary
     if (result.get("status") == "skipped" and exit_code == 0
             and result["passed"] == result["failed"] == 0 and result["skipped"] > 0):
         return "skipped", False, f"개별 계약 검사 {result['skipped']}개를 모두 건너뛰어 실행한 검사가 없다.", summary
