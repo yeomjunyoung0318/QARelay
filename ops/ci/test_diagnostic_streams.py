@@ -93,8 +93,8 @@ $PSCmdlet.WriteError([System.Management.Automation.ErrorRecord]::new([Exception]
 
     def test_explicit_nonzero_exit_survives_diagnostics(self):
         self.prepare(f"'{FAILED}'\nWrite-Host '{NOTE}'\nexit 17")
-        exit_code, output, start_error = run_suite_summary(SHELL, self.checkout)
-        self.assertEqual((exit_code, json.loads(output), start_error), (17, json.loads(FAILED), None))
+        exit_code, output = run_suite_summary(SHELL, self.checkout)
+        self.assertEqual((exit_code, json.loads(output)), (17, json.loads(FAILED)))
         self.assertEqual(self.ledger.read_text(encoding="utf-8").splitlines(), ["entered"])
 
 

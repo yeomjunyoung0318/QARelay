@@ -59,14 +59,14 @@ class ModuleRequirementTests(unittest.TestCase):
         self.entry.write_text(f"#requires -Modules {requires}\nparam([switch]$AsJson)\n{ENTER}\n{body}\n",
                               encoding="utf-8")
         calls = []
-        run_file = collector.run_suite_summary
+        run_file = collector.run_contract_file
 
         def capture(*args):
             result = run_file(*args)
             calls.append(result)
             return result
 
-        with patch.dict(os.environ, self.env), patch.object(collector, "run_suite_summary", side_effect=capture):
+        with patch.dict(os.environ, self.env), patch.object(collector, "run_contract_file", side_effect=capture):
             status, executed, message, counts = collector.execute_suite(self.root)
         self.assertEqual(len(calls), 1)
         code, success, start_error = calls[0]
@@ -101,6 +101,19 @@ class ModuleRequirementTests(unittest.TestCase):
     def test_module_reference_path_is_not_in_evidence(self):
         self.observe("pathReference", "'./synthetic-private/receipt.psd1'", CHECK,
                      ("environment_blocked", False, None), 1, [], (MISSING,))
+
+    def test_multiple_declarations_and_evidence_message_limit(self):
+        names = [f"QARelayFixtureGroup58_{n}" for n in range(8)]
+        requires = ", ".join(names) + "\n#requires -Version 7.5"
+        message = self.observe("combinedRequirements", requires, CHECK, ("environment_blocked", False, None),
+                               1, [], (MISSING,))
+        self.assertIn(", ".join(names), message)
+        long_names = [name + "x" * 150 for name in names * 3]
+        bounded = collector.module_block_message(long_names, len(long_names))
+        self.assertLessEqual(len(bounded), 2048)
+        self.assertIn(long_names[0], bounded)
+        self.assertIn("…", bounded)
+        self.assertIn("같은 커밋", bounded)
 
     def test_available_module_preserves_counts_and_single_execution(self):
         self.provide_module()

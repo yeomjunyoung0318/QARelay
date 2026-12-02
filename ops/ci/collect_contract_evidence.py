@@ -125,7 +125,7 @@ SUITE_OUTPUT_CONFIGURATION = r"""
 """
 
 
-def run_suite_summary(shell, checkout):
+def run_contract_file(shell, checkout):
     with tempfile.TemporaryDirectory(prefix="qa-relay-suite-result-") as folder:
         configuration = Path(folder) / "capture.pssc"
         configuration.write_text(SUITE_OUTPUT_CONFIGURATION, encoding="utf-8")
@@ -143,6 +143,12 @@ def run_suite_summary(shell, checkout):
         return run.returncode, output, start_error.read_text(encoding="ascii") if start_error.exists() else None
 
 
+def run_suite_summary(shell, checkout):
+    """기존 호출자에게 -File의 종료 코드와 성공 출력 두 값을 돌려준다."""
+    exit_code, output, _ = run_contract_file(shell, checkout)
+    return exit_code, output
+
+
 # 엔진이 진입 전에 거부했을 때만 보관한 소스를 구문 분석한다. 선언된 모듈을 다시 불러오지 않는다.
 REQUIREMENT_METADATA = r"""
 using namespace System.Management.Automation.Language
@@ -154,7 +160,7 @@ $required = $tree.ScriptRequirements
 if ($issues.Count -or $null -eq $required) { exit 0 }
 $labels = @(foreach ($module in $required.RequiredModules) {
     $name = $module.Name
-    if ($name -notmatch '\A[\p{L}\p{Nd}][\p{L}\p{Nd}_.-]{0,127}\z' -or $name -match '\.(ps1|psm1|psd1|dll)$') { continue }
+    if ($name -notmatch '\A[\p{L}\p{Nd}][\p{L}\p{Nd}_.-]*\z' -or $name -match '\.(ps1|psm1|psd1|dll)$') { continue }
     $constraints = @(
         if ($module.RequiredVersion) { "RequiredVersion=$($module.RequiredVersion)" }
         if ($module.Version) { "ModuleVersion=$($module.Version)" }
@@ -164,8 +170,25 @@ $labels = @(foreach ($module in $required.RequiredModules) {
     if ($constraints.Count) { "$name ($($constraints -join ', '))" } else { $name }
 })
 @{ required = [string]$required.RequiredPSVersion; actual = $PSVersionTable.PSVersion.ToString()
-   moduleCount = $required.RequiredModules.Count; modules = @($labels | Select-Object -First 6) } | ConvertTo-Json -Compress
+   moduleCount = $required.RequiredModules.Count; modules = $labels } | ConvertTo-Json -Compress
 """
+
+
+def module_block_message(names, total):
+    prefix = "PowerShell이 필수 모듈 요구사항을 충족하지 못해 계약 검사 본문을 시작하지 못했다. 진입점의 모듈 선언"
+    resume = "을 확인하고, 조건을 갖춘 환경에서 같은 커밋의 수집기를 다시 실행한다."
+    # Evidence.message의 2048자 안에서 개별 이름·버전 조건과 재개 안내를 온전히 남긴다.
+    remaining = 2048 - len(prefix + "(, …)" + resume)
+    shown = []
+    for name in names:
+        size = len(name) + (2 if shown else 0)
+        if size <= remaining:
+            shown.append(name)
+            remaining -= size
+    if not shown:
+        return prefix + resume
+    detail = ", ".join(shown) + (", …" if len(shown) < total else "")
+    return f"{prefix}({detail}){resume}"
 
 
 def requirement_block_message(shell, source, start_error):
@@ -179,11 +202,7 @@ def requirement_block_message(shell, source, start_error):
             return (f"계약 검사 본문을 시작하지 못했다. 필요한 PowerShell 버전은 {declared['required']} 이상이고 "
                     f"실행 환경은 {declared['actual']}이다. 요구 버전을 충족하는 환경에서 같은 커밋의 수집기를 다시 실행한다.")
         if start_error == "ScriptRequiresMissingModules" and declared["moduleCount"]:
-            names = declared["modules"]
-            shown = ", ".join(names) + (", …" if len(names) < declared["moduleCount"] else "")
-            detail = f"({shown})" if names else ""
-            return ("PowerShell이 필수 모듈 요구사항을 충족하지 못해 계약 검사 본문을 시작하지 못했다. "
-                    f"진입점의 모듈 선언{detail}을 확인하고, 조건을 갖춘 환경에서 같은 커밋의 수집기를 다시 실행한다.")
+            return module_block_message(declared["modules"], declared["moduleCount"])
     except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
         return None
 
@@ -201,7 +220,7 @@ def execute_suite(checkout):
     except OSError:
         source = None
     try:
-        exit_code, output, start_error = run_suite_summary(shell, checkout)
+        exit_code, output, start_error = run_contract_file(shell, checkout)
     except subprocess.TimeoutExpired:
         return "unknown", None, "제한 시간 안에 개별 검사 결과를 받지 못했다.", None
     try:

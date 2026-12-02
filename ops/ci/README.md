@@ -78,7 +78,7 @@ py -3 ops/ci/import_ci_bundle.py --bundle $first.artifact --evidence-dir $source
 
 계약 검사가 첫 실패에서 멈추면 개별 원본의 `message`에 재개 위치를 표시한다. 수집기는 실패 종료와 개별 실패 집계를 확인하고, 검사에 사용한 Git 스냅샷의 `contracts/Test-Contracts.ps1`에서 보고된 행에 `Confirm-Check` 호출이 하나인지 대조한다. 행 정보가 없거나 모호하면 실패 상태를 보존하고 위치를 미확인으로 표시한다. 첫 실패 이후의 검사 결과도 미확인이다.
 
-`collect_contract_evidence.py`의 `run_suite_summary`는 지정 SHA의 스크립트를 `pwsh -File`로 한 번 실행하고 그 프로세스의 종료 코드를 보존한다. 자식 프로세스 전용 세션 구성(`.pssc`)의 `Out-Default`가 성공 출력 문자열을 파일에 모은다. 들여쓴 JSON을 `Get-Content`로 한 줄씩 출력해도 한 문서로 읽는다. `classify_result`는 종료 코드와 개별 집계를 대조한다. 경고·호스트 안내·오류 메시지는 집계에서 제외한다. 성공 출력에 여러 문서나 자유 문구가 섞이면 `unknown`이다. 성공 출력이 비고 엔진이 진입점의 필수 버전·모듈 때문에 시작을 거부한 경우에는 `environment_blocked`를 기록한다. 집계와 차단 근거가 모두 없으면 `unknown`이다.
+`collect_contract_evidence.py`의 `run_contract_file`은 지정 SHA의 스크립트를 `pwsh -File`로 한 번 실행하고 그 프로세스의 종료 코드를 보존한다. 자식 프로세스 전용 세션 구성(`.pssc`)의 `Out-Default`가 성공 출력 문자열을 파일에 모은다. 들여쓴 JSON을 `Get-Content`로 한 줄씩 출력해도 한 문서로 읽는다. `classify_result`는 종료 코드와 개별 집계를 대조한다. 경고·호스트 안내·오류 메시지는 집계에서 제외한다. 성공 출력에 여러 문서나 자유 문구가 섞이면 `unknown`이다. 성공 출력이 비고 엔진이 진입점의 필수 버전·모듈 때문에 시작을 거부한 경우에는 `environment_blocked`를 기록한다. 집계와 차단 근거가 모두 없으면 `unknown`이다.
 
 PowerShell이 종료 코드 0으로 끝나고 성공 스트림의 단일 집계에 `checkId=contracts`, `status=skipped`, 통과 0개·실패 0개·스킵 1개 이상이 있으면 모두 건너뛴 회차다. 세 개수는 음수가 아닌 JSON 정수여야 한다. 수집기는 이벤트와 원본에 `skipped`, 원본에 `executed=false`를 쓰고 `run.json`에 세 개수를 보존한 뒤 종료 코드 1을 반환한다. 혼합 집계에서 실패가 명시되고 실패 수가 양수이며 프로세스가 실패 종료했다면 기존 `failed`가 유지된다. 빈 집계·0/0/0·상태나 종료 코드의 불일치는 `unknown`이고, 다른 검사명이나 잘못된 타입으로는 스킵을 확정할 수 없다.
 
@@ -278,7 +278,7 @@ try {
 
 현재 수집기는 실제 `pwsh -File`이 종료 1이고 성공 출력이 비었을 때 시작 오류를 확인한다. `Out-Default`에 들어온 원래 `ScriptRequiresException`의 오류 레코드에서 `ScriptRequiresMissingModules`, `ResourceUnavailable`, 진입점 파일명, 호출 위치와 스택의 부재를 대조한다. 같은 이름의 하위 스크립트에서 난 오류에는 호출 위치가 있다. 구문 분석에 성공한 Git 스냅샷의 `#requires -Modules` 선언까지 확인되면 수집기는 종료 1, 이벤트·원본 `environment_blocked`, `executed=false`, `counts=null`을 기록한다. 현재 본문의 단일 집계가 있으면 기존 성공·실패·스킵 규칙을 적용한다.
 
-원본에는 다음 담당자가 확인할 선언을 최대 여섯 개까지 표시한다. 이름과 파서가 확인한 버전·GUID만 사용하며 파일 경로 형식의 선언은 생략한다. 복수 선언에서는 일부 모듈이 이미 초기화됐을 수 있다. 원본에서 안내한 진입점의 요구사항을 확인하고 같은 커밋에서 새 회차를 수집한다. 첫 차단 묶음을 다시 가져오면 기존 원본을 재사용한다. [수집기](collect_contract_evidence.py) · [단일·복합 모듈과 실제 CLI 회귀](test_module_requirement.py)
+원본에는 다음 담당자가 확인할 모듈 이름과 파서가 확인한 버전·GUID를 표시한다. 파일 경로 형식의 선언은 생략하고, 목록이 원본 메시지의 2,048자 한도를 넘으면 들어가는 선언과 재개 안내를 남긴다. 복수 선언에서는 일부 모듈이 이미 초기화됐을 수 있다. 원본에서 안내한 진입점의 요구사항을 확인하고 같은 커밋에서 새 회차를 수집한다. 첫 차단 묶음을 다시 가져오면 기존 원본을 재사용한다. [수집기](collect_contract_evidence.py) · [단일·복합 모듈과 실제 CLI 회귀](test_module_requirement.py)
 
 Windows PowerShell에서 아래 명령으로 합성 진입점, 자식 프로세스 전용 모듈, 같은 이름의 하위 스크립트, 한 파일만 복사한 로컬·호스팅 모의 수집과 첫 묶음의 중복 영수증을 검증한다. `--record`는 기존 디렉터리 안의 새 파일 경로를 받는다.
 

@@ -101,7 +101,7 @@ class EvidenceTests(unittest.TestCase):
         data = (b'{"checkId":"contracts","status":"failed","passed":2,"failed":1,"skipped":0,'
                 b'"firstFailureLine":47,"firstFailureLine":48,"failedChecks":["synthetic free text"]}')
         with patch("collect_contract_evidence.shutil.which", return_value="pwsh"), patch(
-            "collect_contract_evidence.run_suite_summary", return_value=(1, data, None),
+            "collect_contract_evidence.run_contract_file", return_value=(1, data, None),
         ) as command:
             state, ran, message, _ = execute_suite(ROOT)
         command.assert_called_once()
