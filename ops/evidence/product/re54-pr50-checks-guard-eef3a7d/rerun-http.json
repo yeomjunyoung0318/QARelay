@@ -1,0 +1,94 @@
+{
+  "frontendSha": "eef3a7d45e5909dcd8df6a3658f32a80976cdc50",
+  "backendSha": "eef3a7d45e5909dcd8df6a3658f32a80976cdc50",
+  "idleAfterFeedbackMs": 1000,
+  "checkpoints": [
+    {
+      "name": "after-a-feedback-and-board-read",
+      "ms": 1284.4,
+      "postCount": 1
+    },
+    {
+      "name": "b-open-before-explicit-click",
+      "ms": 1428.5,
+      "postCount": 1
+    },
+    {
+      "name": "after-explicit-b-click-and-original",
+      "ms": 2855.6,
+      "postCount": 2
+    },
+    {
+      "name": "end",
+      "ms": 2855.9,
+      "postCount": 2
+    }
+  ],
+  "posts": [
+    {
+      "method": "POST",
+      "address": "http://127.0.0.1:58284/api/demo/prs/50/rerun?include=checks",
+      "contentType": "application/json",
+      "body": "{\"expectedHeadSha\":\"fe98ee4f0e4a0ea6a1288b0352ce51125db002ee\"}",
+      "atMs": 21.3,
+      "status": 412,
+      "responseType": "application/json; charset=utf-8",
+      "response": {
+        "schemaVersion": 1,
+        "error": "PR의 대상 커밋이 변경되어 재실행하지 않았습니다. 현재 보드를 확인하세요."
+      },
+      "endedAtMs": 37.4
+    },
+    {
+      "method": "POST",
+      "address": "http://127.0.0.1:58284/api/demo/prs/50/rerun?include=checks",
+      "contentType": "application/json",
+      "body": "{\"expectedHeadSha\":\"eef3a7d45e5909dcd8df6a3658f32a80976cdc50\"}",
+      "atMs": 1434.1,
+      "status": 200,
+      "responseType": "application/json; charset=utf-8",
+      "response": {
+        "schemaVersion": 1,
+        "pr": {
+          "number": 50,
+          "title": "대상 커밋 전환 · 로컬 합성 (synthetic local)",
+          "headSha": "eef3a7d45e5909dcd8df6a3658f32a80976cdc50",
+          "requiredChecks": [
+            "contracts",
+            "unit-tests"
+          ]
+        },
+        "reviewedAt": "2026-01-12T10:30:00Z",
+        "reviewState": "on_hold",
+        "checks": [
+          {
+            "checkId": "contracts",
+            "required": true,
+            "status": "passed",
+            "reason": "observed",
+            "attempt": 1,
+            "evidenceId": "ev-pr50-b-contracts",
+            "sourceUrl": "/api/evidence/ev-pr50-b-contracts"
+          },
+          {
+            "checkId": "unit-tests",
+            "required": true,
+            "status": "failed",
+            "reason": "observed",
+            "attempt": 2,
+            "evidenceId": "ev-pr50-b-rerun-unit",
+            "sourceUrl": "/api/evidence/ev-pr50-b-rerun-unit"
+          }
+        ],
+        "historyEventIds": [
+          "event-pr50-a-contracts",
+          "event-pr50-b-contracts",
+          "event-pr50-a-late-contracts",
+          "event-pr50-b-unit",
+          "event-pr50-b-rerun-unit"
+        ]
+      },
+      "endedAtMs": 1463.3
+    }
+  ]
+}
