@@ -83,11 +83,9 @@ async function prepare() {
     stack.backendSource = backend.source;
     result.backendSha = backend.sha;
   }
-  if (variant) rerunContract = await readRerunContract(source, stack.backendSource);
+  if (variant) rerunContract = await readRerunContract(source, stack.backendSource, rerunResponse ?? 'before');
   if (rerunResponse) {
-    assert.equal(rerunContract.query, rerunResponse !== 'before');
-    assert.equal(rerunContract.compact, rerunResponse === 'after');
-    assert.ok(rerunContract.preflight && rerunContract.checks && rerunContract.conditional);
+    assert.ok(rerunContract.frontendChecks && rerunContract.backendChecks && rerunContract.frontendConditional && rerunContract.backendConditional);
   }
   await stack.prepare();
   const configs = join(scratch, 'prs');

@@ -1,26 +1,39 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { loadJson } from './local-product.mjs';
 
-// 검사 GET과 재실행 POST는 다른 시점에 추가됐다. 비교 기준은 실행하는 두 커밋의 공개 계약이다.
-const compactPost = 'POST /api/demo/prs/{number}/rerun?include=checks';
-export async function readRerunContract(source, backend = source) {
-  const doc = dir => readFile(join(dir, 'contracts/README.md'), 'utf8');
-  const frontendDoc = await doc(source);
-  const backendDoc = backend === source ? frontendDoc : await doc(backend);
+export async function readRerunContract(source, backend = source, mode) {
+  if (mode !== undefined) assert.ok(['before', 'after', 'previous-server'].includes(mode), '재실행 응답 인수 모드');
   const schema = dir => loadJson(join(dir, 'contracts/v1.schema.json'));
   const front = (await schema(source)).$defs;
   const back = backend === source ? front : (await schema(backend)).$defs;
   const checks = Object.hasOwn(back, 'CheckOverview');
-  return { query: frontendDoc.includes(compactPost), compact: backendDoc.includes(compactPost),
-    preflight: frontendDoc.includes('보고서의 첫 재실행에서 비교 기준이 필요하면 `GET /api/prs/{number}?include=checks`'),
-    checks, checkView: checks && Object.hasOwn(front, 'CheckOverview'), conditional: Object.hasOwn(back, 'DemoRerunRequest') };
+  return { mode, sameProduct: backend === source, frontendChecks: Object.hasOwn(front, 'CheckOverview'), backendChecks: checks,
+    frontendConditional: Object.hasOwn(front, 'DemoRerunRequest'), backendConditional: Object.hasOwn(back, 'DemoRerunRequest') };
 }
 
-export function rerunRequest(number, contract) {
-  return { method: 'POST', path: '/api/demo/prs/' + number + '/rerun' + (contract.query ? '?include=checks' : ''),
-    shape: contract.query && contract.compact ? 'CheckOverview' : 'Board' };
+// RE-54 인수는 URL과 형식을 먼저 정한다. 여러 세대에서 쓰는 기존 명령은 관찰한 두 공개 주소만 허용한다.
+export function rerunRequest(number, contract, observedPath) {
+  const base = '/api/demo/prs/' + number + '/rerun';
+  const qualified = base + '?include=checks';
+  if (contract.mode === undefined) {
+    assert.ok(observedPath === base || (contract.frontendChecks && observedPath === qualified), '재실행 주소 ' + observedPath);
+  }
+  const path = contract.mode === undefined ? observedPath : (contract.mode === 'before' ? base : qualified);
+  assert.equal(observedPath, path);
+  const compact = path === qualified && (contract.mode === 'after' || (contract.mode === undefined && contract.sameProduct));
+  return { method: 'POST', path, shape: compact ? 'CheckOverview' : 'Board' };
+}
+
+export function checkRerunBody(body, sha, contract) {
+  if (!contract.frontendConditional) {
+    assert.equal(body ?? null, null, '이전 프론트의 재실행 요청 본문');
+    return;
+  }
+  assert.equal(typeof body, 'string');
+  const request = JSON.parse(body);
+  assert.deepEqual(request, { expectedHeadSha: sha });
+  return request;
 }
 
 export function boardEventIds(value, shape) {

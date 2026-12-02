@@ -215,7 +215,7 @@ async function main() {
       await rerun(page, 42);
       assert.deepEqual(await multi.board(), first42);
       assert.deepEqual(await multi.request(boardPath(43), 'Board'), failed43);
-      assert.deepEqual(posts, [43, 42, 42].map(n => rerunRequest(n, contract).path));
+      assert.deepEqual(posts, [43, 42, 42].map((n, i) => rerunRequest(n, contract, posts[i]).path));
       await page.click('#pr-links a[href="/?pr=43"], #pr-links a[href^="/?pr=43&"]');
       return { pr42History: first42.history.length, browserPosts: posts,
         pr43: await inspectPr(multi, page, pr43, true, 'on_hold') };

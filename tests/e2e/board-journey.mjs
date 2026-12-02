@@ -5,7 +5,7 @@ import { observeBrowserRequests } from './board-transfer-observer.mjs';
 import { chromeResponse, firstViewContracts } from './browser-response-contracts.mjs';
 import { loadJson, roundMs } from './local-product.mjs';
 import { submitDemoRerun } from './rerun-control.mjs';
-import { matchFullBoard, rerunRequest } from './rerun-response-contract.mjs';
+import { checkRerunBody, matchFullBoard, rerunRequest } from './rerun-response-contract.mjs';
 
 const blocked = 'a[data-evidence-id="ev-checkout-blocked"]';
 const expectedLabels = {
@@ -159,14 +159,13 @@ export async function initialReport(ctx) {
 }
 
 async function readProductRerun(ctx, start) {
-  const contract = rerunRequest(ctx.baseline.pr.number, ctx.rerunContract);
   const items = ctx.browserRequests.items.slice(start);
+  const contract = rerunRequest(ctx.baseline.pr.number, ctx.rerunContract, items[0]?.info.path);
   assert.deepEqual(items.map(({ info }) => [info.method, info.path]), [['POST', contract.path]]);
   const [item] = items;
-  const request = JSON.parse(item.info.requestBody ?? '{}');
-  assert.deepEqual(request, ctx.rerunContract.conditional ? { expectedHeadSha: ctx.baseline.pr.headSha } : {});
+  const request = checkRerunBody(item.info.requestBody, ctx.baseline.pr.headSha, ctx.rerunContract);
   const received = await ctx.browserRequests.body(item);
-  const row = { ...chromeResponse(contract, item, received), action: 'rerun', request };
+  const row = { ...chromeResponse(contract, item, received), action: 'rerun', ...(request ? { request } : {}) };
   ctx.http.push(row);
   return row;
 }

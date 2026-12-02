@@ -5,12 +5,11 @@ import { observeRerunPosts } from './pr-rerun-requests.mjs';
 import { displayedTab } from './pr-target-stale-tab.mjs';
 import { boardPath, openSource, publish } from './pr-target-state.mjs';
 import { submitDemoRerun } from './rerun-control.mjs';
-import { matchFullBoard, rerunRequest } from './rerun-response-contract.mjs';
+import { checkRerunBody, matchFullBoard, rerunRequest } from './rerun-response-contract.mjs';
 
 export async function verifyReportRerun({ step, page, stack, prA, prB, cases, output, contract }) {
-  let before, api, posts, network;
-  const readPath = boardPath + (contract?.preflight ? '?include=checks' : '');
-  const readShape = contract?.preflight && contract.checks ? 'CheckOverview' : 'Board';
+  let before, api, posts, network, readPath, readShape;
+  const qualifiedRead = boardPath + '?include=checks';
   const detailPath = boardPath + '/handoff?include=checks';
   const routePairs = items => items.map(({ info }) => [info.method, info.path]);
   try {
@@ -35,6 +34,10 @@ export async function verifyReportRerun({ step, page, stack, prA, prB, cases, ou
       assert.equal(shown.retry, stack.origin.frontend + '/?pr=50&view=handoff');
       const observedPosts = await posts.read();
       assert.deepEqual(observedPosts, []);
+      readPath = network.items[0]?.info.path;
+      if (contract.mode === undefined) assert.ok(readPath === boardPath || (contract.frontendChecks && readPath === qualifiedRead));
+      else assert.equal(readPath, qualifiedRead, 'RE-54 보고서의 첫 재실행 기준 GET');
+      readShape = readPath === qualifiedRead && contract.backendChecks ? 'CheckOverview' : 'Board';
       assert.deepEqual(routePairs(network.items), [['GET', readPath]]);
       const observed = await network.body(network.items[0]);
       matchFullBoard(observed.value, before, readShape);
@@ -58,14 +61,15 @@ export async function verifyReportRerun({ step, page, stack, prA, prB, cases, ou
     });
     await step('product', 'explicit-b-report-rerun', async () => {
       const start = network.items.length;
-      const legacy = !contract.conditional;
+      const legacy = contract.frontendConditional && !contract.backendConditional;
       const feedback = await submitDemoRerun(page, { allowRetryLink: legacy });
       const requests = await posts.read();
       assert.equal(requests.length, 1);
       const [post] = requests;
-      const expected = rerunRequest(50, contract);
+      const observedUrl = new URL(post.address);
+      const expected = rerunRequest(50, contract, observedUrl.pathname + observedUrl.search);
       assert.equal(post.address, stack.origin.frontend + expected.path);
-      assert.deepEqual(JSON.parse(post.body), { expectedHeadSha: prB.headSha });
+      checkRerunBody(post.body, prB.headSha, contract);
       assert.equal(post.status, legacy ? 400 : 200);
       const after = await stack.request(boardPath, 'Board');
       let bodies;

@@ -19,7 +19,7 @@ export async function measureReportRerunRead(stack, page, network, number, varia
   const path = '/api/prs/' + number;
   const items = network.items.slice(start);
   const expectedRead = variant === 'before' ? path : path + '?include=checks';
-  const post = rerunRequest(number, contract);
+  const post = rerunRequest(number, contract, items[1]?.info.path);
   assert.deepEqual(items.map(({ info }) => [info.method, info.path]), [
     ['GET', expectedRead], ['POST', post.path], ['GET', path + '/handoff?include=checks'],
   ]);

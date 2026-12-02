@@ -18,7 +18,7 @@ const repo = fileURLToPath(new URL('../../', import.meta.url));
 const { values } = parseArgs({ options: { target: { type: 'string' }, output: { type: 'string' },
   guard: { type: 'boolean', default: false }, 'report-rerun': { type: 'boolean', default: false },
   'save-report': { type: 'boolean', default: false }, 'compare-enter': { type: 'boolean', default: false },
-  'legacy-backend': { type: 'string' } } });
+  'legacy-backend': { type: 'string' }, 'rerun-response': { type: 'string' } } });
 const reportRerun = values['report-rerun'];
 const rerunOnly = values.guard || reportRerun;
 const saveReport = values['save-report'];
@@ -28,6 +28,10 @@ assert.match(values.target ?? '', /^[a-f0-9]{7,40}$/, '--target에 검증할 로
 if (values['legacy-backend']) {
   assert.ok(rerunOnly, '--legacy-backend에는 재실행 검증 모드를 지정하세요.');
   assert.match(values['legacy-backend'], /^[a-f0-9]{7,40}$/);
+}
+if (values['rerun-response']) {
+  assert.ok(rerunOnly);
+  assert.equal(values['rerun-response'] === 'previous-server', Boolean(values['legacy-backend']));
 }
 const backendControl = { entry: fileURLToPath(new URL('interruptible-backend.py', import.meta.url)), stdin: 'pipe' };
 const phases = ['preparation', 'product', 'observation', 'cleanup'];
@@ -105,7 +109,7 @@ async function run(output) {
         stack.backendSource = previous.source;
         record.backendSha = previous.sha;
       }
-      contract = await readRerunContract(env.source, stack.backendSource);
+      contract = await readRerunContract(env.source, stack.backendSource, values['rerun-response']);
     }
     await stack.prepare();
     assert.ok(Object.values(stack.ports).every(port => ![4173, 4174].includes(port)));

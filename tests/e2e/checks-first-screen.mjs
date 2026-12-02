@@ -51,7 +51,7 @@ export async function measureChecksFirst(stack, page, network, record, contract,
   const { message: feedback } = await submitDemoRerun(page);
   assert.equal(feedback, '이전 화면 이후 검사 이벤트 1건이 새로 보입니다. 현재 이력 2,053건입니다.');
   const items = network.items.slice(marker);
-  const post = rerunRequest(48, contract);
+  const post = rerunRequest(48, contract, items[0]?.info.path);
   assert.deepEqual(items.map(({ info }) => [info.method, info.path]), [['POST', post.path]]);
   assert.deepEqual(JSON.parse(items[0].info.requestBody), { expectedHeadSha: targetSha });
   const response = await network.body(items[0]);

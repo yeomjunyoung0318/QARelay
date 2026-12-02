@@ -18,6 +18,7 @@ const repo = fileURLToPath(new URL('../../', import.meta.url));
 const options = parseArgs({ options: {
   output: { type: 'string' }, record: { type: 'boolean', default: false },
   suite: { type: 'string', default: 'all' }, target: { type: 'string' },
+  'rerun-response': { type: 'string' },
 } }).values;
 
 async function main() {
@@ -25,6 +26,9 @@ async function main() {
   assert.ok(['all', 'product', 'policy', 'smoke'].includes(options.suite), '--suite all|product|policy|smoke');
   if (options.target) assert.match(options.target, /^[a-f0-9]{7,40}$/, '--target 로컬 커밋 SHA');
   const selected = name => options.suite === 'all' || options.suite === name;
+  if (options['rerun-response'] !== undefined) {
+    assert.ok(selected('product') && ['before', 'after'].includes(options['rerun-response']), '기본 제품 여정의 재실행 응답 모드');
+  }
   const startedAt = new Date().toISOString();
   const defaultParent = join(repo, 'ops/evidence/product');
   if (!options.output) await mkdir(defaultParent, { recursive: true });
@@ -106,7 +110,7 @@ async function main() {
     ctx.policyStack = new LocalProduct(ctx, 'policy');
     ctx.browser = new WindowsBrowser(ctx.stack);
     if (selected('product')) {
-      ctx.rerunContract = await readRerunContract(ctx.source);
+      ctx.rerunContract = await readRerunContract(ctx.source, ctx.source, options['rerun-response']);
       ctx.viewContracts = firstViewContracts(await loadJson(join(ctx.source, 'contracts/v1.schema.json')), ctx.demo.pr.number);
       await step('product-services', [], () => ctx.stack.startServices());
       await step('initial-board-http', ['product-services'], api.verifyInitialBoard);
