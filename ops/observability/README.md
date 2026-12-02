@@ -42,3 +42,24 @@ node tests/e2e/measure-ai-outage.mjs --target 5e7ea74 --samples 7
 실제 데모 요약을 확인한 뒤 그 측정이 시작한 AI 프로세스를 종료한다. 프론트에서 보고서를 반복 조회하고, 중간에 PR을 재실행해 판정·원본이 최신 시도로 바뀌는지도 대조한다. AI를 복구한 뒤 첫 보고서에서 데모 요약과 같은 원본이 나와야 통과한다. 시간은 각 보고서 GET의 본문 수신까지의 왕복 ms다. 이벤트 POST부터 잰 누적 시간은 위의 `measure_flow`가 기록한다. [초기 Windows 7개 표본](../evidence/observability/unexpected-ai-outage-before.json)
 
 `--target b44ae6e`로 같은 7건을 확인했을 때 보고서 p50은 1023.3→269.3 ms, p95는 1030.1→279.6 ms였다. 보류·검토 가능 모두 원본 7건을 유지했고, AI를 다시 기동한 첫 요청에서 데모 요약을 받았다. 로컬 연결 기한 기본값은 250 ms, 전체 응답 기한 기본값은 1000 ms다. [개선 후 원본](../evidence/observability/unexpected-ai-outage-after.json) · [백엔드 설정과 지연 응답 시험](../../backend/README.md)
+
+## RE-45 요약 호출의 HTTP 상태
+
+합성 PR 42의 상세 보고서를 네 번 조회했다. 보고서를 반환한 SERVER의 `httpStatus`는 매번 200이었다. 요약을 요청한 CLIENT의 `httpStatus`와 `error`를 함께 보면 서버의 503 응답, 200 응답의 인용 오류, 응답 전 연결 실패를 구분할 수 있었다. 네 보고서 모두 검토 보류, 기준 시각 `2026-01-12T10:06:00Z`, 현재 원본 7건을 유지했다. [네 호출의 실제 응답과 시간순 목록](../evidence/observability/summary-upstream-status-after.json)
+
+| 요약 호출 | CLIENT httpStatus | CLIENT error | 보고서의 요약 |
+| --- | ---: | --- | --- |
+| 요약 서버가 503 반환 | 503 | true | 미제공 |
+| 200 응답의 인용이 현재 근거와 불일치 | 200 | true | 미제공 |
+| 어댑터 중단으로 응답 없음 | 필드 생략 | true | 미제공 |
+| 결정론적 데모 어댑터 복구 | 200 | false | 데모 |
+
+제품 `1864e262bb06a05a107ca954537cc544bd9f8baa`에서 2026-12-02 14:34:21.771–14:34:25.073 KST에 Windows NT 10.0.26200 x64, PowerShell 7.7.0, Node 26.13.1, Python 3.12.10으로 실행했다. 운영 CLI 커밋 `8661237`의 집중 회귀 7건과 최종 제품의 Windows 통합 시나리오 1건이 통과했다. 실패·스킵·미실행은 각 0건이다. 최종 제품에서 기존 파일 호환 검사도 재확인했다. 기존 15개 span 중 SERVER 5개에만 200이 표시됐고, 추적 ID 없이 조회한 요약 호출 2건의 p50과 p95는 각각 7.554 ms와 165.968 ms였다. [기존 추적 파일](../../backend/examples/re06-trace.jsonl)
+
+루프백 프론트·백엔드, 제어한 응답과 데모 어댑터를 사용했다. 호스팅 CI와 실제 모델은 미실행이다. 재현 시 `--output`에는 새 파일 경로를 지정한다.
+
+```powershell
+py -3 -B -m unittest -v ops.observability.test_trace_report ops.observability.test_flow_snapshot
+py -3 ops/observability/trace_report.py backend/examples/re06-trace.jsonl --trace-id 6655c7a93e1540e781688f8cee687fd2
+node tests/e2e/summary-upstream-status.mjs --target 1864e262bb06a05a107ca954537cc544bd9f8baa --phase after --timeline --output ops/evidence/observability/summary-upstream-status-after.json
+```

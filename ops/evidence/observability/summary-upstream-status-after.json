@@ -1,0 +1,276 @@
+{
+  "startedAt": "2026-12-02T05:34:21.771Z",
+  "windows": "10.0.26200",
+  "phase": "after",
+  "observations": [
+    {
+      "name": "adapter-503",
+      "traceId": "15a4a89b90c55fa953ce652657f38fb2",
+      "adapterStatus": 503,
+      "reportStatus": 200,
+      "reviewState": "on_hold",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "originals": [
+        "ev-unit",
+        "ev-checkout-blocked",
+        "ev-report",
+        "ev-keyboard",
+        "ev-browser",
+        "ev-visual",
+        "ev-coverage"
+      ],
+      "summaryMode": "unavailable",
+      "clientStatus": 2,
+      "clientAttributes": {
+        "http.response.status_code": "503",
+        "qa.summary.mode": "unavailable"
+      },
+      "reportedUpstreamStatus": "503",
+      "timeline": [
+        {
+          "startNs": "1796189663055799100",
+          "service": "qa-relay-backend",
+          "name": "qa.http.request",
+          "spanId": "e9887eb0e0eb32f5",
+          "parentSpanId": "a14a5b29aac859cd",
+          "durationMs": 12.365,
+          "error": false,
+          "httpStatus": 200
+        },
+        {
+          "startNs": "1796189663055844200",
+          "service": "qa-relay-backend",
+          "name": "qa.handoff.build",
+          "spanId": "a21a17adae9e5c5a",
+          "parentSpanId": "e9887eb0e0eb32f5",
+          "durationMs": 11.916,
+          "error": false
+        },
+        {
+          "startNs": "1796189663055854300",
+          "service": "qa-relay-backend",
+          "name": "qa.release.evaluate",
+          "spanId": "a919c81840d20bf7",
+          "parentSpanId": "a21a17adae9e5c5a",
+          "durationMs": 3.165,
+          "error": false
+        },
+        {
+          "startNs": "1796189663059042900",
+          "service": "qa-relay-backend",
+          "name": "qa.summary.request",
+          "spanId": "e6d89998a9b3d24c",
+          "parentSpanId": "a21a17adae9e5c5a",
+          "durationMs": 8.687,
+          "error": true,
+          "httpStatus": 503
+        }
+      ]
+    },
+    {
+      "name": "invalid-citation-200",
+      "traceId": "b4d019e289261df52038cf1d0adf74ce",
+      "adapterStatus": 200,
+      "reportStatus": 200,
+      "reviewState": "on_hold",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "originals": [
+        "ev-unit",
+        "ev-checkout-blocked",
+        "ev-report",
+        "ev-keyboard",
+        "ev-browser",
+        "ev-visual",
+        "ev-coverage"
+      ],
+      "summaryMode": "unavailable",
+      "clientStatus": 2,
+      "clientAttributes": {
+        "http.response.status_code": "200",
+        "qa.summary.mode": "unavailable"
+      },
+      "reportedUpstreamStatus": "200",
+      "timeline": [
+        {
+          "startNs": "1796189663207236200",
+          "service": "qa-relay-backend",
+          "name": "qa.http.request",
+          "spanId": "ab4cf8ae47472ebf",
+          "parentSpanId": "a14a5b29aac859cd",
+          "durationMs": 10.836,
+          "error": false,
+          "httpStatus": 200
+        },
+        {
+          "startNs": "1796189663207259200",
+          "service": "qa-relay-backend",
+          "name": "qa.handoff.build",
+          "spanId": "ff1469660ef662e5",
+          "parentSpanId": "ab4cf8ae47472ebf",
+          "durationMs": 9.954,
+          "error": false
+        },
+        {
+          "startNs": "1796189663207265700",
+          "service": "qa-relay-backend",
+          "name": "qa.release.evaluate",
+          "spanId": "3683ce2c7e6192f2",
+          "parentSpanId": "ff1469660ef662e5",
+          "durationMs": 2.799,
+          "error": false
+        },
+        {
+          "startNs": "1796189663210087000",
+          "service": "qa-relay-backend",
+          "name": "qa.summary.request",
+          "spanId": "82673f9f7c997ad1",
+          "parentSpanId": "ff1469660ef662e5",
+          "durationMs": 7.097,
+          "error": true,
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "name": "adapter-stopped",
+      "traceId": "dd62e88efe9bedcc98da4c88bd32c0ac",
+      "adapterStatus": null,
+      "reportStatus": 200,
+      "reviewState": "on_hold",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "originals": [
+        "ev-unit",
+        "ev-checkout-blocked",
+        "ev-report",
+        "ev-keyboard",
+        "ev-browser",
+        "ev-visual",
+        "ev-coverage"
+      ],
+      "summaryMode": "unavailable",
+      "clientStatus": 2,
+      "clientAttributes": {
+        "qa.summary.mode": "unavailable"
+      },
+      "reportedUpstreamStatus": null,
+      "timeline": [
+        {
+          "startNs": "1796189663352381600",
+          "service": "qa-relay-backend",
+          "name": "qa.http.request",
+          "spanId": "1d4480860c133e1a",
+          "parentSpanId": "a14a5b29aac859cd",
+          "durationMs": 264.235,
+          "error": false,
+          "httpStatus": 200
+        },
+        {
+          "startNs": "1796189663352405500",
+          "service": "qa-relay-backend",
+          "name": "qa.handoff.build",
+          "spanId": "9a9e6295f86c250c",
+          "parentSpanId": "1d4480860c133e1a",
+          "durationMs": 263.456,
+          "error": false
+        },
+        {
+          "startNs": "1796189663352414600",
+          "service": "qa-relay-backend",
+          "name": "qa.release.evaluate",
+          "spanId": "786d1bb98276cd42",
+          "parentSpanId": "9a9e6295f86c250c",
+          "durationMs": 3.147,
+          "error": false
+        },
+        {
+          "startNs": "1796189663355585300",
+          "service": "qa-relay-backend",
+          "name": "qa.summary.request",
+          "spanId": "e7a5dfaed1c68717",
+          "parentSpanId": "9a9e6295f86c250c",
+          "durationMs": 260.238,
+          "error": true
+        }
+      ]
+    },
+    {
+      "name": "demo-recovered",
+      "traceId": "2cd0ae62adc0d0793b802eaf474a0af2",
+      "adapterStatus": 200,
+      "reportStatus": 200,
+      "reviewState": "on_hold",
+      "reviewedAt": "2026-01-12T10:06:00Z",
+      "originals": [
+        "ev-unit",
+        "ev-checkout-blocked",
+        "ev-report",
+        "ev-keyboard",
+        "ev-browser",
+        "ev-visual",
+        "ev-coverage"
+      ],
+      "summaryMode": "demo",
+      "clientStatus": 1,
+      "clientAttributes": {
+        "http.response.status_code": "200",
+        "qa.summary.mode": "demo"
+      },
+      "reportedUpstreamStatus": "200",
+      "timeline": [
+        {
+          "startNs": "1796189664008813500",
+          "service": "qa-relay-backend",
+          "name": "qa.http.request",
+          "spanId": "3edec2452d77355d",
+          "parentSpanId": "a14a5b29aac859cd",
+          "durationMs": 11.838,
+          "error": false,
+          "httpStatus": 200
+        },
+        {
+          "startNs": "1796189664008835500",
+          "service": "qa-relay-backend",
+          "name": "qa.handoff.build",
+          "spanId": "af9872760e4b5d32",
+          "parentSpanId": "3edec2452d77355d",
+          "durationMs": 11.344,
+          "error": false
+        },
+        {
+          "startNs": "1796189664008841200",
+          "service": "qa-relay-backend",
+          "name": "qa.release.evaluate",
+          "spanId": "24867c716dc4e131",
+          "parentSpanId": "af9872760e4b5d32",
+          "durationMs": 2.759,
+          "error": false
+        },
+        {
+          "startNs": "1796189664011619300",
+          "service": "qa-relay-backend",
+          "name": "qa.summary.request",
+          "spanId": "92eb6464f6e8640f",
+          "parentSpanId": "af9872760e4b5d32",
+          "durationMs": 8.532,
+          "error": false,
+          "httpStatus": 200
+        }
+      ]
+    }
+  ],
+  "product": "1864e262bb06a05a107ca954537cc544bd9f8baa",
+  "controlledRequests": [
+    [
+      "POST",
+      "/v1/summaries",
+      503
+    ],
+    [
+      "POST",
+      "/v1/summaries",
+      200
+    ]
+  ],
+  "verified": true,
+  "finishedAt": "2026-12-02T05:34:25.073Z"
+}
