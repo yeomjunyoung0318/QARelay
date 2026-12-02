@@ -107,6 +107,8 @@
 
 - [ ] RE-61 운영 측정 도중 보고서 요청이 502가 되자 이미 완료된 이벤트 수신(201)과 보드 조회(200)의 시간이 함께 사라졌다. 먼저 완료된 단계의 시간과 실제 실패 지점을 기록하고, 같은 DB로 복구한 뒤 각 단계 p50·p95의 표본 수와 이력·원본을 대조한다. [세 중단 지점과 복구 실측](ops/evidence/observability/flow-interruption-before.json)
 
+- [ ] RE-62 PR 46의 보고서에서 필수 결제 검사 2차의 제출 이력을 열자 390px 창에 순번 120행이 모두 만들어졌고 문서 높이는 22,724px였다. 최신 다섯 행과 수신 건수를 먼저 보여 주고, 같은 시도의 과거 순번과 원본은 키보드로 펼쳐 확인할 수 있게 한다. [변경 전 화면](ops/evidence/product/long-submitted-history-before-windows/submitted-history-390.png) · [실제 HTTP·화면·순서](ops/evidence/product/long-submitted-history-before-windows/result.json)
+
 ## 측정할 항목
 - 합성 검증 세트에서 필수 검사 스킵·미실행·이전 SHA를 잘못 통과시킨 건수 / 대상 건수
 - 같은 CI 이벤트를 중복 전달했을 때 중복 반영 건수 / 이벤트 건수
